@@ -1,0 +1,353 @@
+# -------------------------------------------------------------------------------
+# --          ____  _____________  __                                          --
+# --         / __ \/ ____/ ___/\ \/ /                 _   _   _                --
+# --        / / / / __/  \__ \  \  /                 / \ / \ / \               --
+# --       / /_/ / /___ ___/ /  / /               = ( M | S | K )=             --
+# --      /_____/_____//____/  /_/                   \_/ \_/ \_/               --
+# --                                                                           --
+# -------------------------------------------------------------------------------
+# -- Copyright (c) 2019 DESY
+# -------------------------------------------------------------------------------
+# -- Date        Version  Author               Description
+# -- 2019-12-22  0.1      Lukasz Butkowski     Created
+# -------------------------------------------------------------------------------
+#
+# define firmware framework namespace
+# -------------------------------------------------------------------------------
+
+# ==============================================================================
+# --------------------------------------------------------------------
+# main framework namespace
+# consist of namespace variables and procedures
+# --------------------------------------------------------------------
+namespace eval ::fwfwk {
+
+  # main framework variables
+  variable ProjectPath
+
+  variable ProjectName
+  variable ProjectConf
+  variable BspName
+  variable BspConf
+  variable BspTcl
+  variable AppName
+  variable AppConf
+  variable AppTcl
+  variable ToolType
+
+  variable PrjPath
+  variable PrjBuildName
+  variable PrjBuildPath
+
+  variable NamespacesList {}
+
+  # --------------------------------------------------------------------
+  # ::fwfwk::addFwModule
+  #   adds firmware module to the fwfwk namespace
+  #   creates a new namespace under ::fwfwk::src::{ModuleName} with dedicated procedures
+  #   as well sources provided module TclFile
+  # Arguments:
+  #   ModuleName   name of the module, this wil give name to new namespace
+  #   TclFile      module Tcl file to be sourced under module namespace
+  # Return:
+  # --------------------------------------------------------------------
+
+  proc addFwModule {ns ModuleName TclFile} {}
+
+  # --------------------------------------------------------------------
+  # returns list of available namespaces, default namespace ::fwfwk
+  # --------------------------------------------------------------------
+
+  proc getNamespaces {{ns ::fwfwk}} {}
+
+  # --------------------------------------------------------------------
+  # print project info - prints to output main project settings
+  # --------------------------------------------------------------------
+
+  proc printProjectInfo {} {}
+
+
+
+}
+
+
+# ==============================================================================
+proc ::fwfwk::addFwModule {ns ModuleName TclFile} {
+
+  # set tclfile to temp to be accessible for created namespace
+  set ::fwfwk::tmp $TclFile
+
+  # create namespace for the module
+  namespace eval ${ns}::${ModuleName} {
+
+    variable Config
+
+    variable Vhdl {}
+    variable Vhdl08 {}
+    variable Verilog {}
+    variable Sv {}
+    variable Ucf {}
+    variable Ngc {}
+    variable Xdc {}
+
+    variable TclFile {}
+
+    variable CurrentNamespace {}
+
+
+    set CurrentNamespace [namespace current]
+
+    # aliases to ::fwfwk function to be available in new namespace
+    interp alias {}  ${CurrentNamespace}::addFwModule {} ::fwfwk::addFwModule ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::setSrc {} ::fwfwk::setSrc ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addSourcess {} ::fwfwk::addSourcess ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::parseVhdlConfigFile {} ::fwfwk::parseVhdlConfigFile ${CurrentNamespace}
+
+    # source module tcl file, check absolute and relative path
+    set TclFile $::fwfwk::tmp
+    if { [ file exists $TclFile ] }  {
+      source $TclFile
+    } elseif { [ file exists $::fwfwk::ProjectPath/$TclFile ] } {
+      source $::fwfwk::ProjectPath/$TclFile
+    } else {puts "# WARNING: ${CurrentNamespace} cannot open Tcl $TclFile nor $::fwfwk::ProjectPath/$TclFile"}
+
+    # run init procedure in namespace if exists
+    if { [llength [namespace which ${CurrentNamespace}::init]] } { ${CurrentNamespace}::init }
+
+    puts "# INFO: Creating namespace [namespace current]"
+
+  }
+
+}
+
+
+# ==============================================================================
+proc ::fwfwk::setSrc {ns srcList src} {
+  # set curDir [pwd]
+  # puts [file dirname [subst $${ns}::TclFile]]
+  # cd $::fwfwk::ProjectPath/[file dirname [subst $${ns}::TclFile]]
+  # puts [file normalize $src]
+  variable ${ns}::${srcList}
+  lappend ${ns}::${srcList} $src
+}
+
+
+# ==============================================================================
+proc ::fwfwk::loadProjectInfo {cfgFile} {
+
+  puts "# INFO: Getting default project configuration from: defult.cfg"
+
+  set configFile [file join .. ..  cfg default.cfg]
+  if {[file exists $configFile]} {
+    set Cfg [open $configFile r]
+    while { [gets $Cfg line] >= 0 } {
+      set match [regexp {(\w+)\s*=\s*(\w+)} $line totalmatch name value]
+      if {1 == $match} {
+        set $name  $value
+        set ::fwfwk::$name $value
+      }
+    }
+
+  } else  {
+    return 1
+  }
+
+  # updating default configuration with changed config
+  if { "defult.cfg" != $configFile } {
+    puts "# INFO: Getting project configuration from: $cfgFile"
+
+    set configFile [file join .. ..  cfg $cfgFile]
+    if {[file exists $configFile]} {
+      set Cfg [open $configFile r]
+      while { [gets $Cfg line] >= 0 } {
+        set match [regexp {(\w+)\s*=\s*(.*)$} $line totalmatch name value]
+        if {1 == $match} {
+          set $name  $value
+          set ::fwfwk::$name $value
+        }
+      }
+
+    } else  {
+      return 1
+    }
+
+  }
+
+  set ::fwfwk::PrjBuildName ${ProjectName}_${ProjectConf}
+  set ::fwfwk::PrjPath      [file join $::fwfwk::ProjectPath prj]
+  set ::fwfwk::PrjBuildPath [file join $::fwfwk::PrjPath $::fwfwk::PrjBuildName]
+  if { $::fwfwk::LibPath == "" } {
+    # set default lib path
+    set ::fwfwk::LibPath ${::fwfwk::ProjectPath}/src/lib
+  } else {
+    set ::fwfwk::LibPath  ${::fwfwk::ProjectPath}/${::fwfwk::LibPath}
+  }
+
+}
+
+
+
+# ==============================================================================
+# source modules Tcls files
+# -----------------------------------------------------------------------------
+proc ::fwfwk::addBspApp {} {
+
+  ::fwfwk::addFwModule src bsp $::fwfwk::BspTcl
+  ::fwfwk::addFwModule src app $::fwfwk::AppTcl
+
+  ::fwfwk::createNamespacesList ::fwfwk
+
+}
+
+# ==============================================================================
+# source modules Tcls files
+# ------------------------------------------------------------------------------
+proc ::fwfwk::createNamespacesList {{namespace ::}} {
+
+  foreach ns [namespace children $namespace] {
+    ::fwfwk::createNamespacesList ${ns}
+  }
+  lappend ::fwfwk::NamespacesList $namespace
+}
+
+# ==============================================================================
+# executes addSources procedure from all namespacess
+# recursively from last children to parent
+# ------------------------------------------------------------------------------
+proc ::fwfwk::setSources {} {
+
+  foreach ns $::fwfwk::NamespacesList {
+    if { [llength [namespace which ${ns}::setSources]] && ${ns} != "::fwfwk" } {
+      puts "# INFO: executing ${ns}::setSources"
+      namespace eval ${ns} {
+        setSources
+      }
+    }
+  }
+
+}
+
+# ==============================================================================
+# executes setProperties procedure from all namespacess
+# recursively from last children to parent
+# ------------------------------------------------------------------------------
+proc ::fwfwk::setProperties {} {
+
+  foreach ns $::fwfwk::NamespacesList {
+    if { [llength [namespace which ${ns}::setProperties]] && ${ns} != "::fwfwk" } {
+      puts "# INFO: executing ${ns}::setProperties"
+      namespace eval ${ns} {
+        setProperties
+      }
+    }
+  }
+}
+
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addSourcess {{ns ::} args} {
+
+  set argsIndex 0
+
+  # check first argument is relative namespacess
+  if {[namespace exists  ${ns}::[lindex $args 0]] } {
+    set ns ${ns}::[lindex $args 0]
+    set argsIndex 1
+  }
+  # check first argument is absolute namespacess
+  if {[namespace exists  [lindex $args 0]] } {
+    set ns [lindex $args 0]
+    set argsIndex 1
+  }
+
+  puts "# INFO: executing ::fwfwk::addSourcess in ${ns} with $::fwfwk::ToolType"
+
+  set srcVarName ""
+  foreach arg $args {
+    if {[llength [namespace which -variable ${ns}::${arg}]]} {
+      set srcVarName $arg
+    }
+  }
+  # exit if variable exists
+  if {![llength [namespace which -variable ${ns}::${srcVarName}]]} {
+    puts "# ERROR: ::fwfwk::addSourcess  $args variable does not exist in $ns"; return;}
+
+
+  # remove variable name and ns from additional args
+  set varIndex [lsearch $args $srcVarName]
+  if {$varIndex > -1} {
+    set args [lreplace $args $varIndex $varIndex]
+    set args [lrange $args $argsIndex end]
+  }
+
+  # go to namespace tcl file location
+  set curDir [pwd]
+  cd $::fwfwk::ProjectPath/[file dirname [subst $${ns}::TclFile]]
+
+  # normalize sources path
+  foreach src [subst $${ns}::${srcVarName}] {
+    lappend sources [file normalize "$src"]
+  }
+
+  variable ToolType
+  #::fwfwk::${ToolType}::addSourcess $args [subst $${ns}::${srcVarName}]
+  ::fwfwk::${ToolType}::addSourcess $args $sources
+  cd $curDir
+
+}
+
+# ==============================================================================
+# print project info
+# ------------------------------------------------------------------------------
+proc ::fwfwk::printProjectInfo {} {
+
+  puts "INFO: Loaded Configuration:"
+  puts "ProjectName : $::fwfwk::ProjectName "
+  puts "ProjectConf : $::fwfwk::ProjectConf "
+  puts "BspName     : $::fwfwk::BspName "
+  puts "BspConf     : $::fwfwk::BspConf "
+  puts "AppName     : $::fwfwk::AppName "
+  puts "AppConf     : $::fwfwk::AppConf "
+  puts "ToolType    : $::fwfwk::ToolType"
+
+}
+
+# ==============================================================================
+# returns constant variables in indexed array
+# ------------------------------------------------------------------------------
+proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
+
+  set name {}
+  set type {}
+  set value {}
+
+  puts "# INFO: parsing vhdl configuration file $vhdlFile into ${ns}::${varName}"
+
+  set curDir [pwd]
+  cd $::fwfwk::ProjectPath/[file dirname [subst $${ns}::TclFile]]
+  set vhdlFile [file normalize "$vhdlFile"]
+  cd $curDir
+
+  if {[ file isfile $vhdlFile ]} {
+    set Cfg [open $vhdlFile r]
+    while { [gets $Cfg line] >= 0 } {
+      set match [regexp -expanded {(^\s*\t*--.*)} $line]
+      if {1 != $match} {
+        set match [regexp {(CON_\w+).*:.*(integer|natural).*:=\s*([\d\(\)\+\-\*\/\.]+)\s*;(.*)} $line totalmatch name type value]
+        if {1 == $match} {
+          set Constants($name) [ expr $value ]
+        }
+        set match [regexp {(CON_\w+).*:.*(string).*:=.*\"(.*)\".*} $line totalmatch name type value]
+        if {1 == $match} {
+          set Constants($name) $value
+        }
+      } else {
+        #puts "Line is commented: $line";
+      }
+    }
+    array set ${ns}::${varName} [array get Constants]
+    return [array get Constants]
+    close $Cfg
+  } else { puts "# WARNING: ::fwfwk::parseVhdlConfigFile cannot open $vhdlFile" }
+  return
+}
