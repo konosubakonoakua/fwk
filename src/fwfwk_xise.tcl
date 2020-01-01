@@ -24,13 +24,14 @@ namespace eval ::fwfwk::xise {
 
 # ==============================================================================
 proc ::fwfwk::xise::main {command} {
-  puts "--------------------------------------------------------------------------------"
+  puts "\n--------------------------------------------------------------------------------"
   puts "-- running ::fwfwk::xise::main                                                --"
   puts "--------------------------------------------------------------------------------"
 
   switch $command {
     "create" { create }
     "build"  { build }
+    "clean"  { clean }
     "test"   { test }
     default  { puts "\n# ERROR: ::fwfwk::xise::main Unrecognized command: $command"; exit}
   }
@@ -273,7 +274,18 @@ proc ::fwfwk::xise::genReport {} {
 
 proc ::fwfwk::xise::clean {} {
 
-  # TODO
+  puts "\n# Running clean of ($::fwfwk::PrjBuildName) project...\n"
 
+  # change directory to the current project build
+  cd $::fwfwk::PrjBuildPath
+
+  set fileslist [glob -nocomplain -directory ./ -tails *]
+  regsub -all ipcores $fileslist "" fileslist
+  regsub -all ${::fwfwk::PrjBuildName}.xise $fileslist "" fileslist
+  regsub -all ${::fwfwk::PrjBuildName}.gise $fileslist "" fileslist
+  foreach file $fileslist {
+    puts "deleting $file"
+    file delete -force $file
+  }
 }
 

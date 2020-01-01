@@ -27,13 +27,13 @@ proc main {} {
   # set absolute path of the current project
   set ::fwfwk::ProjectPath [file normalize "../../"]
 
+  puts "\n--------------------------------------------------------------------------------"
+  puts "-- running firmware framework main tcl script                 & MSK DESY &    --"
   puts "--------------------------------------------------------------------------------"
-  puts "-- running fw framework main tcl script &MSK DESY&                            --"
-  puts "--------------------------------------------------------------------------------"
-  puts "\n# INFO: Absolute path of the firmware framework project:\nINFO: \[FwPath\] ${::fwfwk::ProjectPath}\n"
+  puts "\n# INFO: Absolute path of the firmware framework project:\n# INFO: \[::fwfwk::ProjectPath\] ${::fwfwk::ProjectPath}\n"
 
   #puts "Arguments:"
-  puts "INFO: main.tcl \[argv\]: $::argv"
+  puts "# INFO: main.tcl \[argv\]: $::argv"
 
   if { [llength $::argv] == 0 } {
     return true

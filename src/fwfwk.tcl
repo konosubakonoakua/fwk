@@ -301,7 +301,7 @@ proc ::fwfwk::addSourcess {{ns ::} args} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::printProjectInfo {} {
 
-  puts "INFO: Loaded Configuration:"
+  puts "# INFO: Loaded Configuration:"
   puts "ProjectName : $::fwfwk::ProjectName "
   puts "ProjectConf : $::fwfwk::ProjectConf "
   puts "BspName     : $::fwfwk::BspName "

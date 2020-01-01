@@ -63,17 +63,22 @@ gui: cfg $(ToolType)_gui
 
 build: cfg $(ToolType)_build
 
+clean: cfg $(ToolType)_clean
+
 info:
 	@cd fwk/src/; xtclsh main.tcl info -c ${cfg}.cfg
 
 
 # ----------------------------------------------------------------------------
 # Xilinx ISE
-xise: cfg
+xise:
 	@cd fwk/src/; xtclsh main.tcl info create -c ${cfg}.cfg
 
-xise_build: cfg
+xise_build:
 	@cd fwk/src/; xtclsh main.tcl info build -c ${cfg}.cfg
+
+xise_clean:
+	@cd fwk/src/; xtclsh main.tcl clean -c ${cfg}.cfg
 
 xise_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; ise ${ProjectName}_${ProjectConf}.xise
