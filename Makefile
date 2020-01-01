@@ -18,10 +18,19 @@ Consider running Xilinx settings script: source $${XILINX_PATH}/settings64.sh
 
 endef
 
+define WRONGPATH_MSG
+Rynning Makefile from framwork location, run it from 1 level up project
+
+endef
+
 ifeq (, $(shell which xtclsh))
 $(error $(NOXTCLSH_MSG))
 else
 $(info xtclsh: $(shell which xtclsh)					)
+endif
+
+ifneq (,$(wildcard ./src/main.tcl))
+$(error $(WRONGPATH_MSG))
 endif
 
 # ----------------------------------------------------------------------------
@@ -72,17 +81,31 @@ info:
 # ----------------------------------------------------------------------------
 # Xilinx ISE
 xise:
-	@cd fwk/src/; xtclsh main.tcl info create -c ${cfg}.cfg
+	@cd fwk/src/; xtclsh main.tcl info create -c ${cfg}.cfg -t xise
 
 xise_build:
-	@cd fwk/src/; xtclsh main.tcl info build -c ${cfg}.cfg
+	@cd fwk/src/; xtclsh main.tcl info build -c ${cfg}.cfg -t xise
 
 xise_clean:
-	@cd fwk/src/; xtclsh main.tcl clean -c ${cfg}.cfg
+	@cd fwk/src/; xtclsh main.tcl clean -c ${cfg}.cfg -t xise
 
 xise_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; ise ${ProjectName}_${ProjectConf}.xise
 
+# ----------------------------------------------------------------------------
+# Xilinx planahead
+planahead:
+	@cd fwk/src/; \
+	planAhead -mode tcl -source ./main.tcl \
+	-notrace -journal ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	-tclargs "info create -c ${cfg}.cfg -t planahead"
+
+planahead_gui:
+	@cd prj/${ProjectName}_${ProjectConf} ; \
+	planAhead ${ProjectName}_${ProjectConf}.ppr \
+	-notrace -journal ${ProjectName}_${ProjectConf}.jou \
+	-log ${ProjectName}_${ProjectConf}.log
 
 # ----------------------------------------------------------------------------
 # Xilinx Vivado
@@ -91,4 +114,4 @@ vivado: cfg
 	vivado -mode tcl -source ./main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs info -o create -c ${cfg}.cfg
+	-tclargs "info create -c ${cfg}.cfg -t vivado"

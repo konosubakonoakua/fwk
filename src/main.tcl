@@ -22,6 +22,7 @@ source fwfwk.tcl
 proc main {} {
 
   set taskoption ""
+  set toolType ""
   set configFile "default.cfg"
 
   # set absolute path of the current project
@@ -33,7 +34,7 @@ proc main {} {
   puts "\n# INFO: Absolute path of the firmware framework project:\n# INFO: \[::fwfwk::ProjectPath\] ${::fwfwk::ProjectPath}\n"
 
   #puts "Arguments:"
-  puts "# INFO: main.tcl \[argv\]: $::argv"
+  puts "# INFO: main.tcl \[argv\]: $::argv\n"
 
   if { [llength $::argv] == 0 } {
     return true
@@ -58,14 +59,28 @@ proc main {} {
       set ::argv [lreplace $::argv $optionIndex [expr $optionIndex + 1]]
    }
   }
+  # get tool
+  set optionIndex [lsearch $::argv "-t"]
+  if {$optionIndex > -1} {
+    set tempName [lindex $::argv [expr $optionIndex + 1]]
+    if {0 != [string length $tempName]} {
+      set toolType $tempName
+      set ::argv [lreplace $::argv $optionIndex [expr $optionIndex + 1]]
+   }
+  }
 
   ::fwfwk::loadProjectInfo $configFile
   ::fwfwk::printProjectInfo
+
+  if { $toolType != $::fwfwk::ToolType } {
+    puts "# WARNING: overwriting default tool type with  $toolType"
+    set ::fwfwk::ToolType $toolType }
 
   foreach option $::argv {
     switch $option {
       "info"                         {}
       default  {
+        puts "# INFO: Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
         source fwfwk_${::fwfwk::ToolType}.tcl; ::fwfwk::${::fwfwk::ToolType}::main $option
         exit
       }
@@ -82,3 +97,5 @@ if {[set result [catch {main} resulttext]]} {
     puts "\[ERROR\]:\n $einfo"
     exit -2
 }
+
+exit

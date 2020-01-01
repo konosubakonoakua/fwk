@@ -42,7 +42,7 @@ namespace eval ::fwfwk {
   variable NamespacesList {}
 
   # --------------------------------------------------------------------
-  # ::fwfwk::addFwModule
+  # addFwModule -
   #   adds firmware module to the fwfwk namespace
   #   creates a new namespace under ::fwfwk::src::{ModuleName} with dedicated procedures
   #   as well sources provided module TclFile
@@ -55,18 +55,51 @@ namespace eval ::fwfwk {
   proc addFwModule {ns ModuleName TclFile} {}
 
   # --------------------------------------------------------------------
-  # returns list of available namespaces, default namespace ::fwfwk
+  # createNamespacesList -
+  #   create a list of available namespaces under ::fwfwk::NamespacesList
+  #   default namespace ::fwfwk
   # --------------------------------------------------------------------
 
-  proc getNamespaces {{ns ::fwfwk}} {}
+  proc createNamespacesList {{ns ::fwfwk}} {}
 
   # --------------------------------------------------------------------
-  # print project info - prints to output main project settings
+  # loadProjectInfo -
+  #   loads project information and configuration form the provided config file cfgFile
+  # --------------------------------------------------------------------
+
+  proc loadProjectInfo {cfgFile} {}
+
+  # --------------------------------------------------------------------
+  # printProjectInfo - prints to output main project settings
   # --------------------------------------------------------------------
 
   proc printProjectInfo {} {}
 
 
+  # ==============================================================================
+  # setSources -
+  #   executes addSources procedure from all namespacess
+  #   recursively from last children to parent
+  # ------------------------------------------------------------------------------
+  proc setSources {} {}
+
+  # ==============================================================================
+  # setProperties -
+  #   executes addSources procedure from all namespacess
+  #   recursively from last children to parent
+  # ------------------------------------------------------------------------------
+  proc setProperties {} {}
+
+  # --------------------------------------------------------------------
+  # addSourcess - add sources to project in selected namespaces
+  #   it uses ToolType variable to run tool depended procedure
+  # Argument:
+  #   namespaces - namespace where the list of sources is located
+  #   args - variable name with sources list and additional arguments
+  #          to pass to the tool procedure like "-fileset test"
+  # --------------------------------------------------------------------
+
+  proc addSourcess {{ns ::} args} {}
 
 }
 
@@ -200,8 +233,6 @@ proc ::fwfwk::addBspApp {} {
 }
 
 # ==============================================================================
-# source modules Tcls files
-# ------------------------------------------------------------------------------
 proc ::fwfwk::createNamespacesList {{namespace ::}} {
 
   foreach ns [namespace children $namespace] {
