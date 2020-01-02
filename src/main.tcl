@@ -21,6 +21,8 @@ source fwfwk.tcl
 # main
 proc main {} {
 
+  set ::env(LANG) "en_US.UTF-8"
+
   set taskoption ""
   set toolType ""
   set configFile "default.cfg"

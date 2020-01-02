@@ -272,6 +272,7 @@ proc ::fwfwk::xise::genReport {} {
   return rc
 }
 
+# ==============================================================================
 proc ::fwfwk::xise::clean {} {
 
   puts "\n# Running clean of ($::fwfwk::PrjBuildName) project...\n"

@@ -81,6 +81,7 @@ proc ::fwfwk::planahead::create {} {
   # set properties
   ::fwfwk::setProperties
 
+  close_project
   # exit planAhead tool
   exit
 
@@ -119,8 +120,8 @@ proc ::fwfwk::planahead::build {args} {
 
   # open project
   open_project ${$::fwfwk::PrjBuildName}.ppr
-  # default fileset sources_1
-  update_compile_order -fileset sources_1
+
+  update_compile_order -fileset [current_fileset]
 
   # ------------------------------------------------------------------
   # main compilation
@@ -143,8 +144,7 @@ proc ::fwfwk::planahead::build {args} {
   puts "-------------------------------------------------\n"
   puts "\n# INFO: Run completed (successfully).\n"
 
-  project close
-
+  close_project
   exit
 }
 

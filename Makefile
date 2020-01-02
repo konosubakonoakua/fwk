@@ -80,10 +80,10 @@ info:
 
 # ----------------------------------------------------------------------------
 # Xilinx ISE
-xise:
+xise: cfg
 	@cd fwk/src/; xtclsh main.tcl info create -c ${cfg}.cfg -t xise
 
-xise_build:
+xise_build: cfg
 	@cd fwk/src/; xtclsh main.tcl info build -c ${cfg}.cfg -t xise
 
 xise_clean:
@@ -94,12 +94,19 @@ xise_gui:
 
 # ----------------------------------------------------------------------------
 # Xilinx planahead
-planahead:
+planahead: cfg
 	@cd fwk/src/; \
 	planAhead -mode tcl -source ./main.tcl \
 	-notrace -journal ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs "info create -c ${cfg}.cfg -t planahead"
+
+planahead_build: cfg
+	@cd fwk/src/; \
+	planAhead -mode tcl -source ./main.tcl \
+	-notrace -journal ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	-tclargs "info build -c ${cfg}.cfg -t planahead"
 
 planahead_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \
@@ -107,11 +114,31 @@ planahead_gui:
 	-notrace -journal ${ProjectName}_${ProjectConf}.jou \
 	-log ${ProjectName}_${ProjectConf}.log
 
+planahead_clean:
+	@cd fwk/src/; xtclsh main.tcl clean -c ${cfg}.cfg -t planahead
+
 # ----------------------------------------------------------------------------
 # Xilinx Vivado
 vivado: cfg
 	@cd fwk/src/; \
 	vivado -mode tcl -source ./main.tcl \
-	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
-	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs "info create -c ${cfg}.cfg -t vivado"
+	-notrace -journal ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	-tclargs info create -c ${cfg}.cfg -t vivado
+
+vivado_build: cfg
+	@cd fwk/src/; \
+	vivado -mode tcl -source ./main.tcl \
+	-notrace -journal ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	-tclargs info build -c ${cfg}.cfg -t vivado
+
+vivado_gui:
+	@cd prj/${ProjectName}_${ProjectConf} ; \
+	vivado ${ProjectName}_${ProjectConf}.xpr \
+	-notrace -journal ${ProjectName}_${ProjectConf}.jou \
+	-log ${ProjectName}_${ProjectConf}.log
+
+vivado_clean:
+	@cd fwk/src/; xtclsh main.tcl clean -c ${cfg}.cfg -t vivado
+
