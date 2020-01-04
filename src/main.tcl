@@ -74,7 +74,7 @@ proc main {} {
   ::fwfwk::loadProjectInfo $configFile
   ::fwfwk::printProjectInfo
 
-  if { $toolType != $::fwfwk::ToolType } {
+  if { $toolType != $::fwfwk::ToolType && $toolType != "" } {
     puts "# WARNING: overwriting default tool type with  $toolType"
     set ::fwfwk::ToolType $toolType }
 
