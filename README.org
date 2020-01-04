@@ -1,0 +1,38 @@
+
+#+OPTIONS: ^:{}
+# oprion to treat _ and ^ not as subscript
+
+* FPGA Firmware Framework 
+
+Main repository containing firmware framework for FPGA.
+
+This repository has to be added as a submodule to the superproject, which should consist of other components like board support package (BSP), application, libraries and modules.
+
+Framework is based on Tcl scripts which are executed by the HDL tool.
+
+More detailed documentation in [[./doc/doc.org]]
+
+* Getting started
+
+To create new project with will use framework:
+
+1. Create new folder:
+  #+begin_src shell
+  mkdir <new_folder_name>
+  cd <new_folder_name>
+  #+end_src
+
+2. Run initialization script [[./scr/init_fwfwk_prj.sh][./scr/init_fwfwk_prj.sh]] with project name as argument. 
+  #+begin_src shell
+  ./init_fwfwk_prj.sh <new_project_name>
+  #+end_src
+
+  It will create new git repo default folder structure with basic files and add fwfwk repo as submodule.
+
+3. Add sources components
+
+   For each submodule run:
+  #+begin_src shell
+  git submodule add -b master git@gitlab.msktools.desy.de/fpgafw/<mod_path>/<mod_name>.git ./src/<mod_path>/<mod_name>
+  git submodule update --init
+  #+end_src
