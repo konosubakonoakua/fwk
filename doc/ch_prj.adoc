@@ -1,0 +1,85 @@
+= Project
+:xrefstyle: short
+
+== Structure
+
+Each project under the framework has to follow the defined structure. The folder structure is presented in <<fig:prj_structure>>
+
+[#fig:prj_structure]
+image::prj_folder_str.png[alt=image,title="Project Folder Structure"]
+
+.Folder description
+[horizontal]
+cfg:: contains project configuration, more in <<ch:prj_config>>
+doc:: documentation of the project
+fwk:: firmware framework folder, this is where described framework files or repo should be placed
+prj:: location of generated projects, contains tool project with all generated files and build output
+scr:: scripts needed to run/test build firmware
+src:: sources of the project in a form of modules, more in <<ch:src_module>>
+
+
+[#ch:prj_config]
+== Configuration
+
+Each project has to have configuration file with the main project variables set.
+There is one **default.cfg** configuration file which has to be places in cfg folder.
+This file is loaded at the beginning of every framework task.
+
+The variable values from the **default.cfg** file can be overwritten by any other configuration file.
+The additional configuration file is selected by the Makefile variable which might be set over command line argument, see section <<ch:prj_makefile>>
+
+The additional configuration file has to be as well places in cfg folder and has to have name:
+
+ <configuraton_name>.cfg
+
+NOTE: All the mandatory as well as additional variables defined in the configuration files are accessible in Makefile and all Tcl files.
+
+// .The list of mandatory FWK variables:
+// [horizontal]
+// ProjectName :: defines the project name, e.g. ProjectName=test_sis8300
+// BspName     :: defines the BSP name, e.g. sis8300l
+// BspConf     :: defines the BSP configuration,  e.g. default
+// BspTcl      :: defines the relative path to the bsp Tcl file, e.g. src/bsp/sis8300l/tcl/bsp.tcl
+// AppName     :: defines application name 
+// AppConf     :: 
+// AppTcl      :: 
+// ToolType    :: defines tool that has to be used with current configuration
+
+.The list of mandatory FWK variables:
+[cols="~s,~",caption=,frame=none,grid=none,stripes=none]
+|===
+|ProjectName | defines the project name, e.g. ProjectName=test_sis8300
+|BspName     | defines the BSP name, e.g. BspName=sis8300l
+|BspConf     | defines the BSP configuration,  e.g. BspConf=default
+|BspTcl      | defines the relative path to the bsp Tcl file, e.g. BspTcl=src/bsp/sis8300l/tcl/bsp.tcl
+|AppName     | defines application name 
+|AppConf     | defines application configuration
+|AppTcl      | defines the relative path to the app Tcl file
+|ToolType    | defines tool that has to be used with current configuration, e.g. ToolType=vivado
+|===
+
+
+NOTE: Variables can have empty values
+
+In the configuration files except the mandatory variables there might be placed any other variables which are required by the project.
+
+IMPORTANT: Each variable has to start with capital letter and follow camel syntax.
+
+.Example configuration file
+[source,ini]
+----
+# project default configuration
+ProjectName=test_sis8325
+BspName=sis8325
+BspConf=default
+BspTcl=src/bsp/sis8325/tcl/bsp.tcl
+AppName=test_sis8325
+AppConf=default
+AppTcl=src/app/test_sis8325/tcl/app.tcl
+ToolType=xise
+----
+
+
+[#ch:prj_makefile]
+== Makefile
+

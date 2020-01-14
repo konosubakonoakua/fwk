@@ -1,0 +1,2 @@
+[#ch:src_module]
+= Sources Module
