@@ -26,39 +26,59 @@ endef
 ifeq (, $(shell which xtclsh))
 $(error $(NOXTCLSH_MSG))
 else
-$(info xtclsh: $(shell which xtclsh)					)
+$(info xtclsh: $(shell which xtclsh))
 endif
 
 ifneq (,$(wildcard ./src/main.tcl))
 $(error $(WRONGPATH_MSG))
 endif
 
+# ------------------------------------------------------------------------------
+# HELP
+define HELPMSG0
+#tag::adocHelp[]
+Makefile for Firmware Framework projects.
+  make <target>
+  make <target> cfg=config.cfg
+
+  Target :
+    -- generic
+    make project            - generate project based on the configuration
+    make gui                - open generated project based on the configuration
+    make build              - build generated project based on the configuration
+    make clean              - cleans project build folder
+    make info               - prints configuration
+    -- Tool Depended
+    make <ToolType>         - generates Tool project
+    make <ToolType>_gui     - open generated project with Tool GUI
+    make <ToolType>_build   - build tool project (implementation + bit)
+#end::adocHelp[]
+endef
+
+# filter out adoc tags
+HELPMSG1=$(subst \#tag::adocHelp[],,$(HELPMSG0))
+HELPMSG=$(subst \#end::adocHelp[],,$(HELPMSG1))
+
 # ----------------------------------------------------------------------------
 # default message
 default:
-	@echo "Make for Firmware Framework projects."
-	@echo "Option :"
-	@echo "  make project                  - generate project based on the configuration"
-	@echo "  make gui                      - open generated project based on the configuration"
-	@echo "  make build                    - build generated project based on the configuration"
-	@echo "  make xise                     - Xilinx generate xise project"
-	@echo "  make xise_gui                 - Xilinx open generated project with ISE"
-	@echo "  make xise_build               - Xilinx build xise project (implementation + bit + map file generation)"
+	$(info $(HELPMSG))
 
 
 # ----------------------------------------------------------------------------
 # default variables
-cfg=default
+cfg=default.cfg
 
-ifeq (,$(wildcard cfg/$(cfg).cfg))
-$(error Configuration file: cfg/$(cfg).cfg :do not exist)
+ifeq (,$(wildcard cfg/$(cfg)))
+$(error Configuration file: cfg/$(cfg) :do not exist)
 else
-cfgFile=cfg/$(cfg).cfg
+cfgFile=cfg/$(cfg)
 endif
 
 # ----------------------------------------------------------------------------
-# load configuration from file
+# load configuration from files
 cfg:
+	include cfg/default.cfg
   $(info Including config file: $(cfgFile) )
 	include $(cfgFile)
 
@@ -75,19 +95,19 @@ build: cfg $(ToolType)_build
 clean: cfg $(ToolType)_clean
 
 info:
-	@cd fwk/src/; xtclsh main.tcl info -c ${cfg}.cfg
+	@cd fwk/src/; xtclsh main.tcl info -c ${cfg}
 
 
 # ----------------------------------------------------------------------------
 # Xilinx ISE
 xise: cfg
-	@cd fwk/src/; xtclsh main.tcl info create -c ${cfg}.cfg -t xise
+	@cd fwk/src/; xtclsh main.tcl info create -c ${cfg} -t xise
 
 xise_build: cfg
-	@cd fwk/src/; xtclsh main.tcl info build -c ${cfg}.cfg -t xise
+	@cd fwk/src/; xtclsh main.tcl info build -c ${cfg} -t xise
 
 xise_clean:
-	@cd fwk/src/; xtclsh main.tcl clean -c ${cfg}.cfg -t xise
+	@cd fwk/src/; xtclsh main.tcl clean -c ${cfg} -t xise
 
 xise_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; ise ${ProjectName}_${ProjectConf}.xise
@@ -106,7 +126,7 @@ planahead_build: cfg
 	planAhead -mode tcl -source ./main.tcl \
 	-notrace -journal ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs "info build -c ${cfg}.cfg -t planahead"
+	-tclargs "info build -c ${cfg} -t planahead"
 
 planahead_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \
@@ -115,7 +135,7 @@ planahead_gui:
 	-log ${ProjectName}_${ProjectConf}.log
 
 planahead_clean:
-	@cd fwk/src/; xtclsh main.tcl clean -c ${cfg}.cfg -t planahead
+	@cd fwk/src/; xtclsh main.tcl clean -c ${cfg} -t planahead
 
 # ----------------------------------------------------------------------------
 # Xilinx Vivado
@@ -124,14 +144,14 @@ vivado: cfg
 	vivado -mode tcl -source ./main.tcl \
 	-notrace -journal ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs info create -c ${cfg}.cfg -t vivado
+	-tclargs info create -c ${cfg} -t vivado
 
 vivado_build: cfg
 	@cd fwk/src/; \
 	vivado -mode tcl -source ./main.tcl \
 	-notrace -journal ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs info build -c ${cfg}.cfg -t vivado
+	-tclargs info build -c ${cfg} -t vivado
 
 vivado_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \
@@ -140,5 +160,5 @@ vivado_gui:
 	-log ${ProjectName}_${ProjectConf}.log
 
 vivado_clean:
-	@cd fwk/src/; xtclsh main.tcl clean -c ${cfg}.cfg -t vivado
+	@cd fwk/src/; xtclsh main.tcl clean -c ${cfg} -t vivado
 

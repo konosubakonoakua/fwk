@@ -1,6 +1,5 @@
 = FPGA Firmware Framework
 
-
 The main repository containing framework for the FPGA firmware projects.
 
 NOTE: This repository has to be added as a submodule to the superproject,
@@ -17,19 +16,36 @@ To create new project that will use framework follow below steps:
 
 . Create new repository with framework included
 +
+ifdef::env-gitlab[]
 [source,shell]
 ----
-mkdir <new_folder_name>      //<1>
-cd <new_folder_name>         //<2>
-git init                     //<3>
-git submodule add -b master https://gitlab.msktools.desy.de/fpgafw/fwfwk.git ./fwk  //<4>
-git submodule update --init  //<5>
+mkdir <new_folder_name>      
+cd <new_folder_name>         
+git init                     
+git submodule add -b master https://gitlab.msktools.desy.de/fpgafw/fwfwk.git ./fwk
+git submodule update --init
+----
+. create new empty folder
+. go to the new folder
+. create new git repo
+. add framework repository as a submodule to the new repo
+. initialize submodule
+endif::[]
+ifndef::env-gitlab[]
+[source,shell]
+----
+mkdir <new_folder_name>      #<1>
+cd <new_folder_name>         #<2>
+git init                     #<3>
+git submodule add -b master https://gitlab.msktools.desy.de/fpgafw/fwfwk.git ./fwk  #<4>
+git submodule update --init  #<5>
 ----
 <1> create new empty folder
 <2> go to the new folder
 <3> create new git repo
 <4> add framework repository as a submodule to the new repo
 <5> initialize submodule
+endif::[]
 +
 . Initialize framework
 +
@@ -48,7 +64,6 @@ For each submodule to be added run:
 +
 [source,shell]
 ----
-git submodule add -b master git@gitlab.msktools.desy.de/fpgafw/<mod_path>/<mod_name>.git ./src/<mod_path>/<mod_name>
-
+git submodule add -b master git@gitlab.msktools.desy.de/fpgafw/<path>/<name>.git ./src/<path>/<name>
 git submodule update --init
 ----

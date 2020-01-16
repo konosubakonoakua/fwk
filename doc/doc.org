@@ -1,3 +1,0 @@
-* FPGA Firmware Frameworks Documentation
-
-

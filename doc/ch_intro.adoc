@@ -1,2 +1,66 @@
 = Introduction
+:imagesdir: img
+
+The main purpose of framework is to standardize FPGA firmware projects structure and project build process.
+
+The FPGA firmware framework mainly base on **Tcl** scripts, which are supported by most of the HDL tools.
+
+The firmware framework follows an IP-based approach.
+The firmware code is divided into functional blocks which are closed in modules.
+There are three main functional blocks, which are presented in <<fig:fwk_fw_top_blk_diag>>. +
+These are:
+
+1. Board Support Package (BPS)
++
+It is hardware dependent block which is specific for a given board.
+It has all the components required to configure of peripherals on the board
+such as clocks,
+I/O buffers,
+Analog to Digital Converters (ADCs),
+Digital to Analog Converters (DACs), etc.
+As well it provides communication interfaces. BSP has well defined interfaces 
++
+2. Board Payload
++
+It is a middle layer section. It connects the board interfaces with the application.
++
+3. Application (APP)
++
+Application consist of user specific algorithms. It uses interfaces which are available in hardware.
+
+
+[#fig:fwk_fw_top_blk_diag]
+.Block diagram of the main FPGA firmware structure
+image::fw_top_blk_diag.svg[width=500px]
+
+
+---
+
+In the firmware framework we can define the following parts :
+
+. Project
++
+Consist of all sources,  configurations, documentation and tools required to produce a build.
+In git this is a superproject which consist of submodules.
+Project has defined structure which is described in <<ch:fwk_prj>>.
++
+. Sources
++
+In the framework all sourcess are added in form of modules.
+There a few type of modules: **bsp**, **app**, **lib**, **mod**.
+Modules have a defined structure which is described in <<ch:fwk_src_modules>>
+. Framework
++
+It is a set of scripts and functions/procedures that combine all the input files needed to produce build.
++
+. Project Build
++
+It is the output of the build process with the input files. 
+
+// [%hardbreaks]
+// [NOTE]
+// The project build is the:
+// BSP + its configuration + APP + its configuration
+
+
 

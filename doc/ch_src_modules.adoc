@@ -1,0 +1,48 @@
+[#ch:fwk_src_modules]
+= Sources Module
+:imagesdir: img
+
+The sources in the framework are organized in the form of modules.
+There are a few types of modules, see <<ch:fwk_src_mod_typ>>.
+Each module has to have defined structure and have Tcl file, see <<ch:fwk_src_mod_str>>.
+
+[#ch:fwk_src_mod_str]
+== Structure
+There is a minimum structure required. It is presented in <<fig:fwk_mod_structure>>.
+
+[#fig:fwk_mod_structure]
+[title="Module Folder Structure"]
+image::mod_folder_str.svg[]
+
+
+.Folders Description
+{sp}
+[cols="12,88",caption=,frame=none,grid=none,stripes=none]
+|===
+|icon:folder-o[] **doc** | documentation of the module
+|icon:folder-o[] **hdl** | contains all the module HDL sources: VHDL, Verilog, SV
+|icon:folder-o[] **scr** | contains of the 
+|icon:folder-o[] **sim** | contains all files required for the module simulation: test benches, scripts, test data
+|icon:folder-o[] **tcl** | location of the Tcl files required by the framework of by the module generation
+|icon:folder-o[] **...** | additional folders, depending on the type of module
+|===
+
+[%hardbreaks]
+[IMPORTANT]
+Additional folders names should be possible short - the best 3 characters.
+They should group files by the function.
+
+[#ch:fwk_src_mod_typ]
+== Types
+
+In general there are four types of modules:
+
+{sp}
+[cols="12,88",caption=,frame=none,grid=none,stripes=none]
+|===
+| **bsp** | 
+| **app** | 
+| **mod** | 
+| **lib** | 
+|===
+
