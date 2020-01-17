@@ -6,6 +6,10 @@ The sources in the framework are organized in the form of modules.
 There are a few types of modules, see <<ch:fwk_src_mod_typ>>.
 Each module has to have defined structure and have Tcl file, see <<ch:fwk_src_mod_str>>.
 
+[IMPORTANT]
+To work with the source module, synthesize or simulate,  it has to be placed in the project. +
+E.g. it can be simulation project of one or few modules.
+
 [#ch:fwk_src_mod_str]
 == Structure
 There is a minimum structure required. It is presented in <<fig:fwk_mod_structure>>.
@@ -13,15 +17,13 @@ There is a minimum structure required. It is presented in <<fig:fwk_mod_structur
 [#fig:fwk_mod_structure]
 [title="Module Folder Structure"]
 image::mod_folder_str.svg[]
-
-
+{empty}
 .Folders Description
 {sp}
 [cols="12,88",caption=,frame=none,grid=none,stripes=none]
 |===
 |icon:folder-o[] **doc** | documentation of the module
 |icon:folder-o[] **hdl** | contains all the module HDL sources: VHDL, Verilog, SV
-|icon:folder-o[] **scr** | contains of the 
 |icon:folder-o[] **sim** | contains all files required for the module simulation: test benches, scripts, test data
 |icon:folder-o[] **tcl** | location of the Tcl files required by the framework of by the module generation
 |icon:folder-o[] **...** | additional folders, depending on the type of module
@@ -40,9 +42,22 @@ In general there are four types of modules:
 {sp}
 [cols="12,88",caption=,frame=none,grid=none,stripes=none]
 |===
-| **bsp** | 
-| **app** | 
-| **mod** | 
-| **lib** | 
+| **bsp**
+| it is hardware depended module, +
+it provides information about FPGA, constraint files, project configuration etc.
+
+| **app**
+| it is not strict HW depended module but it used BSP module interfaces, +
+it is linked to one BSP of few BSPs with supported interface
+
+| **mod**
+| this is general type of module with defined functionality and interface, +
+it can be used inside application or BSP
+
+| **lib**
+| this module provides packages or set of components that can be used in other modules, +
+library can provide components which are grouped by the functionality,
+but they don't have to be related
+
 |===
 

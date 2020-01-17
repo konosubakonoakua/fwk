@@ -8,7 +8,7 @@ which should consist of other components like board support package
 
 Firmware Framework (FWK) is based on Tcl scripts which are executed by the HDL tool.
 
-Detailed documentation is placed in  link:./doc/main.adoc[doc].
+Detailed documentation is placed in  **link:./doc/main.adoc[doc]** .
 
 == Getting started
 
@@ -16,7 +16,7 @@ To create new project that will use framework follow below steps:
 
 . Create new repository with framework included
 +
-ifdef::env-gitlab[]
+ifndef::env-gitlab[]
 [source,shell]
 ----
 mkdir <new_folder_name>      
@@ -25,13 +25,13 @@ git init
 git submodule add -b master https://gitlab.msktools.desy.de/fpgafw/fwfwk.git ./fwk
 git submodule update --init
 ----
-. create new empty folder
-. go to the new folder
-. create new git repo
-. add framework repository as a submodule to the new repo
-. initialize submodule
+.. create new empty folder
+.. go to the new folder
+.. create new git repo
+.. add framework repository as a submodule to the new repo
+.. initialize submodule
 endif::[]
-ifndef::env-gitlab[]
+ifdef::env-gitlab[]
 [source,shell]
 ----
 mkdir <new_folder_name>      #<1>

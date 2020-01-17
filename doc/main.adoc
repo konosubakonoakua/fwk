@@ -20,4 +20,5 @@ include::ch_src_modules.adoc[leveloffset=+1]
 
 include::ch_fwk.adoc[leveloffset=+1]
 
+include::ch_doc.adoc[leveloffset=+1]
 

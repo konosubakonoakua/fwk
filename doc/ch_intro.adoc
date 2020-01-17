@@ -2,6 +2,7 @@
 :imagesdir: img
 
 The main purpose of framework is to standardize FPGA firmware projects structure and project build process.
+This is a set of rules and procedures which helps in 
 
 The FPGA firmware framework mainly base on **Tcl** scripts, which are supported by most of the HDL tools.
 

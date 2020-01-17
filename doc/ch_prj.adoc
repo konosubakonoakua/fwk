@@ -15,7 +15,7 @@ The folder structure is presented in <<fig:fwk_prj_structure>>.
 [#fig:fwk_prj_structure]
 [title="Project Folder Structure"]
 image::prj_folder_str.svg[]
-
+{empty}
 .Folders Description
 {sp}
 [cols="12,88",caption=,frame=none,grid=none,stripes=none]
