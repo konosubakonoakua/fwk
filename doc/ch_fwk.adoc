@@ -6,8 +6,8 @@ The FPGA firmware framework is based on the Tcl scripts.
 Tcl language is supported by the most of the HDL tools like Xilinx Vivaod/ISE, ModelSim, Quartus.
 This means that framework can be natively run within the tools as a part of the project.
 
-
-=== Namespaces
+[#ch_fwk_namespaces]
+== Namespaces
 
 FWK is organized in namespaces. Namespaces are organized in a tree.
 Each tool depended procedures have its own namespace.
@@ -37,7 +37,8 @@ If module includes sub-module then module namespace contains sub modules namespa
 ::fwfwk::vivado
 ----
 
-=== Tcl sources
+[#ch_fwk_tcl_src]
+== Tcl sources
 
 All the Tcl source files are located in icon:folder-o[]`src` location.
 The framework is run over one `main` procedure with arguments provided from the `maint.tcl` file.
@@ -64,7 +65,8 @@ Tcl with the main framework procedures
 icon:file-text-o[] `**fwfwk_<ToolType>.tcl**`::
 Tcl with the tool depended procedures
 
-=== Flow
+[#ch_fwk_flow]
+== Flow
 
 The main firmware framework flow is presented in figure <<fig_fwk_flow>>.
 
@@ -73,8 +75,8 @@ The main firmware framework flow is presented in figure <<fig_fwk_flow>>.
 image::fwk_flow.svg[]
 {empty}
 
-[[ch_fwfwk_main_namespace]]
-=== ::fwfwk
+[#ch_fwfwk_main_namespace]
+== ::fwfwk
 
 `::fwfwk` is the namespace containing main framework procedures and variables.
 The main variables has been described in <<ch_fwk_prj_config>>. +
@@ -109,8 +111,8 @@ executes recursively `addSources` procedure from all namespacess
 parseVhdlConfigFile {ns varName vhdlFile}::
 parse VHDL config file and creates _varName_ array with constant values from VHDL file.
 
-
-=== Module Tcl
+[#ch_fwk_module_tcl]
+== Module Tcl
 
 Each module Tcl should consist of common procedures which are run dependently on the process.
 Each procedure inside the module Tcl is included to the module namespace.

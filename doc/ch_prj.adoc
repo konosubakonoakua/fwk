@@ -61,7 +61,7 @@ NOTE: All the mandatory as well as additional parameters defined in the configur
 
 .The list of mandatory FWK parameters:
 {sp}
-[cols="20*b,80",caption=,frame=none,grid=none,stripes=none]
+[cols="25s,75",caption=,frame=none,grid=none,stripes=none]
 |===
 |ProjectName | defines the project name, e.g. ProjectName=test_sis8300
 |BspName     | defines the BSP name, e.g. BspName=sis8300l
