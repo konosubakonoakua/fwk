@@ -16,7 +16,7 @@ To create new project that will use framework follow below steps:
 
 . Create new repository with framework included
 +
-ifndef::env-gitlab[]
+ifdef::env-gitlab[]
 [source,shell]
 ----
 mkdir <new_folder_name>      
@@ -31,7 +31,7 @@ git submodule update --init
 .. add framework repository as a submodule to the new repo
 .. initialize submodule
 endif::[]
-ifdef::env-gitlab[]
+ifndef::env-gitlab[]
 [source,shell]
 ----
 mkdir <new_folder_name>      #<1>

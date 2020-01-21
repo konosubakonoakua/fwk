@@ -1,4 +1,4 @@
-[#ch:fwk_doc]
+[#ch_fwk_doc]
 = Documentation
 
 We use the __Documentation as Code__ approach.

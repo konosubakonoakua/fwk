@@ -1,4 +1,4 @@
-[#ch:fwk_prj]
+[#ch_fwk_prj]
 = Project
 :xrefstyle: short
 :imagesdir: img
@@ -10,9 +10,9 @@ In git this is a superproject which consist of submodules.
 == Structure
 
 Each project under the framework has to follow the defined structure.
-The folder structure is presented in <<fig:fwk_prj_structure>>.
+The folder structure is presented in <<fig_fwk_prj_structure>>.
 
-[#fig:fwk_prj_structure]
+[#fig_fwk_prj_structure]
 [title="Project Folder Structure"]
 image::prj_folder_str.svg[]
 {empty}
@@ -20,17 +20,17 @@ image::prj_folder_str.svg[]
 {sp}
 [cols="12,88",caption=,frame=none,grid=none,stripes=none]
 |===
-|icon:folder-o[] **cfg** | contains project configuration files, more in <<ch:fwk_prj_config>>
+|icon:folder-o[] **cfg** | contains project configuration files, more in <<ch_fwk_prj_config>>
 |icon:folder-o[] **doc** | documentation of the project
 |icon:folder-o[] **fwk** | firmware framework folder, this is where described framework files or repo should be placed
 |icon:folder-o[] **prj** | project build output, location of generated tool projects with all generated files
 |icon:folder-o[] **scr** | scripts needed to run/test build firmware
-|icon:folder-o[] **src** | sources of the project in a form of modules, more in <<ch:fwk_src_modules>>
+|icon:folder-o[] **src** | sources of the project in a form of modules, more in <<ch_:fwk_src_modules>>
 |===
 
 
 
-[#ch:fwk_prj_config]
+[#ch_fwk_prj_config]
 == Configuration
 
 Each project has to have configuration file with the main project properties set.
@@ -39,7 +39,7 @@ This file is loaded at the beginning of every framework task.
 
 The parameters values from the **default.cfg** file can be overwritten by any other configuration file.
 The additional configuration file is selected by the Makefile variable which might be set over command line argument,
-see section <<ch:fwk_prj_makefile>>.
+see section <<ch_fwk_prj_makefile>>.
 
 The additional configuration file has to placed in **cfg** folder and has to have configuration name:
 ....
@@ -61,7 +61,7 @@ NOTE: All the mandatory as well as additional parameters defined in the configur
 
 .The list of mandatory FWK parameters:
 {sp}
-[cols="~s,~",caption=,frame=none,grid=none,stripes=none]
+[cols="20*b,80",caption=,frame=none,grid=none,stripes=none]
 |===
 |ProjectName | defines the project name, e.g. ProjectName=test_sis8300
 |BspName     | defines the BSP name, e.g. BspName=sis8300l
@@ -96,7 +96,7 @@ ToolType=xise
 ----
 
 
-[#ch:fwk_prj_makefile]
+[#ch_fwk_prj_makefile]
 == Makefile
 
 Make is the main command execution automaton tool.
@@ -113,9 +113,9 @@ To specify additional configuration file **config.cfg** change cfg variable. Def
 
 Makefile consist of tool in-depended targets.
 Based on the ToolType configuration property Makefile targets tool depended targets.
-Tool target can also be targeted directly. All commands are presented in <<src:fwk_prj_makefile>>.
+Tool target can also be targeted directly. All commands are presented in <<src_fwk_prj_makefile>>.
 
-[#src:fwk_prj_makefile]
+[#src_fwk_prj_makefile]
 .Makefile Help
 [%hardbreaks]
 ....

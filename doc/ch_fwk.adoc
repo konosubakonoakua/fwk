@@ -1,4 +1,4 @@
-[#ch:fwk_fwk]
+[#ch_fwk_fwk]
 = Framework
 :imagesdir: img
 
@@ -17,7 +17,7 @@ Each source module has
 Main firmware framework namespace.
 It is a ROOT of the namespaces tree.
 All the project parameters and variables can be accessed from this namesapave e.g. `::fwfwk::ToolType`.
-It provides all generic procedures which are described in <<?>>.
+It provides all generic procedures which are described in <<ch_fwfwk_main_namespace>>.
 `**::fwfwk::<ToolTypp>**`::
 Namespace with the tool depended variables and procedures.
 `**::fwfwk::src::<module>::<submodule>**`::
@@ -53,7 +53,7 @@ Example execution as an argument with xtclsh:
 
 [NOTE]
 Proper tool command syntax with all arguments is selected by the Makefile. +
-Please check <<ch:fwk_prj_makefile>>.
+Please check <<ch_fwk_prj_makefile>>.
 
 .Tcl source files description:
 
@@ -64,14 +64,83 @@ Tcl with the main framework procedures
 icon:file-text-o[] `**fwfwk_<ToolType>.tcl**`::
 Tcl with the tool depended procedures
 
-
 === Flow
 
-The main firmware framework flow is presented in figure <<fig:fwk_flow>>.
+The main firmware framework flow is presented in figure <<fig_fwk_flow>>.
 
-[#fig:fwk_flow]
+[#fig_fwk_flow]
 .Framework Process Diagram
 image::fwk_flow.svg[]
+{empty}
+
+[[ch_fwfwk_main_namespace]]
+=== ::fwfwk
+
+`::fwfwk` is the namespace containing main framework procedures and variables.
+The main variables has been described in <<ch_fwk_prj_config>>. +
+Blow the most important procedures:
+
+addFwModule {ns ModuleName TclFile}::
+adds sources module to the fwfwk namespace,
+it creates a new namespace under `{namespace}::{ModuleName}` with dedicated procedures
+as well sources provided TclFile +
+`addFwModule ::fwfwk::src::app ModuleName modulepath/tcl/main.tcl`
+
+addSourcess {{ns ::} args}::
+adds sources to project in selected namespaces,
+it uses ToolType variable to run tool depended procedure +
+e.g. `addSourcess ::fwfwk::app Vhdl -fileset sources_1`
+
+createNamespacesList {{ns ::fwfwk}}::
+created namespaces list, it runs recursively init{} procedure from mosules
+
+loadProjectInfo{}::
+loads project information and configuration form the provided config file cfgFile
+
+printProjectInfo{}::
+prints to output main project settings
+ 
+setSources{}::
+executes recursively `addSources` procedure from all namespacess
+
+setProperties{}::
+executes recursively `addSources` procedure from all namespacess
+
+parseVhdlConfigFile {ns varName vhdlFile}::
+parse VHDL config file and creates _varName_ array with constant values from VHDL file.
 
 
 === Module Tcl
+
+Each module Tcl should consist of common procedures which are run dependently on the process.
+Each procedure inside the module Tcl is included to the module namespace.
+Also each variable created inside module Tcl is available under module namespace.
+
+ ::fwfwk::src::<moduleNamespaceName>::<procedureName>
+ ::fwfwk::src::<moduleNamespaceName>::<VariableName>
+
+There a few main procedures inside module tcl:
+
+`init {}`::
+It is run everytime the `addModule` procedure is executed.
+It should be place to add any other source modules that are used by the module.
+`setSources {}`::
+It is executed during project creation.
+It should be used to sets source variables.
+`setProperties {}`::
+It is executed after `setSources` procedure.
+It should be used to set project properties.
+`setPrjProperties {}`::
+It is executed before `setSources` procedure.
+It should be used to set main project properties like FPGA type.
+
+Additionally all the main framework procedures are linked to be available inside modules with namespace argument pointing to current namespace.
+
+Instead of full syntax:
+
+ ::fwfwk::addModule ::fwfwk::src::app modulename src/mod/modulename/tcl/main.tcl
+
+You can run:
+
+ addModule modulename src/mod/modulename/tcl/main.tcl
+
