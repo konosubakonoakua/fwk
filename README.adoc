@@ -37,7 +37,7 @@ ifndef::env-gitlab[]
 mkdir <new_folder_name>      #<1>
 cd <new_folder_name>         #<2>
 git init                     #<3>
-git submodule add -b master https://gitlab.msktools.desy.de/fpgafw/fwfwk.git ./fwk  #<4>
+git submodule add -b master https://gitlab.msktools.desy.de/fpgafw/fwk.git ./fwk  #<4>
 git submodule update --init  #<5>
 ----
 <1> create new empty folder
@@ -51,14 +51,18 @@ endif::[]
 +
 To initialize project with default structure and basic files you can run script: link:./scr/init_fwfwk_prj.sh[]
 +
+Run from the project folder:
++
 [source,shel]
 ----
-./init_fwfwk_prj.sh <new_project_name>
+./fwk/scr/init_fwfwk_prj.sh <new_project_name>
 ----
 +
 . Add sources components
 +
 Sources can be added to the git project as a files or as a submodule.
++
+.. Existing
 +
 For each submodule to be added run:
 +
@@ -67,3 +71,29 @@ For each submodule to be added run:
 git submodule add -b master git@gitlab.msktools.desy.de/fpgafw/<path>/<name>.git ./src/<path>/<name>
 git submodule update --init
 ----
++
+.. New
++
+To create new module with default structure you can use script:
++
+[source,shell]
+----
+./fwk/scr/init_module.sh <module_path>
+----
++
+It will create new module with default structure. +
+Next to create git submodule:
++
+* go to new module and init new git repo
++
+ cd <module_path>
+ git init
++
+* add files to new repo and commit
+* go to GitLab and create new repository
+* add remote to module repository and push changes
++
+ git remote add origin git@gitlab.msktools.desy.de:fpgafw/<modulePath>.git
+ git push -u origin --all
++
+* go to up to project top and add existing submodule as in point _3.a_
