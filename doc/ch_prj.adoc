@@ -64,6 +64,7 @@ NOTE: All the mandatory as well as additional parameters defined in the configur
 [cols="25s,75",caption=,frame=none,grid=none,stripes=none]
 |===
 |ProjectName | defines the project name, e.g. ProjectName=test_sis8300
+|ProjectConf | defines the project configuration name, this name is used to create project build name: {ProjectName}_{ProjectConf}
 |BspName     | defines the BSP name, e.g. BspName=sis8300l
 |BspConf     | defines the BSP configuration,  e.g. BspConf=default
 |BspTcl      | defines the relative path to the bsp Tcl file, e.g. BspTcl=src/bsp/sis8300l/tcl/bsp.tcl
@@ -86,6 +87,7 @@ IMPORTANT: Each variable has to start with capital letter and follow camel synta
 ----
 # project default configuration
 ProjectName=test_sis8325
+ProjectConf=default
 BspName=sis8325
 BspConf=default
 BspTcl=src/bsp/sis8325/tcl/bsp.tcl
@@ -107,9 +109,10 @@ In the project root there should be one Makefile placed that should link framewo
 
 At the beginning Makefile loads project properties by loading configuration file **cfg/default.cfg** .
 This properties can be overwritten by additional configuration file.
-To specify additional configuration file **config.cfg** change cfg variable. Default cfg variable value is **default.cfg** .
+To specify additional configuration file **config.cfg** change cfg or cfgFile variable. Default cfg variable value is **default** and cfgFile **cfg/default.cfg**.
 
- make <target> cfg=config.cfg
+ make <target> cfg=config
+ make <target> cfgFile=cfg/config.cfg
 
 Makefile consist of tool in-depended targets.
 Based on the ToolType configuration property Makefile targets tool depended targets.

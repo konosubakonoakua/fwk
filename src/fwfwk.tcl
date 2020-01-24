@@ -17,9 +17,8 @@
 
 # ==============================================================================
 # --------------------------------------------------------------------
-# main framework namespace
+## main framework namespace
 # consist of namespace variables and procedures
-# --------------------------------------------------------------------
 namespace eval ::fwfwk {
 
   # main framework variables
@@ -42,63 +41,57 @@ namespace eval ::fwfwk {
   variable NamespacesList {}
 
   # ==============================================================================
-  # addFwModule -
+  ## @brief
+  # addFwModule {ns ModuleName TclFile}
   #   adds firmware module to the fwfwk namespace
   #   creates a new namespace under ::fwfwk::src::{ModuleName} with dedicated procedures
   #   as well sources provided module TclFile
-  # Arguments:
-  #   ModuleName   name of the module, this wil give name to new namespace
-  #   TclFile      module Tcl file to be sourced under module namespace
-  # Return:
-  # --------------------------------------------------------------------
-
+  # @param  ns   name of the namespace where mosule shoudl be included
+  # @param  ModuleName   name of the module, this wil give name to new namespace
+  # @param  TclFile      module Tcl file to be sourced under module namespace
+  #
   proc addFwModule {ns ModuleName TclFile} {}
 
   # ==============================================================================
-  # createNamespacesList -
-  #   create a list of available namespaces under ::fwfwk::NamespacesList
+  ##   create a list of available namespaces under ::fwfwk::NamespacesList
   #   default namespace ::fwfwk
-  # --------------------------------------------------------------------
-
+  #
   proc createNamespacesList {{ns ::fwfwk}} {}
 
   # ==============================================================================
-  # loadProjectInfo -
+  ## loadProjectInfo::
   #   loads project information and configuration form the provided config file cfgFile
-  # --------------------------------------------------------------------
-
+  #
   proc loadProjectInfo {cfgFile} {}
 
   # ==============================================================================
-  # printProjectInfo - prints to output main project settings
-  # --------------------------------------------------------------------
-
+  ## printProjectInfo:: prints to output main project settings
+  #
   proc printProjectInfo {} {}
 
 
   # ==============================================================================
-  # setSources -
+  ## setSources::
   #   executes addSources procedure from all namespacess
   #   recursively from last children to parent
-  # ------------------------------------------------------------------------------
+  #
   proc setSources {} {}
 
   # ==============================================================================
-  # setProperties -
+  ## setProperties::
   #   executes addSources procedure from all namespacess
   #   recursively from last children to parent
-  # ------------------------------------------------------------------------------
+  #
   proc setProperties {} {}
 
   # ==============================================================================
-  # addSourcess - add sources to project in selected namespaces
+  ## addSourcess:: add sources to project in selected namespaces
   #   it uses ToolType variable to run tool depended procedure
   # Argument:
   #   namespaces - namespace where the list of sources is located
   #   args - variable name with sources list and additional arguments
   #          to pass to the tool procedure like "-fileset test"
-  # --------------------------------------------------------------------
-
+  #
   proc addSourcess {{ns ::} args} {}
 
 }
@@ -173,9 +166,11 @@ proc ::fwfwk::setSrc {ns srcList src} {
 # ==============================================================================
 proc ::fwfwk::loadProjectInfo {cfgFile} {
 
-  puts "# INFO: Getting default project configuration from: defult.cfg"
+  global excutionFolder
 
-  set configFile [file join .. ..  cfg default.cfg]
+  set configFile [file join $::fwfwk::ProjectPath cfg default.cfg]
+  puts "# INFO: Getting default project configuration from: default.cfg"
+
   if {[file exists $configFile]} {
     set Cfg [open $configFile r]
     while { [gets $Cfg line] >= 0 } {
@@ -191,29 +186,29 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
     return 1
   }
 
+  # check provided cfgFile
+  if {[file exists $excutionFolder/$cfgFile]} { # if provided in relation to execution folders
+    set cfgFile $excutionFolder/$cfgFile
+  } elseif {[file exists $cfgFile]} { # if provided in absolute path
+  } else { # file do not exist
+    puts "# ERROR: $cfgFile does not exist"
+    exit -1
+  }
+
   # updating default configuration with changed config
-  if { "defult.cfg" != $configFile } {
+  if { [file normalize $configFile] != [file normalize $cfgFile]  } {
     puts "# INFO: Getting project configuration from: $cfgFile"
 
-    set configFile [file join .. ..  cfg $cfgFile]
-    if {[file exists $configFile]} {
-      set Cfg [open $configFile r]
-      while { [gets $Cfg line] >= 0 } {
-        set match [regexp {^(?!#\n)(\w+)\s*=\s*(.*)$} $line totalmatch name value]
-        if {1 == $match} {
-          set $name  $value
-          set ::fwfwk::$name $value
-        }
+    set Cfg [open $cfgFile r]
+    while { [gets $Cfg line] >= 0 } {
+      set match [regexp {^(?!#\n)(\w+)\s*=\s*(.*)$} $line totalmatch name value]
+      if {1 == $match} {
+        set $name  $value
+        set ::fwfwk::$name $value
       }
-
-    } else  {
-      return 1
     }
 
   }
-
-  # project conf based on conf file name
-  set ::fwfwk::ProjectConf [file rootname $cfgFile]
 
   set ::fwfwk::PrjBuildName ${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}
   set ::fwfwk::PrjPath      [file join $::fwfwk::ProjectPath prj]
@@ -274,7 +269,7 @@ proc ::fwfwk::setSources {} {
 }
 
 # ==============================================================================
-# executes setProperties procedure from all namespacess
+## @brief executes setProperties procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setProperties {} {
@@ -343,7 +338,7 @@ proc ::fwfwk::addSourcess {{ns ::} args} {
 }
 
 # ==============================================================================
-# print project info
+## print project info
 # ------------------------------------------------------------------------------
 proc ::fwfwk::printProjectInfo {} {
 
@@ -361,7 +356,7 @@ proc ::fwfwk::printProjectInfo {} {
 }
 
 # ==============================================================================
-# returns constant variables in indexed array
+## returns constant variables in indexed array
 # ------------------------------------------------------------------------------
 proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
 

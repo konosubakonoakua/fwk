@@ -129,6 +129,11 @@ It should be place to add any other source modules that are used by the module.
 `setSources {}`::
 It is executed during project creation.
 It should be used to sets source variables.
+[IMPORTANT]
+====
+Sources path should be in relation to the tcl file path. +
+Most often this will be ../hdl/source.vhd
+====
 `setProperties {}`::
 It is executed after `setSources` procedure.
 It should be used to set project properties.
@@ -145,4 +150,5 @@ Instead of full syntax:
 You can run:
 
  addModule modulename src/mod/modulename/tcl/main.tcl
+
 

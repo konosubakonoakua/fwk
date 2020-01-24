@@ -15,20 +15,35 @@
 # main tcl script for firmware Framework
 # -------------------------------------------------------------------------------
 
-source fwfwk.tcl
-
 # -----------------------------------------------------------------------------
 # main
 proc main {} {
 
+  global scriptFolder
+  global excutionFolder
+
+  # set lang to be used 
   set ::env(LANG) "en_US.UTF-8"
 
-  set taskoption ""
-  set toolType ""
-  set configFile "default.cfg"
+
+  set dispScriptFile [file normalize [info script]]
+  set scriptFolder [file dirname $dispScriptFile]
+  set excutionFolder [pwd]
+
+  # go to script location
+  cd $scriptFolder
+
+  #  puts [info nameofexecutable]
+  # source main framework
+  source fwfwk.tcl
 
   # set absolute path of the current project
   set ::fwfwk::ProjectPath [file normalize "../../"]
+
+  #
+  set taskoption ""
+  set toolType ""
+  set configFile "../../cfg/default.cfg"
 
   puts "\n--------------------------------------------------------------------------------"
   puts "-- running firmware framework main tcl script                 & MSK DESY &    --"
