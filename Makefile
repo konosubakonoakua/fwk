@@ -116,17 +116,15 @@ xise_gui:
 # ----------------------------------------------------------------------------
 # Xilinx planahead
 planahead: cfg
-	@cd fwk/src/; \
-	planAhead -mode tcl -source ./main.tcl \
-	-notrace -journal ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
-	-log ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	planAhead -mode tcl -source ./fwk/src/main.tcl \
+	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs "info create -c ${cfgFile} -t planahead"
 
 planahead_build: cfg
-	@cd fwk/src/; \
-	planAhead -mode tcl -source ./main.tcl \
-	-notrace -journal ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
-	-log ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	planAhead -mode tcl -source ./fwk/src/main.tcl \
+	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs "info build -c ${cfgFile} -t planahead"
 
 planahead_gui:
@@ -136,22 +134,20 @@ planahead_gui:
 	-log ${ProjectName}_${ProjectConf}.log
 
 planahead_clean:
-	@cd fwk/src/; xtclsh main.tcl clean -c ${cfgFile} -t planahead
+	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t planahead
 
 # ----------------------------------------------------------------------------
 # Xilinx Vivado
 vivado: cfg
-	@cd fwk/src/; \
-	vivado -mode tcl -source ./main.tcl \
-	-notrace -journal ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
-	-log ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	vivado -mode tcl -source ./fwk/src/main.tcl \
+	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs info create -c ${cfgFile} -t vivado
 
 vivado_build: cfg
-	@cd fwk/src/; \
-	vivado -mode tcl -source ./main.tcl \
-	-notrace -journal ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
-	-log ../../prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	vivado -mode tcl -source ./fwk/src/main.tcl \
+	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs info build -c ${cfgFile} -t vivado
 
 vivado_gui:
@@ -161,5 +157,5 @@ vivado_gui:
 	-log ${ProjectName}_${ProjectConf}.log
 
 vivado_clean:
-	@cd fwk/src/; xtclsh main.tcl clean -c ../../${cfgFile} -t vivado
+	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t vivado
 
