@@ -82,11 +82,11 @@ image::fwk_flow.svg[]
 The main variables has been described in <<ch_fwk_prj_config>>. +
 Blow the most important procedures:
 
-addFwModule {ns ModuleName TclFile}::
+addSrcModule {ns ModuleName TclFile}::
 adds sources module to the fwfwk namespace,
 it creates a new namespace under `{namespace}::{ModuleName}` with dedicated procedures
 as well sources provided TclFile +
-`addFwModule ::fwfwk::src::app ModuleName modulepath/tcl/main.tcl`
+`addSrcModule ::fwfwk::src::app ModuleName modulepath/tcl/main.tcl`
 
 addSourcess {{ns ::} args}::
 adds sources to project in selected namespaces,

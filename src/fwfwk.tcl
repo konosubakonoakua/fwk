@@ -50,7 +50,7 @@ namespace eval ::fwfwk {
   # @param  ModuleName   name of the module, this wil give name to new namespace
   # @param  TclFile      module Tcl file to be sourced under module namespace
   #
-  proc addFwModule {ns ModuleName TclFile} {}
+  proc addSrcModule {ns ModuleName TclFile} {}
 
   # ==============================================================================
   ##   create a list of available namespaces under ::fwfwk::NamespacesList
@@ -98,17 +98,18 @@ namespace eval ::fwfwk {
 
 
 # ==============================================================================
-proc ::fwfwk::addFwModule {ns ModuleName TclFile} {
+proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
   # check if Tcl file exist before creating new namespace
   # set tclfile to temp to be accessible for created namespace
   if { [ file isfile $TclFile ] }  {
     set ::fwfwk::tmp $TclFile
-    puts "1 $::fwfwk::tmp"
   } elseif { [ file isfile $::fwfwk::ProjectPath/$TclFile ] } {
     set ::fwfwk::tmp $::fwfwk::ProjectPath/$TclFile
-    puts "2 $::fwfwk::tmp"
-  } else {puts "\n# WARNING: ${ns}::${ModuleName} cannot open Tcl [file normalize $TclFile], namespace not created\n"}
+  } else {
+    puts "\n# WARNING: ${ns}::${ModuleName} cannot open Tcl [file normalize $TclFile], namespace not created\n"
+    return 0
+  }
 
 
   # create namespace for the module
@@ -178,7 +179,7 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
       if {1 == $match} {
         set $name  $value
         set ::fwfwk::$name $value
-        # puts "::fwfwk::$name $value [namespace which -variable ::fwfwk::$name]"
+         puts "::fwfwk::$name $value [namespace which -variable ::fwfwk::$name]"
       }
     }
 
