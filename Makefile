@@ -102,7 +102,7 @@ info:
 # ----------------------------------------------------------------------------
 # Xilinx ISE
 xise: cfg
-	xtclsh main.tcl info create -c ../../${cfgFile} -t xise
+	xtclsh ./fwk/src/main.tcl info create -c ${cfgFile} -t xise
 
 xise_build: cfg
 	xtclsh ./fwk/src/main.tcl info build -c ${cfgFile} -t xise

@@ -90,7 +90,7 @@ proc main {} {
   ::fwfwk::printProjectInfo
 
   if { $toolType != $::fwfwk::ToolType && $toolType != "" } {
-    puts "# WARNING: overwriting default tool type with  $toolType"
+    puts "\n# WARNING: overwriting default tool type with  $toolType\n"
     set ::fwfwk::ToolType $toolType }
 
   foreach option $::argv {

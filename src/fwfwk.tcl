@@ -179,7 +179,6 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
       if {1 == $match} {
         set $name  $value
         set ::fwfwk::$name $value
-         puts "::fwfwk::$name $value [namespace which -variable ::fwfwk::$name]"
       }
     }
 
@@ -237,8 +236,8 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
 # -----------------------------------------------------------------------------
 proc ::fwfwk::addBspApp {} {
 
-  ::fwfwk::addFwModule src bsp $::fwfwk::BspTcl
-  ::fwfwk::addFwModule src app $::fwfwk::AppTcl
+  ::fwfwk::addSrcModule src bsp $::fwfwk::BspTcl
+  ::fwfwk::addSrcModule src app $::fwfwk::AppTcl
   ::fwfwk::createNamespacesList ::fwfwk
 
 }
@@ -290,19 +289,18 @@ proc ::fwfwk::setProperties {} {
 proc ::fwfwk::addSourcess {{ns ::} args} {
 
   set argsIndex 0
+  set sources {}
 
-  # check first argument is relative namespacess
+  # check if first argument is relative namespacess
   if {[namespace exists  ${ns}::[lindex $args 0]] } {
     set ns ${ns}::[lindex $args 0]
     set argsIndex 1
   }
-  # check first argument is absolute namespacess
+  # check if first argument is absolute namespacess
   if {[namespace exists  [lindex $args 0]] } {
     set ns [lindex $args 0]
     set argsIndex 1
   }
-
-  puts "# INFO: executing ::fwfwk::addSourcess in ${ns} with $::fwfwk::ToolType"
 
   set srcVarName ""
   foreach arg $args {
@@ -312,7 +310,7 @@ proc ::fwfwk::addSourcess {{ns ::} args} {
   }
   # exit if variable exists
   if {![llength [namespace which -variable ${ns}::${srcVarName}]]} {
-    puts "# ERROR: ::fwfwk::addSourcess  $args variable does not exist in $ns"; return;}
+    return -code error "# ERROR: ::fwfwk::addSourcess  $args variable does not exist in $ns" }
 
 
   # remove variable name and ns from additional args
@@ -322,7 +320,7 @@ proc ::fwfwk::addSourcess {{ns ::} args} {
     set args [lrange $args $argsIndex end]
   }
 
-  # go to namespace tcl file location
+  # go to namespace tcl file location (sources have relative path to tcl)
   set curDir [pwd]
   cd [file dirname [file normalize [subst $${ns}::TclFile]]]
 
@@ -330,9 +328,13 @@ proc ::fwfwk::addSourcess {{ns ::} args} {
   foreach src [subst $${ns}::${srcVarName}] {
     lappend sources [file normalize "$src"]
   }
+  if { ![llength $sources] } {
+    return -code error "#  ERROR: ::fwfwk::addSourcess ${ns}::${srcVarName} variable empty\n"
+  }
+
+  puts "# INFO: executing ::fwfwk::addSourcess in ${ns}::${srcVarName} with $::fwfwk::ToolType"
 
   variable ToolType
-  #::fwfwk::${ToolType}::addSourcess $args [subst $${ns}::${srcVarName}]
   ::fwfwk::${ToolType}::addSourcess $args $sources
   cd $curDir
 
