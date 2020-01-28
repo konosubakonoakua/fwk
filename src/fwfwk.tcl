@@ -40,6 +40,13 @@ namespace eval ::fwfwk {
 
   variable NamespacesList {}
 
+  variable VerMajor 0
+  variable VerMinor 0
+  variable VerPatch 0
+  variable VerCommits 0
+  variable VerCsh 0
+  variable VerString ""
+
   # ==============================================================================
   ## @brief
   # addFwModule {ns ModuleName TclFile}
@@ -94,6 +101,12 @@ namespace eval ::fwfwk {
   #
   proc addSourcess {{ns ::} args} {}
 
+  # ==============================================================================
+  ## @brief
+  # getVersions::
+  # based on git tag sets VerMajor VerMinor VerPatch VerCsh VerCommits
+  proc getVersions {{ns ::}} {}
+
 }
 
 
@@ -107,7 +120,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
   } elseif { [ file isfile $::fwfwk::ProjectPath/$TclFile ] } {
     set ::fwfwk::tmp $::fwfwk::ProjectPath/$TclFile
   } else {
-    puts "\n# WARNING: ${ns}::${ModuleName} cannot open Tcl [file normalize $TclFile], namespace not created\n"
+    puts "\n# WARNING: ${ns}::${ModuleName} cannot open Tcl file, namespace not created\n"
     return 0
   }
 
@@ -129,6 +142,11 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
     variable CurrentNamespace {}
 
+    variable VerMajor 0
+    variable VerMinor 0
+    variable VerPatch 0
+    variable VerCommits 0
+    variable VerCsh 0
 
     set CurrentNamespace [namespace current]
 
@@ -137,6 +155,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     interp alias {}  ${CurrentNamespace}::setSrc {} ::fwfwk::setSrc ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addSourcess {} ::fwfwk::addSourcess ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::parseVhdlConfigFile {} ::fwfwk::parseVhdlConfigFile ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::getVersion {} ::fwfwk::getVersion ${CurrentNamespace}
 
     # source module tcl file, check absolute and relative path
     set TclFile $::fwfwk::tmp
@@ -269,6 +288,44 @@ proc ::fwfwk::setSources {} {
 }
 
 # ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::getVersion {ns} {
+
+  variable VerMajor
+  variable VerMinor
+  variable VerPatch
+  variable VerCommits
+  variable VerCsh
+  variable VerString
+
+  # go to namespace tcl file location (sources have relative path to tcl)
+  set curDir [pwd]
+  if {[llength [namespace which -variable ${ns}::TclFile]]} {
+    cd [file dirname [file normalize [subst $${ns}::TclFile]]]
+  } else {
+    cd $::fwfwk::ProjectPath
+  }
+
+  set rc [catch {set gitinfo [exec git describe]} msg]
+  if { $rc != 0 } {
+    # if no tags use commit count for HEAD
+    set rc [catch {set gitinfo [exec git rev-list HEAD --count]} msg]
+    set VerMajor 0
+    set VerMinor 0
+    set VerPatch 0
+    set VerCommits $msg
+  } else {
+    regexp {.*(\d+)\.(\d+)\.(\d+)[-]*(\d*).*} $msg match VerMajor VerMinor VerPatch VerCommits  
+  }
+
+  set VerCsh [exec git rev-parse --short HEAD]
+
+  cd $curDir
+
+  set VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerCsh"
+
+}
+# ==============================================================================
 ## @brief executes setProperties procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
@@ -355,6 +412,7 @@ proc ::fwfwk::printProjectInfo {} {
   puts "AppConf     : $::fwfwk::AppConf "
   puts "AppTcl      : $::fwfwk::AppTcl  "
   puts "ToolType    : $::fwfwk::ToolType"
+  puts "Project Version: $::fwfwk::VerString"
 
 }
 
