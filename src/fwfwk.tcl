@@ -151,7 +151,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     set CurrentNamespace [namespace current]
 
     # aliases to ::fwfwk function to be available in new namespace
-    interp alias {}  ${CurrentNamespace}::addFwModule {} ::fwfwk::addFwModule ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addSrcModule {} ::fwfwk::addSrcModule ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::setSrc {} ::fwfwk::setSrc ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addSourcess {} ::fwfwk::addSourcess ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::parseVhdlConfigFile {} ::fwfwk::parseVhdlConfigFile ${CurrentNamespace}
@@ -233,6 +233,8 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   set ::fwfwk::PrjPath      [file join $::fwfwk::ProjectPath prj]
   set ::fwfwk::PrjBuildPath [file join $::fwfwk::PrjPath $::fwfwk::PrjBuildName]
 
+  set ::fwfwk::SrcPath ${::fwfwk::ProjectPath}/src
+
   # set library path
   if {![llength [namespace which -variable ::fwfwk::LibPath]]} {
     # if variable does not exists
@@ -279,9 +281,16 @@ proc ::fwfwk::setSources {} {
   foreach ns $::fwfwk::NamespacesList {
     if { [llength [namespace which ${ns}::setSources]] && ${ns} != "::fwfwk" } {
       puts "# INFO: executing ${ns}::setSources"
-      namespace eval ${ns} {
+      # go to namespace tcl file location (sources have relative path to tcl)
+      set curDir [pwd]
+      cd [file dirname [file normalize [subst $${ns}::TclFile]]]
+
+      namespace eval ${ns} { 
         setSources
       }
+
+      cd $curDir
+
     }
   }
 
@@ -377,9 +386,14 @@ proc ::fwfwk::addSourcess {{ns ::} args} {
     set args [lrange $args $argsIndex end]
   }
 
+  # get namespace and variable name in case srcVarName has relative namespace
+  set nsq [namespace qualifiers ${ns}::${srcVarName}]
+  set nst [namespace tail ${ns}::${srcVarName}]
+
   # go to namespace tcl file location (sources have relative path to tcl)
   set curDir [pwd]
-  cd [file dirname [file normalize [subst $${ns}::TclFile]]]
+
+  cd [file dirname [file normalize [subst $${nsq}::TclFile]]]
 
   # normalize sources path
   foreach src [subst $${ns}::${srcVarName}] {
@@ -437,7 +451,7 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
     while { [gets $Cfg line] >= 0 } {
       set match [regexp -expanded {(^\s*\t*--.*)} $line]
       if {1 != $match} {
-        set match [regexp {(CON_\w+).*:.*(integer|natural).*:=\s*([\d\(\)\+\-\*\/\.]+)\s*;(.*)} $line totalmatch name type value]
+        set match [regexp {constant\s+(\w+).*:.*(integer|natural).*:=\s*([\d\(\)\+\-\*\/\.]+)\s*;(.*)} $line totalmatch name type value]
         if {1 == $match} {
           set Constants($name) [ expr $value ]
         }
@@ -449,6 +463,7 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
         #puts "Line is commented: $line";
       }
     }
+
     array set ${ns}::${varName} [array get Constants]
     return [array get Constants]
     close $Cfg
