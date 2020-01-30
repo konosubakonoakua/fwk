@@ -68,7 +68,7 @@ For each submodule to be added run:
 +
 [source,shell]
 ----
-git submodule add -b master git@gitlab.msktools.desy.de/fpgafw/<path>/<name>.git ./src/<path>/<name>
+git submodule add -b master git@gitlab.msktools.desy.de:fpgafw/<path>/<name>.git ./src/<path>/<name>
 git submodule update --init
 ----
 +
