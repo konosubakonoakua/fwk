@@ -44,7 +44,7 @@ namespace eval ::fwfwk {
   variable VerMinor 0
   variable VerPatch 0
   variable VerCommits 0
-  variable VerCsh 0
+  variable VerShasum 0
   variable VerString ""
 
   # ==============================================================================
@@ -113,6 +113,9 @@ namespace eval ::fwfwk {
 # ==============================================================================
 proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
+  puts "-------------------------------------"
+  puts "# INFO: Creating namespace ${ns}::${ModuleName} ... "
+
   # check if Tcl file exist before creating new namespace
   # set tclfile to temp to be accessible for created namespace
   if { [ file isfile $TclFile ] }  {
@@ -127,6 +130,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
   # create namespace for the module
   namespace eval ${ns}::${ModuleName} {
+    variable Path
 
     variable Config
 
@@ -146,7 +150,9 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     variable VerMinor 0
     variable VerPatch 0
     variable VerCommits 0
-    variable VerCsh 0
+    variable VerShasum 0
+    variable VerString ""
+    variable VerHex 00000000
 
     set CurrentNamespace [namespace current]
 
@@ -156,16 +162,23 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     interp alias {}  ${CurrentNamespace}::addSourcess {} ::fwfwk::addSourcess ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::parseVhdlConfigFile {} ::fwfwk::parseVhdlConfigFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::getVersion {} ::fwfwk::getVersion ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::genModVerFile {} ::fwfwk::genModVerFile ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::genPrjVerFile {} ::fwfwk::genPrjVerFile ${CurrentNamespace}
 
     # source module tcl file, check absolute and relative path
     set TclFile $::fwfwk::tmp
+    set Path [file dirname [file normalize $TclFile]]
 
     source $TclFile
 
     # run init procedure in namespace if exists
-    if { [llength [namespace which ${CurrentNamespace}::init]] } { ${CurrentNamespace}::init }
+    set curDir [pwd]
+    cd [subst $${CurrentNamespace}::Path]
 
-    puts "# INFO: Creating namespace [namespace current]"
+    if { [llength [namespace which ${CurrentNamespace}::init]] } { puts "# INFO: ${CurrentNamespace}::init :"; ${CurrentNamespace}::init }
+    cd $curDir
+
+    puts "# INFO: Created namespace [namespace current]"
 
   }
 
@@ -283,7 +296,7 @@ proc ::fwfwk::setSources {} {
       puts "# INFO: executing ${ns}::setSources"
       # go to namespace tcl file location (sources have relative path to tcl)
       set curDir [pwd]
-      cd [file dirname [file normalize [subst $${ns}::TclFile]]]
+      cd [subst $${ns}::Path]
 
       namespace eval ${ns} { 
         setSources
@@ -297,44 +310,6 @@ proc ::fwfwk::setSources {} {
 }
 
 # ==============================================================================
-# ------------------------------------------------------------------------------
-proc ::fwfwk::getVersion {ns} {
-
-  variable VerMajor
-  variable VerMinor
-  variable VerPatch
-  variable VerCommits
-  variable VerCsh
-  variable VerString
-
-  # go to namespace tcl file location (sources have relative path to tcl)
-  set curDir [pwd]
-  if {[llength [namespace which -variable ${ns}::TclFile]]} {
-    cd [file dirname [file normalize [subst $${ns}::TclFile]]]
-  } else {
-    cd $::fwfwk::ProjectPath
-  }
-
-  set rc [catch {set gitinfo [exec git describe]} msg]
-  if { $rc != 0 } {
-    # if no tags use commit count for HEAD
-    set rc [catch {set gitinfo [exec git rev-list HEAD --count]} msg]
-    set VerMajor 0
-    set VerMinor 0
-    set VerPatch 0
-    set VerCommits $msg
-  } else {
-    regexp {.*(\d+)\.(\d+)\.(\d+)[-]*(\d*).*} $msg match VerMajor VerMinor VerPatch VerCommits  
-  }
-
-  set VerCsh [exec git rev-parse --short HEAD]
-
-  cd $curDir
-
-  set VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerCsh"
-
-}
-# ==============================================================================
 ## @brief executes setProperties procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
@@ -343,9 +318,15 @@ proc ::fwfwk::setProperties {} {
   foreach ns $::fwfwk::NamespacesList {
     if { [llength [namespace which ${ns}::setProperties]] && ${ns} != "::fwfwk" } {
       puts "# INFO: executing ${ns}::setProperties"
+      # go to namespace tcl file location (sources have relative path to tcl)
+      set curDir [pwd]
+      cd [subst $${ns}::Path]
+
       namespace eval ${ns} {
         setProperties
       }
+
+      cd $curDir
     }
   }
 }
@@ -417,6 +398,7 @@ proc ::fwfwk::addSourcess {{ns ::} args} {
 proc ::fwfwk::printProjectInfo {} {
 
   puts "# INFO: Loaded Configuration:"
+  puts "-------------------------------------"
   puts "ProjectName : $::fwfwk::ProjectName "
   puts "ProjectConf : $::fwfwk::ProjectConf "
   puts "BspName     : $::fwfwk::BspName "
@@ -426,8 +408,9 @@ proc ::fwfwk::printProjectInfo {} {
   puts "AppConf     : $::fwfwk::AppConf "
   puts "AppTcl      : $::fwfwk::AppTcl  "
   puts "ToolType    : $::fwfwk::ToolType"
-  puts "Project Version: $::fwfwk::VerString"
-
+  puts "-------------------------------------"
+  puts "Project Version : $::fwfwk::VerString"
+  puts "-------------------------------------"
 }
 
 # ==============================================================================
@@ -469,4 +452,123 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
     close $Cfg
   } else { puts "# WARNING: ::fwfwk::parseVhdlConfigFile cannot open $vhdlFile" }
   return
+}
+
+
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::getVersion {{ns ::fwfwk}} {
+
+  # go to namespace tcl file location (sources have relative path to tcl)
+  set curDir [pwd]
+  if {[llength [namespace which -variable ${ns}::TclFile]]} {
+    cd [file dirname [file normalize [subst $${ns}::TclFile]]]
+  } else {
+    # if no Tcl in namespacess then main namespaces
+    # give version of superproject
+    cd $::fwfwk::ProjectPath
+  }
+
+  set rc [catch {set gitinfo [exec git describe]} msg]
+  if { $rc != 0 } {
+    # if no tags use commit count for HEAD
+    set rc [catch {set gitinfo [exec git rev-list HEAD --count]} msg]
+    set VerMajor 0
+    set VerMinor 0
+    set VerPatch 0
+    set VerCommits $msg
+  } else {
+    regexp {.*(\d+)\.(\d+)\.(\d+)[-]*(\d*).*} $msg match VerMajor VerMinor VerPatch VerCommits  
+  }
+
+  set rc [catch {set gitinfo [exec git rev-parse --short HEAD]} msg]
+  set VerShasum [format %08x 0x$msg]
+
+  cd $curDir
+
+  set ${ns}::VerMajor    $VerMajor
+  set ${ns}::VerMinor    $VerMinor
+  set ${ns}::VerPatch    $VerPatch
+  set ${ns}::VerCommits  $VerCommits
+  set ${ns}::VerShasum   $VerShasum
+  set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
+
+}
+
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName} {
+
+  ::fwfwk::getVersion ::fwfwk
+
+  set VerHex "[format %02x $::fwfwk::VerMajor][format %02x $::fwfwk::VerMinor][format %02x $::fwfwk::VerPatch][format %02x $::fwfwk::VerCommits]"
+
+  set now [clock seconds]
+  set Timestamp $now
+  set now [format %08x $now]
+
+  puts [pwd]
+  switch $fileType {
+    VHDL {
+
+      set pkgName [file rootname [file tail $fileName]]
+
+      set templateFile [open [file join $::fwfwk::ProjectPath fwk tpl tpl_pkg_prj_version.vhd] r]
+      set template [read $templateFile]
+      close $templateFile
+
+      regsub -all {{PKG_NAME}} $template $pkgName subbed
+      regsub -all {{PRJ_VERSION}} $subbed $VerHex subbed
+      regsub -all {{PRJ_TIMESTAMP}} $subbed $now subbed
+      regsub -all {{PRJ_SHASUM}} $subbed $::fwfwk::VerShasum subbed
+
+      set curDir [pwd]
+      cd [subst $${ns}::Path]
+
+      set verFile [open $fileName w]
+      puts "# INFO: Created version file: $fileType $fileName"
+      puts $verFile $subbed
+      close $verFile
+      cd $curDir
+    }
+    default {
+      puts "\n# ERROR: ::fwfwk::genVerFile not supported fileType: $fileType\n"
+    }
+  }
+
+}
+
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::genModVerFile {{ns ::fwfwk} fileType fileName} {
+
+  ::fwfwk::getVersion ${ns}
+
+  set VerHex "[format %02x [subst $${ns}::VerMajor]][format %02x [subst $${ns}::VerMinor]][format %02x [subst $${ns}::VerPatch]][format %02x [subst $${ns}::VerCommits]]"
+
+  switch $fileType {
+    VHDL {
+
+      set pkgName [file rootname [file tail $fileName]]
+
+      set templateFile [open [file join $::fwfwk::ProjectPath fwk tpl tpl_pkg_version.vhd] r]
+      set template [read $templateFile]
+      close $templateFile
+
+      regsub -all {{PKG_NAME}} $template $pkgName subbed
+      regsub -all {{VERSION}} $subbed $VerHex subbed
+
+      set curDir [pwd]
+      cd [subst $${ns}::Path]
+
+      set verFile [open $fileName w]
+      puts "# INFO: Created version file: $fileType $fileName"
+      puts $verFile $subbed
+      close $verFile
+      cd $curDir
+    }
+    default {
+      puts "\n# ERROR: ::fwfwk::genVerFile not supported fileType: $fileType\n"
+    }
+  }
 }

@@ -111,6 +111,17 @@ executes recursively `addSources` procedure from all namespacess
 parseVhdlConfigFile {ns varName vhdlFile}::
 parse VHDL config file and creates _varName_ array with constant values from VHDL file.
 
+::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName}::
+creates version file with the project version timestamp and shasum +
+superted fileType=VHDL +
+`genPrjVerFile VHDL ../hdl/pkg_prj_version.vhd`
+
+::fwfwk::genModVerFile {{ns ::fwfwk} fileType fileName}::
+creates version file with the source module version +
+superted fileType=VHDL +
+`genModVerFile VHDL ../hdl/pkg_prj_version.vhd`
+
+
 [#ch_fwk_module_tcl]
 == Module Tcl
 

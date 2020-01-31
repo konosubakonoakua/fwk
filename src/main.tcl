@@ -86,6 +86,8 @@ proc main {} {
    }
   }
 
+  ::fwfwk::getVersion ::fwfwk
+
   ::fwfwk::loadProjectInfo $configFile
   ::fwfwk::printProjectInfo
 
