@@ -289,46 +289,51 @@ proc ::fwfwk::createNamespacesList {{namespace ::}} {
 # executes addSources procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setSources {} {
+proc ::fwfwk::setSources {{namespace ::fwfwk}} {
 
-  foreach ns $::fwfwk::NamespacesList {
-    if { [llength [namespace which ${ns}::setSources]] && ${ns} != "::fwfwk" } {
-      puts "# INFO: executing ${ns}::setSources"
-      # go to namespace tcl file location (sources have relative path to tcl)
-      set curDir [pwd]
-      cd [subst $${ns}::Path]
-
-      namespace eval ${ns} { 
-        setSources
-      }
-
-      cd $curDir
-
+  foreach ns [namespace children $namespace] {
+    ::fwfwk::setSources ${ns}
+  }
+  # if namespace has setSources excluding fwfwk
+  if { [llength [namespace which ${namespace}::setSources]] && ${namespace} != "::fwfwk" } {
+    puts "# INFO: executing ${namespace}::setSources"
+    # go to namespace tcl file location (sources have relative path to tcl)
+    set curDir [pwd]
+    cd [subst $${namespace}::Path]
+    namespace eval ${namespace} {
+      setSources
     }
+
+    cd $curDir
+
   }
 
 }
+
 
 # ==============================================================================
 ## @brief executes setProperties procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setProperties {} {
+proc ::fwfwk::setProperties {{namespace ::fwfwk}} {
 
-  foreach ns $::fwfwk::NamespacesList {
-    if { [llength [namespace which ${ns}::setProperties]] && ${ns} != "::fwfwk" } {
-      puts "# INFO: executing ${ns}::setProperties"
-      # go to namespace tcl file location (sources have relative path to tcl)
-      set curDir [pwd]
-      cd [subst $${ns}::Path]
-
-      namespace eval ${ns} {
-        setProperties
-      }
-
-      cd $curDir
-    }
+  foreach ns [namespace children $namespace] {
+    ::fwfwk::setProperties ${ns}
   }
+  # if namespace has setProperties excluding fwfwk
+  if { [llength [namespace which ${namespace}::setProperties]] && ${namespace} != "::fwfwk" } {
+    puts "# INFO: executing ${namespace}::setSources"
+    # go to namespace tcl file location (sources have relative path to tcl)
+    set curDir [pwd]
+    cd [subst $${namespace}::Path]
+    namespace eval ${namespace} {
+      setProperties
+    }
+
+    cd $curDir
+
+  }
+
 }
 
 # ==============================================================================
