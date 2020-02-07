@@ -122,6 +122,15 @@ superted fileType=VHDL +
 `genModVerFile VHDL ../hdl/pkg_prj_version.vhd`
 
 
+
+[#ch_fwk_project_tcl]
+== Project Tcl
+
+This is the main project tcl. It is sources at the beginning as a Project module under `::fwfwk::src`.
+The `init` procedure is run as a first one.
+the ``init` procedure should include `addSrcModule` with main project modules like bsp and application.
+
+
 [#ch_fwk_module_tcl]
 == Module Tcl
 

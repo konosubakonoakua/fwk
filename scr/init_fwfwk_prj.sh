@@ -17,6 +17,7 @@ mkdir cfg
 mkdir doc
 mkdir src
 mkdir prj
+mkdir tcl
 
 if [ ! -f "doc/main.adoc" ]; then
     echo "= Docuemantion" > doc/main.adoc
@@ -32,17 +33,21 @@ if [ ! -f "cfg/default.cfg" ]; then
     echo "# project default configuration" > cfg/default.cfg
     echo "ProjectName=$1" >> cfg/default.cfg
     echo "ProjectConf=default" >> cfg/default.cfg
-    echo "BspName=" >> cfg/default.cfg
-    echo "BspConf=" >> cfg/default.cfg
-    echo "BspTcl=" >> cfg/default.cfg
-    echo "AppName=" >> cfg/default.cfg
-    echo "AppConf=" >> cfg/default.cfg
-    echo "AppTcl=" >> cfg/default.cfg
+    echo "ProjectTcl=tcl/project.tcl" >> cfg/default.cfg
     echo "ToolType=" >> cfg/default.cfg
+fi
+
+# default project tcl
+if [ ! -f "tcl/project.tcl" ]; then
+    echo "include fwk/Makefile" > tcl/project.tcl
+    echo "proc init {} {" >> tcl/project.tcl
+    echo "  # addSrcModule <ModuleName> <ModuleTclPath>" >> tcl/project.tcl
+    echo "}" >> tcl/project.tcl
+    echo "proc setAddressSpace {} {}" >> tcl/project.tcl
 fi
 
 echo "------------------------------------------------------------"
 echo "Initialized firmware framework project with basic structure."
 echo "Set default configuration variables in cfg/default.cfg"
-echo "and add sources."
+echo "and add module sources in tcl/project.tcl"
 echo "------------------------------------------------------------"

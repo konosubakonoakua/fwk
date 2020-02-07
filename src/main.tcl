@@ -97,8 +97,17 @@ proc main {} {
 
   foreach option $::argv {
     switch $option {
-      "info"                         {}
+      "info"   {
+        # by default show only print info, additionally print init process
+        if { $taskoption == "init" } {::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl }
+      }
+      "addr"   {
+        ::fwfwk::addAddressSpace ::fwfwk ::fwfwk::AddressSpace PROJECT $::fwfwk::ProjectName 0 ""
+        #source fwfwk_address_space.tcl; ::fwfwk::addr::main $option
+      }
       default  {
+        ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
+
         puts "# INFO: Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
         source fwfwk_${::fwfwk::ToolType}.tcl; ::fwfwk::${::fwfwk::ToolType}::main $option
         exit

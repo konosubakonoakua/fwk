@@ -47,6 +47,8 @@ namespace eval ::fwfwk {
   variable VerShasum 0
   variable VerString ""
 
+  variable AddressSpace
+
   # ==============================================================================
   ## @brief
   # addFwModule {ns ModuleName TclFile}
@@ -113,20 +115,19 @@ namespace eval ::fwfwk {
 # ==============================================================================
 proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
-  puts "-------------------------------------"
+  puts "----------------------------------------"
   puts "# INFO: Creating namespace ${ns}::${ModuleName} ... "
 
   # check if Tcl file exist before creating new namespace
   # set tclfile to temp to be accessible for created namespace
   if { [ file isfile $TclFile ] }  {
-    set ::fwfwk::tmp $TclFile
+    set ::fwfwk::tmp [file normalize $TclFile ]
   } elseif { [ file isfile $::fwfwk::ProjectPath/$TclFile ] } {
-    set ::fwfwk::tmp $::fwfwk::ProjectPath/$TclFile
+    set ::fwfwk::tmp [file normalize $::fwfwk::ProjectPath/$TclFile ]
   } else {
     puts "\n# WARNING: ${ns}::${ModuleName} cannot open Tcl file, namespace not created\n"
     return 0
   }
-
 
   # create namespace for the module
   namespace eval ${ns}::${ModuleName} {
@@ -156,6 +157,8 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
     set CurrentNamespace [namespace current]
 
+    set NsLevel [expr {[llength [split $CurrentNamespace "::"]]/2 - 1}]
+
     # aliases to ::fwfwk function to be available in new namespace
     interp alias {}  ${CurrentNamespace}::addSrcModule {} ::fwfwk::addSrcModule ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::setSrc {} ::fwfwk::setSrc ${CurrentNamespace}
@@ -164,6 +167,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     interp alias {}  ${CurrentNamespace}::getVersion {} ::fwfwk::getVersion ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::genModVerFile {} ::fwfwk::genModVerFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::genPrjVerFile {} ::fwfwk::genPrjVerFile ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addAddressSpace {} ::fwfwk::addAddressSpace ${CurrentNamespace}
 
     # source module tcl file, check absolute and relative path
     set TclFile $::fwfwk::tmp
@@ -175,11 +179,11 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     set curDir [pwd]
     cd [subst $${CurrentNamespace}::Path]
 
-    if { [llength [namespace which ${CurrentNamespace}::init]] } { puts "# INFO: ${CurrentNamespace}::init :"; ${CurrentNamespace}::init }
+    if { [llength [namespace which ${CurrentNamespace}::init]] } { puts "${CurrentNamespace}::init"; ${CurrentNamespace}::init }
     cd $curDir
 
     puts "# INFO: Created namespace [namespace current]"
-
+    puts "........................................"
   }
 
 }
@@ -402,18 +406,19 @@ proc ::fwfwk::addSourcess {{ns ::} args} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::printProjectInfo {} {
 
-  puts "# INFO: Loaded Configuration:"
   puts "-------------------------------------"
+  puts "# INFO: Loaded Configuration:"
   puts "ProjectName : $::fwfwk::ProjectName "
   puts "ProjectConf : $::fwfwk::ProjectConf "
-  puts "BspName     : $::fwfwk::BspName "
-  puts "BspConf     : $::fwfwk::BspConf "
-  puts "BspTcl      : $::fwfwk::BspTcl  "
-  puts "AppName     : $::fwfwk::AppName "
-  puts "AppConf     : $::fwfwk::AppConf "
-  puts "AppTcl      : $::fwfwk::AppTcl  "
+  puts "ProjectTcl  : $::fwfwk::ProjectTcl "
+  # puts "BspName     : $::fwfwk::BspName "
+  # puts "BspConf     : $::fwfwk::BspConf "
+  # puts "BspTcl      : $::fwfwk::BspTcl  "
+  # puts "AppName     : $::fwfwk::AppName "
+  # puts "AppConf     : $::fwfwk::AppConf "
+  # puts "AppTcl      : $::fwfwk::AppTcl  "
   puts "ToolType    : $::fwfwk::ToolType"
-  puts "-------------------------------------"
+  puts "....................................."
   puts "Project Version : $::fwfwk::VerString"
   puts "-------------------------------------"
 }
@@ -512,7 +517,6 @@ proc ::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName} {
   set Timestamp $now
   set now [format %08x $now]
 
-  puts [pwd]
   switch $fileType {
     VHDL {
 
@@ -576,4 +580,68 @@ proc ::fwfwk::genModVerFile {{ns ::fwfwk} fileType fileName} {
       puts "\n# ERROR: ::fwfwk::genVerFile not supported fileType: $fileType\n"
     }
   }
+}
+
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Type Name BaseAddress Args} {
+
+  upvar ${&AddressSpace} AddressSpace
+
+  # check if address space has items
+  # if not initialize parent 0 and first ID=1
+  if {![info exists AddressSpace(0,ID)]} {
+    set id 1
+    set Parent 0
+    set AddressSpace(0,ID) 1
+  } else {
+    set Parent 1
+    incr AddressSpace(0,ID)
+    set id $AddressSpace(0,ID)
+    set ParentAddress $AddressSpace(1,BaseAddress)
+  }
+
+  switch $Type {
+    IBUS {
+      set AddressSpace($id,Parent) $Parent
+      set AddressSpace($id,Name) $Name
+      set AddressSpace($id,Type) $Type
+      set AddressSpace($id,BaseAddress) $BaseAddress
+      set AddressSpace($id,AddressFile) $Args
+    }
+    ARRAY {
+      upvar ${Args} ArrayToAdd
+      foreach {key data} [array get ArrayToAdd] {
+        set curId  [lindex [split $key ,] 0]
+        set curKey [lindex [split $key ,] 1]
+        set newId [expr $curId + $id]
+        if { $curKey == "Parent" } {
+          if { $data == 0} { set newParent 1
+          } else {set newParent [expr $data+$id] }
+          set AddressSpace($newId,$curKey) $newParent
+
+        } elseif { $curKey == "BaseAddress" } {
+          set AddressSpace($newId,$curKey) [expr $data + $ParentAddress +$BaseAddress]
+
+        } elseif { $curKey == "ID" } {
+          set AddressSpace(0,$curKey) [expr $data+$id]
+
+        } else {
+          set AddressSpace($newId,$curKey) $data
+
+        }
+      }
+
+    }
+    PROJECT {
+      set AddressSpace($id,Parent) $Parent
+      set AddressSpace($id,Name) $Name
+      set AddressSpace($id,Type) $Type
+      set AddressSpace($id,BaseAddress) $BaseAddress
+    }
+    default {
+      puts "\n# ERROR: Not supported address type: $Type\n"
+    }
+  }
+
 }

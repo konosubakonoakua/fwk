@@ -98,6 +98,9 @@ clean: cfg $(ToolType)_clean
 info:
 	xtclsh ./fwk/src/main.tcl info -c ${cfgFile}
 
+init:
+	xtclsh ./fwk/src/main.tcl info -c ${cfgFile} -o init
+
 
 # ----------------------------------------------------------------------------
 # Xilinx ISE
