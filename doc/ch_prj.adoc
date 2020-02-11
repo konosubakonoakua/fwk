@@ -74,6 +74,7 @@ NOTE: All the mandatory as well as additional parameters defined in the configur
 // |AppName     | defines application name 
 // |AppConf     | defines application configuration
 // |AppTcl      | defines the relative path to the app Tcl file
+|AddrType    | defines address space type that should be generated, e.g. AddrType=map
 |ToolType    | defines tool that has to be used with current configuration, e.g. ToolType=vivado
 |===
 
@@ -92,6 +93,7 @@ IMPORTANT: Each variable has to start with capital letter and follow camel synta
 ProjectName=test_sis8325
 ProjectConf=default
 ProjectTcl=tcl/project.tcl
+AddrType=map
 ToolType=xise
 ----
 

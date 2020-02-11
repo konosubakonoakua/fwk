@@ -34,6 +34,7 @@ if [ ! -f "cfg/default.cfg" ]; then
     echo "ProjectName=$1" >> cfg/default.cfg
     echo "ProjectConf=default" >> cfg/default.cfg
     echo "ProjectTcl=tcl/project.tcl" >> cfg/default.cfg
+    echo "AddrType=" >> cfg/default.cfg
     echo "ToolType=" >> cfg/default.cfg
 fi
 

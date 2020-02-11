@@ -101,11 +101,13 @@ info:
 init:
 	xtclsh ./fwk/src/main.tcl info -c ${cfgFile} -o init
 
+map:
+	xtclsh ./fwk/src/main.tcl info addr -c ${cfgFile} -a map
 
 # ----------------------------------------------------------------------------
 # Xilinx ISE
 xise: cfg
-	xtclsh ./fwk/src/main.tcl info create -c ${cfgFile} -t xise
+	xtclsh ./fwk/src/main.tcl info addr create -c ${cfgFile} -t xise -a $(AddrType)
 
 xise_build: cfg
 	xtclsh ./fwk/src/main.tcl info build -c ${cfgFile} -t xise
@@ -122,13 +124,13 @@ planahead: cfg
 	planAhead -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs "info create -c ${cfgFile} -t planahead"
+	-tclargs "info addr create -c ${cfgFile} -t planahead -a $(AddrType)"
 
 planahead_build: cfg
 	planAhead -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs "info build -c ${cfgFile} -t planahead"
+	-tclargs "info addr build -c ${cfgFile} -t planahead -a $(AddrType)"
 
 planahead_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \
@@ -145,13 +147,13 @@ vivado: cfg
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs info create -c ${cfgFile} -t vivado
+	-tclargs info addr create -c ${cfgFile} -t vivado -a $(AddrType)
 
 vivado_build: cfg
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs info build -c ${cfgFile} -t vivado
+	-tclargs info addr build -c ${cfgFile} -t vivado -a $(AddrType)
 
 vivado_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \

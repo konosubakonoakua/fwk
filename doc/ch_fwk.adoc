@@ -46,11 +46,13 @@ Depends on the arguments there are correct Tcl files soruced.
 
 Main.tcl should be sources by the HDL tool directly from tool or as a tool argument.
 
- source main.tcl <list_of_commmand> -c <configfile.cfg> -t <ToolType>
+ source main.tcl <list_of_commmand> -c <configfile.cfg> -t <ToolType> -a <AddrType>
+
 
 Example execution as an argument with xtclsh:
 
  xtclsh main.tcl info create -c test.cfg -t xise
+
 
 [NOTE]
 Proper tool command syntax with all arguments is selected by the Makefile. +
@@ -101,12 +103,15 @@ loads project information and configuration form the provided config file cfgFil
 
 printProjectInfo{}::
 prints to output main project settings
- 
+
 setSources{}::
-executes recursively `addSources` procedure from all namespacess
+executes recursively `setSources` procedure from all namespacess, last child to top
 
 setProperties{}::
-executes recursively `addSources` procedure from all namespacess
+executes recursively `setProperties` procedure from all namespacess, last child to top
+ 
+setAddressSpace{}::
+executes recursively `setAddressSpace` procedure from all namespacess, last child to top
 
 parseVhdlConfigFile {ns varName vhdlFile}::
 parse VHDL config file and creates _varName_ array with constant values from VHDL file.
@@ -121,6 +126,11 @@ creates version file with the source module version +
 superted fileType=VHDL +
 `genModVerFile VHDL ../hdl/pkg_prj_version.vhd`
 
+::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Name Type BaseAddress Args}::
+add address space item to the AddressSpace array.
+There is one automatically created ::fwfwk::AddressSpace variable that can be used. +
+`addAddressSpace AddressSpace "BOARD" IBUS 0x00000000 ../hdl/pkg_address_space.vhd`
+
 
 
 [#ch_fwk_project_tcl]
@@ -130,6 +140,12 @@ This is the main project tcl. It is sources at the beginning as a Project module
 The `init` procedure is run as a first one.
 the ``init` procedure should include `addSrcModule` with main project modules like bsp and application.
 
+ addSrcModule bsp src/bsp/sis8325l/tcl/bsp.tcl
+
+The `setAddressSpace` procedure should add address space elements to top project.
+The addAddressSpace procedure should be used.
+
+  addAddressSpace ::fwfwk::AddressSpace BOARD ARRAY 0x00000000 bsp::AddressSpace
 
 [#ch_fwk_module_tcl]
 == Module Tcl
@@ -166,6 +182,8 @@ Additionally all the main framework procedures are linked to be available inside
 Instead of full syntax:
 
  ::fwfwk::addModule ::fwfwk::src::app modulename src/mod/modulename/tcl/main.tcl
+ or
+ ::fwfwk::addModule [namespace current] modulename src/mod/modulename/tcl/main.tcl
 
 You can run:
 

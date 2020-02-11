@@ -274,8 +274,9 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
 # -----------------------------------------------------------------------------
 proc ::fwfwk::addBspApp {} {
 
-  ::fwfwk::addSrcModule src bsp $::fwfwk::BspTcl
-  ::fwfwk::addSrcModule src app $::fwfwk::AppTcl
+  # moved to tclfile
+  # ::fwfwk::addSrcModule src bsp $::fwfwk::BspTcl
+  # ::fwfwk::addSrcModule src app $::fwfwk::AppTcl
   ::fwfwk::createNamespacesList ::fwfwk
 
 }
@@ -306,6 +307,30 @@ proc ::fwfwk::setSources {{namespace ::fwfwk}} {
     cd [subst $${namespace}::Path]
     namespace eval ${namespace} {
       setSources
+    }
+
+    cd $curDir
+
+  }
+
+}
+# ==============================================================================
+# executes setAddressSpace procedure from all namespacess
+# recursively from last children to parent
+# ------------------------------------------------------------------------------
+proc ::fwfwk::setAddressSpace {{namespace ::fwfwk}} {
+
+  foreach ns [namespace children $namespace] {
+    ::fwfwk::setAddressSpace ${ns}
+  }
+  # if namespace has setAddressSpace excluding fwfwk
+  if { [llength [namespace which ${namespace}::setAddressSpace]] && ${namespace} != "::fwfwk" } {
+    puts "# INFO: executing ${namespace}::setAddressSpace"
+    # go to namespace tcl file location (sources have relative path to tcl)
+    set curDir [pwd]
+    if {[info exists ${namespace}::Path] } { cd [subst $${namespace}::Path]}
+    namespace eval ${namespace} {
+      setAddressSpace
     }
 
     cd $curDir
@@ -584,9 +609,13 @@ proc ::fwfwk::genModVerFile {{ns ::fwfwk} fileType fileName} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Type Name BaseAddress Args} {
+proc ::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Name Type BaseAddress Args} {
 
   upvar ${&AddressSpace} AddressSpace
+
+  set curDir [pwd]
+  if {[info exists ${ns}::Path]} { cd [subst $${ns}::Path] }
+
 
   # check if address space has items
   # if not initialize parent 0 and first ID=1
@@ -596,21 +625,18 @@ proc ::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Type Name BaseAddres
     set AddressSpace(0,ID) 1
   } else {
     set Parent 1
-    incr AddressSpace(0,ID)
     set id $AddressSpace(0,ID)
     set ParentAddress $AddressSpace(1,BaseAddress)
+    incr AddressSpace(0,ID)
   }
 
   switch $Type {
-    IBUS {
-      set AddressSpace($id,Parent) $Parent
-      set AddressSpace($id,Name) $Name
-      set AddressSpace($id,Type) $Type
-      set AddressSpace($id,BaseAddress) $BaseAddress
-      set AddressSpace($id,AddressFile) $Args
-    }
-    ARRAY {
+    ARRAY {                     # array: append address space array to current address space
       upvar ${Args} ArrayToAdd
+      if {![info exists ArrayToAdd(1,Name)]} { # decrease if empty array
+        incr AddressSpace(0,ID) -1
+        puts "\n ERROR: Array empty or does not exists: ${ns} $Name $Type $BaseAddress $Args"
+      }
       foreach {key data} [array get ArrayToAdd] {
         set curId  [lindex [split $key ,] 0]
         set curKey [lindex [split $key ,] 1]
@@ -626,6 +652,13 @@ proc ::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Type Name BaseAddres
         } elseif { $curKey == "ID" } {
           set AddressSpace(0,$curKey) [expr $data+$id]
 
+        } elseif { $curKey == "Name" } {
+          if { $curId == 1 && $Name != "" } {
+            set AddressSpace($newId,$curKey) $Name
+          } else {
+            set AddressSpace($newId,$curKey) $data
+          }
+
         } else {
           set AddressSpace($newId,$curKey) $data
 
@@ -633,15 +666,14 @@ proc ::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Type Name BaseAddres
       }
 
     }
-    PROJECT {
+    default {
       set AddressSpace($id,Parent) $Parent
       set AddressSpace($id,Name) $Name
       set AddressSpace($id,Type) $Type
       set AddressSpace($id,BaseAddress) $BaseAddress
-    }
-    default {
-      puts "\n# ERROR: Not supported address type: $Type\n"
+      set AddressSpace($id,AddressFile) [file normalize $Args]
     }
   }
 
+  cd $curDir
 }

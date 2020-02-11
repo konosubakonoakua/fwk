@@ -22,7 +22,7 @@ proc main {} {
   global scriptFolder
   global excutionFolder
 
-  # set lang to be used 
+  # set lang to be used
   set ::env(LANG) "en_US.UTF-8"
 
 
@@ -42,6 +42,7 @@ proc main {} {
 
   #
   set taskoption ""
+  set addressType ""
   set toolType ""
   set configFile "../../cfg/default.cfg"
 
@@ -57,6 +58,15 @@ proc main {} {
     return true
   }
 
+  # get addrestype option arg
+  set optionIndex [lsearch $::argv "-a"]
+  if {$optionIndex > -1} {
+    set tempName [lindex $::argv [expr $optionIndex + 1]]
+    if {0 != [string length $tempName]} {
+      set addressType $tempName
+      set ::argv [lreplace $::argv $optionIndex [expr $optionIndex + 1]]
+   }
+  }
   # get task option arg
   set optionIndex [lsearch $::argv "-o"]
   if {$optionIndex > -1} {
@@ -102,8 +112,8 @@ proc main {} {
         if { $taskoption == "init" } {::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl }
       }
       "addr"   {
-        ::fwfwk::addAddressSpace ::fwfwk ::fwfwk::AddressSpace PROJECT $::fwfwk::ProjectName 0 ""
-        #source fwfwk_address_space.tcl; ::fwfwk::addr::main $option
+        ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
+        source fwfwk_addr.tcl; ::fwfwk::addr::main $addressType
       }
       default  {
         ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
@@ -125,5 +135,4 @@ if {[set result [catch {main} resulttext]]} {
     puts "\[ERROR\]:\n $einfo"
     exit -2
 }
-
 exit
