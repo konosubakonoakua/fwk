@@ -40,11 +40,11 @@ fi
 
 # default project tcl
 if [ ! -f "tcl/project.tcl" ]; then
-    echo "include fwk/Makefile" > tcl/project.tcl
-    echo "proc init {} {" >> tcl/project.tcl
+    echo "proc init {} {" > tcl/project.tcl
     echo "  # addSrcModule <ModuleName> <ModuleTclPath>" >> tcl/project.tcl
     echo "}" >> tcl/project.tcl
     echo "proc setAddressSpace {} {}" >> tcl/project.tcl
+    echo "proc setSources {} {}" >> tcl/project.tcl
 fi
 
 echo "------------------------------------------------------------"
