@@ -162,7 +162,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     # aliases to ::fwfwk function to be available in new namespace
     interp alias {}  ${CurrentNamespace}::addSrcModule {} ::fwfwk::addSrcModule ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::setSrc {} ::fwfwk::setSrc ${CurrentNamespace}
-    interp alias {}  ${CurrentNamespace}::addSourcess {} ::fwfwk::addSourcess ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addSources {} ::fwfwk::addSources ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::parseVhdlConfigFile {} ::fwfwk::parseVhdlConfigFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::getVersion {} ::fwfwk::getVersion ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::genModVerFile {} ::fwfwk::genModVerFile ${CurrentNamespace}
@@ -364,10 +364,34 @@ proc ::fwfwk::setProperties {{namespace ::fwfwk}} {
   }
 
 }
+# ==============================================================================
+## @brief executes setProperties procedure from all namespacess
+# recursively from last children to parent
+# ------------------------------------------------------------------------------
+proc ::fwfwk::setPrjProperties {{namespace ::fwfwk}} {
+
+  foreach ns [namespace children $namespace] {
+    ::fwfwk::setPrjProperties ${ns}
+  }
+  # if namespace has setPrjProperties excluding fwfwk
+  if { [llength [namespace which ${namespace}::setPrjProperties]] && ${namespace} != "::fwfwk" } {
+    puts "# INFO: executing ${namespace}::setPrjProperties"
+    # go to namespace tcl file location (sources have relative path to tcl)
+    set curDir [pwd]
+    cd [subst $${namespace}::Path]
+    namespace eval ${namespace} {
+      setPrjProperties
+    }
+
+    cd $curDir
+
+  }
+
+}
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addSourcess {{ns ::} args} {
+proc ::fwfwk::addSources {{ns ::} args} {
 
   set argsIndex 0
   set sources {}
@@ -421,7 +445,7 @@ proc ::fwfwk::addSourcess {{ns ::} args} {
   puts "# INFO: executing ::fwfwk::addSourcess in ${ns}::${srcVarName} with $::fwfwk::ToolType"
 
   variable ToolType
-  ::fwfwk::${ToolType}::addSourcess $args $sources
+  ::fwfwk::${ToolType}::addSources $args $sources
   cd $curDir
 
 }
@@ -507,17 +531,24 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   set rc [catch {set gitinfo [exec git describe]} msg]
   if { $rc != 0 } {
     # if no tags use commit count for HEAD
-    set rc [catch {set gitinfo [exec git rev-list HEAD --count]} msg]
     set VerMajor 0
     set VerMinor 0
     set VerPatch 0
-    set VerCommits $msg
+    set rc [catch {set gitinfo [exec git rev-list HEAD --count]} msg]
+    if { $rc == 0 } {
+      set VerCommits $msg
+    } else {set VerCommits 0}
   } else {
-    regexp {.*(\d+)\.(\d+)\.(\d+)[-]*(\d*).*} $msg match VerMajor VerMinor VerPatch VerCommits  
+    regexp {.*(\d+)\.(\d+)\.(\d+)[-]*(\d*).*} $msg match VerMajor VerMinor VerPatch VerCommits
   }
 
   set rc [catch {set gitinfo [exec git rev-parse --short HEAD]} msg]
-  set VerShasum [format %08x 0x$msg]
+  if { $rc == 0 } {
+    set VerShasum [format %08x 0x$msg]
+  } else {
+    set VerShasum 0
+    puts "\n# WARNING: no Git repository nor commits available to generate version\n"
+  }
 
   cd $curDir
 

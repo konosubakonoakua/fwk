@@ -69,11 +69,8 @@ proc ::fwfwk::planahead::create {} {
 
   create_project -force $::fwfwk::PrjBuildName
 
-  # add BSP and App
-  ::fwfwk::addBspApp
-
-  # set project properties from BSP, FPGA type, etc..
-  ::fwfwk::src::bsp::setPrjProperties
+   # set project properties from BSP, FPGA type, etc..
+  ::fwfwk::setPrjProperties
 
   #set sources
   ::fwfwk::setSources
@@ -88,7 +85,7 @@ proc ::fwfwk::planahead::create {} {
 }
 
 # ==============================================================================
-proc ::fwfwk::planahead::addSourcess {args srcList} {
+proc ::fwfwk::planahead::addSources {args srcList} {
 
   if { $args == "" } {
     if {[set result [catch {add_files $srcList} resulttext]]} {

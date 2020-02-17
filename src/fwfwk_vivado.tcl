@@ -74,11 +74,8 @@ proc ::fwfwk::vivado::create {} {
   set_property steps.synth_design.args.assert true [get_runs synth_1]
 
 
-  # add BSP and App
-  ::fwfwk::addBspApp
-
   # set project properties from BSP, FPGA type, etc..
-  ::fwfwk::src::bsp::setPrjProperties
+  ::fwfwk::setPrjProperties
 
   #set sources
   ::fwfwk::setSources
@@ -92,7 +89,7 @@ proc ::fwfwk::vivado::create {} {
 }
 
 # ==============================================================================
-proc ::fwfwk::vivado::addSourcess {args srcList} {
+proc ::fwfwk::vivado::addSources {args srcList} {
 
   if { $args == "" } {
     if {[set result [catch {add_files $srcList} resulttext]]} {

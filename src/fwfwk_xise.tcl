@@ -72,11 +72,8 @@ proc ::fwfwk::xise::create {} {
   # open project
   if { ! [ ::fwfwk::xise::openProject ] } { return false }
 
-  # add BSP and App
-  ::fwfwk::addBspApp
-
-  # set project properties from BSP, FPGA type, etc..
-  ::fwfwk::src::bsp::setPrjProperties
+  # set project properties, FPGA type, etc..
+  ::fwfwk::setPrjProperties
 
   #set sources
   ::fwfwk::setSources
@@ -92,7 +89,7 @@ proc ::fwfwk::xise::create {} {
 }
 
 # ==============================================================================
-proc ::fwfwk::xise::addSourcess {args srcList} {
+proc ::fwfwk::xise::addSources {args srcList} {
 
   foreach src $srcList {
     if { $args == "" } {

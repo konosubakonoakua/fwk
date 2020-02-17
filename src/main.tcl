@@ -24,7 +24,8 @@ proc main {} {
 
   # set lang to be used
   set ::env(LANG) "en_US.UTF-8"
-
+  set ::env(LANGUAGE) "en_US.UTF-8"
+  set ::env(LC_ALL) "en_US.UTF-8"
 
   set dispScriptFile [file normalize [info script]]
   set scriptFolder [file dirname $dispScriptFile]
