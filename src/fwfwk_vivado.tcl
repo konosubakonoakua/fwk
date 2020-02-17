@@ -33,6 +33,7 @@ proc ::fwfwk::vivado::main {command} {
     "build"  { build }
     "clean"  { clean }
     "test"   { test }
+    "gui"    {}
     default  { puts "\n# ERROR: ::fwfwk::vivado::main Unrecognized command: $command"; exit}
   }
 
@@ -82,9 +83,6 @@ proc ::fwfwk::vivado::create {} {
 
   # set properties
   ::fwfwk::setProperties
-
-  # exit Vivado tool
-  exit
 
 }
 
@@ -147,7 +145,6 @@ proc ::fwfwk::vivado::build {args} {
   puts "-------------------------------------------------\n"
   puts "\n# INFO: Run completed (successfully).\n"
 
-  exit
 }
 
 

@@ -15,9 +15,11 @@
 # main tcl script for firmware Framework
 # -------------------------------------------------------------------------------
 
+namespace eval ::fwfwk {}
+
 # -----------------------------------------------------------------------------
 # main
-proc main {} {
+proc ::fwfwk::main {args} {
 
   global scriptFolder
   global excutionFolder
@@ -45,6 +47,7 @@ proc main {} {
   set taskoption ""
   set addressType ""
   set toolType ""
+  set Exit 0
   set configFile "../../cfg/default.cfg"
 
   puts "\n--------------------------------------------------------------------------------"
@@ -53,48 +56,56 @@ proc main {} {
   puts "\n# INFO: Absolute path of the firmware framework project:\n# INFO: \[::fwfwk::ProjectPath\] ${::fwfwk::ProjectPath}\n"
 
   #puts "Arguments:"
-  puts "# INFO: main.tcl \[argv\]: $::argv\n"
+  puts "# INFO: main.tcl \[args\]: $args\n"
 
-  if { [llength $::argv] == 0 } {
+  if { [llength $args] == 0 } {
     return true
   }
 
   # get addrestype option arg
-  set optionIndex [lsearch $::argv "-a"]
+  set optionIndex [lsearch $args "-a"]
   if {$optionIndex > -1} {
-    set tempName [lindex $::argv [expr $optionIndex + 1]]
+    set tempName [lindex $args [expr $optionIndex + 1]]
     if {0 != [string length $tempName]} {
       set addressType $tempName
-      set ::argv [lreplace $::argv $optionIndex [expr $optionIndex + 1]]
-   }
+      set args [lreplace $args $optionIndex [expr $optionIndex + 1]]
+    } else { set args [lreplace $args $optionIndex $optionIndex ]}
   }
-  # get task option arg
-  set optionIndex [lsearch $::argv "-o"]
+
+  # get noexit option arg
+  set optionIndex [lsearch $args "--exit"]
   if {$optionIndex > -1} {
-    set tempName [lindex $::argv [expr $optionIndex + 1]]
+    set Exit 1
+    set args [lreplace $args $optionIndex $optionIndex ]
+  }
+
+  # get task option arg
+  set optionIndex [lsearch $args "-o"]
+  if {$optionIndex > -1} {
+    set tempName [lindex $args [expr $optionIndex + 1]]
     if {0 != [string length $tempName]} {
       set taskoption $tempName
-      set ::argv [lreplace $::argv $optionIndex [expr $optionIndex + 1]]
-   }
+      set args [lreplace $args $optionIndex [expr $optionIndex + 1]]
+    } else { set args [lreplace $args $optionIndex $optionIndex ]}
   }
 
   # get project config file arg
-  set optionIndex [lsearch $::argv "-c"]
+  set optionIndex [lsearch $args "-c"]
   if {$optionIndex > -1} {
-    set tempName [lindex $::argv [expr $optionIndex + 1]]
+    set tempName [lindex $args [expr $optionIndex + 1]]
     if {0 != [string length $tempName]} {
       set configFile $tempName
-      set ::argv [lreplace $::argv $optionIndex [expr $optionIndex + 1]]
-   }
+      set args [lreplace $args $optionIndex [expr $optionIndex + 1]]
+    } else { set args [lreplace $args $optionIndex $optionIndex ]}
   }
   # get tool
-  set optionIndex [lsearch $::argv "-t"]
+  set optionIndex [lsearch $args "-t"]
   if {$optionIndex > -1} {
-    set tempName [lindex $::argv [expr $optionIndex + 1]]
+    set tempName [lindex $args [expr $optionIndex + 1]]
     if {0 != [string length $tempName]} {
       set toolType $tempName
-      set ::argv [lreplace $::argv $optionIndex [expr $optionIndex + 1]]
-   }
+      set args [lreplace $args $optionIndex [expr $optionIndex + 1]]
+    } else { set args [lreplace $args $optionIndex $optionIndex ]}
   }
 
   ::fwfwk::getVersion ::fwfwk
@@ -102,11 +113,12 @@ proc main {} {
   ::fwfwk::loadProjectInfo $configFile
   ::fwfwk::printProjectInfo
 
+
   if { $toolType != $::fwfwk::ToolType && $toolType != "" } {
     puts "\n# WARNING: overwriting default tool type with  $toolType\n"
     set ::fwfwk::ToolType $toolType }
 
-  foreach option $::argv {
+  foreach option $args {
     switch $option {
       "info"   {
         # by default show only print info, additionally print init process
@@ -121,19 +133,23 @@ proc main {} {
 
         puts "# INFO: Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
         source fwfwk_${::fwfwk::ToolType}.tcl; ::fwfwk::${::fwfwk::ToolType}::main $option
-        exit
       }
     }
   }
+
+  # exit tool
+  if { $Exit == 1 } {
+    puts "Exiting tool..."
+    exit
+  }
+
 }
 # -----------------------------------------------------------------------------
-# if {[set result [catch {fwk_main} resulttext]]} {
-if {[set result [catch {main} resulttext]]} {
+if {[set result [catch { eval ::fwfwk::main $::argv } resulttext]]} {
     puts "\n !! Project script failed: \n"
     set einfo $::errorInfo
     set ecode $::errorCode
     puts "\[CODE\]: $ecode"
     puts "\[ERROR\]:\n $einfo"
-    exit -2
+    # exit -2
 }
-exit

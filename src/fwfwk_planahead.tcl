@@ -33,6 +33,7 @@ proc ::fwfwk::planahead::main {command} {
     "build"  { build }
     "clean"  { clean }
     "test"   { test }
+    "gui"    {}
     default  { puts "\n# ERROR: ::fwfwk::planahead::main Unrecognized command: $command"; exit}
   }
 
@@ -78,9 +79,7 @@ proc ::fwfwk::planahead::create {} {
   # set properties
   ::fwfwk::setProperties
 
-  close_project
-  # exit planAhead tool
-  exit
+  #close_project
 
 }
 
@@ -139,8 +138,8 @@ proc ::fwfwk::planahead::build {args} {
   puts "-------------------------------------------------\n"
   puts "\n# INFO: Run completed (successfully).\n"
 
-  close_project
-  exit
+  #close_project
+
 }
 
 

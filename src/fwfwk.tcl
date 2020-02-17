@@ -101,7 +101,7 @@ namespace eval ::fwfwk {
   #   args - variable name with sources list and additional arguments
   #          to pass to the tool procedure like "-fileset test"
   #
-  proc addSourcess {{ns ::} args} {}
+  proc addSources {{ns ::} args} {}
 
   # ==============================================================================
   ## @brief
@@ -120,13 +120,22 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
   # check if Tcl file exist before creating new namespace
   # set tclfile to temp to be accessible for created namespace
-  if { [ file isfile $TclFile ] }  {
+  if { [ file isfile $TclFile ] }  { # full path
     set ::fwfwk::tmp [file normalize $TclFile ]
-  } elseif { [ file isfile $::fwfwk::ProjectPath/$TclFile ] } {
+  } elseif { [ file isfile $::fwfwk::ProjectPath/$TclFile ] } { # relative to project path
     set ::fwfwk::tmp [file normalize $::fwfwk::ProjectPath/$TclFile ]
   } else {
-    puts "\n# WARNING: ${ns}::${ModuleName} cannot open Tcl file, namespace not created\n"
-    return 0
+    set curDir [pwd]
+    if {[info exists ${ns}::Path] } { # relative to tcl file
+      cd [subst $${ns}::Path]
+    }
+    if { [ file isfile $TclFile ] } {
+      set ::fwfwk::tmp [file normalize $TclFile ]
+    } else {
+      puts "\n# WARNING: ${ns}::${ModuleName} cannot open Tcl file, namespace not created\n"
+      return
+    }
+    cd $curDir
   }
 
   # create namespace for the module
@@ -161,7 +170,6 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
     # aliases to ::fwfwk function to be available in new namespace
     interp alias {}  ${CurrentNamespace}::addSrcModule {} ::fwfwk::addSrcModule ${CurrentNamespace}
-    interp alias {}  ${CurrentNamespace}::setSrc {} ::fwfwk::setSrc ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addSources {} ::fwfwk::addSources ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::parseVhdlConfigFile {} ::fwfwk::parseVhdlConfigFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::getVersion {} ::fwfwk::getVersion ${CurrentNamespace}
@@ -186,17 +194,6 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     puts "........................................"
   }
 
-}
-
-
-# ==============================================================================
-proc ::fwfwk::setSrc {ns srcList src} {
-  # set curDir [pwd]
-  # puts [file dirname [subst $${ns}::TclFile]]
-  # cd $::fwfwk::ProjectPath/[file dirname [subst $${ns}::TclFile]]
-  # puts [file normalize $src]
-  variable ${ns}::${srcList}
-  lappend ${ns}::${srcList} $src
 }
 
 
@@ -442,7 +439,7 @@ proc ::fwfwk::addSources {{ns ::} args} {
     return -code error "#  ERROR: ::fwfwk::addSourcess ${ns}::${srcVarName} variable empty\n"
   }
 
-  puts "# INFO: executing ::fwfwk::addSourcess in ${ns}::${srcVarName} with $::fwfwk::ToolType"
+  puts "# INFO: executing ::fwfwk::addSources in $::fwfwk::ToolType with ${ns}::${srcVarName} "
 
   variable ToolType
   ::fwfwk::${ToolType}::addSources $args $sources

@@ -90,10 +90,10 @@ it creates a new namespace under `{namespace}::{ModuleName}` with dedicated proc
 as well sources provided TclFile +
 `addSrcModule ::fwfwk::src::app ModuleName modulepath/tcl/main.tcl`
 
-addSourcess {{ns ::} args}::
+addSources {{ns ::} args}::
 adds sources to project in selected namespaces,
 it uses ToolType variable to run tool depended procedure +
-e.g. `addSourcess ::fwfwk::app Vhdl -fileset sources_1`
+e.g. `addSources ::fwfwk::app Vhdl -fileset sources_1`
 
 createNamespacesList {{ns ::fwfwk}}::
 created namespaces list, it runs recursively init{} procedure from mosules

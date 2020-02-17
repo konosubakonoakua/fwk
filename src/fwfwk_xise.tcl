@@ -33,6 +33,7 @@ proc ::fwfwk::xise::main {command} {
     "build"  { build }
     "clean"  { clean }
     "test"   { test }
+    "gui"   { }
     default  { puts "\n# ERROR: ::fwfwk::xise::main Unrecognized command: $command"; exit}
   }
 
