@@ -102,6 +102,8 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
   set UseParent [lindex $args 0]
   set Separator [lindex $args 1]
 
+  upvar 1 ${&constantslist} constants
+
   #initial BAR based on the address space:
   set bar [expr $BaseAddress >> 28]
   set BaseAddress [expr $BaseAddress & 0x0FFFFFFF]
@@ -153,7 +155,7 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       set widthlist [split $width "*/+-"]
       foreach widthel $widthlist {
         if {0 == [regexp {^\d+$} $widthel]} {
-          regsub $widthel $width $constants($widthel) width
+          #regsub $widthel $width $constants($widthel) width
         }
       }
       set width [expr  ($width)]
@@ -162,7 +164,7 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       set addlist [split $address "*/+-"]
       foreach addel $addlist {
         if {0 == [regexp {^\d+$} $addel]} {
-          regsub $addel $address $constants($addel) address
+          #regsub $addel $address $constants($addel) address
         }
       }
       set address [expr  ($address) * $bytes + $BaseAddress]
@@ -171,7 +173,7 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       set sizelist [split $size "*/+-"]
       foreach sizeel $sizelist {
         if {0 == [regexp {^\d+$} $sizeel]} {
-          regsub $sizeel $size $constants($sizeel) size
+          #regsub $sizeel $size $constants($sizeel) size
         }
       }
       set realsize [expr ($size)*$bytes]

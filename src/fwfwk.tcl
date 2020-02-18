@@ -494,7 +494,7 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
         if {1 == $match} {
           set Constants($name) [ expr $value ]
         }
-        set match [regexp {(CON_\w+).*:.*(string).*:=.*\"(.*)\".*} $line totalmatch name type value]
+        set match [regexp {constant\s+(\w+).*:.*(string).*:=.*\"(.*)\".*} $line totalmatch name type value]
         if {1 == $match} {
           set Constants($name) $value
         }
@@ -651,6 +651,7 @@ proc ::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Name Type BaseAddres
     set id 1
     set Parent 0
     set AddressSpace(0,ID) 1
+    set ParentAddress 0
   } else {
     set Parent 1
     set id $AddressSpace(0,ID)

@@ -33,10 +33,14 @@ proc ::fwfwk::main {args} {
   set scriptFolder [file dirname $dispScriptFile]
   set excutionFolder [pwd]
 
-  # go to script location
-  cd $scriptFolder
+  # if rexecuting, Path already exist:
+  if {[info exists ::fwfwk::ProjectPath] } {
+    cd $::fwfwk::ProjectPath/fwk/src
+  } else {
+    # go to script location
+    cd $scriptFolder
+  }
 
-  #  puts [info nameofexecutable]
   # source main framework
   source fwfwk.tcl
 
@@ -62,6 +66,13 @@ proc ::fwfwk::main {args} {
     return true
   }
 
+  # get noexit option arg
+  set optionIndex [lsearch $args "--exit"]
+  if {$optionIndex > -1} {
+    set Exit 1
+    set args [lreplace $args $optionIndex $optionIndex ]
+  }
+
   # get addrestype option arg
   set optionIndex [lsearch $args "-a"]
   if {$optionIndex > -1} {
@@ -70,13 +81,6 @@ proc ::fwfwk::main {args} {
       set addressType $tempName
       set args [lreplace $args $optionIndex [expr $optionIndex + 1]]
     } else { set args [lreplace $args $optionIndex $optionIndex ]}
-  }
-
-  # get noexit option arg
-  set optionIndex [lsearch $args "--exit"]
-  if {$optionIndex > -1} {
-    set Exit 1
-    set args [lreplace $args $optionIndex $optionIndex ]
   }
 
   # get task option arg
