@@ -102,8 +102,6 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
   set UseParent [lindex $args 0]
   set Separator [lindex $args 1]
 
-  upvar 1 ${&constantslist} constants
-
   #initial BAR based on the address space:
   set bar [expr $BaseAddress >> 28]
   set BaseAddress [expr $BaseAddress & 0x0FFFFFFF]

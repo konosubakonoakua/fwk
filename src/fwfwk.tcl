@@ -644,7 +644,6 @@ proc ::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Name Type BaseAddres
   set curDir [pwd]
   if {[info exists ${ns}::Path]} { cd [subst $${ns}::Path] }
 
-
   # check if address space has items
   # if not initialize parent 0 and first ID=1
   if {![info exists AddressSpace(0,ID)]} {
@@ -665,6 +664,7 @@ proc ::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Name Type BaseAddres
       if {![info exists ArrayToAdd(1,Name)]} { # decrease if empty array
         incr AddressSpace(0,ID) -1
         puts "\n ERROR: Array empty or does not exists: ${ns} $Name $Type $BaseAddress $Args"
+        return
       }
       foreach {key data} [array get ArrayToAdd] {
         set curId  [lindex [split $key ,] 0]
