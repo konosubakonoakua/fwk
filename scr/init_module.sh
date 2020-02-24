@@ -30,6 +30,11 @@ if [ ! -f "$ModulePath/tcl/main.tcl" ]; then
     cp fwk/tpl/tpl_module.tcl $ModulePath/tcl/main.tcl
 fi
 
+if [ ! -f "$ModulePath/README.adoc" ]; then
+    cp fwk/tpl/tpl_readme.adoc $ModulePath/README.adoc
+    touch $ModulePath/dependencies
+fi
+
 # cd $ModulePath
 # git init
 
