@@ -65,6 +65,7 @@ HELPMSG=$(subst \#end::adocHelp[],,$(HELPMSG1))
 default:
 	$(info $(HELPMSG))
 
+.PHONY: config
 
 # ----------------------------------------------------------------------------
 # default variables
@@ -76,24 +77,39 @@ else
 cfgFile=cfg/$(cfg).cfg
 endif
 
+
 # ----------------------------------------------------------------------------
 # load configuration from files
-cfg:
-	include cfg/default.cfg
-  $(info Including config file: $(cfgFile) )
-	include $(cfgFile)
+include cfg/default.cfg
+$(info Including config file: $(cfgFile) )
+include $(cfgFile)
+ProjectFolder=prj/${ProjectName}_${ProjectConf}
+
+# https://stackoverflow.com/a/4511164
+ifdef OS
+	MKDIR_P=mkdir
+	FixPath=$(subst /,\,$1)
+else
+	MKDIR_P=mkdir -p
+	FixPath=$1
+endif
+
+config: $(ProjectFolder)
+
+${ProjectFolder}:
+	$(MKDIR_P) $(call FixPath,${ProjectFolder})
 
 # ----------------------------------------------------------------------------
 # Tool independent generic commands
 # generate project with the tool based on configuration
-project: cfg $(ToolType)
+project: $(ProjectFolder) $(ToolType)
 
 # open project GUI with the tool based on configuration
-gui: cfg $(ToolType)_gui
+gui: config $(ToolType)_gui
 
-build: cfg $(ToolType)_build
+build: config $(ToolType)_build
 
-clean: cfg $(ToolType)_clean
+clean: config $(ToolType)_clean
 
 info:
 	xtclsh ./fwk/src/main.tcl info -c ${cfgFile}
@@ -106,10 +122,10 @@ map:
 
 # ----------------------------------------------------------------------------
 # Xilinx ISE
-xise: cfg
+xise: config
 	xtclsh ./fwk/src/main.tcl info addr create -c ${cfgFile} -t xise -a $(AddrType)
 
-xise_build: cfg
+xise_build: config
 	xtclsh ./fwk/src/main.tcl info build -c ${cfgFile} -t xise
 
 xise_clean:
