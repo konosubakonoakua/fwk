@@ -116,7 +116,7 @@ proc ::fwfwk::vivado::build {args} {
   cd $::fwfwk::PrjBuildPath
 
   # open project
-  open_project ${$::fwfwk::PrjBuildName}.ppr
+  open_project $::fwfwk::PrjBuildName
 
   update_compile_order -fileset [current_fileset]
 
