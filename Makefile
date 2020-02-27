@@ -85,6 +85,7 @@ $(info Including config file: $(cfgFile) )
 include $(cfgFile)
 ProjectFolder=prj/${ProjectName}_${ProjectConf}
 
+# Detect MS Windows (only Windows should have $OS set)
 # https://stackoverflow.com/a/4511164
 ifdef OS
 	MKDIR_P=mkdir

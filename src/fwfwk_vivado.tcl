@@ -90,17 +90,15 @@ proc ::fwfwk::vivado::create {} {
 proc ::fwfwk::vivado::addSources {args srcList} {
 
   if { $args == "" } {
-    if {[set result [catch {add_files $srcList} resulttext]]} {
+    if {[set result [catch {eval add_files $srcList} resulttext]]} {
       puts $::errorInfo
-      puts "args: $args"
-      puts "src : $src "
+      puts "add_files $args $srcList"
       exit -2
     }
   } else {
-    if {[set result [catch {add_files $args $srcList} resulttext]]} {
+    if {[set result [catch {eval add_files $args $srcList} resulttext]]} {
       puts $::errorInfo
-      puts "args: $args"
-      puts "src : $src "
+      puts "add_files $args $srcList"
       exit -2
     }
   }
