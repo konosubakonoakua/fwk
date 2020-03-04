@@ -103,7 +103,7 @@ ${ProjectFolder}:
 # ----------------------------------------------------------------------------
 # Tool independent generic commands
 # generate project with the tool based on configuration
-project: $(ProjectFolder) $(ToolType)
+project: config $(ToolType)
 
 # open project GUI with the tool based on configuration
 gui: config $(ToolType)_gui
@@ -137,13 +137,13 @@ xise_gui:
 
 # ----------------------------------------------------------------------------
 # Xilinx planahead
-planahead: cfg
+planahead: config
 	planAhead -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs "info addr create -c ${cfgFile} -t planahead -a $(AddrType) --exit"
 
-planahead_build: cfg
+planahead_build: config
 	planAhead -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
@@ -161,13 +161,13 @@ planahead_clean:
 
 # ----------------------------------------------------------------------------
 # Xilinx Vivado
-vivado: cfg
+vivado: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs info addr create -c ${cfgFile} -t vivado -a $(AddrType) --exit
 
-vivado_build: cfg
+vivado_build: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \

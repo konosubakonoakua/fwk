@@ -150,10 +150,13 @@ proc ::fwfwk::main {args} {
 }
 # -----------------------------------------------------------------------------
 if {[set result [catch { eval ::fwfwk::main $::argv } resulttext]]} {
-    puts "\n !! Project script failed: \n"
-    set einfo $::errorInfo
-    set ecode $::errorCode
-    puts "\[CODE\]: $ecode"
-    puts "\[ERROR\]:\n $einfo"
-    # exit -2
+  puts "\n !! Project script failed: \n"
+  set einfo $::errorInfo
+  set ecode $::errorCode
+  puts "\[CODE\]: $ecode"
+  puts "\[ERROR\]:\n $einfo"
+  if { $Exit == 1 } {
+    puts "Exiting tool..."
+    exit -2
+  }
 }
