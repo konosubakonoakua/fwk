@@ -1,10 +1,10 @@
 [#README]
 = FPGA Firmware Framework README
 ifndef::env-site[]
-:maindocumentation: ./doc/main.adoc
+:maindocumentationlink: link:./doc/main.adoc[doc]
 endif::env-site[]
 ifdef::env-site[]
-:maindocumentation: ROOT:index.adoc
+:maindocumentationlink: xref:fwk:ROOT:index.adoc[doc]
 endif::env-site[]
 
 
@@ -16,7 +16,7 @@ which should consist of other components like board support package
 
 Firmware Framework (FWK) is based on Tcl scripts which are executed by the HDL tool.
 
-Detailed documentation is placed in  **link:{maindocumentation}[doc]** .
+Detailed documentation is placed in  **{maindocumentationlink}** .
 
 == Getting started
 
