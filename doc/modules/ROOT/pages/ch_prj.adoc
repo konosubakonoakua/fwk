@@ -1,8 +1,6 @@
 [#ch_fwk_prj]
 = Project
-:xrefstyle: short
-:imagesdir: img
-:icons: font
+ifndef::imagesdir[:imagesdir: ../images]
 
 Project consist of all sources, configurations, documentation and tools required to produce a build.
 In git this is a superproject which consist of submodules.
@@ -118,9 +116,27 @@ Makefile consist of tool in-depended targets.
 Based on the ToolType configuration property Makefile targets tool depended targets.
 Tool target can also be targeted directly. All commands are presented in <<src_fwk_prj_makefile>>.
 
+// Antora cannot handle symlinks in realtive path above
+// include::example$Makefile[tag=adocHelp]
+
 [#src_fwk_prj_makefile]
 .Makefile Help
 [%hardbreaks]
 ....
-include::../Makefile[tag=adocHelp]
+Makefile for Firmware Framework projects.
+  make <target>
+  make <target> cfg=config
+  make <target> cfgFile=cfg/config.cfg
+
+  Target :
+    -- generic
+    make project            - generate project based on the configuration
+    make gui                - open generated project based on the configuration
+    make build              - build generated project based on the configuration
+    make clean              - cleans project build folder
+    make info               - prints configuration
+    -- Tool Depended
+    make <ToolType>         - generates Tool project
+    make <ToolType>_gui     - open generated project with Tool GUI
+    make <ToolType>_build   - build tool project (implementation + bit)
 ....

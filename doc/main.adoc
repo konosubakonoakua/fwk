@@ -1,26 +1,5 @@
-= FPGA Firmware Framework Documentation
-//short rererence names, Figure1, Section 2.1
-:xrefstyle: short
-//place toc in any place
-:toc: macro
-// enumerate chapters
-:sectnums:
-// set image base dir
-:imagedir: img
-//text alignment
-:text-alignment: justify
-:icons: font
 
-toc::[]
+:imagesdir: modules/ROOT/images
 
-<<<
-include::ch_intro.adoc[leveloffset=+1]
-<<<
-include::ch_prj.adoc[leveloffset=+1]
-<<<
-include::ch_src_modules.adoc[leveloffset=+1]
-<<<
-include::ch_fwk.adoc[leveloffset=+1]
-<<<
-include::ch_doc.adoc[leveloffset=+1]
-
+include::modules/ROOT/pages/index.adoc[]
+include::modules/ROOT/pages/README.adoc[]

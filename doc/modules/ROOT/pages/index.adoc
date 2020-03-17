@@ -1,0 +1,30 @@
+= FPGA Firmware Framework Documentation
+:xrefstyle: short
+:toc: macro
+:sectnums:
+:text-alignment: justify
+:icons: font
+
+ifndef::env-site[]
+:examplesdir: ../examples/
+endif::env-site[]
+ifdef::env-site[]
+:examplesdir: example$
+endif::env-site[]
+
+<<<
+
+toc::[]
+
+:leveloffset: +1
+
+<<<
+include::ch_intro.adoc[]
+<<<
+include::ch_prj.adoc[]
+<<<
+include::ch_src_modules.adoc[]
+<<<
+include::ch_fwk.adoc[]
+<<<
+include::ch_doc.adoc[]

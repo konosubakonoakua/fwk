@@ -34,3 +34,4 @@ All the documentation files should be placed in the **doc/** folder.
 
 [IMPORTANT]
 **doc/main.adoc** is the main document which should be placed in each source module and project.
+

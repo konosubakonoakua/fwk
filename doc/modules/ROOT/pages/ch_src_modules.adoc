@@ -1,6 +1,6 @@
 [#ch_fwk_src_modules]
 = Sources Module
-:imagesdir: img
+ifndef::imagesdir[:imagesdir: ../images]
 
 The sources in the framework are organized in the form of modules.
 There are a few types of modules, see <<ch_fwk_src_mod_typ>>.

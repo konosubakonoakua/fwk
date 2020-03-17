@@ -1,6 +1,6 @@
 [#ch_fwk_fwk]
 = Framework
-:imagesdir: img
+ifndef::imagesdir[:imagesdir: ../images]
 
 The FPGA firmware framework is based on the Tcl scripts.
 Tcl language is supported by the most of the HDL tools like Xilinx Vivaod/ISE, ModelSim, Quartus.
