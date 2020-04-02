@@ -30,7 +30,7 @@ ifdef::env-gitlab[]
 mkdir <new_folder_name>      
 cd <new_folder_name>         
 git init                     
-git submodule add -b master git@gitlab.msktools.desy.de:fpgafw/fwfwk.git ./fwk
+git submodule add -b master git@gitlab.msktools.desy.de:fpgafw/fwk.git ./fwk
 git submodule update --init
 ----
 .. create new empty folder
