@@ -94,14 +94,14 @@ proc ::fwfwk::xise::addSources {args srcList} {
 
   foreach src $srcList {
     if { $args == "" } {
-      if {[set result [catch {xfile add $src} resulttext]]} {
+      if {[set result [catch {eval xfile add $src} resulttext]]} {
         puts $::errorInfo
         puts "args: $args"
         puts "src : $src "
         exit -2
       }
     } else {
-      if {[set result [catch {xfile add $src $args} resulttext]]} {
+      if {[set result [catch {eval xfile add $src $args} resulttext]]} {
         puts $::errorInfo
         puts "args: $args"
         puts "src : $src "

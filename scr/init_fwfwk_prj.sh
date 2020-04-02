@@ -1,17 +1,6 @@
 #!/bin/bash
 
 
-# create new repo
-git init
-
-# add submodule to repo
-
-git submodule add -b master https://gitlab.msktools.desy.de/fpgafw/fwfwk.git ./fwk
-
-# init submodule
-git submodule update --init
-
-
 # create template folder structure, and default files
 mkdir cfg
 mkdir doc
