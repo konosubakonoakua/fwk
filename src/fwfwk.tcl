@@ -267,14 +267,11 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
 
 
 # ==============================================================================
-# source modules Tcls files
+# init
 # -----------------------------------------------------------------------------
-proc ::fwfwk::addBspApp {} {
-
-  # moved to tclfile
-  # ::fwfwk::addSrcModule src bsp $::fwfwk::BspTcl
-  # ::fwfwk::addSrcModule src app $::fwfwk::AppTcl
-  ::fwfwk::createNamespacesList ::fwfwk
+proc ::fwfwk::init {} {
+  # initialize top to bottom by including project tcl to sources modules
+  ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
 
 }
 
@@ -555,6 +552,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   set ${ns}::VerCommits  $VerCommits
   set ${ns}::VerShasum   $VerShasum
   set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
+  set ${ns}::VerHex "[format %02x [subst $${ns}::VerMajor]][format %02x [subst $${ns}::VerMinor]][format %02x [subst $${ns}::VerPatch]][format %02x [subst $${ns}::VerCommits]]"
 
 }
 
@@ -563,8 +561,6 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
 proc ::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName} {
 
   ::fwfwk::getVersion ::fwfwk
-
-  set VerHex "[format %02x $::fwfwk::VerMajor][format %02x $::fwfwk::VerMinor][format %02x $::fwfwk::VerPatch][format %02x $::fwfwk::VerCommits]"
 
   set now [clock seconds]
   set Timestamp $now
@@ -580,7 +576,7 @@ proc ::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName} {
       close $templateFile
 
       regsub -all {{PKG_NAME}} $template $pkgName subbed
-      regsub -all {{PRJ_VERSION}} $subbed $VerHex subbed
+      regsub -all {{PRJ_VERSION}} $subbed $::fwfwk::VerHex subbed
       regsub -all {{PRJ_TIMESTAMP}} $subbed $now subbed
       regsub -all {{PRJ_SHASUM}} $subbed $::fwfwk::VerShasum subbed
 
@@ -605,8 +601,6 @@ proc ::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName} {
 proc ::fwfwk::genModVerFile {{ns ::fwfwk} fileType fileName} {
 
   ::fwfwk::getVersion ${ns}
-
-  set VerHex "[format %02x [subst $${ns}::VerMajor]][format %02x [subst $${ns}::VerMinor]][format %02x [subst $${ns}::VerPatch]][format %02x [subst $${ns}::VerCommits]]"
 
   switch $fileType {
     VHDL {

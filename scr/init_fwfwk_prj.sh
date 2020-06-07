@@ -29,12 +29,20 @@ fi
 
 # default project tcl
 if [ ! -f "tcl/project.tcl" ]; then
-    echo "proc init {} {" > tcl/project.tcl
-    echo "  # addSrcModule <ModuleName> <ModuleTclPath>" >> tcl/project.tcl
-    echo "}" >> tcl/project.tcl
-    echo "proc setAddressSpace {} {}" >> tcl/project.tcl
-    echo "proc setSources {} {}" >> tcl/project.tcl
+    cp fwk/tpl/tpl_project.tcl tcl/project.tcl
 fi
+
+# default gitignore
+if [ ! -f ".gitignore" ]; then
+    echo "prj" >> .gitignore
+    echo "out" >> .gitignore
+    echo "*.log" >> .gitignore
+    echo ".*" >> .gitignore
+    echo ".Xil" >> .gitignore
+    echo "!.gitignore" >> .gitignore
+
+fi
+
 
 echo "------------------------------------------------------------"
 echo "Initialized firmware framework project with basic structure."

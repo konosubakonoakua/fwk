@@ -141,6 +141,8 @@ proc ::fwfwk::main {args} {
     }
   }
 
+  cd $excutionFolder
+
   # exit tool
   if { $Exit == 1 } {
     puts "Exiting tool..."

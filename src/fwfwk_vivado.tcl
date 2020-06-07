@@ -34,7 +34,7 @@ proc ::fwfwk::vivado::main {command} {
     "clean"  { clean }
     "test"   { test }
     "gui"    {}
-    default  { puts "\n# ERROR: ::fwfwk::vivado::main Unrecognized command: $command"; exit}
+    default  { puts "\n# ERROR: ::fwfwk::vivado::main Unrecognized command: $command"}
   }
 
 }
@@ -135,6 +135,8 @@ proc ::fwfwk::vivado::build {args} {
   catch { launch_runs impl_1 -to_step write_bitstream }
   wait_on_run [current_run]
 
+  ::fwfwk::vivado::exportOut
+
   close_project
   # ------------------------------------------------------------------
 
@@ -145,13 +147,20 @@ proc ::fwfwk::vivado::build {args} {
 
 }
 
-
-
-
 # ==============================================================================
-#! function add .ngc ipcore file,if not exist it is trying to regenerate xco ipcore
-proc ::fwfwk::vivado::genAddIP { IpPath } {
+#! export HW and bit file to out folder
+proc ::fwfwk::vivado::exportOut {} {
 
+  set top [get_property TOP [current_fileset]]
+  set dir [get_property DIRECTORY [get_runs -filter {CURRENT_STEP==write_bitstream}]]
+
+  # copy bit file to out folder
+  if {![file exists $::fwfwk::ProjectPath/out]} { file mkdir $::fwfwk::ProjectPath/out }
+  if {![file exists $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}]} { file mkdir $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} }
+
+  file copy -force ${dir}/${top}.bit $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit
+
+  write_hw_platform -fixed -force  -include_bit -file $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.xsa
 
 }
 
