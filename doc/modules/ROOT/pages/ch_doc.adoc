@@ -3,22 +3,21 @@
 
 We use the __Documentation as Code__ approach.
 Which means the documentation is keep together with the code in the same repository.
-Documentation is written with text based files with defined syntax, like Markdown, ReSt, LaTex, AsciiDoc...
-
+Documentation is written with text-based files with defined syntax, like Markdown, ReSt, LaTex, AsciiDoc...
 
 Documentation in the framework prefers AsciiDoc syntax documents.
 Asciidoctor is used to convert it to HTML.
-AsciiDoc `.adoc` format is supported by default by the GitLab and GitHub.
+AsciiDoc `.adoc` format is supported by default by GitLab and GitHub.
 
-
-Please check:
+For more information please check the following links;
 
 link:https://asciidoctor.org/docs/user-manual/[AsciiDoctor User Manual^]
 
 link:https://asciidoctor.org[AsciiDoctor information^]
 
 AsciiDoc has support in editors: Vim, Emacs, Atom, VS Code. +
-Also it can have live preview:
+
+It can also have a live preview
 
 link:https://asciidoctor.org/docs/editing-asciidoc-with-live-preview/[AsciiDoctor LivePreview]
 
@@ -26,7 +25,6 @@ Final documentation can be generated with tools like link:https://antora.org[Ant
 
 [NOTE]
 Please note that not all AsciiDoc features are supported by GitLab and GitHub.
-
 
 Each module and project should have its own documentation.
 All the documentation files should be placed in the **doc/** folder.

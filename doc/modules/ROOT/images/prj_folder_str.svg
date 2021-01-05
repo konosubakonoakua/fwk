@@ -1,643 +1,379 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Created with Inkscape (http://www.inkscape.org/) -->
-
-<svg
-   xmlns:dc="http://purl.org/dc/elements/1.1/"
-   xmlns:cc="http://creativecommons.org/ns#"
-   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-   xmlns:svg="http://www.w3.org/2000/svg"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   width="45.429832mm"
-   height="80.914925mm"
-   viewBox="0 0 45.429832 80.914927"
-   version="1.1"
-   id="svg3606"
-   inkscape:version="0.92.4 (5da689c313, 2019-01-14)"
-   sodipodi:docname="prj_folder_str.svg">
-  <defs
-     id="defs3600" />
-  <sodipodi:namedview
-     id="base"
-     pagecolor="#ffffff"
-     bordercolor="#666666"
-     borderopacity="1.0"
-     inkscape:pageopacity="0.0"
-     inkscape:pageshadow="2"
-     inkscape:zoom="2"
-     inkscape:cx="30.121864"
-     inkscape:cy="150.59623"
-     inkscape:document-units="mm"
-     inkscape:current-layer="layer1"
-     showgrid="true"
-     fit-margin-top="4"
-     fit-margin-left="4"
-     fit-margin-right="4"
-     fit-margin-bottom="4"
-     inkscape:window-width="1366"
-     inkscape:window-height="703"
-     inkscape:window-x="0"
-     inkscape:window-y="0"
-     inkscape:window-maximized="1">
-    <inkscape:grid
-       type="xygrid"
-       id="grid4551"
-       originx="5.3229164"
-       originy="30.083678" />
-  </sodipodi:namedview>
-  <metadata
-     id="metadata3603">
-    <rdf:RDF>
-      <cc:Work
-         rdf:about="">
-        <dc:format>image/svg+xml</dc:format>
-        <dc:type
-           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
-      </cc:Work>
-    </rdf:RDF>
-  </metadata>
-  <g
-     inkscape:label="Layer 1"
-     inkscape:groupmode="layer"
-     id="layer1"
-     transform="translate(-19.435724,-21.414464)">
-    <path
-       style="fill:none;stroke:#666666;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 28.727391,31.235296 v 63.499997 h 3.96875"
-       id="path1315"
-       inkscape:connector-curvature="0"
-       sodipodi:nodetypes="ccc" />
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;line-height:1.25;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#333333;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="40.700619"
-       y="38.454494"
-       id="text1101"><tspan
-         sodipodi:role="line"
-         id="tspan1099"
-         x="40.700619"
-         y="38.454494"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;fill:#333333;stroke-width:0.26458332">cfg</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;line-height:1.25;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#333333;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="40.824089"
-       y="54.852806"
-       id="text1101-1"><tspan
-         sodipodi:role="line"
-         id="tspan1099-2"
-         x="40.824089"
-         y="54.852806"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;fill:#333333;stroke-width:0.26458332">fwk</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;line-height:1.25;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#333333;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="39.618919"
-       y="96.655037"
-       id="text1101-1-2"><tspan
-         sodipodi:role="line"
-         id="tspan1099-2-1"
-         x="39.618919"
-         y="96.655037"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;fill:#333333;stroke-width:0.26458332">Makefile</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;line-height:1.25;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#333333;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="40.700619"
-       y="46.891193"
-       id="text1101-1-0"><tspan
-         sodipodi:role="line"
-         id="tspan1099-2-7"
-         x="40.700619"
-         y="46.891193"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;fill:#333333;stroke-width:0.26458332">doc</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;line-height:1.25;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#333333;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="40.537632"
-       y="62.277847"
-       id="text1101-1-0-7"><tspan
-         sodipodi:role="line"
-         id="tspan1099-2-7-9"
-         x="40.537632"
-         y="62.277847"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;fill:#333333;stroke-width:0.26458332">prj</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;line-height:1.25;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#333333;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="40.700619"
-       y="70.244286"
-       id="text1101-1-0-0"><tspan
-         sodipodi:role="line"
-         id="tspan1099-2-7-3"
-         x="40.700619"
-         y="70.244286"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;fill:#333333;stroke-width:0.26458332">scr</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;line-height:1.25;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#333333;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="40.700619"
-       y="78.181786"
-       id="text1101-1-0-4"><tspan
-         sodipodi:role="line"
-         id="tspan1099-2-7-7"
-         x="40.700619"
-         y="78.181786"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;fill:#333333;stroke-width:0.26458332">src</tspan></text>
-    <path
-       style="fill:none;stroke:#666666;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 28.727391,76.875921 h 3.96875"
-       id="path1317"
-       inkscape:connector-curvature="0"
-       sodipodi:nodetypes="cc" />
-    <path
-       style="fill:none;stroke:#666666;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 28.727392,68.954297 h 3.968749"
-       id="path1319"
-       inkscape:connector-curvature="0" />
-    <path
-       style="fill:none;stroke:#666666;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 28.727392,61.032671 h 3.968749"
-       id="path1321"
-       inkscape:connector-curvature="0" />
-    <path
-       style="fill:none;stroke:#666666;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="M 28.727391,53.111049 H 32.69614"
-       id="path1323"
-       inkscape:connector-curvature="0" />
-    <path
-       style="fill:none;stroke:#666666;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="M 28.727391,45.189423 H 32.69614"
-       id="path1325"
-       inkscape:connector-curvature="0" />
-    <path
-       style="fill:none;stroke:#666666;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="M 28.727391,37.267801 H 32.69614"
-       id="path1327"
-       inkscape:connector-curvature="0" />
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;line-height:1.25;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#333333;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="31.034075"
-       y="30.474813"
-       id="text1101-1-2-9"><tspan
-         sodipodi:role="line"
-         id="tspan1099-2-1-9"
-         x="31.034075"
-         y="30.474813"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;fill:#333333;stroke-width:0.26458332">Project</tspan></text>
-    <g
-       id="g4549"
-       transform="matrix(0.26458333,0,0,0.26458333,22.641974,24.091547)">
-      <rect
-         id="rect4523"
-         ry="1.25"
-         rx="1.25"
-         y="12"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <path
-         id="path4525"
-         d="M 3,21.75 C 3,22.442 3.5575,23 4.25,23 h 22.5 C 27.442,23 28,22.442 28,21.75 V 8.25 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 H 4.25 C 3.5575,5 3,5.5575 3,6.25"
-         style="fill:#3f3f3f"
-         inkscape:connector-curvature="0" />
-      <rect
-         id="rect4527"
-         ry="1.25"
-         rx="1.25"
-         y="10"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <rect
-         id="rect4529"
-         ry="1.25"
-         rx="1.25"
-         y="9"
-         x="5"
-         height="10"
-         width="21"
-         style="fill:#dcdcdc" />
-      <rect
-         id="rect4531"
-         ry="1.25"
-         rx="1.25"
-         y="11"
-         x="3"
-         height="16"
-         width="25"
-         style="fill:#4f4f4f" />
-      <path
-         id="path4533"
-         d="M 4.25,5 C 3.5575,5 3,5.5575 3,6.25 v 1 C 3,6.5575 3.5575,6 4.25,6 h 8.5 C 13.443,6 14,6.5575 14,7.25 V 8 H 26.75 C 27.442,8 28,8.5575 28,9.25 v -1 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 Z"
-         style="opacity:0.1;fill:#ffffff"
-         inkscape:connector-curvature="0" />
-    </g>
-    <g
-       id="g4579"
-       transform="matrix(0.26458333,0,0,0.26458333,31.373224,32.822797)">
-      <rect
-         id="rect4553"
-         ry="1.25"
-         rx="1.25"
-         y="12"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <path
-         id="path4555"
-         d="M 3,21.75 C 3,22.442 3.5575,23 4.25,23 h 22.5 C 27.442,23 28,22.442 28,21.75 V 8.25 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 H 4.25 C 3.5575,5 3,5.5575 3,6.25"
-         style="fill:#6c9b9a"
-         inkscape:connector-curvature="0" />
-      <rect
-         id="rect4557"
-         ry="1.25"
-         rx="1.25"
-         y="10"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <rect
-         id="rect4559"
-         ry="1.25"
-         rx="1.25"
-         y="9"
-         x="5"
-         height="10"
-         width="21"
-         style="fill:#e4e4e4" />
-      <rect
-         id="rect4561"
-         ry="1.25"
-         rx="1.25"
-         y="11"
-         x="3"
-         height="16"
-         width="25"
-         style="fill:#82abaa" />
-      <path
-         id="path4563"
-         d="M 4.25,5 C 3.5575,5 3,5.5575 3,6.25 v 1 C 3,6.5575 3.5575,6 4.25,6 h 8.5 C 13.443,6 14,6.5575 14,7.25 V 8 H 26.75 C 27.442,8 28,8.5575 28,9.25 v -1 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 Z"
-         style="opacity:0.1;fill:#ffffff"
-         inkscape:connector-curvature="0" />
-    </g>
-    <g
-       id="g4579-8"
-       transform="matrix(0.26458333,0,0,0.26458333,31.373224,40.760297)">
-      <rect
-         id="rect4553-1"
-         ry="1.25"
-         rx="1.25"
-         y="12"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <path
-         id="path4555-8"
-         d="M 3,21.75 C 3,22.442 3.5575,23 4.25,23 h 22.5 C 27.442,23 28,22.442 28,21.75 V 8.25 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 H 4.25 C 3.5575,5 3,5.5575 3,6.25"
-         style="fill:#6c9b9a"
-         inkscape:connector-curvature="0" />
-      <rect
-         id="rect4557-9"
-         ry="1.25"
-         rx="1.25"
-         y="10"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <rect
-         id="rect4559-2"
-         ry="1.25"
-         rx="1.25"
-         y="9"
-         x="5"
-         height="10"
-         width="21"
-         style="fill:#e4e4e4" />
-      <rect
-         id="rect4561-9"
-         ry="1.25"
-         rx="1.25"
-         y="11"
-         x="3"
-         height="16"
-         width="25"
-         style="fill:#82abaa" />
-      <path
-         id="path4563-5"
-         d="M 4.25,5 C 3.5575,5 3,5.5575 3,6.25 v 1 C 3,6.5575 3.5575,6 4.25,6 h 8.5 C 13.443,6 14,6.5575 14,7.25 V 8 H 26.75 C 27.442,8 28,8.5575 28,9.25 v -1 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 Z"
-         style="opacity:0.1;fill:#ffffff"
-         inkscape:connector-curvature="0" />
-    </g>
-    <g
-       id="g4579-8-7"
-       transform="matrix(0.26458333,0,0,0.26458333,31.373224,48.697797)">
-      <rect
-         id="rect4553-1-0"
-         ry="1.25"
-         rx="1.25"
-         y="12"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <path
-         id="path4555-8-4"
-         d="M 3,21.75 C 3,22.442 3.5575,23 4.25,23 h 22.5 C 27.442,23 28,22.442 28,21.75 V 8.25 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 H 4.25 C 3.5575,5 3,5.5575 3,6.25"
-         style="fill:#6c9b9a"
-         inkscape:connector-curvature="0" />
-      <rect
-         id="rect4557-9-6"
-         ry="1.25"
-         rx="1.25"
-         y="10"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <rect
-         id="rect4559-2-6"
-         ry="1.25"
-         rx="1.25"
-         y="9"
-         x="5"
-         height="10"
-         width="21"
-         style="fill:#e4e4e4" />
-      <rect
-         id="rect4561-9-0"
-         ry="1.25"
-         rx="1.25"
-         y="11"
-         x="3"
-         height="16"
-         width="25"
-         style="fill:#82abaa" />
-      <path
-         id="path4563-5-0"
-         d="M 4.25,5 C 3.5575,5 3,5.5575 3,6.25 v 1 C 3,6.5575 3.5575,6 4.25,6 h 8.5 C 13.443,6 14,6.5575 14,7.25 V 8 H 26.75 C 27.442,8 28,8.5575 28,9.25 v -1 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 Z"
-         style="opacity:0.1;fill:#ffffff"
-         inkscape:connector-curvature="0" />
-    </g>
-    <g
-       id="g4579-8-7-9"
-       transform="matrix(0.26458333,0,0,0.26458333,31.373224,56.635297)">
-      <rect
-         id="rect4553-1-0-9"
-         ry="1.25"
-         rx="1.25"
-         y="12"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <path
-         id="path4555-8-4-3"
-         d="M 3,21.75 C 3,22.442 3.5575,23 4.25,23 h 22.5 C 27.442,23 28,22.442 28,21.75 V 8.25 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 H 4.25 C 3.5575,5 3,5.5575 3,6.25"
-         style="fill:#6c9b9a"
-         inkscape:connector-curvature="0" />
-      <rect
-         id="rect4557-9-6-4"
-         ry="1.25"
-         rx="1.25"
-         y="10"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <rect
-         id="rect4559-2-6-7"
-         ry="1.25"
-         rx="1.25"
-         y="9"
-         x="5"
-         height="10"
-         width="21"
-         style="fill:#e4e4e4" />
-      <rect
-         id="rect4561-9-0-0"
-         ry="1.25"
-         rx="1.25"
-         y="11"
-         x="3"
-         height="16"
-         width="25"
-         style="fill:#82abaa" />
-      <path
-         id="path4563-5-0-1"
-         d="M 4.25,5 C 3.5575,5 3,5.5575 3,6.25 v 1 C 3,6.5575 3.5575,6 4.25,6 h 8.5 C 13.443,6 14,6.5575 14,7.25 V 8 H 26.75 C 27.442,8 28,8.5575 28,9.25 v -1 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 Z"
-         style="opacity:0.1;fill:#ffffff"
-         inkscape:connector-curvature="0" />
-    </g>
-    <g
-       id="g4579-8-7-8"
-       transform="matrix(0.26458333,0,0,0.26458333,31.373224,64.572797)">
-      <rect
-         id="rect4553-1-0-2"
-         ry="1.25"
-         rx="1.25"
-         y="12"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <path
-         id="path4555-8-4-8"
-         d="M 3,21.75 C 3,22.442 3.5575,23 4.25,23 h 22.5 C 27.442,23 28,22.442 28,21.75 V 8.25 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 H 4.25 C 3.5575,5 3,5.5575 3,6.25"
-         style="fill:#6c9b9a"
-         inkscape:connector-curvature="0" />
-      <rect
-         id="rect4557-9-6-5"
-         ry="1.25"
-         rx="1.25"
-         y="10"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <rect
-         id="rect4559-2-6-4"
-         ry="1.25"
-         rx="1.25"
-         y="9"
-         x="5"
-         height="10"
-         width="21"
-         style="fill:#e4e4e4" />
-      <rect
-         id="rect4561-9-0-3"
-         ry="1.25"
-         rx="1.25"
-         y="11"
-         x="3"
-         height="16"
-         width="25"
-         style="fill:#82abaa" />
-      <path
-         id="path4563-5-0-9"
-         d="M 4.25,5 C 3.5575,5 3,5.5575 3,6.25 v 1 C 3,6.5575 3.5575,6 4.25,6 h 8.5 C 13.443,6 14,6.5575 14,7.25 V 8 H 26.75 C 27.442,8 28,8.5575 28,9.25 v -1 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 Z"
-         style="opacity:0.1;fill:#ffffff"
-         inkscape:connector-curvature="0" />
-    </g>
-    <g
-       id="g4579-8-7-0"
-       transform="matrix(0.26458333,0,0,0.26458333,31.373224,72.510297)">
-      <rect
-         id="rect4553-1-0-7"
-         ry="1.25"
-         rx="1.25"
-         y="12"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <path
-         id="path4555-8-4-32"
-         d="M 3,21.75 C 3,22.442 3.5575,23 4.25,23 h 22.5 C 27.442,23 28,22.442 28,21.75 V 8.25 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 H 4.25 C 3.5575,5 3,5.5575 3,6.25"
-         style="fill:#6c9b9a"
-         inkscape:connector-curvature="0" />
-      <rect
-         id="rect4557-9-6-7"
-         ry="1.25"
-         rx="1.25"
-         y="10"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <rect
-         id="rect4559-2-6-0"
-         ry="1.25"
-         rx="1.25"
-         y="9"
-         x="5"
-         height="10"
-         width="21"
-         style="fill:#e4e4e4" />
-      <rect
-         id="rect4561-9-0-7"
-         ry="1.25"
-         rx="1.25"
-         y="11"
-         x="3"
-         height="16"
-         width="25"
-         style="fill:#82abaa" />
-      <path
-         id="path4563-5-0-13"
-         d="M 4.25,5 C 3.5575,5 3,5.5575 3,6.25 v 1 C 3,6.5575 3.5575,6 4.25,6 h 8.5 C 13.443,6 14,6.5575 14,7.25 V 8 H 26.75 C 27.442,8 28,8.5575 28,9.25 v -1 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 Z"
-         style="opacity:0.1;fill:#ffffff"
-         inkscape:connector-curvature="0" />
-    </g>
-    <g
-       id="g4742"
-       transform="matrix(0.26458333,0,0,0.26458333,30.7747,90.391887)">
-      <path
-         id="path4716"
-         d="M 7.25,5 C 6.5575,5 6,5.5575 6,6.25 v 22.5 C 6,29.442 6.5575,30 7.25,30 h 17.5 C 25.442,30 26,29.442 26,28.75 V 13 L 19.125,11.875 18,5 Z"
-         style="opacity:0.2"
-         inkscape:connector-curvature="0" />
-      <path
-         id="path4718"
-         d="M 7.25,4 C 6.5575,4 6,4.5575 6,5.25 v 22.5 C 6,28.442 6.5575,29 7.25,29 h 17.5 C 25.442,29 26,28.442 26,27.75 V 12 L 19.125,10.875 18,4 Z"
-         inkscape:connector-curvature="0"
-         style="fill:#e4e4e4" />
-      <path
-         id="path4720"
-         d="m 18,5 v 6.6667 c 0,0.736 0.597,1.333 1.333,1.333 H 26 l -8,-8 z"
-         style="opacity:0.2"
-         inkscape:connector-curvature="0" />
-      <path
-         id="path4722"
-         d="m 18,4 v 6.6667 c 0,0.736 0.597,1.333 1.333,1.333 H 26 l -8,-8 z"
-         inkscape:connector-curvature="0"
-         style="fill:#fafafa" />
-      <path
-         id="path4724"
-         d="m 14.74,16.00008 -0.09766,1.1452 a 4.0909,4.0909 0 0 0 -1.3175,0.76616 l -1.0627,-0.49538 -1.2615,2.1653 0.97923,0.67472 a 4.0909,4.0909 0 0 0 -0.07,0.744 4.0909,4.0909 0 0 0 0.07014,0.74396 l -0.979,0.673 1.2615,2.1653 1.06,-0.49361 a 4.0909,4.0909 0 0 0 1.3201,0.76527 l 0.096,1.146 h 2.5231 l 0.09677,-1.1452 a 4.0909,4.0909 0 0 0 1.3184,-0.76793 l 1.062,0.495 1.262,-2.165 -0.98,-0.674 a 4.0909,4.0909 0 0 0 0.071,-0.743 4.0909,4.0909 0 0 0 -0.07,-0.744 l 0.979,-0.673 -1.262,-2.164 -1.058,0.493 a 4.0909,4.0909 0 0 0 -1.322,-0.766 l -0.096,-1.146 h -2.522 z m 1.26,3.182 a 1.8182,1.8182 0 0 1 1.818,1.818 1.8182,1.8182 0 0 1 -1.818,1.818 1.8182,1.8182 0 0 1 -1.818,-1.818 1.8182,1.8182 0 0 1 1.818,-1.818 z"
-         style="fill:#8d6e63"
-         inkscape:connector-curvature="0" />
-      <path
-         id="path4726"
-         d="M 7.25,4 C 6.5575,4 6,4.5575 6,5.25 v 1 C 6,5.5575 6.5575,5 7.25,5 H 18 V 4 Z"
-         inkscape:connector-curvature="0"
-         style="opacity:0.2;fill:#ffffff" />
-    </g>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;line-height:1.25;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#333333;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="40.809273"
-       y="86.780739"
-       id="text1101-1-0-4-3"><tspan
-         sodipodi:role="line"
-         id="tspan1099-2-7-7-6"
-         x="40.809273"
-         y="86.780739"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.93888903px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;fill:#333333;stroke-width:0.26458332">tcl</tspan></text>
-    <path
-       style="fill:none;stroke:#666666;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 28.72739,85.474878 h 3.96875"
-       id="path1317-7"
-       inkscape:connector-curvature="0"
-       sodipodi:nodetypes="cc" />
-    <g
-       id="g4579-8-7-0-5"
-       transform="matrix(0.26458333,0,0,0.26458333,31.373222,81.109253)">
-      <rect
-         id="rect4553-1-0-7-3"
-         ry="1.25"
-         rx="1.25"
-         y="12"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <path
-         id="path4555-8-4-32-5"
-         d="M 3,21.75 C 3,22.442 3.5575,23 4.25,23 h 22.5 C 27.442,23 28,22.442 28,21.75 V 8.25 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 H 4.25 C 3.5575,5 3,5.5575 3,6.25"
-         style="fill:#6c9b9a"
-         inkscape:connector-curvature="0" />
-      <rect
-         id="rect4557-9-6-7-6"
-         ry="1.25"
-         rx="1.25"
-         y="10"
-         x="3"
-         height="16"
-         width="25"
-         style="opacity:0.2" />
-      <rect
-         id="rect4559-2-6-0-2"
-         ry="1.25"
-         rx="1.25"
-         y="9"
-         x="5"
-         height="10"
-         width="21"
-         style="fill:#e4e4e4" />
-      <rect
-         id="rect4561-9-0-7-9"
-         ry="1.25"
-         rx="1.25"
-         y="11"
-         x="3"
-         height="16"
-         width="25"
-         style="fill:#82abaa" />
-      <path
-         id="path4563-5-0-13-1"
-         d="M 4.25,5 C 3.5575,5 3,5.5575 3,6.25 v 1 C 3,6.5575 3.5575,6 4.25,6 h 8.5 C 13.443,6 14,6.5575 14,7.25 V 8 H 26.75 C 27.442,8 28,8.5575 28,9.25 v -1 C 28,7.5575 27.442,7 26.75,7 H 14 V 6.25 C 14,5.5575 13.443,5 12.75,5 Z"
-         style="opacity:0.1;fill:#ffffff"
-         inkscape:connector-curvature="0" />
-    </g>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.2" width="62.25mm" height="87.91mm" viewBox="3226 3713 6225 8791" preserveAspectRatio="xMidYMid" fill-rule="evenodd" stroke-width="28.222" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" xmlns:ooo="http://xml.openoffice.org/svg/export" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:presentation="http://sun.com/xmlns/staroffice/presentation" xmlns:smil="http://www.w3.org/2001/SMIL20/" xmlns:anim="urn:oasis:names:tc:opendocument:xmlns:animation:1.0" xml:space="preserve">
+ <defs>
+  <font id="EmbeddedFont_1" horiz-adv-x="2048">
+   <font-face font-family="Liberation Serif embedded" units-per-em="2048" font-weight="normal" font-style="normal" ascent="1826" descent="450"/>
+   <missing-glyph horiz-adv-x="2048" d="M 0,0 L 2047,0 2047,2047 0,2047 0,0 Z"/>
+   <glyph unicode="w" horiz-adv-x="1483" d="M 1051,-20 L 973,-20 741,600 512,-20 438,-20 113,870 2,895 2,940 449,940 449,895 293,868 516,233 743,846 827,846 1053,229 1266,870 1112,895 1112,940 1470,940 1470,895 1366,874 1051,-20 Z"/>
+   <glyph unicode="u" horiz-adv-x="980" d="M 313,268 C 313,153 366,96 473,96 556,96 633,106 705,127 L 705,870 563,895 563,940 870,940 870,70 989,45 989,0 715,0 707,76 C 660,50 605,28 543,9 481,-10 429,-20 387,-20 227,-20 147,72 147,256 L 147,870 27,895 27,940 313,940 313,268 Z"/>
+   <glyph unicode="t" horiz-adv-x="557" d="M 334,-20 C 270,-20 222,-1 191,37 159,75 143,128 143,197 L 143,856 20,856 20,901 145,940 246,1153 309,1153 309,940 524,940 524,856 309,856 309,215 C 309,172 319,139 339,117 358,95 384,84 416,84 455,84 502,89 557,100 L 557,35 C 534,19 500,6 456,-5 412,-15 371,-20 334,-20 Z"/>
+   <glyph unicode="s" horiz-adv-x="663" d="M 723,264 C 723,171 694,100 635,52 576,4 488,-20 373,-20 326,-20 275,-15 219,-6 162,4 118,15 86,27 L 86,258 131,258 180,127 C 230,82 295,59 375,59 504,59 569,114 569,225 569,306 518,364 416,399 L 327,428 C 260,450 211,472 180,495 149,518 126,546 109,579 92,612 84,651 84,698 84,781 112,846 169,894 225,941 301,965 397,965 466,965 552,955 655,934 L 655,729 608,729 566,838 C 531,869 475,885 399,885 345,885 304,872 276,845 247,818 233,782 233,737 233,699 246,667 272,641 297,615 336,593 388,576 486,543 550,518 580,503 610,488 636,469 657,447 678,424 694,399 706,370 717,341 723,306 723,264 Z"/>
+   <glyph unicode="r" horiz-adv-x="636" d="M 664,965 L 664,711 621,711 563,821 C 530,821 490,817 445,808 399,799 359,787 326,772 L 326,70 487,45 487,0 41,0 41,45 160,70 160,870 41,895 41,940 315,940 324,823 C 364,856 418,888 487,919 555,950 609,965 649,965 L 664,965 Z"/>
+   <glyph unicode="p" horiz-adv-x="928" d="M 152,870 L 45,895 45,940 309,940 311,885 C 339,909 377,928 424,943 471,958 518,965 567,965 687,965 780,923 846,840 911,757 944,637 944,481 944,322 908,198 837,111 765,24 661,-20 526,-20 451,-20 379,-13 311,2 315,-46 317,-84 317,-111 L 317,-365 481,-389 481,-436 33,-436 33,-389 152,-365 152,870 Z M 764,481 C 764,609 743,704 702,767 660,829 597,860 512,860 434,860 369,849 317,827 L 317,76 C 376,65 441,59 512,59 680,59 764,200 764,481 Z"/>
+   <glyph unicode="o" horiz-adv-x="901" d="M 946,475 C 946,145 799,-20 506,-20 365,-20 258,22 186,107 114,192 78,314 78,475 78,634 114,755 186,839 258,923 367,965 514,965 657,965 764,924 837,842 910,759 946,637 946,475 Z M 766,475 C 766,619 745,723 703,788 661,853 595,885 506,885 419,885 356,854 317,792 278,730 258,624 258,475 258,324 278,217 318,154 357,91 420,59 506,59 594,59 659,92 702,157 745,222 766,328 766,475 Z"/>
+   <glyph unicode="l" horiz-adv-x="504" d="M 367,70 L 528,45 528,0 41,0 41,45 201,70 201,1352 41,1376 41,1421 367,1421 367,70 Z"/>
+   <glyph unicode="k" horiz-adv-x="1007" d="M 344,453 L 729,868 631,895 631,940 963,940 963,895 846,872 578,598 922,68 1024,45 1024,0 639,0 639,45 725,70 467,475 344,340 344,70 444,45 444,0 59,0 59,45 178,70 178,1352 39,1376 39,1421 344,1421 344,453 Z"/>
+   <glyph unicode="j" horiz-adv-x="477" d="M 393,1247 C 393,1218 382,1192 361,1171 340,1150 314,1139 285,1139 255,1139 229,1150 208,1171 187,1192 176,1218 176,1247 176,1277 187,1303 208,1324 229,1345 255,1356 285,1356 314,1356 340,1345 361,1324 382,1303 393,1277 393,1247 Z M 383,-39 C 383,-169 358,-268 308,-335 257,-402 183,-436 86,-436 45,-436 -4,-430 -59,-418 L -59,-219 -12,-219 15,-328 C 37,-347 65,-356 98,-356 137,-356 167,-335 187,-293 207,-251 217,-183 217,-90 L 217,870 76,895 76,940 383,940 383,-39 Z"/>
+   <glyph unicode="i" horiz-adv-x="504" d="M 379,1247 C 379,1218 368,1192 347,1171 326,1150 300,1139 270,1139 241,1139 215,1150 194,1171 173,1192 162,1218 162,1247 162,1277 173,1303 194,1324 215,1345 241,1356 270,1356 300,1356 326,1345 347,1324 368,1303 379,1277 379,1247 Z M 369,70 L 530,45 530,0 43,0 43,45 203,70 203,870 70,895 70,940 369,940 369,70 Z"/>
+   <glyph unicode="g" horiz-adv-x="927" d="M 870,643 C 870,535 838,453 773,398 708,343 615,315 494,315 439,315 389,320 342,330 L 279,199 C 281,188 294,177 318,167 342,157 372,152 408,152 L 686,152 C 787,152 863,130 912,86 961,42 985,-19 985,-96 985,-166 966,-227 927,-279 888,-331 830,-371 755,-400 680,-428 588,-442 481,-442 353,-442 256,-422 189,-383 122,-344 88,-288 88,-215 88,-180 100,-145 124,-111 148,-76 192,-36 256,10 218,23 186,44 160,75 134,106 121,139 121,174 L 279,352 C 174,401 121,498 121,643 121,746 154,825 219,881 284,937 378,965 502,965 527,965 558,963 597,958 636,953 665,947 686,940 L 907,1051 942,1008 803,864 C 848,814 870,740 870,643 Z M 829,-127 C 829,-89 817,-59 794,-38 771,-17 735,-6 688,-6 L 324,-6 C 296,-30 273,-60 256,-98 238,-134 229,-169 229,-201 229,-258 250,-299 291,-325 332,-349 396,-362 481,-362 592,-362 678,-341 739,-300 799,-259 829,-201 829,-127 Z M 496,391 C 569,391 620,412 651,454 681,495 696,558 696,643 696,732 680,795 649,833 618,870 567,889 498,889 428,889 377,870 344,832 311,794 295,731 295,643 295,555 311,491 343,451 375,411 426,391 496,391 Z"/>
+   <glyph unicode="f" horiz-adv-x="636" d="M 225,856 L 63,856 63,905 225,944 225,1010 C 225,1149 253,1255 308,1330 363,1405 440,1442 539,1442 590,1442 638,1436 682,1423 L 682,1218 633,1218 588,1341 C 565,1355 538,1362 506,1362 464,1362 434,1343 417,1306 400,1269 391,1199 391,1096 L 391,940 641,940 641,856 391,856 391,78 594,45 594,0 86,0 86,45 225,78 225,856 Z"/>
+   <glyph unicode="e" horiz-adv-x="769" d="M 260,473 L 260,455 C 260,363 270,292 291,241 311,190 342,151 385,124 427,97 482,84 551,84 587,84 630,87 679,93 728,99 769,106 801,113 L 801,57 C 769,36 726,18 671,3 616,-12 559,-20 502,-20 356,-20 249,19 182,98 114,177 80,303 80,477 80,641 114,763 183,844 252,925 350,965 477,965 718,965 838,828 838,555 L 838,473 260,473 Z M 477,885 C 408,885 355,857 318,801 281,745 262,662 262,553 L 664,553 C 664,672 649,758 618,809 587,860 540,885 477,885 Z"/>
+   <glyph unicode="d" horiz-adv-x="953" d="M 723,70 C 648,10 560,-20 459,-20 202,-20 74,140 74,461 74,626 110,751 183,837 256,922 363,965 504,965 576,965 649,957 723,942 719,964 717,1019 717,1108 L 717,1352 559,1376 559,1421 883,1421 883,70 999,45 999,0 735,0 723,70 Z M 254,461 C 254,334 275,240 318,178 361,115 426,84 514,84 589,84 657,97 717,123 L 717,866 C 658,877 590,883 514,883 341,883 254,742 254,461 Z"/>
+   <glyph unicode="c" horiz-adv-x="795" d="M 846,57 C 813,33 768,14 711,1 654,-13 595,-20 535,-20 230,-20 78,146 78,477 78,634 117,754 195,839 272,923 383,965 528,965 618,965 716,955 823,934 L 823,672 768,672 725,838 C 670,869 603,885 526,885 347,885 258,749 258,477 258,336 285,235 340,175 394,114 478,84 592,84 689,84 774,95 846,117 L 846,57 Z"/>
+   <glyph unicode="a" horiz-adv-x="848" d="M 465,961 C 568,961 643,940 692,898 740,856 764,792 764,705 L 764,70 881,45 881,0 623,0 604,94 C 528,18 431,-20 313,-20 152,-20 72,73 72,260 72,323 84,375 109,416 133,457 172,488 225,510 278,531 356,543 457,545 L 598,549 598,696 C 598,761 586,808 563,839 539,870 502,885 453,885 386,885 325,869 270,838 L 236,721 180,721 180,926 C 288,949 383,961 465,961 Z M 598,479 L 467,475 C 378,472 317,454 286,423 254,392 238,339 238,266 238,149 286,90 381,90 426,90 466,95 499,106 532,116 565,129 598,145 L 598,479 Z"/>
+   <glyph unicode="R" horiz-adv-x="1324" d="M 424,588 L 424,80 627,53 627,0 72,0 72,53 231,80 231,1262 59,1288 59,1341 638,1341 C 806,1341 930,1313 1010,1256 1090,1199 1130,1108 1130,983 1130,894 1106,817 1057,752 1008,687 941,641 855,616 L 1218,80 1363,53 1363,0 1042,0 665,588 424,588 Z M 931,969 C 931,1071 906,1144 857,1187 807,1230 720,1251 595,1251 L 424,1251 424,678 601,678 C 720,678 805,700 856,745 906,789 931,864 931,969 Z"/>
+   <glyph unicode="P" horiz-adv-x="1006" d="M 858,944 C 858,1054 832,1133 781,1180 730,1227 643,1251 522,1251 L 424,1251 424,616 528,616 C 641,616 724,642 778,693 831,744 858,828 858,944 Z M 424,526 L 424,80 637,53 637,0 72,0 72,53 231,80 231,1262 59,1288 59,1341 565,1341 C 893,1341 1057,1209 1057,946 1057,809 1016,704 933,633 850,562 730,526 575,526 L 424,526 Z"/>
+   <glyph unicode="M" horiz-adv-x="1721" d="M 862,0 L 827,0 336,1153 336,80 516,53 516,0 59,0 59,53 231,80 231,1262 59,1288 59,1341 465,1341 901,321 1377,1341 1761,1341 1761,1288 1589,1262 1589,80 1761,53 1761,0 1217,0 1217,53 1397,80 1397,1153 862,0 Z"/>
+   <glyph unicode="E" horiz-adv-x="1112" d="M 59,53 L 231,80 231,1262 59,1288 59,1341 1065,1341 1065,1020 999,1020 967,1237 C 892,1246 784,1251 643,1251 L 424,1251 424,727 786,727 817,887 881,887 881,475 817,475 786,637 424,637 424,90 688,90 C 860,90 973,95 1026,106 L 1083,354 1149,354 1130,0 59,0 59,53 Z"/>
+   <glyph unicode="D" horiz-adv-x="1350" d="M 1188,680 C 1188,867 1138,1009 1037,1106 936,1203 791,1251 604,1251 L 424,1251 424,94 C 504,89 599,86 709,86 873,86 994,134 1072,231 1149,328 1188,477 1188,680 Z M 668,1341 C 915,1341 1099,1286 1218,1176 1337,1065 1397,899 1397,678 1397,454 1340,284 1225,169 1110,54 938,-4 709,-4 L 231,0 59,0 59,53 231,80 231,1262 59,1288 59,1341 668,1341 Z"/>
+   <glyph unicode="A" horiz-adv-x="1483" d="M 461,53 L 461,0 20,0 20,53 172,80 629,1352 819,1352 1294,80 1464,53 1464,0 897,0 897,53 1077,80 944,467 416,467 281,80 461,53 Z M 676,1208 L 446,557 913,557 676,1208 Z"/>
+   <glyph unicode="." horiz-adv-x="266" d="M 377,92 C 377,59 366,31 343,7 320,-17 291,-29 256,-29 221,-29 193,-17 170,7 147,31 135,59 135,92 135,126 147,155 170,178 193,201 222,213 256,213 290,213 319,201 342,178 365,155 377,126 377,92 Z"/>
+  </font>
+ </defs>
+ <defs class="EmbeddedBulletChars">
+  <g id="bullet-char-template-57356" transform="scale(0.00048828125,-0.00048828125)">
+   <path d="M 580,1141 L 1163,571 580,0 -4,571 580,1141 Z"/>
   </g>
+  <g id="bullet-char-template-57354" transform="scale(0.00048828125,-0.00048828125)">
+   <path d="M 8,1128 L 1137,1128 1137,0 8,0 8,1128 Z"/>
+  </g>
+  <g id="bullet-char-template-10146" transform="scale(0.00048828125,-0.00048828125)">
+   <path d="M 174,0 L 602,739 174,1481 1456,739 174,0 Z M 1358,739 L 309,1346 659,739 1358,739 Z"/>
+  </g>
+  <g id="bullet-char-template-10132" transform="scale(0.00048828125,-0.00048828125)">
+   <path d="M 2015,739 L 1276,0 717,0 1260,543 174,543 174,936 1260,936 717,1481 1274,1481 2015,739 Z"/>
+  </g>
+  <g id="bullet-char-template-10007" transform="scale(0.00048828125,-0.00048828125)">
+   <path d="M 0,-2 C -7,14 -16,27 -25,37 L 356,567 C 262,823 215,952 215,954 215,979 228,992 255,992 264,992 276,990 289,987 310,991 331,999 354,1012 L 381,999 492,748 772,1049 836,1024 860,1049 C 881,1039 901,1025 922,1006 886,937 835,863 770,784 769,783 710,716 594,584 L 774,223 C 774,196 753,168 711,139 L 727,119 C 717,90 699,76 672,76 641,76 570,178 457,381 L 164,-76 C 142,-110 111,-127 72,-127 30,-127 9,-110 8,-76 1,-67 -2,-52 -2,-32 -2,-23 -1,-13 0,-2 Z"/>
+  </g>
+  <g id="bullet-char-template-10004" transform="scale(0.00048828125,-0.00048828125)">
+   <path d="M 285,-33 C 182,-33 111,30 74,156 52,228 41,333 41,471 41,549 55,616 82,672 116,743 169,778 240,778 293,778 328,747 346,684 L 369,508 C 377,444 397,411 428,410 L 1163,1116 C 1174,1127 1196,1133 1229,1133 1271,1133 1292,1118 1292,1087 L 1292,965 C 1292,929 1282,901 1262,881 L 442,47 C 390,-6 338,-33 285,-33 Z"/>
+  </g>
+  <g id="bullet-char-template-9679" transform="scale(0.00048828125,-0.00048828125)">
+   <path d="M 813,0 C 632,0 489,54 383,161 276,268 223,411 223,592 223,773 276,916 383,1023 489,1130 632,1184 813,1184 992,1184 1136,1130 1245,1023 1353,916 1407,772 1407,592 1407,412 1353,268 1245,161 1136,54 992,0 813,0 Z"/>
+  </g>
+  <g id="bullet-char-template-8226" transform="scale(0.00048828125,-0.00048828125)">
+   <path d="M 346,457 C 273,457 209,483 155,535 101,586 74,649 74,723 74,796 101,859 155,911 209,963 273,989 346,989 419,989 480,963 531,910 582,859 608,796 608,723 608,648 583,586 532,535 482,483 420,457 346,457 Z"/>
+  </g>
+  <g id="bullet-char-template-8211" transform="scale(0.00048828125,-0.00048828125)">
+   <path d="M -4,459 L 1135,459 1135,606 -4,606 -4,459 Z"/>
+  </g>
+  <g id="bullet-char-template-61548" transform="scale(0.00048828125,-0.00048828125)">
+   <path d="M 173,740 C 173,903 231,1043 346,1159 462,1274 601,1332 765,1332 928,1332 1067,1274 1183,1159 1299,1043 1357,903 1357,740 1357,577 1299,437 1183,322 1067,206 928,148 765,148 601,148 462,206 346,322 231,437 173,577 173,740 Z"/>
+  </g>
+ </defs>
+ <g class="Page">
+  <g class="com.sun.star.drawing.LineShape">
+   <g id="id3">
+    <rect class="BoundingBox" stroke="none" fill="none" x="3757" y="5218" width="443" height="83"/>
+    <path fill="none" stroke="rgb(52,101,164)" stroke-width="81" stroke-linejoin="round" d="M 4158,5259 L 3798,5259"/>
+   </g>
+  </g>
+  <g class="Group">
+   <g class="com.sun.star.drawing.CustomShape">
+    <g id="id4">
+     <rect class="BoundingBox" stroke="none" fill="none" x="3226" y="3713" width="1277" height="1086"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.PolyPolygonShape">
+    <g id="id5">
+     <rect class="BoundingBox" stroke="none" fill="none" x="3533" y="3970" width="667" height="571"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 3547,4526 L 4185,4526 4185,4120 3945,4120 3785,3984 3547,3984 3547,4526 Z"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.LineShape">
+    <g id="id6">
+     <rect class="BoundingBox" stroke="none" fill="none" x="3533" y="4105" width="427" height="30"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 3945,4120 L 3547,4120"/>
+    </g>
+   </g>
+  </g>
+  <g class="Group">
+   <g class="com.sun.star.drawing.CustomShape">
+    <g id="id7">
+     <rect class="BoundingBox" stroke="none" fill="none" x="3926" y="4707" width="1002" height="1002"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.PolyPolygonShape">
+    <g id="id8">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4163" y="4943" width="530" height="529"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4177,5457 L 4677,5457 4677,5082 4489,5082 4364,4957 4177,4957 4177,5457 Z"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.LineShape">
+    <g id="id9">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4163" y="5068" width="341" height="29"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4489,5082 L 4177,5082"/>
+    </g>
+   </g>
+  </g>
+  <g class="Group">
+   <g class="com.sun.star.drawing.CustomShape">
+    <g id="id10">
+     <rect class="BoundingBox" stroke="none" fill="none" x="3926" y="6525" width="1002" height="1002"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.PolyPolygonShape">
+    <g id="id11">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4163" y="6761" width="530" height="529"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4177,7275 L 4677,7275 4677,6900 4489,6900 4364,6775 4177,6775 4177,7275 Z"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.LineShape">
+    <g id="id12">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4163" y="6886" width="341" height="29"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4489,6900 L 4177,6900"/>
+    </g>
+   </g>
+  </g>
+  <g class="Group">
+   <g class="com.sun.star.drawing.CustomShape">
+    <g id="id13">
+     <rect class="BoundingBox" stroke="none" fill="none" x="3926" y="7433" width="1002" height="1002"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.PolyPolygonShape">
+    <g id="id14">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4163" y="7669" width="530" height="529"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4177,8183 L 4677,8183 4677,7808 4489,7808 4364,7683 4177,7683 4177,8183 Z"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.LineShape">
+    <g id="id15">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4163" y="7794" width="341" height="29"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4489,7808 L 4177,7808"/>
+    </g>
+   </g>
+  </g>
+  <g class="Group">
+   <g class="com.sun.star.drawing.CustomShape">
+    <g id="id16">
+     <rect class="BoundingBox" stroke="none" fill="none" x="3926" y="5616" width="1002" height="1002"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.PolyPolygonShape">
+    <g id="id17">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4163" y="5852" width="530" height="530"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4177,6366 L 4677,6366 4677,5991 4489,5991 4364,5866 4177,5866 4177,6366 Z"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.LineShape">
+    <g id="id18">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4163" y="5977" width="341" height="29"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4489,5991 L 4177,5991"/>
+    </g>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.TextShape">
+   <g id="id19">
+    <rect class="BoundingBox" stroke="none" fill="none" x="4072" y="3829" width="3049" height="955"/>
+    <text class="TextShape"><tspan class="TextParagraph" font-family="Liberation Serif, serif" font-size="635px" font-weight="400"><tspan class="TextPosition" x="4322" y="4521"><tspan fill="rgb(0,0,0)" stroke="none">Project</tspan></tspan></tspan></text>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.TextShape">
+   <g id="id20">
+    <rect class="BoundingBox" stroke="none" fill="none" x="4630" y="4792" width="1927" height="955"/>
+    <text class="TextShape"><tspan class="TextParagraph" font-family="Liberation Serif, serif" font-size="635px" font-weight="400"><tspan class="TextPosition" x="4880" y="5484"><tspan fill="rgb(0,0,0)" stroke="none">fwk</tspan></tspan></tspan></text>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.TextShape">
+   <g id="id21">
+    <rect class="BoundingBox" stroke="none" fill="none" x="4630" y="5702" width="1927" height="955"/>
+    <text class="TextShape"><tspan class="TextParagraph" font-family="Liberation Serif, serif" font-size="635px" font-weight="400"><tspan class="TextPosition" x="4880" y="6394"><tspan fill="rgb(0,0,0)" stroke="none">cfg</tspan></tspan></tspan></text>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.TextShape">
+   <g id="id22">
+    <rect class="BoundingBox" stroke="none" fill="none" x="4630" y="6613" width="1927" height="955"/>
+    <text class="TextShape"><tspan class="TextParagraph" font-family="Liberation Serif, serif" font-size="635px" font-weight="400"><tspan class="TextPosition" x="4880" y="7305"><tspan fill="rgb(0,0,0)" stroke="none">prj</tspan></tspan></tspan></text>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.TextShape">
+   <g id="id23">
+    <rect class="BoundingBox" stroke="none" fill="none" x="4630" y="7523" width="1927" height="955"/>
+    <text class="TextShape"><tspan class="TextParagraph" font-family="Liberation Serif, serif" font-size="635px" font-weight="400"><tspan class="TextPosition" x="4880" y="8215"><tspan fill="rgb(0,0,0)" stroke="none">src</tspan></tspan></tspan></text>
+   </g>
+  </g>
+  <g class="Group">
+   <g class="com.sun.star.drawing.CustomShape">
+    <g id="id24">
+     <rect class="BoundingBox" stroke="none" fill="none" x="3947" y="8242" width="1002" height="1002"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.PolyPolygonShape">
+    <g id="id25">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4184" y="8478" width="529" height="529"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4198,8992 L 4698,8992 4698,8617 4510,8617 4385,8492 4198,8492 4198,8992 Z"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.LineShape">
+    <g id="id26">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4184" y="8603" width="341" height="29"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4510,8617 L 4198,8617"/>
+    </g>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.TextShape">
+   <g id="id27">
+    <rect class="BoundingBox" stroke="none" fill="none" x="4629" y="8358" width="1927" height="955"/>
+    <text class="TextShape"><tspan class="TextParagraph" font-family="Liberation Serif, serif" font-size="635px" font-weight="400"><tspan class="TextPosition" x="4879" y="9050"><tspan fill="rgb(0,0,0)" stroke="none">tcl</tspan></tspan></tspan></text>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.LineShape">
+   <g id="id28">
+    <rect class="BoundingBox" stroke="none" fill="none" x="3771" y="4512" width="55" height="7992"/>
+    <path fill="none" stroke="rgb(52,101,164)" stroke-width="53" stroke-linejoin="round" d="M 3798,4539 L 3798,12476"/>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.LineShape">
+   <g id="id29">
+    <rect class="BoundingBox" stroke="none" fill="none" x="3757" y="6128" width="443" height="83"/>
+    <path fill="none" stroke="rgb(52,101,164)" stroke-width="81" stroke-linejoin="round" d="M 4158,6169 L 3798,6169"/>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.LineShape">
+   <g id="id30">
+    <rect class="BoundingBox" stroke="none" fill="none" x="3757" y="7038" width="443" height="83"/>
+    <path fill="none" stroke="rgb(52,101,164)" stroke-width="81" stroke-linejoin="round" d="M 4158,7079 L 3798,7079"/>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.LineShape">
+   <g id="id31">
+    <rect class="BoundingBox" stroke="none" fill="none" x="3757" y="7927" width="443" height="83"/>
+    <path fill="none" stroke="rgb(52,101,164)" stroke-width="81" stroke-linejoin="round" d="M 4158,7968 L 3798,7968"/>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.LineShape">
+   <g id="id32">
+    <rect class="BoundingBox" stroke="none" fill="none" x="3778" y="8731" width="443" height="83"/>
+    <path fill="none" stroke="rgb(52,101,164)" stroke-width="81" stroke-linejoin="round" d="M 4179,8772 L 3819,8772"/>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.LineShape">
+   <g id="id33">
+    <rect class="BoundingBox" stroke="none" fill="none" x="3778" y="9536" width="443" height="83"/>
+    <path fill="none" stroke="rgb(52,101,164)" stroke-width="81" stroke-linejoin="round" d="M 4179,9577 L 3819,9577"/>
+   </g>
+  </g>
+  <g class="Group">
+   <g class="com.sun.star.drawing.PolyPolygonShape">
+    <g id="id34">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4183" y="11755" width="529" height="529"/>
+     <path fill="none" stroke="rgb(204,204,204)" stroke-width="28" stroke-linejoin="round" d="M 4197,12269 L 4697,12269 4697,11894 4509,11894 4384,11769 4197,11769 4197,12269 Z"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.LineShape">
+    <g id="id35">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4183" y="11880" width="341" height="29"/>
+     <path fill="none" stroke="rgb(204,204,204)" stroke-width="28" stroke-linejoin="round" d="M 4509,11894 L 4197,11894"/>
+    </g>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.TextShape">
+   <g id="id36">
+    <rect class="BoundingBox" stroke="none" fill="none" x="4708" y="11503" width="1927" height="955"/>
+    <text class="TextShape"><tspan class="TextParagraph" font-family="Liberation Serif, serif" font-size="635px" font-weight="400"><tspan class="TextPosition" x="4958" y="12195"><tspan fill="rgb(0,0,0)" stroke="none">...</tspan></tspan></tspan></text>
+   </g>
+  </g>
+  <g class="Group">
+   <g class="com.sun.star.drawing.CustomShape">
+    <g id="id37">
+     <rect class="BoundingBox" stroke="none" fill="none" x="3946" y="9036" width="1002" height="1002"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.PolyPolygonShape">
+    <g id="id38">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4183" y="9272" width="529" height="529"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4197,9786 L 4697,9786 4697,9411 4509,9411 4384,9286 4197,9286 4197,9786 Z"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.LineShape">
+    <g id="id39">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4183" y="9397" width="341" height="29"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4509,9411 L 4197,9411"/>
+    </g>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.TextShape">
+   <g id="id40">
+    <rect class="BoundingBox" stroke="none" fill="none" x="4629" y="9152" width="1927" height="955"/>
+    <text class="TextShape"><tspan class="TextParagraph" font-family="Liberation Serif, serif" font-size="635px" font-weight="400"><tspan class="TextPosition" x="4879" y="9844"><tspan fill="rgb(0,0,0)" stroke="none">out</tspan></tspan></tspan></text>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.LineShape">
+   <g id="id41">
+    <rect class="BoundingBox" stroke="none" fill="none" x="3757" y="10340" width="443" height="83"/>
+    <path fill="none" stroke="rgb(52,101,164)" stroke-width="81" stroke-linejoin="round" d="M 4158,10381 L 3798,10381"/>
+   </g>
+  </g>
+  <g class="Group">
+   <g class="com.sun.star.drawing.CustomShape">
+    <g id="id42">
+     <rect class="BoundingBox" stroke="none" fill="none" x="3946" y="9889" width="1002" height="1002"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.PolyPolygonShape">
+    <g id="id43">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4245" y="10125" width="404" height="529"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4259,10639 L 4634,10639 4634,10264 4509,10139 4259,10139 4259,10639 Z"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.PolyPolygonShape">
+    <g id="id44">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4495" y="10125" width="154" height="154"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4509,10139 L 4509,10264 4634,10264 4509,10139 Z"/>
+    </g>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.TextShape">
+   <g id="id45">
+    <rect class="BoundingBox" stroke="none" fill="none" x="4581" y="9893" width="4870" height="955"/>
+    <text class="TextShape"><tspan class="TextParagraph" font-family="Liberation Serif, serif" font-size="635px" font-weight="400"><tspan class="TextPosition" x="4831" y="10585"><tspan fill="rgb(0,0,0)" stroke="none">README.adoc</tspan></tspan></tspan></text>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.LineShape">
+   <g id="id46">
+    <rect class="BoundingBox" stroke="none" fill="none" x="3736" y="11144" width="443" height="83"/>
+    <path fill="none" stroke="rgb(52,101,164)" stroke-width="81" stroke-linejoin="round" d="M 4137,11185 L 3777,11185"/>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.TextShape">
+   <g id="id47">
+    <rect class="BoundingBox" stroke="none" fill="none" x="4629" y="9152" width="1927" height="955"/>
+    <text class="TextShape"><tspan class="TextParagraph" font-family="Liberation Serif, serif" font-size="635px" font-weight="400"><tspan class="TextPosition" x="4879" y="9844"><tspan fill="rgb(0,0,0)" stroke="none">out</tspan></tspan></tspan></text>
+   </g>
+  </g>
+  <g class="Group">
+   <g class="com.sun.star.drawing.CustomShape">
+    <g id="id48">
+     <rect class="BoundingBox" stroke="none" fill="none" x="3925" y="10693" width="1002" height="1002"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.PolyPolygonShape">
+    <g id="id49">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4224" y="10929" width="404" height="529"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4238,11443 L 4613,11443 4613,11068 4488,10943 4238,10943 4238,11443 Z"/>
+    </g>
+   </g>
+   <g class="com.sun.star.drawing.PolyPolygonShape">
+    <g id="id50">
+     <rect class="BoundingBox" stroke="none" fill="none" x="4474" y="10929" width="154" height="154"/>
+     <path fill="none" stroke="rgb(0,0,0)" stroke-width="28" stroke-linejoin="round" d="M 4488,10943 L 4488,11068 4613,11068 4488,10943 Z"/>
+    </g>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.TextShape">
+   <g id="id51">
+    <rect class="BoundingBox" stroke="none" fill="none" x="4560" y="10697" width="4870" height="955"/>
+    <text class="TextShape"><tspan class="TextParagraph" font-family="Liberation Serif, serif" font-size="635px" font-weight="400"><tspan class="TextPosition" x="4810" y="11389"><tspan fill="rgb(0,0,0)" stroke="none">Makefile</tspan></tspan></tspan></text>
+   </g>
+  </g>
+  <g class="com.sun.star.drawing.LineShape">
+   <g id="id52">
+    <rect class="BoundingBox" stroke="none" fill="none" x="3757" y="11949" width="443" height="83"/>
+    <path fill="none" stroke="rgb(52,101,164)" stroke-width="81" stroke-linejoin="round" d="M 4158,11990 L 3798,11990"/>
+   </g>
+  </g>
+ </g>
 </svg>

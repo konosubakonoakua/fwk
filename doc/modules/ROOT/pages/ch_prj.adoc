@@ -2,12 +2,14 @@
 = Project
 ifndef::imagesdir[:imagesdir: ../images]
 
-Project consist of all sources, configurations, documentation and tools required to produce a build.
-In git this is a superproject which consist of submodules.
+The project consist of all sources, configurations, documentation and tools required to produce a build.
 
-== Structure
+In git this is refered to as a _superproject_ which consist of submodules.
 
-Each project under the framework has to follow the defined structure.
+== Folder Structure
+
+Each project under the framework has to follow the defined folder and tcl structure.
+
 The folder structure is presented in <<fig_fwk_prj_structure>>.
 
 [#fig_fwk_prj_structure]
@@ -19,12 +21,11 @@ image::prj_folder_str.svg[]
 {sp}
 [cols="12,88",caption=,frame=none,grid=none,stripes=none]
 |===
-|icon:folder-o[] **cfg** | contains project configuration files, more in <<ch_fwk_prj_config>>
-|icon:folder-o[] **doc** | documentation of the project
-|icon:folder-o[] **fwk** | firmware framework folder, this is where described framework files or repo should be placed
-|icon:folder-o[] **prj** | project build output, location of generated tool projects with all generated files
-|icon:folder-o[] **scr** | scripts needed to run/test build firmware
-|icon:folder-o[] **src** | sources of the project in a form of modules, more in <<ch_fwk_src_modules>>
+|icon:folder-o[] **fwk** | firmware framework folder, FWK handles all the project creation, build process and documentation generation.
+|icon:folder-o[] **cfg** | contains project configuration files. Explained more in <<ch_fwk_prj_config>>
+|icon:folder-o[] **doc** | documentation of the project. See <<ch_doc.adoc#ch_fwk_doc, Documentation Section>>
+|icon:folder-o[] **prj** | Project enviroment. This is where Vivado/ISE will run.
+|icon:folder-o[] **src** | Sources of the project in a form of git submodules, more in <<ch_src_modules.adoc#ch_fwk_src_modules,Module Section>>
 |icon:folder-o[] **tcl** | project Tcl's, more in: <<ch_fwk_project_tcl>>
 |===
 

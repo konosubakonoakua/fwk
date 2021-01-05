@@ -21,9 +21,9 @@ toc::[]
 <<<
 include::ch_intro.adoc[]
 <<<
-include::ch_prj.adoc[]
-<<<
 include::ch_src_modules.adoc[]
+<<<
+include::ch_prj.adoc[]
 <<<
 include::ch_fwk.adoc[]
 <<<
