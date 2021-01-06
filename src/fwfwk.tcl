@@ -164,6 +164,8 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     variable VerString ""
     variable VerHex 00000000
 
+    variable AddressSpace
+
     set CurrentNamespace [namespace current]
 
     set NsLevel [expr {[llength [split $CurrentNamespace "::"]]/2 - 1}]
@@ -181,7 +183,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     set TclFile $::fwfwk::tmp
     set Path [file dirname [file normalize $TclFile]]
 
-    source $TclFile
+    source $TclFile -notrace
 
     # run init procedure in namespace if exists
     set curDir [pwd]
@@ -612,7 +614,7 @@ proc ::fwfwk::genModVerFile {{ns ::fwfwk} fileType fileName} {
       close $templateFile
 
       regsub -all {{PKG_NAME}} $template $pkgName subbed
-      regsub -all {{VERSION}} $subbed $VerHex subbed
+      regsub -all {{VERSION}} $subbed [subst $${ns}::VerHex] subbed
 
       set curDir [pwd]
       cd [subst $${ns}::Path]
