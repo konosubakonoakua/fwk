@@ -170,8 +170,15 @@ proc ::fwfwk::xise::build {args} {
       return false }
   }
   # ------------------------------------------------------------------
+  set top [ project get top ]
 
-  # TODO copy bit file to out folder
+  # copy bit file to out folder
+  if {![file exists $::fwfwk::ProjectPath/out]} { file mkdir $::fwfwk::ProjectPath/out }
+  if {![file exists $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}]} { file mkdir $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} }
+
+  file copy -force $::fwfwk::PrjBuildPath/${top}.bit $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit
+  puts "\n-------------------------------------------------\n"
+  puts "BIT file: $top.bit moved to $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit\n"
 
   puts "-------------------------------------------------\n"
   puts "\n# INFO: Run completed (successfully).\n"
