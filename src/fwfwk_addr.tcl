@@ -30,8 +30,11 @@ proc ::fwfwk::addr::main {args} {
   # select output file, next use in-out converter
   switch $args {
     map {
-      set fileNameMapp [file join ${::fwfwk::PrjBuildPath} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.mapp]
-      set fileNameMapt [file join ${::fwfwk::PrjBuildPath} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.mapt]
+      if {![file exists $::fwfwk::ProjectPath/out]} { file mkdir $::fwfwk::ProjectPath/out }
+      if {![file exists $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}]} { file mkdir $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} }
+
+      set fileNameMapp [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.mapp]
+      set fileNameMapt [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.mapt]
       puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
       puts "Creating mapp file: $fileNameMapp"
       puts "Creating mapt file: $fileNameMapt"

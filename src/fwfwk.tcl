@@ -183,7 +183,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     set TclFile $::fwfwk::tmp
     set Path [file dirname [file normalize $TclFile]]
 
-    source $TclFile -notrace
+    source $TclFile
 
     # run init procedure in namespace if exists
     set curDir [pwd]

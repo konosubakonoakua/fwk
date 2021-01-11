@@ -139,9 +139,6 @@ proc ::fwfwk::vivado::build {args} {
 
   close_project
   # ------------------------------------------------------------------
-
-  # TODO copy bit file to out folder
-
   puts "-------------------------------------------------\n"
   puts "\n# INFO: Run completed (successfully).\n"
 
