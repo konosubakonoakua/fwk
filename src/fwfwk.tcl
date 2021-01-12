@@ -555,7 +555,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   set ${ns}::VerShasum   $VerShasum
   set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
   set ${ns}::VerHex "[format %02x [subst $${ns}::VerMajor]][format %02x [subst $${ns}::VerMinor]][format %02x [subst $${ns}::VerPatch]][format %02x [subst $${ns}::VerCommits]]"
-
+  # We use Semantic Versioning 2.0
 }
 
 # ==============================================================================
@@ -604,6 +604,10 @@ proc ::fwfwk::genModVerFile {{ns ::fwfwk} fileType fileName} {
 
   ::fwfwk::getVersion ${ns}
 
+  set now [clock seconds]
+  set Timestamp $now
+  set now [format %08x $now]
+
   switch $fileType {
     VHDL {
 
@@ -615,6 +619,7 @@ proc ::fwfwk::genModVerFile {{ns ::fwfwk} fileType fileName} {
 
       regsub -all {{PKG_NAME}} $template $pkgName subbed
       regsub -all {{VERSION}} $subbed [subst $${ns}::VerHex] subbed
+      regsub -all {{TIMESTAMP}} $subbed $now subbed
 
       set curDir [pwd]
       cd [subst $${ns}::Path]
