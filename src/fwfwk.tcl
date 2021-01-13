@@ -181,7 +181,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
     # source module tcl file, check absolute and relative path
     set TclFile $::fwfwk::tmp
-    set Path [file dirname [file normalize $TclFile]]
+    set TclPath [file dirname [file normalize $TclFile]]
 
     source $TclFile
 
