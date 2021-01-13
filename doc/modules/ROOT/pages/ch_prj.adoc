@@ -27,9 +27,11 @@ image::prj_folder_str.svg[]
 |icon:folder-o[] **prj** | Project enviroment. This is where Vivado/ISE will run.
 |icon:folder-o[] **src** | Sources of the project in a form of git submodules, more in <<ch_src_modules.adoc#ch_fwk_src_modules,Module Section>>
 |icon:folder-o[] **tcl** | project Tcl's, more in: <<ch_fwk_project_tcl>>
+|icon:folder-o[] **out** | Project build output files go in here. (.bit, .map, .xsa etc)
 |===
 
-
+[WARNING]
+prj/ and out/ folder do not need to be on the project repository. Make sure to add them into the .gitignore
 
 [#ch_fwk_prj_config]
 == Configuration
