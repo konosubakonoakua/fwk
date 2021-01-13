@@ -164,7 +164,7 @@ proc ::fwfwk::vivado::exportOut {} {
 # ==============================================================================
 proc ::fwfwk::vivado::clean {} {
 
-  puts "\n# Running clean of ($::fwfwk::PrjBuildName) project...\n"
+  puts "\n# INFO: Cleaning the project folder of ($::fwfwk::PrjBuildName)...\n"
 
   # change directory to the current project build
   cd $::fwfwk::PrjBuildPath
@@ -173,7 +173,20 @@ proc ::fwfwk::vivado::clean {} {
   regsub -all ipcores $fileslist "" fileslist
   regsub -all ${::fwfwk::PrjBuildName}.xpr $fileslist "" fileslist
   foreach file $fileslist {
-    puts "deleting $file"
+    puts "Deleting $file"
     file delete -force $file
   }
+    
+  if {[file exists $::fwfwk::ProjectPath/out]} {
+
+      cd $::fwfwk::ProjectPath/out
+
+      set fileslist [glob -nocomplain -directory . -tails *]
+
+      foreach file $fileslist {
+        puts "Deleting $file"
+        file delete -force $file
+      }
+  }
+
 }
