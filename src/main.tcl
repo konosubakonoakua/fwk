@@ -33,6 +33,8 @@ proc ::fwfwk::main {args} {
   set scriptFolder [file dirname $dispScriptFile]
   set excutionFolder [pwd]
 
+  set ::fwfwk::Path ${::fwfwk::ProjectPath}/fwk/src
+
   # if rexecuting, Path already exist:
   if {[info exists ::fwfwk::ProjectPath] } {
     cd $::fwfwk::ProjectPath/fwk/src
@@ -73,26 +75,6 @@ proc ::fwfwk::main {args} {
     set args [lreplace $args $optionIndex $optionIndex ]
   }
 
-  # get addrestype option arg
-  set optionIndex [lsearch $args "-a"]
-  if {$optionIndex > -1} {
-    set tempName [lindex $args [expr $optionIndex + 1]]
-    if {0 != [string length $tempName]} {
-      set addressType $tempName
-      set args [lreplace $args $optionIndex [expr $optionIndex + 1]]
-    } else { set args [lreplace $args $optionIndex $optionIndex ]}
-  }
-
-  # get task option arg
-  set optionIndex [lsearch $args "-o"]
-  if {$optionIndex > -1} {
-    set tempName [lindex $args [expr $optionIndex + 1]]
-    if {0 != [string length $tempName]} {
-      set taskoption $tempName
-      set args [lreplace $args $optionIndex [expr $optionIndex + 1]]
-    } else { set args [lreplace $args $optionIndex $optionIndex ]}
-  }
-
   # get project config file arg
   set optionIndex [lsearch $args "-c"]
   if {$optionIndex > -1} {
@@ -112,34 +94,15 @@ proc ::fwfwk::main {args} {
     } else { set args [lreplace $args $optionIndex $optionIndex ]}
   }
 
-  ::fwfwk::getVersion ::fwfwk
-
   ::fwfwk::loadProjectInfo $configFile
-  ::fwfwk::printProjectInfo
-
 
   if { $toolType != $::fwfwk::ToolType && $toolType != "" } {
     puts "\n# WARNING: overwriting default tool type with  $toolType\n"
     set ::fwfwk::ToolType $toolType }
 
-  foreach option $args {
-    switch $option {
-      "info"   {
-        # by default show only print info, additionally print init process
-        if { $taskoption == "init" } {::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl }
-      }
-      "addr"   {
-        ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
-        source fwfwk_addr.tcl; ::fwfwk::addr::main $addressType
-      }
-      default  {
-        ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
-
-        puts "# INFO: Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
-        source fwfwk_${::fwfwk::ToolType}.tcl; ::fwfwk::${::fwfwk::ToolType}::main $option
-      }
-    }
-  }
+  # --------------------------------------------
+  eval ::fwfwk::run $args
+  # --------------------------------------------
 
   cd $excutionFolder
 
@@ -150,6 +113,56 @@ proc ::fwfwk::main {args} {
   }
 
 }
+
+# -----------------------------------------------------------------------------
+proc ::fwfwk::run { args } {
+
+  # get addrestype option args
+  set optionIndex [lsearch $args "-a"]
+  if {$optionIndex > -1} {
+    set tempName [lindex $args [expr $optionIndex + 1]]
+    if {0 != [string length $tempName]} {
+      set addressType $tempName
+      set args [lreplace $args $optionIndex [expr $optionIndex + 1]]
+    } else { set args [lreplace $args $optionIndex $optionIndex ]}
+  }
+
+  # get task option arg
+  set optionIndex [lsearch $args "-o"]
+  if {$optionIndex > -1} {
+    set tempName [lindex $args [expr $optionIndex + 1]]
+    if {0 != [string length $tempName]} {
+      set taskoption $tempName
+      set args [lreplace $args $optionIndex [expr $optionIndex + 1]]
+    } else { set args [lreplace $args $optionIndex $optionIndex ]}
+  }
+
+  ::fwfwk::getVersion ::fwfwk
+  ::fwfwk::printProjectInfo
+
+  foreach option $args {
+    switch $option {
+      "info"   {
+        # default prints just initial 
+      }
+      "init" {
+        ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
+      }
+      "addr"   {
+        ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
+        source ${::fwfwk::Path}/fwfwk_addr.tcl; ::fwfwk::addr::main $addressType
+      }
+      default  {
+
+        ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
+
+        puts "# INFO: Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
+        source ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl; ::fwfwk::${::fwfwk::ToolType}::main $option
+      }
+    }
+  }
+}
+
 # -----------------------------------------------------------------------------
 if {[set result [catch { eval ::fwfwk::main $::argv } resulttext]]} {
   puts "\n !! Project script failed: \n"

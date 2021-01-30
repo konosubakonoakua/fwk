@@ -126,8 +126,8 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     set ::fwfwk::tmp [file normalize $::fwfwk::ProjectPath/$TclFile ]
   } else {
     set curDir [pwd]
-    if {[info exists ${ns}::Path] } { # relative to tcl file
-      cd [subst $${ns}::Path]
+    if {[info exists ${ns}::TclPath] } { # relative to tcl file
+      cd [subst $${ns}::TclPath]
     }
     if { [ file isfile $TclFile ] } {
       set ::fwfwk::tmp [file normalize $TclFile ]
@@ -187,7 +187,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
     # run init procedure in namespace if exists
     set curDir [pwd]
-    cd [subst $${CurrentNamespace}::Path]
+    cd [subst $${CurrentNamespace}::TclPath]
 
     if { [llength [namespace which ${CurrentNamespace}::init]] } { puts "${CurrentNamespace}::init"; ${CurrentNamespace}::init }
     cd $curDir
@@ -300,7 +300,7 @@ proc ::fwfwk::setSources {{namespace ::fwfwk}} {
     puts "# INFO: executing ${namespace}::setSources"
     # go to namespace tcl file location (sources have relative path to tcl)
     set curDir [pwd]
-    cd [subst $${namespace}::Path]
+    cd [subst $${namespace}::TclPath]
     namespace eval ${namespace} {
       setSources
     }
@@ -324,7 +324,7 @@ proc ::fwfwk::setAddressSpace {{namespace ::fwfwk}} {
     puts "# INFO: executing ${namespace}::setAddressSpace"
     # go to namespace tcl file location (sources have relative path to tcl)
     set curDir [pwd]
-    if {[info exists ${namespace}::Path] } { cd [subst $${namespace}::Path]}
+    if {[info exists ${namespace}::TclPath] } { cd [subst $${namespace}::TclPath]}
     namespace eval ${namespace} {
       setAddressSpace
     }
@@ -350,7 +350,7 @@ proc ::fwfwk::setProperties {{namespace ::fwfwk}} {
     puts "# INFO: executing ${namespace}::setSources"
     # go to namespace tcl file location (sources have relative path to tcl)
     set curDir [pwd]
-    cd [subst $${namespace}::Path]
+    cd [subst $${namespace}::TclPath]
     namespace eval ${namespace} {
       setProperties
     }
@@ -374,7 +374,7 @@ proc ::fwfwk::setPrjProperties {{namespace ::fwfwk}} {
     puts "# INFO: executing ${namespace}::setPrjProperties"
     # go to namespace tcl file location (sources have relative path to tcl)
     set curDir [pwd]
-    cd [subst $${namespace}::Path]
+    cd [subst $${namespace}::TclPath]
     namespace eval ${namespace} {
       setPrjProperties
     }
@@ -583,7 +583,7 @@ proc ::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName} {
       regsub -all {{PRJ_SHASUM}} $subbed $::fwfwk::VerShasum subbed
 
       set curDir [pwd]
-      cd [subst $${ns}::Path]
+      cd [subst $${ns}::TclPath]
 
       set verFile [open $fileName w]
       puts "# INFO: Created version file: $fileType $fileName"
@@ -622,7 +622,7 @@ proc ::fwfwk::genModVerFile {{ns ::fwfwk} fileType fileName} {
       regsub -all {{TIMESTAMP}} $subbed $now subbed
 
       set curDir [pwd]
-      cd [subst $${ns}::Path]
+      cd [subst $${ns}::TclPath]
 
       set verFile [open $fileName w]
       puts "# INFO: Created version file: $fileType $fileName"
@@ -643,7 +643,7 @@ proc ::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Name Type BaseAddres
   upvar ${&AddressSpace} AddressSpace
 
   set curDir [pwd]
-  if {[info exists ${ns}::Path]} { cd [subst $${ns}::Path] }
+  if {[info exists ${ns}::TclPath]} { cd [subst $${ns}::TclPath] }
 
   # check if address space has items
   # if not initialize parent 0 and first ID=1

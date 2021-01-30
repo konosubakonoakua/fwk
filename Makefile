@@ -116,7 +116,7 @@ info:
 	xtclsh ./fwk/src/main.tcl info -c ${cfgFile}
 
 init:
-	xtclsh ./fwk/src/main.tcl info -c ${cfgFile} -o init
+	xtclsh ./fwk/src/main.tcl init -c ${cfgFile}
 
 map:
 	xtclsh ./fwk/src/main.tcl info addr -c ${cfgFile} -a map
