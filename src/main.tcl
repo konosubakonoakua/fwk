@@ -17,6 +17,8 @@
 
 namespace eval ::fwfwk {}
 
+global Exit
+
 # -----------------------------------------------------------------------------
 # main
 proc ::fwfwk::main {args} {
@@ -33,23 +35,22 @@ proc ::fwfwk::main {args} {
   set scriptFolder [file dirname $dispScriptFile]
   set excutionFolder [pwd]
 
-  set ::fwfwk::Path ${::fwfwk::ProjectPath}/fwk/src
-
   # if rexecuting, Path already exist:
   if {[info exists ::fwfwk::ProjectPath] } {
     cd $::fwfwk::ProjectPath/fwk/src
   } else {
     # go to script location
     cd $scriptFolder
+
+    # set absolute path of the current project
+    set ::fwfwk::ProjectPath [file normalize "../../"]
+    set ::fwfwk::Path ${::fwfwk::ProjectPath}/fwk/src
   }
 
   # source main framework
   source fwfwk.tcl
 
-  # set absolute path of the current project
-  set ::fwfwk::ProjectPath [file normalize "../../"]
-
-  #
+  # default variables settings
   set taskoption ""
   set addressType ""
   set toolType ""

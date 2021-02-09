@@ -84,14 +84,14 @@ namespace eval ::fwfwk {
   #   executes addSources procedure from all namespacess
   #   recursively from last children to parent
   #
-  proc setSources {} {}
+  proc setSources {{ns ::}} {}
 
   # ==============================================================================
   ## setProperties::
   #   executes addSources procedure from all namespacess
   #   recursively from last children to parent
   #
-  proc setProperties {} {}
+  proc setProperties {{ns ::}} {}
 
   # ==============================================================================
   ## addSourcess:: add sources to project in selected namespaces
