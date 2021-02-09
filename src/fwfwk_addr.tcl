@@ -87,12 +87,18 @@ proc ::fwfwk::addr::main {args} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::getParentName {idx Separator} {
 
-  set ParetID $::fwfwk::AddressSpace($idx,Parent)
+  set ParentID $::fwfwk::AddressSpace($idx,Parent)
   set ParentName ""
 
-  for {set idx $ParetID} {$idx > 1} { set idx $::fwfwk::AddressSpace($idx,Parent)} {
-    set ParentName $::fwfwk::AddressSpace($idx,Name)${Separator}${ParentName}
+  if { $idx > 1 } {
+    set ParentName $::fwfwk::AddressSpace($ParentID,Name)${Separator}${ParentName}
   }
+  # puts "Parent name: $ParentName"
+  # puts "Parent id: $ParentID"
+  #for {set idx $ParentID} {$idx > 1} { set idx $::fwfwk::AddressSpace($idx,Parent)} {
+    # set ParentName $::fwfwk::AddressSpace($idx,Name)${Separator}${ParentName}
+  #}
+
   return $ParentName
 
 }
@@ -106,8 +112,8 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
   set Separator [lindex $args 1]
 
   #initial BAR based on the address space:
-  set bar [expr $BaseAddress >> 28]
-  set BaseAddress [expr $BaseAddress & 0x0FFFFFFF]
+  set bar [expr {$BaseAddress >> 28}]
+  set BaseAddress [expr {$BaseAddress & 0x0FFFFFFF}]
 
   set addrchannel [ open $AddressFile r]
   # pars line by line
@@ -159,7 +165,7 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
           #regsub $widthel $width $constants($widthel) width
         }
       }
-      set width [expr  ($width)]
+      set width [expr ($width)]
 
       # recalculate address
       set addlist [split $address "*/+-"]
@@ -179,9 +185,9 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       }
       set realsize [expr ($size)*$bytes]
       # workaround for DMA constants
-      set size [expr $size / $sizediv ]
+      set size [expr $size / $sizediv]
       if { $size == 0 } { set size 1}
-      set spaces [expr 50-[string length $name]]
+      set spaces [expr {50-[string length $name]}]
       #set cnt $modulecount($prefix)
 
       if { $UseParent == 0  } {

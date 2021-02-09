@@ -119,15 +119,15 @@ init:
 	xtclsh ./fwk/src/main.tcl init -c ${cfgFile}
 
 map:
-	xtclsh ./fwk/src/main.tcl info addr -c ${cfgFile} -a map
+	xtclsh ./fwk/src/main.tcl init addr -c ${cfgFile} -a map
 
 # ----------------------------------------------------------------------------
 # Xilinx ISE
 xise: config
-	xtclsh ./fwk/src/main.tcl info addr create -c ${cfgFile} -t xise -a $(AddrType)
+	xtclsh ./fwk/src/main.tcl init addr create -c ${cfgFile} -t xise -a $(AddrType)
 
 xise_build: config
-	xtclsh ./fwk/src/main.tcl info build -c ${cfgFile} -t xise
+	xtclsh ./fwk/src/main.tcl init build -c ${cfgFile} -t xise
 
 xise_clean:
 	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t xise
@@ -147,14 +147,14 @@ planahead_build: config
 	planAhead -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs "info addr build -c ${cfgFile} -t planahead -a $(AddrType) --exit"
+	-tclargs "init addr build -c ${cfgFile} -t planahead -a $(AddrType) --exit"
 
 planahead_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \
 	planAhead ${ProjectName}_${ProjectConf}.ppr \
 	-journal ${ProjectName}_${ProjectConf}.jou \
 	-log ${ProjectName}_${ProjectConf}.log \
-	-source ../../fwk/src/main.tcl -notrace  -tclargs "info gui -c ../../${cfgFile} -t planahead"
+	-source ../../fwk/src/main.tcl -notrace  -tclargs "init gui -c ../../${cfgFile} -t planahead"
 
 planahead_clean:
 	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t planahead
@@ -165,20 +165,20 @@ vivado: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs info addr create -c ${cfgFile} -t vivado -a $(AddrType) --exit
+	-tclargs init addr create -c ${cfgFile} -t vivado -a $(AddrType) --exit
 
 vivado_build: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs info addr build -c ${cfgFile} -t vivado -a $(AddrType) --exit
+	-tclargs init addr build -c ${cfgFile} -t vivado -a $(AddrType) --exit
 
 vivado_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \
 	vivado ${ProjectName}_${ProjectConf}.xpr \
 	-journal ${ProjectName}_${ProjectConf}.jou \
 	-log ${ProjectName}_${ProjectConf}.log \
-	-source ../../fwk/src/main.tcl -notrace -tclargs info gui -c ../../${cfgFile} -t vivado
+	-source ../../fwk/src/main.tcl -notrace -tclargs init gui -c ../../${cfgFile} -t vivado
 
 vivado_clean:
 	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t vivado

@@ -47,7 +47,7 @@ namespace eval ::fwfwk {
   variable VerShasum 0
   variable VerString ""
 
-  variable AddressSpace
+  array set AddressSpace {}
 
   # ==============================================================================
   ## @brief
@@ -118,6 +118,11 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
   puts "----------------------------------------"
   puts "# INFO: Creating namespace ${ns}::${ModuleName} ... "
 
+  if { [namespace exists ${ns}::${ModuleName}] } {
+    puts "# ERROR: namespace ${ns}::${ModuleName} already exists, please add Module: ${ModuleName} only one time "
+    exit
+  }
+
   # check if Tcl file exist before creating new namespace
   # set tclfile to temp to be accessible for created namespace
   if { [ file isfile $TclFile ] }  { # full path
@@ -152,7 +157,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     variable Ngc {}
     variable Xdc {}
 
-    variable TclFile {}
+    #variable TclFile {}
 
     variable CurrentNamespace {}
 
@@ -164,7 +169,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     variable VerString ""
     variable VerHex 00000000
 
-    variable AddressSpace
+    array set AddressSpace {}
 
     set CurrentNamespace [namespace current]
 
@@ -189,7 +194,9 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     set curDir [pwd]
     cd [subst $${CurrentNamespace}::TclPath]
 
-    if { [llength [namespace which ${CurrentNamespace}::init]] } { puts "${CurrentNamespace}::init"; ${CurrentNamespace}::init }
+    if { [llength [namespace which ${CurrentNamespace}::init]] } { puts "${CurrentNamespace}::init";
+      ${CurrentNamespace}::init
+    }
     cd $curDir
 
     puts "# INFO: Created namespace [namespace current]"
@@ -390,7 +397,7 @@ proc ::fwfwk::setPrjProperties {{namespace ::fwfwk}} {
 proc ::fwfwk::addSources {{ns ::} args} {
 
   set argsIndex 0
-  set sources {}
+  set sources {};               # 
 
   # check if first argument is relative namespacess
   if {[namespace exists  ${ns}::[lindex $args 0]] } {
@@ -600,7 +607,7 @@ proc ::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::genModVerFile {{ns ::fwfwk} fileType fileName} {
+proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
 
   ::fwfwk::getVersion ${ns}
 
@@ -638,12 +645,19 @@ proc ::fwfwk::genModVerFile {{ns ::fwfwk} fileType fileName} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Name Type BaseAddress Args} {
+proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Args} {
 
   upvar ${&AddressSpace} AddressSpace
 
   set curDir [pwd]
   if {[info exists ${ns}::TclPath]} { cd [subst $${ns}::TclPath] }
+
+
+  # puts "============================="
+  # puts "========= addAddressSpace : $Name $Type $BaseAddress $Args"
+  # foreach {key value} [array get AddressSpace ] {
+  #   puts "$key, $value"
+  # }
 
   # check if address space has items
   # if not initialize parent 0 and first ID=1
@@ -670,17 +684,17 @@ proc ::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Name Type BaseAddres
       foreach {key data} [array get ArrayToAdd] {
         set curId  [lindex [split $key ,] 0]
         set curKey [lindex [split $key ,] 1]
-        set newId [expr $curId + $id]
+        set newId [expr {$curId + $id}]
         if { $curKey == "Parent" } {
           if { $data == 0} { set newParent 1
-          } else {set newParent [expr $data+$id] }
+          } else {set newParent [expr {$data+$id}] }
           set AddressSpace($newId,$curKey) $newParent
 
         } elseif { $curKey == "BaseAddress" } {
-          set AddressSpace($newId,$curKey) [expr $data + $ParentAddress +$BaseAddress]
+          set AddressSpace($newId,$curKey) [expr {$data + $ParentAddress +$BaseAddress}]
 
         } elseif { $curKey == "ID" } {
-          set AddressSpace(0,$curKey) [expr $data+$id]
+          set AddressSpace(0,$curKey) [expr {$data+$id}]
 
         } elseif { $curKey == "Name" } {
           if { $curId == 1 && $Name != "" } {
@@ -704,6 +718,13 @@ proc ::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Name Type BaseAddres
       set AddressSpace($id,AddressFile) [file normalize $Args]
     }
   }
+
+
+  # puts "----- addAddressSpace : $Name $Type $BaseAddress $Args"
+  # foreach {key value} [array get AddressSpace ] {
+  #   puts "$key, $value"
+  # }
+  # puts "-------------------"
 
   cd $curDir
 }

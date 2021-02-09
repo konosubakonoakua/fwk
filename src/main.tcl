@@ -79,19 +79,19 @@ proc ::fwfwk::main {args} {
   # get project config file arg
   set optionIndex [lsearch $args "-c"]
   if {$optionIndex > -1} {
-    set tempName [lindex $args [expr $optionIndex + 1]]
+    set tempName [lindex $args [expr {$optionIndex + 1}]]
     if {0 != [string length $tempName]} {
       set configFile $tempName
-      set args [lreplace $args $optionIndex [expr $optionIndex + 1]]
+      set args [lreplace $args $optionIndex [expr {$optionIndex + 1}]]
     } else { set args [lreplace $args $optionIndex $optionIndex ]}
   }
   # get tool
   set optionIndex [lsearch $args "-t"]
   if {$optionIndex > -1} {
-    set tempName [lindex $args [expr $optionIndex + 1]]
+    set tempName [lindex $args [expr {$optionIndex + 1}]]
     if {0 != [string length $tempName]} {
       set toolType $tempName
-      set args [lreplace $args $optionIndex [expr $optionIndex + 1]]
+      set args [lreplace $args $optionIndex [expr {$optionIndex + 1}]]
     } else { set args [lreplace $args $optionIndex $optionIndex ]}
   }
 
@@ -121,20 +121,20 @@ proc ::fwfwk::run { args } {
   # get addrestype option args
   set optionIndex [lsearch $args "-a"]
   if {$optionIndex > -1} {
-    set tempName [lindex $args [expr $optionIndex + 1]]
+    set tempName [lindex $args [expr {$optionIndex + 1}]]
     if {0 != [string length $tempName]} {
       set addressType $tempName
-      set args [lreplace $args $optionIndex [expr $optionIndex + 1]]
+      set args [lreplace $args $optionIndex [expr {$optionIndex + 1}]]
     } else { set args [lreplace $args $optionIndex $optionIndex ]}
   }
 
   # get task option arg
   set optionIndex [lsearch $args "-o"]
   if {$optionIndex > -1} {
-    set tempName [lindex $args [expr $optionIndex + 1]]
+    set tempName [lindex $args [expr {$optionIndex + 1}]]
     if {0 != [string length $tempName]} {
       set taskoption $tempName
-      set args [lreplace $args $optionIndex [expr $optionIndex + 1]]
+      set args [lreplace $args $optionIndex [expr {$optionIndex + 1}]]
     } else { set args [lreplace $args $optionIndex $optionIndex ]}
   }
 
@@ -149,13 +149,17 @@ proc ::fwfwk::run { args } {
       "init" {
         ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
       }
-      "addr"   {
+      "reinit" {
+        namespace delete ::fwfwk::src
         ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
+      }
+      "addr"   {
+        # ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
         source ${::fwfwk::Path}/fwfwk_addr.tcl; ::fwfwk::addr::main $addressType
       }
       default  {
 
-        ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
+        #::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
 
         puts "# INFO: Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
         source ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl; ::fwfwk::${::fwfwk::ToolType}::main $option
