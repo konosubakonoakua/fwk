@@ -393,6 +393,57 @@ proc ::fwfwk::setPrjProperties {{namespace ::fwfwk}} {
 }
 
 # ==============================================================================
+## @brief executes doCreate procedure from all namespacess
+# recursively from last children to parent, run on project create
+# ------------------------------------------------------------------------------
+proc ::fwfwk::doOnCreate {{nspace ::fwfwk}} {
+
+  foreach ns [namespace children $nspace] {
+    ::fwfwk::doOnCreate ${ns}
+  }
+  # if namespace has doCreate excluding fwfwk
+  if { [llength [namespace which ${nspace}::doOnCreate]] && ${nspace} != "::fwfwk" } {
+    puts "# INFO: executing ${nspace}::doOnCreate"
+    # go to namespace tcl file location (sources have relative path to tcl)
+    set curDir [pwd]
+    cd [subst $${nspace}::TclPath]
+    namespace eval ${nspace} {
+      doOnCreate
+    }
+
+    cd $curDir
+
+  }
+
+}
+
+# ==============================================================================
+## @brief executes doOnBuild procedure from all namespacess
+# recursively from last children to parent before tool build starts
+# ------------------------------------------------------------------------------
+proc ::fwfwk::doOnBuild {{nspace ::fwfwk}} {
+
+  foreach ns [namespace children $nspace] {
+    ::fwfwk::doOnBuild ${ns}
+  }
+  # if namespace has setPrjProperties excluding fwfwk
+  if { [llength [namespace which ${nspace}::doOnBuild]] && ${nspace} != "::fwfwk" } {
+    puts "# INFO: executing ${nspace}::doOnBuild"
+    # go to namespace tcl file location (sources have relative path to tcl)
+    set curDir [pwd]
+    cd [subst $${nspace}::TclPath]
+    namespace eval ${nspace} {
+      doOnBuild
+    }
+
+    cd $curDir
+
+  }
+
+}
+
+
+# ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addSources {{ns ::} args} {
 

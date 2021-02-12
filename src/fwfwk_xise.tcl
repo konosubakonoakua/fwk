@@ -82,6 +82,9 @@ proc ::fwfwk::xise::create {} {
   # set properties
   ::fwfwk::setProperties
 
+  # execute doOnCreate
+  ::fwfwk::doOnCreate
+
   # saving ISE project
   project save
   # closing ISE project
@@ -125,6 +128,10 @@ proc ::fwfwk::xise::build {args} {
   # open project
   if { ! [ ::fwfwk::xise::openProject ] } { return false }
 
+  puts "\n-------------------------------------------------"
+  # execute doOnBuild
+  ::fwfwk::doOnBuild
+  puts "-------------------------------------------------"
   # ------------------------------------------------------------------
   # TODO create info files with version only if synthesize not done
   # set task "Synthesize"
@@ -139,33 +146,34 @@ proc ::fwfwk::xise::build {args} {
   # ------------------------------------------------------------------
   set task "Generate Programming File"
   puts "# Running '$task'"
+
   set result [ process run "$task" ]
   # check process status (and result)
-  set status [ process get $task status ]
-  puts "Task '$task' Status: $status , result: $result"
+  set tskstatus [ process get $task status ]
+  puts "Task '$task' Status: $tskstatus , result: $result"
   # if { ( ( $status != "up_to_date" ) && } -- problem with multiple project on the same source
-  if { $status == "errors" || \
-      $status == "never_run" || \
+  if { $tskstatus == "errors" || \
+      $tskstatus == "never_run" || \
       ! $result  } {
     puts "# ERROR: $::fwfwk::PrjBuildName $task run failed, check run output for details.\n"
     return false
   }
   # ERROR check. check if other process were successful in case generate is out of date ?
-  if { $status == "out_of_date" } {
-    set status [ process get "Synthesize" status ]
-    if { $status == "errors" } {
+  if { $tskstatus == "out_of_date" } {
+    set tskstatus [ process get "Synthesize" status ]
+    if { $tskstatus == "errors" } {
       puts "# ERROR:! $::fwfwk::PrjBuildName $task run failed because of XST process, check output for details. !\n"
       return false }
-    set status [ process get "Translate" status ]
-    if { $status == "errors" } {
+    set tskstatus [ process get "Translate" status ]
+    if { $tskstatus == "errors" } {
       puts "# ERROR:! $::fwfwk::PrjBuildName $task run failed because of Translate process, check output for details. !\n"
       return false }
-    set status [ process get "Map" status ]
-    if { $status == "errors" } {
+    set tskstatus [ process get "Map" status ]
+    if { $tskstatus == "errors" } {
       puts "# ERROR:! $::fwfwk::PrjBuildName $task run failed because of Map process, check output for details. !\n"
       return false }
-    set status [ process get "Place & Route" status ]
-    if { $status == "errors" } {
+    set tskstatus [ process get "Place & Route" status ]
+    if { $tskstatus == "errors" } {
       puts "# ERROR:! $::fwfwk::PrjBuildName $task run failed because of Place & Route process, check output for details. !\n"
       return false }
   }
@@ -216,11 +224,11 @@ proc ::fwfwk::xise::genAddIP { IpPath } {
   set ipCorePath $::fwfwk::PrjBuildPath/ipcores
 
   if {[file exists "$ipCorePath/${ipCoreName}/${ipCoreName}.ngc"] } {
-    puts "# INFO: adding IP core ${CoreName} generated netlist\n $ipCorePath/${ipCoreName}/${ipCoreName}.ngc"
+    puts "# INFO: adding IP core ${ipCoreName} generated netlist\n $ipCorePath/${ipCoreName}/${ipCoreName}.ngc"
     xfile add "${ipCorePath}/${ipCoreName}/${ipCoreName}.ngc"
 
   } else {
-    puts "\n ! Regenerating core: $CoreName !\n"
+    puts "\n ! Regenerating core: $ipCoreName !\n"
     set CurrDir [pwd]
     #create IP folder if does not exist
     if {![file exists $ipCorePath ]} {file mkdir $ipCorePath}

@@ -58,7 +58,7 @@ proc ::fwfwk::planahead::create {} {
 
   # delete existing project files if existing
   set ProjExt [ list ppr data]
-  foreach ext ProjExt {
+  foreach ext $ProjExt {
     set ProjExt "${::fwfwk::PrjBuildName}.$ext"
     if { [ file exists $ProjExt ] } {
       file delete -force $ProjExt
@@ -78,6 +78,9 @@ proc ::fwfwk::planahead::create {} {
 
   # set properties
   ::fwfwk::setProperties
+
+  # execute doOnCreate
+  ::fwfwk::doOnCreate
 
   #close_project
 
@@ -115,8 +118,12 @@ proc ::fwfwk::planahead::build {args} {
   # open project
   open_project ${$::fwfwk::PrjBuildName}.ppr
 
-  update_compile_order -fileset [current_fileset]
+  puts "\n-------------------------------------------------"
+  # execute doOnBuild
+  ::fwfwk::doOnBuild
+  puts "-------------------------------------------------"
 
+  update_compile_order -fileset [current_fileset]
   # ------------------------------------------------------------------
   # main compilation
   # ------------------------------------------------------------------
@@ -149,5 +156,36 @@ proc ::fwfwk::planahead::build {args} {
 #! function add .ngc ipcore file,if not exist it is trying to regenerate xco ipcore
 proc ::fwfwk::planahead::genAddIP { IpPath } {
 
+
+}
+
+
+# ==============================================================================
+proc ::fwfwk::planahead::clean {} {
+
+  puts "\n# INFO: Cleaning the project folder of ($::fwfwk::PrjBuildName)...\n"
+
+  # change directory to the current project build
+  cd $::fwfwk::PrjBuildPath
+
+  set fileslist [glob -nocomplain -directory ./ -tails *]
+  regsub -all ipcores $fileslist "" fileslist
+  regsub -all ${::fwfwk::PrjBuildName}.ppr $fileslist "" fileslist
+  foreach file $fileslist {
+    puts "Deleting $file"
+    file delete -force $file
+  }
+
+  if {[file exists $::fwfwk::ProjectPath/out]} {
+
+    cd $::fwfwk::ProjectPath/out
+
+    set fileslist [glob -nocomplain -directory . -tails *]
+
+    foreach file $fileslist {
+      puts "Deleting $file"
+      file delete -force $file
+    }
+  }
 
 }

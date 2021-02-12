@@ -84,6 +84,8 @@ proc ::fwfwk::vivado::create {} {
   # set properties
   ::fwfwk::setProperties
 
+  # execute doOnCreate
+  ::fwfwk::doOnCreate
 }
 
 # ==============================================================================
@@ -119,6 +121,11 @@ proc ::fwfwk::vivado::build {args} {
   open_project $::fwfwk::PrjBuildName
 
   update_compile_order -fileset [current_fileset]
+
+  puts "\n-------------------------------------------------"
+  # execute doOnBuild
+  ::fwfwk::doOnBuild
+  puts "-------------------------------------------------"
 
   # ------------------------------------------------------------------
   # main compilation
@@ -176,7 +183,7 @@ proc ::fwfwk::vivado::clean {} {
     puts "Deleting $file"
     file delete -force $file
   }
-    
+
   if {[file exists $::fwfwk::ProjectPath/out]} {
 
       cd $::fwfwk::ProjectPath/out
