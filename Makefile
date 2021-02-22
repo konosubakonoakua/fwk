@@ -141,7 +141,7 @@ planahead: config
 	planAhead -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs "info addr create -c ${cfgFile} -t planahead -a $(AddrType) --exit"
+	-tclargs "init addr create -c ${cfgFile} -t planahead -a $(AddrType) --exit"
 
 planahead_build: config
 	planAhead -mode tcl -source ./fwk/src/main.tcl \

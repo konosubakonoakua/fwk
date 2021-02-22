@@ -294,7 +294,7 @@ proc ::fwfwk::createNamespacesList {{namespace ::}} {
 }
 
 # ==============================================================================
-# executes addSources procedure from all namespacess
+# executes setSources procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setSources {{namespace ::fwfwk}} {
@@ -467,7 +467,7 @@ proc ::fwfwk::addSources {{ns ::} args} {
       set srcVarName $arg
     }
   }
-  # exit if variable exists
+  # exit if variable does not exist
   if {![llength [namespace which -variable ${ns}::${srcVarName}]]} {
     return -code error "# ERROR: ::fwfwk::addSourcess  $args variable does not exist in $ns" }
 
