@@ -3,7 +3,7 @@
 if [ $# -ne 1 ]; then
     echo "Script creates default structure of the source module."
     echo "Illegal number of parameters, provide module path as argument"
-    echo "> init_module.sh ./src/mod/moduleName"
+    echo "> init_module.sh ./src/moduleName"
     exit
 fi
 
@@ -23,17 +23,17 @@ mkdir $ModulePath/sim
 mkdir $ModulePath/tcl
 
 if [ ! -f "$ModulePath/doc/main.adoc" ]; then
-    echo "= ${ModuleName} Docuemantion" > $ModulePath/doc/main.adoc
+    echo "= ${ModuleName} Documentation" > $ModulePath/doc/main.adoc
 fi
 
 if [ ! -f "$ModulePath/tcl/main.tcl" ]; then
     cp fwk/tpl/tpl_module.tcl $ModulePath/tcl/main.tcl
 fi
 
-if [ ! -f "$ModulePath/README.adoc" ]; then
-    cp fwk/tpl/tpl_readme.adoc $ModulePath/README.adoc
-    touch $ModulePath/dependencies
-fi
+# if [ ! -f "$ModulePath/README.adoc" ]; then
+#     cp fwk/tpl/tpl_readme.adoc $ModulePath/README.adoc
+#     touch $ModulePath/dependencies
+# fi
 
 # cd $ModulePath
 # git init

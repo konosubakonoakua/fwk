@@ -9,7 +9,7 @@ mkdir prj
 mkdir tcl
 
 if [ ! -f "doc/main.adoc" ]; then
-    echo "= Docuemantion" > doc/main.adoc
+    echo "= Documentation" > doc/main.adoc
 fi
 
 # Makefile
