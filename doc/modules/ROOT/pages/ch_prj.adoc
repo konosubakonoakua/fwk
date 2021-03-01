@@ -1,5 +1,6 @@
 [#ch_fwk_prj]
 = Project
+:icons: font
 ifndef::imagesdir[:imagesdir: ../images]
 
 The project consist of all sources, configurations, documentation and tools required to produce a build.
@@ -21,13 +22,13 @@ image::prj_folder_str.svg[]
 {sp}
 [cols="12,88",caption=,frame=none,grid=none,stripes=none]
 |===
-|icon:folder-o[] **fwk** | firmware framework folder, FWK handles all the project creation, build process and documentation generation.
-|icon:folder-o[] **cfg** | contains project configuration files. Explained more in <<ch_fwk_prj_config>>
-|icon:folder-o[] **doc** | documentation of the project. See <<ch_doc.adoc#ch_fwk_doc, Documentation Section>>
-|icon:folder-o[] **prj** | Project enviroment. This is where Vivado/ISE will run.
-|icon:folder-o[] **src** | Sources of the project in a form of git submodules, more in <<ch_src_modules.adoc#ch_fwk_src_modules,Module Section>>
-|icon:folder-o[] **tcl** | project Tcl's, more in: <<ch_fwk_project_tcl>>
-|icon:folder-o[] **out** | Project build output files go in here. (.bit, .map, .xsa etc)
+|icon:folder[] **fwk** | firmware framework folder, FWK handles all the project creation, build process and documentation generation.
+|icon:folder[] **cfg** | contains project configuration files. Explained more in <<ch_fwk_prj_config>>
+|icon:folder[] **doc** | documentation of the project. See <<ch_doc.adoc#ch_fwk_doc, Documentation Section>>
+|icon:folder[] **prj** | Project enviroment. This is where Vivado/ISE will run.
+|icon:folder[] **src** | Sources of the project in a form of git submodules, more in <<ch_src_modules.adoc#ch_fwk_src_modules,Module Section>>
+|icon:folder[] **tcl** | project Tcl's, more in: <<ch_fwk.adoc,ch_fwk_project_tcl>>
+|icon:folder[] **out** | Project build output files go in here. (.bit, .map, .xsa etc)
 |===
 
 [WARNING]
@@ -119,8 +120,11 @@ Makefile consist of tool in-depended targets.
 Based on the ToolType configuration property Makefile targets tool depended targets.
 Tool target can also be targeted directly. All commands are presented in <<src_fwk_prj_makefile>>.
 
-// Antora cannot handle symlinks in realtive path above
-// include::example$Makefile[tag=adocHelp]
+//Antora cannot handle symlinks in realtive path above
+//----
+//include::../example/Makefile[tag=adocHelp]
+//----
+//include::../../../../Makefile[tag=adocHelp]
 
 [#src_fwk_prj_makefile]
 .Makefile Help

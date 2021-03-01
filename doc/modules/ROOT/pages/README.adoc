@@ -24,22 +24,6 @@ To create new project that will use framework follow below steps:
 
 . Create new repository with framework included
 +
-ifdef::env-gitlab[]
-[source,shell]
-----
-mkdir <new_folder_name>      
-cd <new_folder_name>         
-git init                     
-git submodule add -b master git@gitlab.msktools.desy.de:fpgafw/fwk.git ./fwk
-git submodule update --init
-----
-.. create new empty folder
-.. go to the new folder
-.. create new git repo
-.. add framework repository as a submodule to the new repo
-.. initialize submodule
-endif::[]
-ifndef::env-gitlab[]
 [source,shell]
 ----
 mkdir <new_folder_name>      #<1>
@@ -53,7 +37,6 @@ git submodule update --init  #<5>
 <3> create new git repo
 <4> add framework repository as a submodule to the new repo
 <5> initialize submodule
-endif::[]
 +
 . Initialize framework
 +

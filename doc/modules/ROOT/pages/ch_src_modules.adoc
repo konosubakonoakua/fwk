@@ -1,20 +1,18 @@
 [#ch_fwk_src_modules]
-= Module
+= Sources Module
 ifndef::imagesdir[:imagesdir: ../images]
 
 The sources in the framework are organized in the form of modules.
 There are a few types of modules explained in <<ch_fwk_src_mod_typ>>.
 
 [IMPORTANT]
-Each module must follow specific folder and tcl script structure explained in <<ch_fwk_src_mod_str>>. If for some reason this cannot be satisfied, the module can be integrated into the framework using externals.
+Each module should follow specific folder and tcl script structure explained in <<ch_fwk_src_mod_str>>. If for some reason this cannot be satisfied, the module can be integrated into the framework using externals.
 
 // TODO: Add 'externals' page.
 
 [#ch_fwk_src_mod_str]
 == Folder Structure
-Each module must follow a bare minimum folder structure in order to work seamlessly with FWK. 
-
-<<fig_fwk_mod_structure>>.
+Each module should follow a bare minimum <<fig_fwk_mod_structure,folder structure>> in order to work seamlessly with FWK. 
 
 [#fig_fwk_mod_structure]
 [title="Module Folder Structure"]
@@ -44,7 +42,7 @@ Additional folders inside the module folder should have short names (Possibly th
 Modules can come in many different shapes and sizes. Below are some of the most common types of modules available across the framework. Keep in mind that these are just categorizing the modules. In terms of folder and tcl structure they are identical.
 
 [WARNING]
-Modules must have proper pre-fix in front of their names. (Both in VHDL and file name)
+Modules should have proper pre-fix in front of their names. (Both in VHDL and file name)
 
 [cols="12,88",caption=,frame=none,grid=none,stripes=none]
 |===
@@ -73,9 +71,8 @@ It has the prefix *fmc-*. Eg; fmc-dfmc-unio
 | External module is something which is not tied to MicroTCA Envoirement+
 It has the prefix *ext-*. Eg; ext-pz16m
 
-| **misc**
-| Miscellaneous. If the module doesnt belong to any other category it can be identified as misc.
-It has the prefix *msic-*. Eg; misc-timing
+| none
+| Miscellaneous. If the module doesnt belong to any other category it does not need to have any prefix.
 
 |===
 

@@ -1,30 +1,18 @@
 = FPGA Firmware Framework Documentation
-:xrefstyle: short
-:toc: macro
-:sectnums:
-:text-alignment: justify
-:icons: font
 
-ifndef::env-site[]
-:examplesdir: ../examples/
-endif::env-site[]
-ifdef::env-site[]
-:examplesdir: example$
-endif::env-site[]
+Welcome to the FPGA firmware framework documenation page.
 
-<<<
+This documentation provides information about framework and general rules applied in the FPGA firmware development in DESY.
+The documentation is divided into a few main modules:
 
-toc::[]
+xref:ch_intro.adoc[Firmware Framework]::
+The main firmware framework project.
 
-:leveloffset: +1
+FPGA firmware stucture::
+Gives the inromation about the general FPGA firmware structure. 
 
-<<<
-include::ch_intro.adoc[]
-<<<
-include::ch_src_modules.adoc[]
-<<<
-include::ch_prj.adoc[]
-<<<
-include::ch_fwk.adoc[]
-<<<
-include::ch_doc.adoc[]
+Firmware documentation structure::
+Structure of documentation used in the project
+
+VHDL coding syle::
+Rulse applied to the VHDL code style and nomenclature. Includes code guidlines.

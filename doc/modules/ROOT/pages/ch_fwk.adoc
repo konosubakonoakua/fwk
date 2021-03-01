@@ -1,5 +1,5 @@
 [#ch_fwk_fwk]
-= Framework
+= Framework Tcl's
 ifndef::imagesdir[:imagesdir: ../images]
 
 The FPGA firmware framework (FWK) is based on the Tcl scripts.
@@ -12,7 +12,7 @@ This means that framework can be natively run within the tools as a part of the 
 FWK is organized in namespaces. Namespaces are organized in a tree.
 Each tool depended procedure has its own namespace.
 
-Each module has
+Each `fwk` module has:
 
 `**::fwfwk**`::
 Main firmware framework namespace.

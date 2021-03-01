@@ -1,68 +1,41 @@
 = Introduction
-ifndef::imagesdir[:imagesdir: ../images]
 
 The main purpose of the framework is to standardize FPGA firmware project structure and project build process.
-This is a set of rules and procedures which helps in the firmware build process.
+This is a set of rules and procedures which helps in the firmware build or simulation processes.
 
-* The FPGA firmware framework mainly base on **Tcl** scripts, which are supported by most of the HDL tools.
-* The firmware framework follows an IP-based approach where each designed module can be wrapped into an IP-Core
+Some main points about FPGA firmware framework:
 
-In the firmware framework, there are four major components;
+* it is based mainly on **Tcl** scripts, which are supported by most of the HDL tools
+* it follows an IP-based approach where each designed module can be wrapped into an IP-Core
+* it is a separate module which should be included into the proejct structure
+
+NOTE: The FPGA firmware framework is shortly called `*fwk*`
+
+NOTE: The `fwk` git repository should be added as a submodule to the superproject,
+which should consist of other components. However, this is not mandatory and it can work with no revision control enviroment. 
+
+
+== Main framework components
+
+In the firmware framework, there are three major components:
 
 1. Project
 +
-The Project is where modules come together to produce an output. The project can realize a complete built of FPGA bit file or it can even be a simulation environment. It also contains necessary tcl scripts for project creation, simulation etc along with the documentation.
+The Project is where modules come together to produce an output.
+The project can realize a complete built of FPGA bit file or it can even be a simulation environment.
+It also contains necessary tcl scripts for project creation, simulation etc along with the documentation.
 In git this is a super project which consist of submodules.
-The project has defined structure which is described in <<ch_fwk_prj>>.
-
-2. Module
+The project has defined structure which is described in <<ch_prj.adoc#ch_fwk_prj,Project Section>>. 
++
+2. Sources Module
 + 
-A module is a block of logic which can be separated/abstracted from the rest of the project. It is the piece of code that can be turned into an IP-Core. It _can_ carry its own address space and can be inside different projects with many configurations.
-A module can be anything from Board Support Package (BSP), Application (App), a VHDL library and more
-Modules have a defined folder structure which is described in <<ch_fwk_src_modules>>
-
+A module is a block of logic which can be separated/abstracted from the rest of the project.
+It is the piece of code that can be turned into an IP-Core.
+It _can_ carry its own address space and can be inside different projects with many configurations.
+A module can be anything from Board Support Package (BSP), Application (App), a VHDL library and more.
+Modules have a defined folder structure which is described in <<ch_fwk_src_modules,Module Section>>
++
 3. Framework (FWK)
 +
-It is a set of scripts and functions/procedures that combine all the input files needed to produce build. This documentation is under FWK but it is also explaning many other sub-components of the general framework
-
-
-// [%hardbreaks]
-// [NOTE]
-// The project build is the:
-// BSP + its configuration + APP + its configuration
-
-
-== General Firmware Structure
-
-In general, the firmware code is divided into functional blocks which are closed in modules. The description below shows the typical structure that can be seen on most of the project. Bare in mind that the functional blocks are really application dependent and it could be something completely different. This framework does not dictates how modules should be connected inside the framework but rather gives the 'culture' for the work style.
-
-There are three main functional blocks, which are presented in <<fig_fwk_fw_top_blk_diag>>. 
-
-These are:
-
-1. Board Support Package (BPS)
-+
-BSP module is a hardware-dependent block.
-It has all the components required to configure of peripherals on the board
-such as clocks,
-I/O buffers,
-Analog to Digital Converters (ADCs),
-Digital to Analog Converters (DACs), etc.
-As well it provides communication interfaces. BSP has well-defined interfaces 
-+
-2. Board Payload
-+
-It is a middle layer section. It connects the board interfaces with the application. This gives the ability to connect any application to any board without changing the interface. (This means there must be a strict interface definition between payload and the board modules)
-+
-3. Application (APP)
-+
-The application consist of user-specific algorithms. It uses interfaces which are available in the payload interface. 
-
-
-NOTE: BSP and APP are modules. Payload is a part of APP module as an VHDL component that gets selected according to the Project Configuration.
-
-[#fig_fwk_fw_top_blk_diag]
-.Block diagram of the main FPGA firmware structure
-image::fw_top_blk_diag.svg[width=500px]
-
-
+It is a set of scripts and functions/procedures that combine all the input files needed to produce build.
+This documentation is under FWK but it is also explaning many other sub-components of the general framework
