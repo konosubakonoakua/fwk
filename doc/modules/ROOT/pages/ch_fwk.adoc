@@ -6,7 +6,7 @@ The FPGA firmware framework (FWK) is based on the Tcl scripts.
 Tcl language is supported by most of the HDL tools like Xilinx Vivaod/ISE, ModelSim and Quartus.
 This means that framework can be natively run within the tools as a part of the project.
 
-[#ch_fwk_namespaces]
+
 == Namespaces
 
 FWK is organized in namespaces. Namespaces are organized in a tree.
@@ -19,11 +19,17 @@ Main firmware framework namespace.
 It is a ROOT of the namespaces tree.
 All the project parameters and variables can be accessed from this namespace e.g. `::fwfwk::ToolType`.
 It provides all generic procedures which are described in <<ch_fwfwk_main_namespace>>.
+
 `**::fwfwk::<ToolTypp>**`::
 Namespace with the tool depended variables and procedures.
+
+`**::fwfwk::src**`::
+Main project namespace. Project Tcl is run under this namespace.
+
 `**::fwfwk::src::<module>::<submodule>**`::
 Namespace with the sources module variables and procedures.
 If module includes sub-module then module namespace contains sub modules namespaces.
+Module Tcl runs under this namespace.
 
 
 .Example namespaces tree
@@ -38,7 +44,6 @@ If module includes sub-module then module namespace contains sub modules namespa
 ::fwfwk::vivado
 ----
 
-[#ch_fwk_tcl_src]
 == Tcl sources
 
 All the Tcl source files are located in icon:folder-o[]`src` location.
@@ -47,7 +52,7 @@ Depends on the arguments there are correct Tcl files soruced.
 
 Main.tcl should be sources by the HDL tool directly from tool or as a tool argument.
 
- source main.tcl <list_of_commmand> -c <configfile.cfg> -t <ToolType> -a <AddrType>
+ source main.tcl <list_of_commands> -c <configfile.cfg> -t <ToolType> -a <AddrType>
 
 
 Example execution as an argument with xtclsh:
@@ -57,137 +62,183 @@ Example execution as an argument with xtclsh:
 
 [NOTE]
 Proper tool command syntax with all arguments is selected by the Makefile. +
-Please check <<ch_fwk_prj_makefile>>.
+Please check <<ch_prj.adoc#ch_fwk_prj_makefile,Project Makefile>>.
 
 .Tcl source files description:
 
-icon:file-text-o[] `**main.tcl**`::
+`**main.tcl**`::
 main Tcl file
-icon:file-text-o[] `**fwfwk.tcl**`::
+
+`**fwfwk.tcl**`::
 Tcl with the main framework procedures
-icon:file-text-o[] `**fwfwk_<ToolType>.tcl**`::
+
+`**fwfwk_<ToolType>.tcl**`::
 Tcl with the tool depended procedures
 
-[#ch_fwk_flow]
+
 == Flow
 
 The main firmware framework flow is presented in figure <<fig_fwk_flow>>.
 
+The main flow steps are following:
+
+* Run Makefile task
+* Start `main.tcl` with arguments
+** Read configuration file
+** Initialize variables
+** `source fwfwk.tcl`
+** `source fwfwk_<ToolType>.tcl` - tool dependent functions
+** `source project.tcl` - main project Tcl
+** Run `init {}` from the `project.tcl` +
+  `init {}` procedure should define sources modules Tcl +
+  this should run `init {}` from top project.tcl to last child
+* Start tool dependent function
+.. create project
+*** run `setSources {}` from last child to the top
+*** run `doOnCreate {}` from last child to the top
+.. build project
+*** `doOnBuild {}` from last child to the top
+
 [#fig_fwk_flow]
 .Framework Process Diagram
 image::fwk_flow.svg[]
-{empty}
 
 [#ch_fwfwk_main_namespace]
-== ::fwfwk
+== ::fwfwk namespace
 
 `::fwfwk` is the namespace containing main framework procedures and variables.
-The main variables has been described in <<ch_fwk_prj_config>>. +
-Blow the most important procedures:
+The main variables has been described in <<ch_prj.adoc#ch_fwk_prj_config,Project Configuration>>.
 
-addSrcModule {ns ModuleName TclFile}::
+The most important procedures in the `::fwfwk` namespace are presented in this section.
+
+IMPORTANT: Many procedures in child namespace have aliases to `::fwfwk` with namespace argument already provided. +
+Check <<ch_fwfwk_src_namespace,Module Aliases>>.
+
+=== Procedures
+
+::fwfwk::addSrcModule {{ns ::} ModuleName TclFile}::
 adds sources module to the fwfwk namespace,
-it creates a new namespace under `{namespace}::{ModuleName}` with dedicated procedures
-as well sources provided TclFile +
-`addSrcModule ::fwfwk::src::app ModuleName modulepath/tcl/main.tcl`
+it creates a new namespace under `+{namespace}::{ModuleName}+` with dedicated procedures
+as well sources provided TclFile
+[source,tcl]
+----
+::fwfwk::addSrcModule ::fwfwk::src::app ModuleName modulepath/tcl/main.tcl
+----
 
-addSources {{ns ::} args}::
+::fwfwk::addSources {{ns ::} SrcVarName -lib LibraryName _opt_args_}::
 adds sources to project in selected namespaces,
 it uses ToolType variable to run tool depended procedure +
-e.g. `addSources ::fwfwk::app Vhdl -fileset sources_1`
+`-lib` [optional] is the library to which sources are added, default is `work`
+[source,tcl]
+----
+::fwfwk::addSources ::fwfwk::src::app Vhdl -fileset sources_1 -lib work
+----
 
-createNamespacesList {{ns ::fwfwk}}::
-created namespaces list, it runs recursively init{} procedure from mosules
+::fwfwk::createNamespacesList {{ns ::}}::
+creates namespaces list, it runs recursively init{} procedure from mosules
 
-loadProjectInfo{}::
+::fwfwk::loadProjectInfo{}::
 loads project information and configuration form the provided config file cfgFile
 
-printProjectInfo{}::
+::fwfwk::printProjectInfo{}::
 prints to output main project settings
 
-setSources{}::
+::fwfwk::setSources {{ns ::}}::
 executes recursively `setSources` procedure from all namespacess, last child to top
 
-setProperties{}::
-executes recursively `setProperties` procedure from all namespacess, last child to top
- 
-setAddressSpace{}::
+::fwfwk::setAddressSpace{{ns ::}}::
 executes recursively `setAddressSpace` procedure from all namespacess, last child to top
 
-parseVhdlConfigFile {ns varName vhdlFile}::
-parse VHDL config file and creates _varName_ array with constant values from VHDL file.
+::fwfwk::parseVhdlConfigFile {{ns ::} VarName VhdlFile}::
+parse VHDL config file and creates _VarName_ array with constant values from VHDL file.
 
-::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName}::
+::fwfwk::genPrjVerFile {{ns ::} FileType FileName}::
 creates version file with the project version timestamp and shasum +
 superted fileType=VHDL +
-`genPrjVerFile VHDL ../hdl/pkg_prj_version.vhd`
+[source,tcl]
+----
+genPrjVerFile VHDL ../hdl/pkg_prj_version.vhd`
+----
 
-::fwfwk::genModVerFile {{ns ::fwfwk} fileType fileName}::
+::fwfwk::genModVerFile {{ns ::} FileType FileName}::
 creates version file with the source module version +
-superted fileType=VHDL +
-`genModVerFile VHDL ../hdl/pkg_prj_version.vhd`
+superted FileType=VHDL +
+[source,tcl]
+----
+genModVerFile VHDL ../hdl/pkg_prj_version.vhd
+----
 
-::fwfwk::addAddressSpace {{ns ::fwfwk} {&AddressSpace} Name Type BaseAddress Args}::
+::fwfwk::addAddressSpace {{ns ::} {&AddressSpace} Name Type BaseAddress Args}::
 add address space item to the AddressSpace array.
 There is one automatically created ::fwfwk::AddressSpace variable that can be used. +
-`addAddressSpace AddressSpace "BOARD" IBUS 0x00000000 ../hdl/pkg_address_space.vhd`
+[source,tcl]
+----
+::fwfwk::addAddressSpace ::fwfwk::AddressSpace "BOARD" IBUS 0x00000000 ../hdl/pkg_address_space.vhd
+----
+
+=== Variables
+
+There is a numer of variables available within fwfwk namespace.
+All of them are accesible with namspace prefix. Variables names follows *UpperCamelCase* practice.
+----
+::fwfwk::<VariableName>
+----
+
+.Variables
+[cols="s,4d"]
+|==========================================
+|ProjectPath   | system path of the project
+|ProjectName   | project name
+|ProjectConf   | the current configuration of the project used 
+|ToolType      | type of tool used. e.g. vivado
+|PrjPath       | returns folder with project builds, by default full path of `./prj/`
+|PrjBuildName  | returns `ProjectName_ConfigName`
+|PrjBuildPath  | path of the current project build, `./prj/ProjectName_ConfigName/`
+|SrcPath       | path to the sources, by default full path of `./src/`
+|LibPath       | path to the library sources, by default full path of `./src/lib`
+|VerString     | sting with version of module
+|==========================================
 
 
+== ::fwfwk::src::* namespace
 
-[#ch_fwk_project_tcl]
-== Project Tcl
+When running function inside sources namespace like from module.tcl, you can use aliased procedures.
 
-This is the main project tcl. It is sources at the beginning as a Project module under `::fwfwk::src`.
-The `init` procedure is run as a first one.
-the ``init` procedure should include `addSrcModule` with main project modules like bsp and application.
+=== Procedures
 
- addSrcModule bsp src/bsp/sis8325l/tcl/bsp.tcl
+addSrcModule {ModuleName TclFile}::
+runs `+::fwfwk::addSrcModule ${CurrentNamespace} ...+`
+[source,tcl]
+----
+addModule bsp "src/bsp/tcl/main.tcl"
+----
 
-The `setAddressSpace` procedure should add address space elements to top project.
-The addAddressSpace procedure should be used.
+addSources {SrcVarName -lib LibraryName _opt_args_}::
+runs `+::fwfwk::addSources ${CurrentNamespace} ...+`
+[source,tcl]
+----
+lappend Vhdl "./source.vhd"
+addSources Vhdl -lib my_lib
+----
 
-  addAddressSpace ::fwfwk::AddressSpace BOARD ARRAY 0x00000000 bsp::AddressSpace
+parseVhdlConfigFile {VarName VhdlFile}::
+runs `+::fwfwk::parseVhdlConfigFile ${CurrentNamespace} ...+`
 
-[#ch_fwk_module_tcl]
-== Module Tcl
+genModVerFile {FileType FileName}::
+runs `+::fwfwk::genModVerFile ${CurrentNamespace} ...+`
 
-Each module Tcl should consist of common procedures which are run dependently on the process.
-Each procedure inside the module Tcl is included to the module namespace.
-Also each variable created inside module Tcl is available under module namespace.
+genPrjVerFile {FileType FileName}::
+runs `+::fwfwk::genPrjVerFile ${CurrentNamespace} ...+`
 
- ::fwfwk::src::<moduleNamespaceName>::<procedureName>
- ::fwfwk::src::<moduleNamespaceName>::<VariableName>
+addAddressSpace {{&AddressSpace} Name Type BaseAddress Args}::
+runs `+::fwfwk::addAddressSpace ${CurrentNamespace} ...+`
 
-There a few main procedures inside module tcl:
 
-`init {}`::
-It is run everytime the `addModule` procedure is executed.
-It should be place to add any other source modules that are used by the module.
-`setSources {}`::
-It is executed during project creation.
-It should be used to sets source variables.
-[IMPORTANT]
-====
-Sources path should be in relation to the tcl file path. +
-Most often this will be ../hdl/source.vhd
-====
-`setProperties {}`::
-It is executed after `setSources` procedure.
-It should be used to set project properties.
-`setPrjProperties {}`::
-It is executed before `setSources` procedure.
-It should be used to set main project properties like FPGA type.
-
-Additionally all the main framework procedures are linked to be available inside modules with namespace argument pointing to current namespace.
-
-Instead of full syntax:
-
- ::fwfwk::addModule ::fwfwk::src::app modulename src/mod/modulename/tcl/main.tcl
- or
- ::fwfwk::addModule [namespace current] modulename src/mod/modulename/tcl/main.tcl
-
-You can run:
-
- addModule modulename src/mod/modulename/tcl/main.tcl
-
+=== Variables
+.Variables
+[cols="s,4d"]
+|==========================================
+| TclPath   | path of the tcl file of the source module
+| TclFile   | tcl file name with path included
+|==========================================
 

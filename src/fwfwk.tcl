@@ -26,17 +26,14 @@ namespace eval ::fwfwk {
 
   variable ProjectName
   variable ProjectConf
-  variable BspName
-  variable BspConf
-  variable BspTcl
-  variable AppName
-  variable AppConf
-  variable AppTcl
   variable ToolType
 
   variable PrjPath
   variable PrjBuildName
   variable PrjBuildPath
+
+  variable SrcPath
+  variable LibPath
 
   variable NamespacesList {}
 

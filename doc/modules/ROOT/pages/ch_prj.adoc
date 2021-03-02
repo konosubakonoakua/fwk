@@ -27,7 +27,7 @@ image::prj_folder_str.svg[]
 |icon:folder[] **doc** | documentation of the project. See <<ch_doc.adoc#ch_fwk_doc, Documentation Section>>
 |icon:folder[] **prj** | Project enviroment. This is where Vivado/ISE will run.
 |icon:folder[] **src** | Sources of the project in a form of git submodules, more in <<ch_src_modules.adoc#ch_fwk_src_modules,Module Section>>
-|icon:folder[] **tcl** | project Tcl's, more in: <<ch_fwk.adoc,ch_fwk_project_tcl>>
+|icon:folder[] **tcl** | project Tcl's, more in <<ch_prj_tcl.adoc#,Project Tcl>>
 |icon:folder[] **out** | Project build output files go in here. (.bit, .map, .xsa etc)
 |===
 
@@ -68,14 +68,8 @@ NOTE: All the mandatory as well as additional parameters defined in the configur
 [cols="25s,75",caption=,frame=none,grid=none,stripes=none]
 |===
 |ProjectName | defines the project name, e.g. ProjectName=test_sis8300
-|ProjectConf | defines the project configuration name, this name is used to create project build name: {ProjectName}_{ProjectConf}
+|ProjectConf | defines the project configuration name, this name is used to create project build name: `+{ProjectName}_{ProjectConf}+`
 |ProjectTcl  | defines the project Tcl file to be run as a first, relative path to project e.g. tcl/project.tcl
-// |BspName     | defines the BSP name, e.g. BspName=sis8300l
-// |BspConf     | defines the BSP configuration,  e.g. BspConf=default
-// |BspTcl      | defines the relative path to the bsp Tcl file, e.g. BspTcl=src/bsp/sis8300l/tcl/bsp.tcl
-// |AppName     | defines application name 
-// |AppConf     | defines application configuration
-// |AppTcl      | defines the relative path to the app Tcl file
 |AddrType    | defines address space type that should be generated, e.g. AddrType=map
 |ToolType    | defines tool that has to be used with current configuration, e.g. ToolType=vivado
 |===
@@ -86,7 +80,7 @@ NOTE: Parameters can have empty values
 In the configuration files, except the mandatory variables,
 there might be placed any other variables which are required by the project.
 
-IMPORTANT: Each variable has to start with capital letter and follow camel syntax.
+IMPORTANT: Each variable has to follow UpperCamelCase syntax.
 
 .Example configuration file
 [source,ini]
@@ -147,3 +141,4 @@ Makefile for Firmware Framework projects.
     make <ToolType>_gui     - open generated project with Tool GUI
     make <ToolType>_build   - build tool project (implementation + bit)
 ....
+

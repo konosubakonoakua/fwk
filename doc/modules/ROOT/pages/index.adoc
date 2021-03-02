@@ -8,11 +8,14 @@ The documentation is divided into a few main modules:
 xref:ch_intro.adoc[Firmware Framework]::
 The main firmware framework project.
 
-FPGA firmware stucture::
+Firmware Framework tutorial::
+Tutorial on how to use FPGA firmware framework with a quick start project.
+
+FPGA firmware structure::
 Gives the inromation about the general FPGA firmware structure. 
 
 Firmware documentation structure::
 Structure of documentation used in the project
 
 VHDL coding syle::
-Rulse applied to the VHDL code style and nomenclature. Includes code guidlines.
+Rulse applied to the VHDL code style and nomenclature. Includes code guidelines.

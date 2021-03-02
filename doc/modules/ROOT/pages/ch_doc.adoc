@@ -11,7 +11,7 @@ AsciiDoc `.adoc` format is supported by default by GitLab and GitHub.
 
 For more information please check the following links;
 
-link:https://asciidoctor.org/docs/user-manual/[AsciiDoctor User Manual^]
+link:https://docs.asciidoctor.org/[AsciiDoctor User Manual^]
 
 link:https://asciidoctor.org[AsciiDoctor information^]
 
@@ -19,7 +19,7 @@ AsciiDoc has support in editors: Vim, Emacs, Atom, VS Code. +
 
 It can also have a live preview
 
-link:https://asciidoctor.org/docs/editing-asciidoc-with-live-preview/[AsciiDoctor LivePreview]
+link:https://docs.asciidoctor.org/asciidoctor/latest/tooling/#ides-and-text-editors[AsciiDoctor LivePreview]
 
 Final documentation can be generated with tools like link:https://antora.org[Antora]
 

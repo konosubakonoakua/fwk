@@ -24,15 +24,14 @@ image::mod_folder_str.svg[]
 {sp}
 [cols="12,88",caption=,frame=none,grid=none,stripes=none]
 |===
-|icon:folder-o[] **doc** | documentation of the module. Explained in  <<ch_doc.adoc#ch_fwk_doc, Documentation Section>>
-|icon:folder-o[] **hdl** | contains all the module HDL sources: VHDL, Verilog, SV
-|icon:folder-o[] **sim** | contains all files required for the module simulation: test benches, scripts, test data
-|icon:folder-o[] **tcl** | location of the Tcl files required by the framework of by the module generation
-|icon:folder-o[] **con** | Constraints Folder (Optional)
-|icon:folder-o[] **...** | additional folders, depending on the type of module
+| **doc** | documentation of the module. Explained in  <<ch_doc.adoc#ch_fwk_doc, Documentation Section>>
+| **hdl** | contains all the module HDL sources: VHDL, Verilog, SV
+| **sim** | contains all files required for the module simulation: test benches, scripts, test data
+| **tcl** | location of the Tcl files required by the framework or by the module generation. More in <<ch_mod_tcl.adoc#,Module Tcl>>
+| **con** | Constraints Folder (Optional)
+| **...** | additional folders, depending on the type of module
 |===
 
-[%hardbreaks]
 [NOTE]
 Additional folders inside the module folder should have short names (Possibly three letters)
 
