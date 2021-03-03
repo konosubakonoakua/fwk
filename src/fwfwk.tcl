@@ -582,7 +582,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
     cd $::fwfwk::ProjectPath
   }
 
-  set rc [catch {set gitinfo [exec git describe]} msg]
+  set rc [catch {set gitinfo [exec git describe --long]} msg]
   if { $rc != 0 } {
     # if no tags use commit count for HEAD
     set VerMajor 0
