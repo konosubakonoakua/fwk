@@ -33,7 +33,7 @@ namespace eval ::fwfwk {
   variable PrjBuildPath
 
   variable SrcPath
-  variable LibPath
+  #variable LibPath
 
   variable NamespacesList {}
 
