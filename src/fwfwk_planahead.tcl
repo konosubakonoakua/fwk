@@ -129,7 +129,8 @@ proc ::fwfwk::planahead::build {args} {
   cd $::fwfwk::PrjBuildPath
 
   # open project
-  open_project ${$::fwfwk::PrjBuildName}.ppr
+  set ProjExt "${::fwfwk::PrjBuildName}.ppr"
+  open_project $ProjExt
 
   puts "\n-------------------------------------------------"
   # execute doOnBuild
@@ -149,20 +150,32 @@ proc ::fwfwk::planahead::build {args} {
   launch_runs impl_1
   wait_on_run impl_1
 
-  launch_runs impl_1 -to_step Bitgen
+  catch { launch_runs impl_1 -to_step Bitgen }
+  wait_on_run [current_run]
 
-  # ------------------------------------------------------------------
+  ::fwfwk::planahead::exportOut
 
-  # TODO copy bit file to out folder
-
+  close_project
   puts "-------------------------------------------------\n"
   puts "\n# INFO: Run completed (successfully).\n"
-
-  #close_project
 
 }
 
 
+# ==============================================================================
+#! export bit file to out folder
+proc ::fwfwk::planahead::exportOut {} {
+
+  set top [get_property TOP [current_fileset]]
+  set dir [get_property DIRECTORY [current_run]]
+
+  # copy bit file to out folder
+  if {![file exists $::fwfwk::ProjectPath/out]} { file mkdir $::fwfwk::ProjectPath/out }
+  if {![file exists $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}]} { file mkdir $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} }
+
+  file copy -force ${dir}/${top}.bit $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit
+
+}
 
 
 # ==============================================================================
