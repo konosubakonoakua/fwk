@@ -118,6 +118,9 @@ proc ::fwfwk::main {args} {
 # -----------------------------------------------------------------------------
 proc ::fwfwk::run { args } {
 
+  variable taskOption {}
+  variable addressType {}
+
   # get addrestype option args
   set optionIndex [lsearch $args "-a"]
   if {$optionIndex > -1} {
@@ -133,7 +136,7 @@ proc ::fwfwk::run { args } {
   if {$optionIndex > -1} {
     set tempName [lindex $args [expr {$optionIndex + 1}]]
     if {0 != [string length $tempName]} {
-      set taskoption $tempName
+      set taskOption $tempName
       set args [lreplace $args $optionIndex [expr {$optionIndex + 1}]]
     } else { set args [lreplace $args $optionIndex $optionIndex ]}
   }
