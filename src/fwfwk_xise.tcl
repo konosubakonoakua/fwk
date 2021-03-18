@@ -235,7 +235,8 @@ proc ::fwfwk::xise::openProject {} {
 #! function add .ngc ipcore file,if not exist it is trying to regenerate xco ipcore
 proc ::fwfwk::xise::genAddIP { IpPath } {
 
-  set ipCoreName [file rootname $IpPath]
+  set IpPath [file normalize $IpPath]
+  set ipCoreName [file rootname [file tail $IpPath]]
   set ipCoreFile [file tail $IpPath]
   set ipCorePath $::fwfwk::PrjBuildPath/ipcores
 
@@ -250,7 +251,7 @@ proc ::fwfwk::xise::genAddIP { IpPath } {
     if {![file exists $ipCorePath ]} {file mkdir $ipCorePath}
     if {![file exists ${ipCorePath}/${ipCoreName} ]} { file mkdir ${ipCorePath}/${ipCoreName}}
     cd ${ipCorePath}/${ipCoreName}
-    file copy $IpPath ${ipCorePath}/${ipCoreName}/${ipCoreFile}
+    file copy -force $IpPath ${ipCorePath}/${ipCoreName}/${ipCoreFile}
 
     set device [ project get device ]
     set speed [ project get speed ]
