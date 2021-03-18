@@ -23,11 +23,11 @@ Rynning Makefile from framwork location, run it from 1 level up project
 
 endef
 
-ifeq (, $(shell which xtclsh))
-$(error $(NOXTCLSH_MSG))
-else
-$(info xtclsh: $(shell which xtclsh))
-endif
+# ifeq (, $(shell which xtclsh))
+# $(error $(NOXTCLSH_MSG))
+# else
+# $(info xtclsh: $(shell which xtclsh))
+# endif
 
 ifneq (,$(wildcard ./src/main.tcl))
 $(error $(WRONGPATH_MSG))
@@ -182,4 +182,9 @@ vivado_gui:
 
 vivado_clean:
 	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t vivado
+
+# ----------------------------------------------------------------------------
+# rust_hdl
+rust_hdl:
+	tclsh ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl
 
