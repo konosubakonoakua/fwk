@@ -46,9 +46,9 @@ proc ::fwfwk::addr::main {args} {
       # iterate over tree
       for {set idx 1} {$idx <= $::fwfwk::AddressSpace(0,ID)} {incr idx} {
 
-        puts "Parsing $::fwfwk::AddressSpace($idx,Name) :\
+        puts "Parsing $idx: $::fwfwk::AddressSpace($idx,Name) :\
               $::fwfwk::AddressSpace($idx,Type):\
-              @ $::fwfwk::AddressSpace($idx,BaseAddress) :\
+              @$::fwfwk::AddressSpace($idx,BaseAddress) :\
               $::fwfwk::AddressSpace($idx,AddressFile)"\
 
         set ParentName [::fwfwk::addr::getParentName $idx "."]
@@ -60,12 +60,14 @@ proc ::fwfwk::addr::main {args} {
               $::fwfwk::AddressSpace($idx,Name) \
               $::fwfwk::AddressSpace($idx,BaseAddress) \
               $::fwfwk::AddressSpace($idx,AddressFile) \
+              $::fwfwk::AddressSpace($idx,Variables) \
               $mappfilemapp 0 "."
             ::fwfwk::addr::genMapFromIIFile \
               $ParentName \
               $::fwfwk::AddressSpace($idx,Name) \
               $::fwfwk::AddressSpace($idx,BaseAddress) \
               $::fwfwk::AddressSpace($idx,AddressFile) \
+              $::fwfwk::AddressSpace($idx,Variables) \
               $mappfilemapt 1 "."
           }
           default {}
@@ -106,10 +108,13 @@ proc ::fwfwk::addr::getParentName {idx Separator} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressFile MapFile args} {
+proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressFile Variables MapFile args} {
 
   set UseParent [lindex $args 0]
   set Separator [lindex $args 1]
+
+  # variables passed as a list key value, convert to array for easier search
+  array set ConfVars $Variables
 
   #initial BAR based on the address space:
   set bar [expr {$BaseAddress >> 28}]
@@ -162,7 +167,8 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       set widthlist [split $width "*/+-"]
       foreach widthel $widthlist {
         if {0 == [regexp {^\d+$} $widthel]} {
-          #regsub $widthel $width $constants($widthel) width
+          if {![info exists ConfVars($widthel)]} { puts "\n#ERROR: Cannot find $widthel variable. Check config provided." ; exit;}
+          regsub $widthel $width $ConfVars($widthel) width
         }
       }
       set width [expr ($width)]
@@ -171,7 +177,8 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       set addlist [split $address "*/+-"]
       foreach addel $addlist {
         if {0 == [regexp {^\d+$} $addel]} {
-          #regsub $addel $address $constants($addel) address
+          if {![info exists ConfVars($addel)]} { puts "\n#ERROR: Cannot find $addel variable. Check config provided." ; exit;}
+          regsub $addel $address $ConfVars($addel) address
         }
       }
       set address [expr  ($address) * $bytes + $BaseAddress]
@@ -180,7 +187,8 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       set sizelist [split $size "*/+-"]
       foreach sizeel $sizelist {
         if {0 == [regexp {^\d+$} $sizeel]} {
-          #regsub $sizeel $size $constants($sizeel) size
+          if {![info exists ConfVars($sizeel)]} { puts "\n#ERROR: Cannot find $widthel variable. Check config provided." ; exit;}
+          regsub $sizeel $size $ConfVars($sizeel) size
         }
       }
       set realsize [expr ($size)*$bytes]

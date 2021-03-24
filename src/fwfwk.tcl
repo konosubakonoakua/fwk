@@ -511,12 +511,6 @@ proc ::fwfwk::printProjectInfo {} {
   puts "ProjectName : $::fwfwk::ProjectName "
   puts "ProjectConf : $::fwfwk::ProjectConf "
   puts "ProjectTcl  : $::fwfwk::ProjectTcl "
-  # puts "BspName     : $::fwfwk::BspName "
-  # puts "BspConf     : $::fwfwk::BspConf "
-  # puts "BspTcl      : $::fwfwk::BspTcl  "
-  # puts "AppName     : $::fwfwk::AppName "
-  # puts "AppConf     : $::fwfwk::AppConf "
-  # puts "AppTcl      : $::fwfwk::AppTcl  "
   puts "ToolType    : $::fwfwk::ToolType"
   puts "....................................."
   puts "Project Version : $::fwfwk::VerString"
@@ -693,9 +687,10 @@ proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Args} {
+proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Args {Config {}}} {
 
   upvar ${&AddressSpace} AddressSpace
+  upvar ${Config} Conf
 
   set curDir [pwd]
   if {[info exists ${ns}::TclPath]} { cd [subst $${ns}::TclPath] }
@@ -750,11 +745,16 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Args} 
           } else {
             set AddressSpace($newId,$curKey) $data
           }
-
+        } elseif { $curKey == "Variables" } {
+          if { [info exists Conf] } {
+            set AddressSpace($newId,Variables) [array get Conf]
+          } else {
+            set AddressSpace($newId,Variables) $ArrayToAdd($curId,Variables)
+          }
         } else {
           set AddressSpace($newId,$curKey) $data
-
         }
+
       }
 
     }
@@ -763,16 +763,15 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Args} 
       set AddressSpace($id,Name) $Name
       set AddressSpace($id,Type) $Type
       set AddressSpace($id,BaseAddress) $BaseAddress
-      set AddressSpace($id,AddressFile) [file normalize $Args]
+      set AddressSpace($id,AddressFile) [file normalize [lindex $Args 0]]
+      if { [info exists Conf] } {
+        set AddressSpace($id,Variables) [array get Conf]
+      } else {
+        set AddressSpace($id,Variables) {}
+      }
     }
   }
 
-
-  # puts "----- addAddressSpace : $Name $Type $BaseAddress $Args"
-  # foreach {key value} [array get AddressSpace ] {
-  #   puts "$key, $value"
-  # }
-  # puts "-------------------"
-
   cd $curDir
 }
+
