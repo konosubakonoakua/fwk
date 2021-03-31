@@ -96,7 +96,7 @@ proc ::fwfwk::xise::create {} {
 proc ::fwfwk::xise::addSources {args srcList} {
 
   # default library work
-  set library work
+  set library ""
 
   set optionIndex [lsearch $args "-lib"]
   if {$optionIndex > -1} {
@@ -112,16 +112,23 @@ proc ::fwfwk::xise::addSources {args srcList} {
     } else { set args [lreplace $args $optionIndex $optionIndex ]}
   }
 
+  if { "" != $library } {
+    lappend args -lib_vhdl
+    lappend args $library
+  }
+
   foreach src $srcList {
     if { $args == "" } {
-      if {[set result [catch {eval xfile add $src -lib_vhdl $library} resulttext]]} {
+
+      if {[set result [catch {eval xfile add $src} resulttext]]} {
         puts $::errorInfo
         puts "args: $args"
         puts "src : $src "
         exit -2
       }
     } else {
-      if {[set result [catch {eval xfile add $src -lib_vhdl $library $args} resulttext]]} {
+
+      if {[set result [catch {eval xfile add $src $args} resulttext]]} {
         puts $::errorInfo
         puts "args: $args"
         puts "src : $src "

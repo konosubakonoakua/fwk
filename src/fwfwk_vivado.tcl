@@ -92,7 +92,7 @@ proc ::fwfwk::vivado::create {} {
 proc ::fwfwk::vivado::addSources {args srcList} {
 
   # default library work
-  set library work
+  set library ""
 
   set optionIndex [lsearch $args "-lib"]
   if {$optionIndex > -1} {
@@ -117,7 +117,9 @@ proc ::fwfwk::vivado::addSources {args srcList} {
     }
   }
 
-  set_property library $library [get_files  $srcList]
+  if { "" != $library} {
+    set_property library $library [get_files  $srcList]
+  }
 
 }
 
