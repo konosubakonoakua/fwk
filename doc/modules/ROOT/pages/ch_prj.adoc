@@ -5,7 +5,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 
 The project consist of all sources, configurations, documentation and tools required to produce a build.
 
-In git this is refered to as a _superproject_ which consist of submodules.
+In git this is referred to as a _superproject_ which consist of submodules.
 
 == Folder Structure
 
@@ -25,7 +25,7 @@ image::prj_folder_str.svg[]
 |icon:folder[] **fwk** | firmware framework folder, FWK handles all the project creation, build process and documentation generation.
 |icon:folder[] **cfg** | contains project configuration files. Explained more in <<ch_fwk_prj_config>>
 |icon:folder[] **doc** | documentation of the project. See <<ch_doc.adoc#ch_fwk_doc, Documentation Section>>
-|icon:folder[] **prj** | Project enviroment. This is where Vivado/ISE will run.
+|icon:folder[] **prj** | Project environment. This is where Vivado/ISE will run.
 |icon:folder[] **src** | Sources of the project in a form of git submodules, more in <<ch_src_modules.adoc#ch_fwk_src_modules,Module Section>>
 |icon:folder[] **tcl** | project Tcl's, more in <<ch_prj_tcl.adoc#,Project Tcl>>
 |icon:folder[] **out** | Project build output files go in here. (.bit, .map, .xsa etc)
@@ -141,4 +141,3 @@ Makefile for Firmware Framework projects.
     make <ToolType>_gui     - open generated project with Tool GUI
     make <ToolType>_build   - build tool project (implementation + bit)
 ....
-

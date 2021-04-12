@@ -63,15 +63,14 @@ It can be tied to many BSPs using different payloads. It has a prefix *app-*. Eg
 It has the prefix *rtm-*. Eg; rtm-drtm-ds8vm1
 
 | **fmc**
-| FPGA Mezanine Cards. It can be considered as BSP for the FMC Board. It is usually belongs to the application since FMCs are selected according to the application.
+| FPGA Mezzanine Cards. It can be considered as BSP for the FMC Board. It is usually belongs to the application since FMCs are selected according to the application.
 It has the prefix *fmc-*. Eg; fmc-dfmc-unio
 
 | **ext**
-| External module is something which is not tied to MicroTCA Envoirement+
+| External module is something which is not tied to MicroTCA Environment+
 It has the prefix *ext-*. Eg; ext-pz16m
 
 | none
-| Miscellaneous. If the module doesnt belong to any other category it does not need to have any prefix.
+| Miscellaneous. If the module doesn't belong to any other category it does not need to have any prefix.
 
 |===
-

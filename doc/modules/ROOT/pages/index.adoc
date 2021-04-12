@@ -1,6 +1,6 @@
 = FPGA Firmware Framework Documentation
 
-Welcome to the FPGA firmware framework documenation page.
+Welcome to the FPGA firmware framework documentation page.
 
 This documentation provides information about framework and general rules applied in the FPGA firmware development in DESY.
 The documentation is divided into a few main modules:
@@ -12,10 +12,10 @@ Firmware Framework tutorial::
 Tutorial on how to use FPGA firmware framework with a quick start project.
 
 FPGA firmware structure::
-Gives the inromation about the general FPGA firmware structure. 
+Gives the information about the general FPGA firmware structure. 
 
 Firmware documentation structure::
 Structure of documentation used in the project
 
 VHDL coding syle::
-Rulse applied to the VHDL code style and nomenclature. Includes code guidelines.
+Rules applied to the VHDL code style and nomenclature. Includes code guidelines.

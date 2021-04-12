@@ -7,12 +7,12 @@ Some main points about FPGA firmware framework:
 
 * it is based mainly on **Tcl** scripts, which are supported by most of the HDL tools
 * it follows an IP-based approach where each designed module can be wrapped into an IP-Core
-* it is a separate module which should be included into the proejct structure
+* it is a separate module which should be included into the project structure
 
 NOTE: The FPGA firmware framework is shortly called `*fwk*`
 
 NOTE: The `fwk` git repository should be added as a submodule to the superproject,
-which should consist of other components. However, this is not mandatory and it can work with no revision control enviroment. 
+which should consist of other components. However, this is not mandatory and it can work with no revision control environment. 
 
 
 == Main framework components
@@ -38,4 +38,4 @@ Modules have a defined folder structure which is described in <<ch_fwk_src_modul
 3. Framework (FWK)
 +
 It is a set of scripts and functions/procedures that combine all the input files needed to produce build.
-This documentation is under FWK but it is also explaning many other sub-components of the general framework
+This documentation is under FWK but it is also explaining many other sub-components of the general framework
