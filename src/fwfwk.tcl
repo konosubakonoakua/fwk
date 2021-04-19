@@ -573,7 +573,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
     cd $::fwfwk::ProjectPath
   }
 
-  set rc [catch {set gitinfo [exec git describe --long]} msg]
+  set rc [catch {set gitinfo [exec git describe --long --tags --first-parent]} msg]
   if { $rc != 0 } {
     # if no tags use commit count for HEAD
     set VerMajor 0
@@ -605,6 +605,13 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
   set ${ns}::VerHex "[format %02x [subst $${ns}::VerMajor]][format %02x [subst $${ns}::VerMinor]][format %02x [subst $${ns}::VerPatch]][format %02x [subst $${ns}::VerCommits]]"
   # We use Semantic Versioning 2.0
+  if { $ns == "::fwfwk" } {
+    set ::env(FWK_PRJ_VERSION) "$VerMajor.$VerMinor.$VerPatch"
+    set ::env(FWK_PRJ_SHASUM) "$VerMajor.$VerMinor.$VerPatch"
+    set ::env(FWK_PRJ_VERSION_COMMITS) "$::fwfwk::VerCommits"
+    set ::env(FWK_PRJ_VERSION_STRING) "$::fwfwk::VerString"
+  }
+
 }
 
 # ==============================================================================
