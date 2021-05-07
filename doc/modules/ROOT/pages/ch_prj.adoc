@@ -38,7 +38,7 @@ prj/ and out/ folder do not need to be on the project repository. Make sure to a
 == Configuration
 
 Each project has to have configuration file with the main project properties set.
-There is one **default.cfg** configuration file which has to be places in **cfg** folder.
+There is one **default.cfg** configuration file which has to be placed in **cfg** folder.
 This file is loaded at the beginning of every framework task.
 
 The parameters values from the **default.cfg** file can be overwritten by any other configuration file.
@@ -49,6 +49,7 @@ The additional configuration file has to placed in **cfg** folder and has to hav
 ....
 <ProjectConf>.cfg
 ....
+
 
 NOTE: All the mandatory as well as additional parameters defined in the configuration files are accessible in Makefile and all Tcl files.
 
@@ -82,7 +83,9 @@ there might be placed any other variables which are required by the project.
 
 IMPORTANT: Each variable has to follow UpperCamelCase syntax.
 
-.Example configuration file
+.Default configuration file
+====
+.default.cfg
 [source,ini]
 ----
 # project default configuration
@@ -92,7 +95,22 @@ ProjectTcl=tcl/project.tcl
 AddrType=map
 ToolType=xise
 ----
+====
 
+.Additional configuration file
+====
+Additional configuration can overwrite default parameters or add new ones.
+
+.simulattion.cfg
+[source,ini]
+----
+# Configuration for test
+ProjectConf=simulation
+CustomVar=value
+----
+
+`simulation` configuration will use all the default values but will change only `ProjectConf` variable and add a new `CustomVar`.
+====
 
 [#ch_fwk_prj_makefile]
 == Makefile
