@@ -48,6 +48,8 @@ proc ::fwfwk::rust_hdl::create {} {
 
   puts $rustTomlFile "\[libraries\]"
 
+  ::fwfwk::rust_hdl::addToolLibraries
+
   foreach { lib sourcess } [ array get ::fwfwk::rust_hdl::SourcesArray ] {
     puts $rustTomlFile "${lib}.files = \["
 
@@ -59,6 +61,43 @@ proc ::fwfwk::rust_hdl::create {} {
   close $rustTomlFile
   puts "-- created vhdl_ls.toml file in project root"
 
+}
+
+# ==============================================================================
+# add tool libraries based on availability in the environment paths
+proc ::fwfwk::rust_hdl::addToolLibraries {} {
+  set path ''
+
+  # Xilinx ISE
+  if { [info exists ::env(XILINX)] } {
+    set path "$::env(XILINX)/vhdl/src"
+    if { [file exists $path]} {
+      lappend ::fwfwk::rust_hdl::SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
+      lappend ::fwfwk::rust_hdl::SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
+      lappend ::fwfwk::rust_hdl::SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
+    }
+  }
+
+  # Xilinx Vivado
+  if { [info exists ::env(XILINX_VIVADO)] } {
+    set path "$::env(XILINX_VIVADO)/data/vhdl/src"
+    if { [file exists $path]} {
+      lappend ::fwfwk::rust_hdl::SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
+      lappend ::fwfwk::rust_hdl::SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
+      lappend ::fwfwk::rust_hdl::SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
+    }
+  }
+
+  # if { [file exists $path]} {
+  #   puts "Found $path"
+  #   foreach library [glob -directory $path -tails -types d *] {
+  #     #puts $library
+  #     set files [concat [glob -directory ${path}/${library} -nocomplain -types f *.vhd]]
+  #     foreach libFile $files { 
+  #       lappend ::fwfwk::rust_hdl::SourcesArray($library) $libFile
+  #     }
+  #   }
+  # }
 }
 
 # ==============================================================================
@@ -78,8 +117,11 @@ proc ::fwfwk::rust_hdl::addSources {args srcList} {
   }
 
   foreach src $srcList {
-    lappend ::fwfwk::rust_hdl::SourcesArray($library) $src
+    # Currently Rust HDL supports VHDL only
+    set ext [file extension $src]
+    if { $ext == ".vhd" } {
+      lappend ::fwfwk::rust_hdl::SourcesArray($library) $src
+    }
   }
 
 }
-
