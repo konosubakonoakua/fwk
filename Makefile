@@ -23,11 +23,13 @@ Rynning Makefile from framwork location, run it from 1 level up project
 
 endef
 
-# ifeq (, $(shell which xtclsh))
-# $(error $(NOXTCLSH_MSG))
-# else
-# $(info xtclsh: $(shell which xtclsh))
-# endif
+# use xtclsh if available, else tclsh
+ifneq (, $(shell which xtclsh))
+TCLSH := $(shell which xtclsh)
+else
+TCLSH := $(shell which tclsh)
+endif
+$(info TCL shell: $(TCLSH))
 
 ifneq (,$(wildcard ./src/main.tcl))
 $(error $(WRONGPATH_MSG))
@@ -113,13 +115,13 @@ build: config $(ToolType)_build
 clean: config $(ToolType)_clean
 
 info:
-	xtclsh ./fwk/src/main.tcl info -c ${cfgFile}
+	$(TCLSH) ./fwk/src/main.tcl info -c ${cfgFile}
 
 init:
-	xtclsh ./fwk/src/main.tcl init -c ${cfgFile}
+	$(TCLSH) ./fwk/src/main.tcl init -c ${cfgFile}
 
 map:
-	xtclsh ./fwk/src/main.tcl init addr -c ${cfgFile} -a map
+	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a map
 
 # ----------------------------------------------------------------------------
 # Xilinx ISE
@@ -157,7 +159,7 @@ planahead_gui:
 	-source ../../fwk/src/main.tcl -notrace  -tclargs "init gui -c ../../${cfgFile} -t planahead"
 
 planahead_clean:
-	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t planahead
+	$(TCLSH) ./fwk/src/main.tcl clean -c ${cfgFile} -t planahead
 
 # ----------------------------------------------------------------------------
 # Xilinx Vivado
@@ -181,10 +183,10 @@ vivado_gui:
 	-source ../../fwk/src/main.tcl -notrace -tclargs init gui -c ../../${cfgFile} -t vivado
 
 vivado_clean:
-	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t vivado
+	$(TCLSH) ./fwk/src/main.tcl clean -c ${cfgFile} -t vivado
 
 # ----------------------------------------------------------------------------
 # rust_hdl
 rust_hdl:
-	tclsh ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl
 
