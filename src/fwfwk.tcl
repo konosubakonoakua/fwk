@@ -46,6 +46,7 @@ namespace eval ::fwfwk {
 
   array set AddressSpace {}
 
+
   # ==============================================================================
   ## @brief
   # addFwModule {ns ModuleName TclFile}
@@ -104,11 +105,37 @@ namespace eval ::fwfwk {
   ## @brief
   # getVersions::
   # based on git tag sets VerMajor VerMinor VerPatch VerCsh VerCommits
-  proc getVersions {{ns ::}} {}
+  proc getVersion {{ns ::}} {}
 
+  proc genPrjVerFile {{ns} fileType fileName} {}
+  proc genModVerFile {{ns} fileType fileName} {}
+  proc addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 }
+# ==============================================================================
+# ==============================================================================
+# Make procedures visible
+namespace eval ::fwfwk {
+  namespace export doOnCreate \
+  setSources \
+  addSrcModule \
+  printProjectInfo \
+  parseVhdlConfigFile \
+  setProperties \
+  addSources \
+  getVersion \
+  genPrjVerFile \
+  genModVerFile
+}
+# globally visible procedures which are under each namespace
+proc addSrcModule {ModuleName TclFile} {}
+proc addSources {args} {}
+proc parseVhdlConfigFile {varName vhdlFile} {}
+proc getVersion {} {}
+proc genModVerFile {fileType fileName} {}
+proc genPrjVerFile {fileType fileName} {}
+proc addAddressSpace {{&AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 
-
+# ==============================================================================
 # ==============================================================================
 proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 

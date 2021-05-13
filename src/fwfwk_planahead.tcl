@@ -20,6 +20,7 @@
 # namespace definition
 namespace eval ::fwfwk::planahead {
   # TODO place procedures definitions with description
+  namespace export create addSources build exportOut genAddIP clean
 }
 
 # ==============================================================================
