@@ -143,11 +143,12 @@ proc ::fwfwk::run { args } {
 
   ::fwfwk::getVersion ::fwfwk
   ::fwfwk::printProjectInfo
+  ::fwfwk::listSubmodules
 
   foreach option $args {
     switch $option {
       "info"   {
-        # default prints just initial 
+        # default prints just initial
       }
       "init" {
         ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl

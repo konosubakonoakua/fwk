@@ -124,7 +124,9 @@ namespace eval ::fwfwk {
   addSources \
   getVersion \
   genPrjVerFile \
-  genModVerFile
+  genModVerFile \
+  listSubmodules \
+  getSubmoduleVersion
 }
 # globally visible procedures which are under each namespace
 proc addSrcModule {ModuleName TclFile} {}
@@ -586,6 +588,54 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
 }
 
 
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::listSubmodules {} {
+
+  puts "             Submodules"
+  puts "'''''''''''''''''''''''''''''''''''''"
+  set gitInfo [exec git -C $::fwfwk::ProjectPath submodule status]
+  foreach {sha modulePath version} $gitInfo {
+#    puts "$module $version"
+    set branch [exec git -C $::fwfwk::ProjectPath/$modulePath branch]
+    set version [::fwfwk::getSubmoduleVersion $modulePath]
+    puts [format "%-*s %-*s %-*s" 31 ${modulePath} 22 ${version} 22 (${branch})]
+  }
+  puts "-------------------------------------"
+#  [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${bar} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
+}
+
+
+proc ::fwfwk::getSubmoduleVersion {modulePath} {
+
+  set rc [catch {set gitinfo [exec git -C $::fwfwk::ProjectPath/$modulePath describe --tags --first-parent]} msg]
+  if { $rc != 0 } {
+    # if no tags use commit count for HEAD
+    set VerMajor 0
+    set VerMinor 0
+    set VerPatch 0
+    set rc [catch {set gitinfo [exec git -C $::fwfwk::ProjectPath/$modulePath rev-list HEAD --count]} msg]
+    if { $rc == 0 } {
+      set VerCommits $msg
+      set version "0.0.0-$msg"
+    } else {
+      set VerCommits 0
+    }
+    set rc [catch {set gitinfo [exec git -C $::fwfwk::ProjectPath/$modulePath rev-parse --short HEAD]} msg]
+    if { $rc == 0 } {
+      set VerShasum [format %08x 0x$msg]
+    } else {
+      set VerShasum 0
+      puts "\n# WARNING: no Git repository nor commits available to generate version\n"
+    }
+    set version "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
+  } else {
+    #regexp {.*(\d+)\.(\d+)\.(\d+)[-]*(\d*).*} $msg match VerMajor VerMinor VerPatch VerCommits
+    set version $msg
+  }
+
+  return $version
+}
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::getVersion {{ns ::fwfwk}} {
