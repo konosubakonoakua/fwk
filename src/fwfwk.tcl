@@ -594,22 +594,25 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
 proc ::fwfwk::listSubmodules {} {
 
   puts "             Submodules"
-  puts "'''''''''''''''''''''''''''''''''''''"
+  puts "-------------------------------------"
+  puts [format "%-*s %-*s %-*s" 30 "Module path" 24 "Version" 24 "on branch"]
+  puts "..................................................................."
   set gitInfo [exec git -C $::fwfwk::ProjectPath submodule status]
   foreach {sha modulePath version} $gitInfo {
-#    puts "$module $version"
-    set branch [exec git -C $::fwfwk::ProjectPath/$modulePath branch]
+    # puts "$module $version"
+    set branch [exec git -C $::fwfwk::ProjectPath/$modulePath branch --show-current]
+    # if { $branch == "" } { set branch "HEAD detached" }
     set version [::fwfwk::getSubmoduleVersion $modulePath]
-    puts [format "%-*s %-*s %-*s" 31 ${modulePath} 22 ${version} 22 (${branch})]
+    puts [format "%-*s %-*s %-*s" 30 ${modulePath} 24 ${version} 24 ($branch)]
   }
-  puts "-------------------------------------"
+  puts "-------------------------------------------------------------------"
 #  [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${bar} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
 }
 
 
 proc ::fwfwk::getSubmoduleVersion {modulePath} {
 
-  set rc [catch {set gitinfo [exec git -C $::fwfwk::ProjectPath/$modulePath describe --tags --first-parent]} msg]
+  set rc [catch {set gitinfo [exec git -C $::fwfwk::ProjectPath/$modulePath describe --tags --first-parent --dirty]} msg]
   if { $rc != 0 } {
     # if no tags use commit count for HEAD
     set VerMajor 0
