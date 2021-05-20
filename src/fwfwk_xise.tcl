@@ -38,6 +38,7 @@ proc ::fwfwk::xise::main {command} {
     default  { puts "\n# ERROR: ::fwfwk::xise::main Unrecognized command: $command"; exit}
   }
 
+  return 0
 }
 
 # ==============================================================================
@@ -72,7 +73,7 @@ proc ::fwfwk::xise::create {} {
   project new $::fwfwk::PrjBuildName
 
   # open project
-  if { ! [ ::fwfwk::xise::openProject ] } { return false }
+  ::fwfwk::xise::openProject
 
   # set project properties, FPGA type, etc..
   ::fwfwk::setPrjProperties
@@ -150,7 +151,7 @@ proc ::fwfwk::xise::build {args} {
   cd $::fwfwk::PrjBuildPath
 
   # open project
-  if { ! [ ::fwfwk::xise::openProject ] } { return false }
+  ::fwfwk::xise::openProject
 
   puts "\n-------------------------------------------------"
   # execute doOnBuild
@@ -180,26 +181,26 @@ proc ::fwfwk::xise::build {args} {
       $tskstatus == "never_run" || \
       ! $result  } {
     puts "# ERROR: $::fwfwk::PrjBuildName $task run failed, check run output for details.\n"
-    return false
+    exit -1
   }
   # ERROR check. check if other process were successful in case generate is out of date ?
   if { $tskstatus == "out_of_date" } {
     set tskstatus [ process get "Synthesize" status ]
     if { $tskstatus == "errors" } {
       puts "# ERROR:! $::fwfwk::PrjBuildName $task run failed because of XST process, check output for details. !\n"
-      return false }
+      exit -1 }
     set tskstatus [ process get "Translate" status ]
     if { $tskstatus == "errors" } {
       puts "# ERROR:! $::fwfwk::PrjBuildName $task run failed because of Translate process, check output for details. !\n"
-      return false }
+      exit -1 }
     set tskstatus [ process get "Map" status ]
     if { $tskstatus == "errors" } {
       puts "# ERROR:! $::fwfwk::PrjBuildName $task run failed because of Map process, check output for details. !\n"
-      return false }
+      exit -1 }
     set tskstatus [ process get "Place & Route" status ]
     if { $tskstatus == "errors" } {
       puts "# ERROR:! $::fwfwk::PrjBuildName $task run failed because of Place & Route process, check output for details. !\n"
-      return false }
+      exit -1 }
   }
   # ------------------------------------------------------------------
   set top [ project get top ]
@@ -217,7 +218,6 @@ proc ::fwfwk::xise::build {args} {
 
   project close
 
-  return true
 }
 
 
@@ -229,12 +229,12 @@ proc ::fwfwk::xise::openProject {} {
 
     ## project file isn't there, rebuild it.
     puts "# ERROR: ! Project ${::fwfwk::PrjBuildName} not found. Use ::fwfwk::xise::create to recreate it."
-    return false
+    exit -1
   }
 
   project open $Prj
 
-  return true
+  return
 
 }
 
@@ -301,7 +301,7 @@ proc ::fwfwk::xise::genReport {} {
   # change directory to the current project build
   cd $::fwfwk::PrjBuildPath
 
-  if { ! [ ::fwfwk::xise::openProject ] } { return false }
+  ::fwfwk::xise::openProject
   set top [ project get top ]
   regsub -all {/} $top "" top
   project close

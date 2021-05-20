@@ -129,7 +129,7 @@ xise: config
 	xtclsh ./fwk/src/main.tcl init addr create -c ${cfgFile} -t xise -a $(AddrType)
 
 xise_build: config
-	xtclsh ./fwk/src/main.tcl init build -c ${cfgFile} -t xise
+	xtclsh ./fwk/src/main.tcl init build -c ${cfgFile} -t xise --exit
 
 xise_clean:
 	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t xise

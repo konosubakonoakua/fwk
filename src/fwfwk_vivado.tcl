@@ -38,11 +38,11 @@ proc ::fwfwk::vivado::main {command} {
     default  { puts "\n# ERROR: ::fwfwk::vivado::main Unrecognized command: $command"}
   }
 
+  return 0
 }
 
 # ==============================================================================
 proc ::fwfwk::vivado::test {} {
-
 }
 
 # ==============================================================================
@@ -75,7 +75,6 @@ proc ::fwfwk::vivado::create {} {
   # project.tcl in case of issues.
   set_property steps.synth_design.args.assert true [get_runs synth_1]
 
-
   # set project properties from BSP, FPGA type, etc..
   ::fwfwk::setPrjProperties
 
@@ -87,6 +86,7 @@ proc ::fwfwk::vivado::create {} {
 
   # execute doOnCreate
   ::fwfwk::doOnCreate
+
 }
 
 # ==============================================================================
@@ -150,13 +150,13 @@ proc ::fwfwk::vivado::build {args} {
   reset_run "impl_1"
   reset_run "synth_1"
 
-  launch_runs synth_1
-  wait_on_run synth_1
+  if {[catch { launch_runs synth_1 } resulttext ]} { exit -1 }
+  if {[catch { wait_on_run synth_1 } resulttext ]} { exit -1 }
 
-  launch_runs impl_1
-  wait_on_run impl_1
+  if {[catch { launch_runs impl_1 } resulttext ]} { exit -1 }
+  if {[catch { wait_on_run impl_1 } resulttext ]} { exit -1 }
 
-  catch { launch_runs impl_1 -to_step write_bitstream }
+  if {[catch { launch_runs impl_1 -to_step write_bitstream }] } { exit -1 }
   wait_on_run [current_run]
 
   ::fwfwk::vivado::exportOut

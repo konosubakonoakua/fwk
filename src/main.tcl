@@ -66,7 +66,7 @@ proc ::fwfwk::main {args} {
   puts "# INFO: main.tcl \[args\]: $args\n"
 
   if { [llength $args] == 0 } {
-    return true
+    return
   }
 
   # get noexit option arg
@@ -102,7 +102,7 @@ proc ::fwfwk::main {args} {
     set ::fwfwk::ToolType $toolType }
 
   # --------------------------------------------
-  eval ::fwfwk::run $args
+  set runResult [eval ::fwfwk::run $args]
   # --------------------------------------------
 
   cd $excutionFolder
@@ -110,7 +110,7 @@ proc ::fwfwk::main {args} {
   # exit tool
   if { $Exit == 1 } {
     puts "Exiting tool..."
-    exit
+    exit $runResult
   }
 
 }
@@ -145,8 +145,8 @@ proc ::fwfwk::run { args } {
   ::fwfwk::printProjectInfo
   ::fwfwk::listSubmodules
 
-  foreach option $args {
-    switch $option {
+  foreach task $args {
+    switch $task {
       "info"   {
         # default prints just initial
       }
@@ -162,18 +162,18 @@ proc ::fwfwk::run { args } {
         source ${::fwfwk::Path}/fwfwk_addr.tcl; ::fwfwk::addr::main $addressType
       }
       default  {
-
-        #::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
-
         puts "# INFO: Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
-        source ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl; ::fwfwk::${::fwfwk::ToolType}::main $option
+        source ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl
+        set taskResult [ ::fwfwk::${::fwfwk::ToolType}::main $task ]
+        return $taskResult
       }
+
     }
   }
 }
 
 # -----------------------------------------------------------------------------
-if {[set result [catch { eval ::fwfwk::main $::argv } resulttext]]} {
+if { [catch { eval ::fwfwk::main $::argv } resulttext] } {
   puts "\n !! Project script failed: \n"
   set einfo $::errorInfo
   set ecode $::errorCode
@@ -181,6 +181,6 @@ if {[set result [catch { eval ::fwfwk::main $::argv } resulttext]]} {
   puts "\[ERROR\]:\n $einfo"
   if { $Exit == 1 } {
     puts "Exiting tool..."
-    exit -2
+    exit -10
   }
 }

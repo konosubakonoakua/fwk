@@ -38,11 +38,11 @@ proc ::fwfwk::planahead::main {command} {
     default  { puts "\n# ERROR: ::fwfwk::planahead::main Unrecognized command: $command"; exit}
   }
 
+  return 0
 }
 
 # ==============================================================================
 proc ::fwfwk::planahead::test {} {
-
 }
 
 # ==============================================================================
@@ -84,7 +84,6 @@ proc ::fwfwk::planahead::create {} {
   ::fwfwk::doOnCreate
 
   #close_project
-
 }
 
 # ==============================================================================

@@ -35,7 +35,8 @@ proc ::fwfwk::rust_hdl::main {command} {
     "create" { create }
     default  { puts "\n# ERROR: ::fwfwk::rust_hdl::main Unrecognized command: $command"}
   }
-
+  
+  return 0
 }
 
 # ==============================================================================

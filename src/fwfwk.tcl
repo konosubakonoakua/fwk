@@ -251,7 +251,8 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
     }
 
   } else  {
-    return 1
+    puts "# ERROR: Cannot open default.cfg"
+    exit -7
   }
 
   # check provided cfgFile
@@ -260,7 +261,7 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   } elseif {[file exists $cfgFile]} { # if provided in absolute path
   } else { # file do not exist
     puts "# ERROR: $cfgFile does not exist"
-    exit -1
+    exit -7
   }
 
   # updating default configuration with changed config
@@ -583,7 +584,7 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
     array set ${ns}::${varName} [array get Constants]
     return [array get Constants]
     close $Cfg
-  } else { puts "# WARNING: ::fwfwk::parseVhdlConfigFile cannot open $vhdlFile" }
+  } else { puts "# ERROR: ::fwfwk::parseVhdlConfigFile cannot open $vhdlFile" ; exit -7 }
   return
 }
 
@@ -806,7 +807,7 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Args {
       if {![info exists ArrayToAdd(1,Name)]} { # decrease if empty array
         incr AddressSpace(0,ID) -1
         puts "\n ERROR: Array empty or does not exists: ${ns} $Name $Type $BaseAddress $Args"
-        return
+        exit -4
       }
       foreach {key data} [array get ArrayToAdd] {
         set curId  [lindex [split $key ,] 0]
