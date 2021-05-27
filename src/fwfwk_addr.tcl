@@ -160,10 +160,22 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
         set rwAccess "ERROR"
       }
 
-      set fracmatch [regexp {[-]{4}fracbits([-]*\d+)} $line -> fracbits]
+      set fracmatch [regexp {[-]{4}fracbits([-]*[a-zA-Z0-9_\*/\+]+)} $line -> fracbits]
+      puts "match frac $name : $fracmatch"
       if {0 == $fracmatch} {
         set fracbits 0
+      } else {
+        puts $fracbits
+        set fraclist [split $fracbits "*/+-"]
+        foreach fracel $fraclist {
+          if {0 == [regexp {^\d+$} $fracel]} {
+            if {![info exists ConfVars($fracel)]} { puts "\n#ERROR: Cannot find $fracel variable. Check config provided." ; exit;}
+            regsub $fracel $fracbits $ConfVars($fracel) fracbits
+          }
+        }
+        set fracbits [expr ($fracbits)]
       }
+
       # set width
       set widthlist [split $width "*/+-"]
       foreach widthel $widthlist {
