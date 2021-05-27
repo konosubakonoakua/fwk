@@ -161,11 +161,9 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       }
 
       set fracmatch [regexp {[-]{4}fracbits([-]*[a-zA-Z0-9_\*/\+]+)} $line -> fracbits]
-      puts "match frac $name : $fracmatch"
       if {0 == $fracmatch} {
         set fracbits 0
       } else {
-        puts $fracbits
         set fraclist [split $fracbits "*/+-"]
         foreach fracel $fraclist {
           if {0 == [regexp {^\d+$} $fracel]} {
