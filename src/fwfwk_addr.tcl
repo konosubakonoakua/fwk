@@ -164,10 +164,10 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       if {0 == $fracmatch} {
         set fracbits 0
       } else {
-        set fraclist [split $fracbits "*/+-"]
+        set fraclist [split $fracbits "*/+"]
         foreach fracel $fraclist {
-          if {0 == [regexp {^\d+$} $fracel]} {
-            if {![info exists ConfVars($fracel)]} { puts "\n#ERROR: Cannot find $fracel variable. Check config provided." ; exit;}
+          if {0 == [regexp {^[-]*\d+$} $fracel]} {
+            if {![info exists ConfVars($fracel)]} { puts "\n#ERROR: Cannot find $fracbits fracbits: $fracel variable for $name. Check config provided." ; exit -2;}
             regsub $fracel $fracbits $ConfVars($fracel) fracbits
           }
         }
@@ -178,7 +178,7 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       set widthlist [split $width "*/+-"]
       foreach widthel $widthlist {
         if {0 == [regexp {^\d+$} $widthel]} {
-          if {![info exists ConfVars($widthel)]} { puts "\n#ERROR: Cannot find $widthel variable. Check config provided." ; exit;}
+          if {![info exists ConfVars($widthel)]} { puts "\n#ERROR: Cannot find width: $widthel variable for $name. Check config provided." ; exit -2;}
           regsub $widthel $width $ConfVars($widthel) width
         }
       }
@@ -188,7 +188,7 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       set addlist [split $address "*/+-"]
       foreach addel $addlist {
         if {0 == [regexp {^\d+$} $addel]} {
-          if {![info exists ConfVars($addel)]} { puts "\n#ERROR: Cannot find $addel variable. Check config provided." ; exit;}
+          if {![info exists ConfVars($addel)]} { puts "\n#ERROR: Cannot find address: $addel variable for $name. Check config provided." ; exit -2;}
           regsub $addel $address $ConfVars($addel) address
         }
       }
@@ -198,7 +198,7 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       set sizelist [split $size "*/+-"]
       foreach sizeel $sizelist {
         if {0 == [regexp {^\d+$} $sizeel]} {
-          if {![info exists ConfVars($sizeel)]} { puts "\n#ERROR: Cannot find $widthel variable. Check config provided." ; exit;}
+          if {![info exists ConfVars($sizeel)]} { puts "\n#ERROR: Cannot find $widthel variable for $name. Check config provided." ; exit -2;}
           regsub $sizeel $size $ConfVars($sizeel) size
         }
       }
