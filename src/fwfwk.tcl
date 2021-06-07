@@ -322,13 +322,35 @@ proc ::fwfwk::createNamespacesList {{nspace ::}} {
   lappend ::fwfwk::NamespacesList $namespace
 }
 
+# -----------------------------------------------------------------------------  
+## iterateModules
+# executes the code block $script in all defined module namespaces. The root
+# namespace is $namespace
+proc ::fwfwk::iterateModules {nspace script} {
+
+  foreach ns [namespace children $nspace] {
+    ::fwfwk::iterateModules $ns $script
+  }
+  
+  if { [info exists ${nspace}::IsFwModule] } {
+    set curDir [pwd]
+    if { [info exists ${nspace}::TclPath] } { 
+      cd [subst $${nspace}::TclPath]
+    }
+    
+    namespace eval $nspace $script
+    
+    cd $curDir
+  }
+}
+
 # ==============================================================================
 # executes setSources procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setSources {{nspace ::fwfwk}} {
 
-  ::fwfwk::utils::iterateModules $nspace {
+  ::fwfwk::iterateModules $nspace {
     set ns [namespace current]
     if [llength [namespace which ${ns}::setSources]] {
       puts "# INFO: executing ${ns}::setSources"
@@ -343,7 +365,7 @@ proc ::fwfwk::setSources {{nspace ::fwfwk}} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setAddressSpace {{nspace ::fwfwk}} {
 
-  ::fwfwk::utils::iterateModules $nspace {
+  ::fwfwk::iterateModules $nspace {
     set ns [namespace current]
     if [llength [namespace which ${ns}::setAddressSpace]] {
       puts "# INFO: executing ${ns}::setAddressSpace"
@@ -358,7 +380,7 @@ proc ::fwfwk::setAddressSpace {{nspace ::fwfwk}} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setProperties {{nspace ::fwfwk}} {
 
-  ::fwfwk::utils::iterateModules $nspace {
+  ::fwfwk::iterateModules $nspace {
     set ns [namespace current]
     if [llength [namespace which ${ns}::setProperties]] {
       puts "# INFO: executing ${ns}::setProperties"
@@ -373,7 +395,7 @@ proc ::fwfwk::setProperties {{nspace ::fwfwk}} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setPrjProperties {{nspace ::fwfwk}} {
 
-  ::fwfwk::utils::iterateModules $nspace {
+  ::fwfwk::iterateModules $nspace {
     set ns [namespace current]
     if [llength [namespace which ${ns}::setPrjProperties]] {
       puts "# INFO: executing ${ns}::setPrjProperties"
@@ -388,7 +410,7 @@ proc ::fwfwk::setPrjProperties {{nspace ::fwfwk}} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::doOnCreate {{nspace ::fwfwk}} {
 
-  ::fwfwk::utils::iterateModules $nspace {
+  ::fwfwk::iterateModules $nspace {
     set ns [namespace current]
     if [llength [namespace which ${ns}::doOnCreate]] {
       puts "# INFO: executing ${ns}::doOnCreate"
@@ -403,7 +425,7 @@ proc ::fwfwk::doOnCreate {{nspace ::fwfwk}} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::doOnBuild {{nspace ::fwfwk}} {
 
-  ::fwfwk::utils::iterateModules $nspace {
+  ::fwfwk::iterateModules $nspace {
     set ns [namespace current]
     if [llength [namespace which ${ns}::doOnBuild]] {
       puts "# INFO: executing ${ns}::doOnBuild"

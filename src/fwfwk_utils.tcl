@@ -55,27 +55,5 @@ namespace eval ::fwfwk::utils {
     set valueBind 0
     return $argsLine
   }
-
-  # -----------------------------------------------------------------------------  
-  ## iterateModules
-  # executes the code block $script in all defined module namespaces. The root
-  # namespace is $namespace
-  proc iterateModules {nspace script} {
-  
-    foreach ns [namespace children $nspace] {
-      ::fwfwk::utils::iterateModules $ns $script
-    }
-    
-    if { [info exists ${nspace}::IsFwModule] } {
-      set curDir [pwd]
-      if { [info exists ${nspace}::TclPath] } { 
-        cd [subst $${nspace}::TclPath]
-      }
-      
-      namespace eval $nspace $script
-      
-      cd $curDir
-    }
-  }
 }
 
