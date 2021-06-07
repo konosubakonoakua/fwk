@@ -93,7 +93,7 @@ proc ::fwfwk::planahead::addSources {args srcList} {
   set library ""
 
   # parse the library argument
-  set args [::fwfwk_utils::argParseValue $args "-lib" library]
+  set args [::fwfwk::utils::argParseValue $args "-lib" library]
 
   if { $args == "" } {
     if {[set result [catch {add_files $srcList} resulttext]]} {

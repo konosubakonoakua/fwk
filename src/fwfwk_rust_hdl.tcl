@@ -108,7 +108,7 @@ proc ::fwfwk::rust_hdl::addSources {args srcList} {
   set library work
 
   # parse the library argument
-  set args [::fwfwk_utils::argParseValue $args "-lib" library]
+  set args [::fwfwk::utils::argParseValue $args "-lib" library]
 
   foreach src $srcList {
     # Currently Rust HDL supports VHDL only

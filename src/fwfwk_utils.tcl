@@ -18,7 +18,7 @@
 ## utils namespace
 # contains common utilities for internal use
 
-namespace eval ::fwfwk_utils {
+namespace eval ::fwfwk::utils {
   # -----------------------------------------------------------------------------  
   ## argParseValue
   # check if $option is present in argsLine. If found, the successive element

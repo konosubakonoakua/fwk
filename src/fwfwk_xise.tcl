@@ -101,9 +101,14 @@ proc ::fwfwk::xise::addSources {args srcList} {
   set library ""
 
   # parse the library argument
-  set args [::fwfwk_utils::argParseValue $args "-lib" library]
-
+  set args [::fwfwk::utils::argParseValue $args "-lib" library]
+      
   if { "" != $library } {
+    if {[catch { lib_vhdl get $library name } resulttext ]} {
+      puts "#INFO: Creating library: $library"
+      lib_vhdl new $library
+    }
+
     lappend args -lib_vhdl
     lappend args $library
   }
