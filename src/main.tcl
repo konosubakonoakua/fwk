@@ -49,6 +49,9 @@ proc ::fwfwk::main {args} {
 
   # source main framework
   source fwfwk.tcl
+  
+  # source fwfwk utils library
+  source fwfwk_utils.tcl
 
   # default variables settings
   set taskoption ""
@@ -70,30 +73,13 @@ proc ::fwfwk::main {args} {
   }
 
   # get noexit option arg
-  set optionIndex [lsearch $args "--exit"]
-  if {$optionIndex > -1} {
-    set Exit 1
-    set args [lreplace $args $optionIndex $optionIndex ]
-  }
+  set args [::fwfwk_utils::argParseFlag $args "--exit" Exit]
 
   # get project config file arg
-  set optionIndex [lsearch $args "-c"]
-  if {$optionIndex > -1} {
-    set tempName [lindex $args [expr {$optionIndex + 1}]]
-    if {0 != [string length $tempName]} {
-      set configFile $tempName
-      set args [lreplace $args $optionIndex [expr {$optionIndex + 1}]]
-    } else { set args [lreplace $args $optionIndex $optionIndex ]}
-  }
+  set args [::fwfwk_utils::argParseValue $args "-c" configFile]
+  
   # get tool
-  set optionIndex [lsearch $args "-t"]
-  if {$optionIndex > -1} {
-    set tempName [lindex $args [expr {$optionIndex + 1}]]
-    if {0 != [string length $tempName]} {
-      set toolType $tempName
-      set args [lreplace $args $optionIndex [expr {$optionIndex + 1}]]
-    } else { set args [lreplace $args $optionIndex $optionIndex ]}
-  }
+  set args [::fwfwk_utils::argParseValue $args "-t" toolType]
 
   ::fwfwk::loadProjectInfo $configFile
 
@@ -122,24 +108,10 @@ proc ::fwfwk::run { args } {
   variable addressType {}
 
   # get addrestype option args
-  set optionIndex [lsearch $args "-a"]
-  if {$optionIndex > -1} {
-    set tempName [lindex $args [expr {$optionIndex + 1}]]
-    if {0 != [string length $tempName]} {
-      set addressType $tempName
-      set args [lreplace $args $optionIndex [expr {$optionIndex + 1}]]
-    } else { set args [lreplace $args $optionIndex $optionIndex ]}
-  }
+  set args [::fwfwk_utils::argParseValue $args "-a" addressType]
 
   # get task option arg
-  set optionIndex [lsearch $args "-o"]
-  if {$optionIndex > -1} {
-    set tempName [lindex $args [expr {$optionIndex + 1}]]
-    if {0 != [string length $tempName]} {
-      set taskOption $tempName
-      set args [lreplace $args $optionIndex [expr {$optionIndex + 1}]]
-    } else { set args [lreplace $args $optionIndex $optionIndex ]}
-  }
+  set args [::fwfwk_utils::argParseValue $args "-o" taskOption]
 
   ::fwfwk::getVersion ::fwfwk
   ::fwfwk::printProjectInfo

@@ -100,19 +100,8 @@ proc ::fwfwk::xise::addSources {args srcList} {
   # default library work
   set library ""
 
-  set optionIndex [lsearch $args "-lib"]
-  if {$optionIndex > -1} {
-    set tempName [lindex $args [expr {$optionIndex + 1}]]
-    if {0 != [string length $tempName]} {
-      set library $tempName
-      if {[catch { lib_vhdl get $library name } resulttext ]} {
-        puts "#INFO: Creating library: $library"
-        lib_vhdl new $library
-      }
-
-      set args [lreplace $args $optionIndex [expr {$optionIndex + 1}]]
-    } else { set args [lreplace $args $optionIndex $optionIndex ]}
-  }
+  # parse the library argument
+  set args [::fwfwk_utils::argParseValue $args "-lib" library]
 
   if { "" != $library } {
     lappend args -lib_vhdl
