@@ -21,7 +21,7 @@
 namespace eval ::fwfwk::utils {
   # -----------------------------------------------------------------------------  
   ## argParseValue
-  # check if $option is present in argsLine. If found, the successive element
+  # checks if $option is present in argsLine. If found, the successive element
   # is set in a variable name $value  
   # return $argsLine without $option
   proc argParseValue { argsLine option value } {
@@ -41,7 +41,7 @@ namespace eval ::fwfwk::utils {
 
   # -----------------------------------------------------------------------------  
   ## argParseFlag
-  # check if $option is present in argsLine. If found, the $value is set to 1
+  # checks if $option is present in argsLine. If found, the $value is set to 1
   # 0 otherwise
   # return $argsLine without $option
   proc argParseFlag { argsLine option flag } {
@@ -54,6 +54,28 @@ namespace eval ::fwfwk::utils {
 
     set valueBind 0
     return $argsLine
+  }
+
+  # -----------------------------------------------------------------------------  
+  ## iterateModules
+  # executes the code block $script in all defined module namespaces. The root
+  # namespace is $namespace
+  proc iterateModules {nspace script} {
+  
+    foreach ns [namespace children $nspace] {
+      ::fwfwk::utils::iterateModules $ns $script
+    }
+    
+    if { [info exists ${nspace}::IsFwModule] } {
+      set curDir [pwd]
+      if { [info exists ${nspace}::TclPath] } { 
+        cd [subst $${nspace}::TclPath]
+      }
+      
+      namespace eval $nspace $script
+      
+      cd $curDir
+    }
   }
 }
 
