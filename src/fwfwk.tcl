@@ -629,7 +629,7 @@ proc ::fwfwk::getSubmoduleVersion {modulePath} {
     if { $rc == 0 } {
       set VerShasum [format %08x 0x$msg]
     } else {
-      set VerShasum 0
+      set VerShasum [format %08x 0]
       puts "\n# WARNING: no Git repository nor commits available to generate version\n"
     }
     set version "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
@@ -672,7 +672,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   if { $rc == 0 } {
     set VerShasum [format %08x 0x$msg]
   } else {
-    set VerShasum 0
+    set VerShasum [format %08x 0]
     puts "\n# WARNING: no Git repository nor commits available to generate version\n"
   }
 
