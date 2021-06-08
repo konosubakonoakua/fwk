@@ -96,7 +96,7 @@ proc ::fwfwk::vivado::addSources {args srcList} {
   set library ""
 
   # parse the library argument
-  set args [::fwfwk::utils::argParseValue $args "-lib" library]
+  set args [::fwfwk::utils::parseArgValue $args "-lib" library]
 
   if { $args == "" } {
     if {[set result [catch {eval add_files $srcList} resulttext]]} {

@@ -73,13 +73,13 @@ proc ::fwfwk::main {args} {
   }
 
   # get noexit option arg
-  set args [::fwfwk::utils::argParseFlag $args "--exit" Exit]
+  set args [::fwfwk::utils::parseArgFlag $args "--exit" Exit]
 
   # get project config file arg
-  set args [::fwfwk::utils::argParseValue $args "-c" configFile]
+  set args [::fwfwk::utils::parseArgValue $args "-c" configFile]
   
   # get tool
-  set args [::fwfwk::utils::argParseValue $args "-t" toolType]
+  set args [::fwfwk::utils::parseArgValue $args "-t" toolType]
 
   ::fwfwk::loadProjectInfo $configFile
 
@@ -108,10 +108,10 @@ proc ::fwfwk::run { args } {
   variable addressType {}
 
   # get addrestype option args
-  set args [::fwfwk::utils::argParseValue $args "-a" addressType]
+  set args [::fwfwk::utils::parseArgValue $args "-a" addressType]
 
   # get task option arg
-  set args [::fwfwk::utils::argParseValue $args "-o" taskOption]
+  set args [::fwfwk::utils::parseArgValue $args "-o" taskOption]
 
   ::fwfwk::getVersion ::fwfwk
   ::fwfwk::printProjectInfo
