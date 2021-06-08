@@ -212,6 +212,14 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     interp alias {}  ${CurrentNamespace}::genPrjVerFile {} ::fwfwk::genPrjVerFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addAddressSpace {} ::fwfwk::addAddressSpace ${CurrentNamespace}
 
+    # framework source module procedure handles stubs
+    proc setSources {} {} 
+    proc setAddressSpace {} {} 
+    proc setProperties {} {} 
+    proc setPrjProperties {} {} 
+    proc doOnCreate {} {} 
+    proc doOnBuild {} {} 
+
     # source module tcl file, check absolute and relative path
     set TclFile $::fwfwk::tmp
     set TclPath [file dirname [file normalize $TclFile]]
@@ -310,7 +318,6 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
 proc ::fwfwk::init {} {
   # initialize top to bottom by including project tcl to sources modules
   ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
-
 }
 
 # ==============================================================================
@@ -351,11 +358,8 @@ proc ::fwfwk::iterateModules {nspace script} {
 proc ::fwfwk::setSources {{nspace ::fwfwk}} {
 
   ::fwfwk::iterateModules $nspace {
-    set ns [namespace current]
-    if [llength [namespace which ${ns}::setSources]] {
-      puts "# INFO: executing ${ns}::setSources"
-      setSources
-    }
+    puts "# INFO: executing [namespace current]::setSources"
+    setSources
   }
 }
 
@@ -365,12 +369,9 @@ proc ::fwfwk::setSources {{nspace ::fwfwk}} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setAddressSpace {{nspace ::fwfwk}} {
 
-  ::fwfwk::iterateModules $nspace {
-    set ns [namespace current]
-    if [llength [namespace which ${ns}::setAddressSpace]] {
-      puts "# INFO: executing ${ns}::setAddressSpace"
-      setAddressSpace
-    }
+  ::fwfwk::iterateModules $nspace { 
+    puts "# INFO: executing [namespace current]::setAddressSpace"
+    setAddressSpace
   }
 }
 
@@ -380,12 +381,9 @@ proc ::fwfwk::setAddressSpace {{nspace ::fwfwk}} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setProperties {{nspace ::fwfwk}} {
 
-  ::fwfwk::iterateModules $nspace {
-    set ns [namespace current]
-    if [llength [namespace which ${ns}::setProperties]] {
-      puts "# INFO: executing ${ns}::setProperties"
-      setProperties
-    }
+  ::fwfwk::iterateModules $nspace { 
+    puts "# INFO: executing [namespace current]::setProperties"
+    setProperties
   }
 }
 
@@ -396,11 +394,8 @@ proc ::fwfwk::setProperties {{nspace ::fwfwk}} {
 proc ::fwfwk::setPrjProperties {{nspace ::fwfwk}} {
 
   ::fwfwk::iterateModules $nspace {
-    set ns [namespace current]
-    if [llength [namespace which ${ns}::setPrjProperties]] {
-      puts "# INFO: executing ${ns}::setPrjProperties"
-      setPrjProperties
-    }
+    puts "# INFO: executing [namespace current]::setPrjProperties"
+    setPrjProperties
   }
 }
 
@@ -411,11 +406,8 @@ proc ::fwfwk::setPrjProperties {{nspace ::fwfwk}} {
 proc ::fwfwk::doOnCreate {{nspace ::fwfwk}} {
 
   ::fwfwk::iterateModules $nspace {
-    set ns [namespace current]
-    if [llength [namespace which ${ns}::doOnCreate]] {
-      puts "# INFO: executing ${ns}::doOnCreate"
-      doOnCreate
-    }
+    puts "# INFO: executing [namespace current]::doOnCreate"
+    doOnCreate
   }
 }
 
@@ -426,11 +418,8 @@ proc ::fwfwk::doOnCreate {{nspace ::fwfwk}} {
 proc ::fwfwk::doOnBuild {{nspace ::fwfwk}} {
 
   ::fwfwk::iterateModules $nspace {
-    set ns [namespace current]
-    if [llength [namespace which ${ns}::doOnBuild]] {
-      puts "# INFO: executing ${ns}::doOnBuild"
-      doOnBuild
-    }
+    puts "# INFO: executing [namespace current]::doOnBuild"
+    doOnBuild
   }
 }
 
@@ -440,7 +429,7 @@ proc ::fwfwk::doOnBuild {{nspace ::fwfwk}} {
 proc ::fwfwk::addSources {{ns ::} args} {
 
   set argsIndex 0
-  set sources {};               # 
+  set sources {};
 
   # check if first argument is relative namespacess
   if {[namespace exists  ${ns}::[lindex $args 0]] } {
