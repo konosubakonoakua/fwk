@@ -321,31 +321,31 @@ proc ::fwfwk::init {} {
 }
 
 # ==============================================================================
-proc ::fwfwk::createNamespacesList {{nspace ::}} {
+proc ::fwfwk::createNamespacesList {{ns ::}} {
 
-  foreach ns [namespace children $nspace] {
+  foreach ns [namespace children $ns] {
     ::fwfwk::createNamespacesList ${ns}
   }
   lappend ::fwfwk::NamespacesList $namespace
 }
 
 # -----------------------------------------------------------------------------  
-## iterateModules
+## iterateSrcModules
 # executes the code block $script in all defined module namespaces. The root
 # namespace is $namespace
-proc ::fwfwk::iterateModules {nspace script} {
+proc ::fwfwk::iterateSrcModules {ns script} {
 
-  foreach ns [namespace children $nspace] {
-    ::fwfwk::iterateModules $ns $script
+  foreach ns [namespace children $ns] {
+    ::fwfwk::iterateSrcModules $ns $script
   }
   
-  if { [info exists ${nspace}::IsFwModule] } {
+  if { [info exists ${ns}::IsFwModule] } {
     set curDir [pwd]
-    if { [info exists ${nspace}::TclPath] } { 
-      cd [subst $${nspace}::TclPath]
+    if { [info exists ${ns}::TclPath] } { 
+      cd [subst $${ns}::TclPath]
     }
     
-    namespace eval $nspace $script
+    namespace eval $ns $script
     
     cd $curDir
   }
@@ -355,9 +355,9 @@ proc ::fwfwk::iterateModules {nspace script} {
 # executes setSources procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setSources {{nspace ::fwfwk}} {
+proc ::fwfwk::setSources {{ns ::fwfwk}} {
 
-  ::fwfwk::iterateModules $nspace {
+  ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::setSources"
     setSources
   }
@@ -367,9 +367,9 @@ proc ::fwfwk::setSources {{nspace ::fwfwk}} {
 # executes setAddressSpace procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setAddressSpace {{nspace ::fwfwk}} {
+proc ::fwfwk::setAddressSpace {{ns ::fwfwk}} {
 
-  ::fwfwk::iterateModules $nspace { 
+  ::fwfwk::iterateSrcModules $ns { 
     puts "# INFO: executing [namespace current]::setAddressSpace"
     setAddressSpace
   }
@@ -379,9 +379,9 @@ proc ::fwfwk::setAddressSpace {{nspace ::fwfwk}} {
 ## @brief executes setProperties procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setProperties {{nspace ::fwfwk}} {
+proc ::fwfwk::setProperties {{ns ::fwfwk}} {
 
-  ::fwfwk::iterateModules $nspace { 
+  ::fwfwk::iterateSrcModules $ns { 
     puts "# INFO: executing [namespace current]::setProperties"
     setProperties
   }
@@ -391,9 +391,9 @@ proc ::fwfwk::setProperties {{nspace ::fwfwk}} {
 ## @brief executes setProperties procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setPrjProperties {{nspace ::fwfwk}} {
+proc ::fwfwk::setPrjProperties {{ns ::fwfwk}} {
 
-  ::fwfwk::iterateModules $nspace {
+  ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::setPrjProperties"
     setPrjProperties
   }
@@ -403,9 +403,9 @@ proc ::fwfwk::setPrjProperties {{nspace ::fwfwk}} {
 ## @brief executes doCreate procedure from all namespacess
 # recursively from last children to parent, run on project create
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doOnCreate {{nspace ::fwfwk}} {
+proc ::fwfwk::doOnCreate {{ns ::fwfwk}} {
 
-  ::fwfwk::iterateModules $nspace {
+  ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::doOnCreate"
     doOnCreate
   }
@@ -415,9 +415,9 @@ proc ::fwfwk::doOnCreate {{nspace ::fwfwk}} {
 ## @brief executes doOnBuild procedure from all namespacess
 # recursively from last children to parent before tool build starts
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doOnBuild {{nspace ::fwfwk}} {
+proc ::fwfwk::doOnBuild {{ns ::fwfwk}} {
 
-  ::fwfwk::iterateModules $nspace {
+  ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::doOnBuild"
     doOnBuild
   }
