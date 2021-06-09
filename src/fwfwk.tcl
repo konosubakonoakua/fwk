@@ -171,7 +171,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
   # create namespace for the module
   namespace eval ${ns}::${ModuleName} {
-    variable IsFwModule 1
+    variable IsSrcModule 1
 
     variable Path
 
@@ -339,7 +339,7 @@ proc ::fwfwk::iterateSrcModules {ns script} {
     ::fwfwk::iterateSrcModules $ns $script
   }
   
-  if { [info exists ${ns}::IsFwModule] } {
+  if { [info exists ${ns}::IsSrcModule] } {
     set curDir [pwd]
     if { [info exists ${ns}::TclPath] } { 
       cd [subst $${ns}::TclPath]
