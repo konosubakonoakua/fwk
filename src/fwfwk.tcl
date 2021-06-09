@@ -171,6 +171,8 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
   # create namespace for the module
   namespace eval ${ns}::${ModuleName} {
+    variable IsSrcModule 1
+
     variable Path
 
     variable Config
@@ -209,6 +211,14 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     interp alias {}  ${CurrentNamespace}::genModVerFile {} ::fwfwk::genModVerFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::genPrjVerFile {} ::fwfwk::genPrjVerFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addAddressSpace {} ::fwfwk::addAddressSpace ${CurrentNamespace}
+
+    # framework source module procedure handles stubs
+    proc setSources {} {} 
+    proc setAddressSpace {} {} 
+    proc setProperties {} {} 
+    proc setPrjProperties {} {} 
+    proc doOnCreate {} {} 
+    proc doOnBuild {} {} 
 
     # source module tcl file, check absolute and relative path
     set TclFile $::fwfwk::tmp
@@ -308,165 +318,109 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
 proc ::fwfwk::init {} {
   # initialize top to bottom by including project tcl to sources modules
   ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
-
 }
 
 # ==============================================================================
-proc ::fwfwk::createNamespacesList {{namespace ::}} {
+proc ::fwfwk::createNamespacesList {{ns ::}} {
 
-  foreach ns [namespace children $namespace] {
+  foreach ns [namespace children $ns] {
     ::fwfwk::createNamespacesList ${ns}
   }
   lappend ::fwfwk::NamespacesList $namespace
 }
 
 # ==============================================================================
+# executes the code block $script in all defined module namespaces. 
+# recursively from last children to parent. The root namespace is $namespace.
+# ------------------------------------------------------------------------------
+proc ::fwfwk::iterateSrcModules {ns script} {
+
+  foreach ns [namespace children $ns] {
+    ::fwfwk::iterateSrcModules $ns $script
+  }
+  
+  if { [info exists ${ns}::IsSrcModule] } {
+    set curDir [pwd]
+    if { [info exists ${ns}::TclPath] } { 
+      cd [subst $${ns}::TclPath]
+    }
+    
+    namespace eval $ns $script
+    
+    cd $curDir
+  }
+}
+
+# ==============================================================================
 # executes setSources procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setSources {{namespace ::fwfwk}} {
+proc ::fwfwk::setSources {{ns ::fwfwk}} {
 
-  foreach ns [namespace children $namespace] {
-    ::fwfwk::setSources ${ns}
+  ::fwfwk::iterateSrcModules $ns {
+    puts "# INFO: executing [namespace current]::setSources"
+    setSources
   }
-  # if namespace has setSources excluding fwfwk
-  if { [llength [namespace which ${namespace}::setSources]] && ${namespace} != "::fwfwk" } {
-    puts "# INFO: executing ${namespace}::setSources"
-    # go to namespace tcl file location (sources have relative path to tcl)
-    set curDir [pwd]
-    cd [subst $${namespace}::TclPath]
-    namespace eval ${namespace} {
-      setSources
-    }
-
-    cd $curDir
-
-  }
-
 }
+
 # ==============================================================================
 # executes setAddressSpace procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setAddressSpace {{namespace ::fwfwk}} {
+proc ::fwfwk::setAddressSpace {{ns ::fwfwk}} {
 
-  foreach ns [namespace children $namespace] {
-    ::fwfwk::setAddressSpace ${ns}
+  ::fwfwk::iterateSrcModules $ns { 
+    puts "# INFO: executing [namespace current]::setAddressSpace"
+    setAddressSpace
   }
-  # if namespace has setAddressSpace excluding fwfwk
-  if { [llength [namespace which ${namespace}::setAddressSpace]] && ${namespace} != "::fwfwk" } {
-    puts "# INFO: executing ${namespace}::setAddressSpace"
-    # go to namespace tcl file location (sources have relative path to tcl)
-    set curDir [pwd]
-    if {[info exists ${namespace}::TclPath] } { cd [subst $${namespace}::TclPath]}
-    namespace eval ${namespace} {
-      setAddressSpace
-    }
-
-    cd $curDir
-
-  }
-
 }
-
 
 # ==============================================================================
 ## @brief executes setProperties procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setProperties {{namespace ::fwfwk}} {
+proc ::fwfwk::setProperties {{ns ::fwfwk}} {
 
-  foreach ns [namespace children $namespace] {
-    ::fwfwk::setProperties ${ns}
+  ::fwfwk::iterateSrcModules $ns { 
+    puts "# INFO: executing [namespace current]::setProperties"
+    setProperties
   }
-  # if namespace has setProperties excluding fwfwk
-  if { [llength [namespace which ${namespace}::setProperties]] && ${namespace} != "::fwfwk" } {
-    puts "# INFO: executing ${namespace}::setSources"
-    # go to namespace tcl file location (sources have relative path to tcl)
-    set curDir [pwd]
-    cd [subst $${namespace}::TclPath]
-    namespace eval ${namespace} {
-      setProperties
-    }
-
-    cd $curDir
-
-  }
-
 }
+
 # ==============================================================================
 ## @brief executes setProperties procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setPrjProperties {{namespace ::fwfwk}} {
+proc ::fwfwk::setPrjProperties {{ns ::fwfwk}} {
 
-  foreach ns [namespace children $namespace] {
-    ::fwfwk::setPrjProperties ${ns}
+  ::fwfwk::iterateSrcModules $ns {
+    puts "# INFO: executing [namespace current]::setPrjProperties"
+    setPrjProperties
   }
-  # if namespace has setPrjProperties excluding fwfwk
-  if { [llength [namespace which ${namespace}::setPrjProperties]] && ${namespace} != "::fwfwk" } {
-    puts "# INFO: executing ${namespace}::setPrjProperties"
-    # go to namespace tcl file location (sources have relative path to tcl)
-    set curDir [pwd]
-    cd [subst $${namespace}::TclPath]
-    namespace eval ${namespace} {
-      setPrjProperties
-    }
-
-    cd $curDir
-
-  }
-
 }
 
 # ==============================================================================
 ## @brief executes doCreate procedure from all namespacess
 # recursively from last children to parent, run on project create
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doOnCreate {{nspace ::fwfwk}} {
+proc ::fwfwk::doOnCreate {{ns ::fwfwk}} {
 
-  foreach ns [namespace children $nspace] {
-    ::fwfwk::doOnCreate ${ns}
+  ::fwfwk::iterateSrcModules $ns {
+    puts "# INFO: executing [namespace current]::doOnCreate"
+    doOnCreate
   }
-  # if namespace has doCreate excluding fwfwk
-  if { [llength [namespace which ${nspace}::doOnCreate]] && ${nspace} != "::fwfwk" } {
-    puts "# INFO: executing ${nspace}::doOnCreate"
-    # go to namespace tcl file location (sources have relative path to tcl)
-    set curDir [pwd]
-    cd [subst $${nspace}::TclPath]
-    namespace eval ${nspace} {
-      doOnCreate
-    }
-
-    cd $curDir
-
-  }
-
 }
 
 # ==============================================================================
 ## @brief executes doOnBuild procedure from all namespacess
 # recursively from last children to parent before tool build starts
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doOnBuild {{nspace ::fwfwk}} {
+proc ::fwfwk::doOnBuild {{ns ::fwfwk}} {
 
-  foreach ns [namespace children $nspace] {
-    ::fwfwk::doOnBuild ${ns}
+  ::fwfwk::iterateSrcModules $ns {
+    puts "# INFO: executing [namespace current]::doOnBuild"
+    doOnBuild
   }
-  # if namespace has setPrjProperties excluding fwfwk
-  if { [llength [namespace which ${nspace}::doOnBuild]] && ${nspace} != "::fwfwk" } {
-    puts "# INFO: executing ${nspace}::doOnBuild"
-    # go to namespace tcl file location (sources have relative path to tcl)
-    set curDir [pwd]
-    cd [subst $${nspace}::TclPath]
-    namespace eval ${nspace} {
-      doOnBuild
-    }
-
-    cd $curDir
-
-  }
-
 }
 
 
@@ -475,7 +429,7 @@ proc ::fwfwk::doOnBuild {{nspace ::fwfwk}} {
 proc ::fwfwk::addSources {{ns ::} args} {
 
   set argsIndex 0
-  set sources {};               # 
+  set sources {};
 
   # check if first argument is relative namespacess
   if {[namespace exists  ${ns}::[lindex $args 0]] } {
