@@ -329,10 +329,10 @@ proc ::fwfwk::createNamespacesList {{ns ::}} {
   lappend ::fwfwk::NamespacesList $namespace
 }
 
-# -----------------------------------------------------------------------------  
-## iterateSrcModules
-# executes the code block $script in all defined module namespaces. The root
-# namespace is $namespace
+# ==============================================================================
+# executes the code block $script in all defined module namespaces. 
+# recursively from last children to parent. The root namespace is $namespace.
+# ------------------------------------------------------------------------------
 proc ::fwfwk::iterateSrcModules {ns script} {
 
   foreach ns [namespace children $ns] {
