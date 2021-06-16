@@ -213,12 +213,12 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     interp alias {}  ${CurrentNamespace}::addAddressSpace {} ::fwfwk::addAddressSpace ${CurrentNamespace}
 
     # framework source module procedure handles stubs
-    proc setSources {} {} 
-    proc setAddressSpace {} {} 
-    proc setProperties {} {} 
-    proc setPrjProperties {} {} 
-    proc doOnCreate {} {} 
-    proc doOnBuild {} {} 
+    proc setSources {} {}
+    proc setAddressSpace {} {}
+    proc setProperties {} {}
+    proc setPrjProperties {} {}
+    proc doOnCreate {} {}
+    proc doOnBuild {} {}
 
     # source module tcl file, check absolute and relative path
     set TclFile $::fwfwk::tmp
@@ -323,30 +323,30 @@ proc ::fwfwk::init {} {
 # ==============================================================================
 proc ::fwfwk::createNamespacesList {{ns ::}} {
 
-  foreach ns [namespace children $ns] {
-    ::fwfwk::createNamespacesList ${ns}
+  foreach ins [namespace children $ns] {
+    ::fwfwk::createNamespacesList ${ins}
   }
-  lappend ::fwfwk::NamespacesList $namespace
+  lappend ::fwfwk::NamespacesList $ns
 }
 
 # ==============================================================================
-# executes the code block $script in all defined module namespaces. 
+# executes the code block $script in all defined module namespaces.
 # recursively from last children to parent. The root namespace is $namespace.
 # ------------------------------------------------------------------------------
 proc ::fwfwk::iterateSrcModules {ns script} {
 
-  foreach ns [namespace children $ns] {
-    ::fwfwk::iterateSrcModules $ns $script
+  foreach ins [namespace children $ns] {
+    ::fwfwk::iterateSrcModules $ins $script
   }
-  
+
   if { [info exists ${ns}::IsSrcModule] } {
     set curDir [pwd]
-    if { [info exists ${ns}::TclPath] } { 
+    if { [info exists ${ns}::TclPath] } {
       cd [subst $${ns}::TclPath]
     }
-    
+
     namespace eval $ns $script
-    
+
     cd $curDir
   }
 }
@@ -369,7 +369,7 @@ proc ::fwfwk::setSources {{ns ::fwfwk}} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setAddressSpace {{ns ::fwfwk}} {
 
-  ::fwfwk::iterateSrcModules $ns { 
+  ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::setAddressSpace"
     setAddressSpace
   }
@@ -381,7 +381,7 @@ proc ::fwfwk::setAddressSpace {{ns ::fwfwk}} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setProperties {{ns ::fwfwk}} {
 
-  ::fwfwk::iterateSrcModules $ns { 
+  ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::setProperties"
     setProperties
   }
@@ -816,4 +816,3 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Args {
 
   cd $curDir
 }
-
