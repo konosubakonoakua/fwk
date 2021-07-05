@@ -45,8 +45,6 @@ namespace eval ::fwfwk {
   variable VerString ""
 
   array set AddressSpace {}
-
-
   # ==============================================================================
   ## @brief
   # addFwModule {ns ModuleName TclFile}
@@ -330,7 +328,117 @@ proc ::fwfwk::createNamespacesList {{ns ::}} {
 }
 
 # ==============================================================================
-# executes the code block $script in all defined module namespaces.
+proc ::fwfwk::create {} {
+  #check if project build folder exists, create prj and project build folder
+  ::fwfwk::createPrjDir
+
+  # deletes existing project files if existing and recreates it
+  ::fwfwk::clean
+
+  puts "\n# INFO: Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ...\n"
+
+  # change directory to the current project build
+  cd $::fwfwk::PrjBuildPath
+
+  # create new project
+  ::fwfwk::tool::createProject
+
+  # set project properties, FPGA type, etc..
+  if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setPrjProperties }
+
+  #set sources
+  ::fwfwk::setSources
+
+  # set properties
+  if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setProperties }
+
+
+  # execute doOnCreate
+  ::fwfwk::doOnCreate
+
+  # save project and close
+  ::fwfwk::tool::saveProject
+  ::fwfwk::tool::closeProject
+}
+
+# ==============================================================================
+proc ::fwfwk::build {} {
+
+  puts "\n# INFO:  Running build of ( $::fwfwk::PrjBuildName ) project ...\n"
+
+  # change directory to the current project build
+  cd $::fwfwk::PrjBuildPath
+  
+  # open project
+  ::fwfwk::tool::openProject
+
+  puts "\n-------------------------------------------------"
+  # execute doOnBuild
+  ::fwfwk::doOnBuild
+  puts "-------------------------------------------------"
+ 
+  # build project and close it afterwards
+  ::fwfwk::tool::buildProject
+  
+  # clean and create output folder
+  ::fwfwk::createOutDir
+  ::fwfwk::cleanOut
+
+  # copy artifacts in the out directory
+  ::fwfwk::tool::exportOut
+
+  ::fwfwk::tool::closeProject
+
+  puts "-------------------------------------------------\n"
+  puts "\n# INFO: Run completed (successfully).\n"
+}
+
+# ==============================================================================
+# Clean project directory
+# ------------------------------------------------------------------------------
+proc ::fwfwk::clean {} {
+  ::fwfwk::cleanProject
+  ::fwfwk::cleanOut
+}
+
+# ==============================================================================
+# Removes $::fwfwk::PrjBuildPath files
+# ------------------------------------------------------------------------------
+proc ::fwfwk::cleanProject {} {
+  ::fwfwk::utils::cleanDir $::fwfwk::PrjBuildPath
+}
+
+# ==============================================================================
+# Removes $::fwfwk::$::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} files
+# ------------------------------------------------------------------------------
+proc ::fwfwk::cleanOut {} {
+  ::fwfwk::utils::cleanDir $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}
+}
+
+# ==============================================================================
+# Creates $::fwfwk::PrjBuildPath
+# ------------------------------------------------------------------------------
+proc ::fwfwk::createPrjDir {} {
+  file mkdir $::fwfwk::PrjBuildPath
+}
+
+# ==============================================================================
+# Creates $::fwfwk::$::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}
+# ------------------------------------------------------------------------------
+proc ::fwfwk::createOutDir {} {
+  file mkdir $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}
+}
+
+# ==============================================================================
+# TODO: implement test
+proc ::fwfwk::test {} {}
+
+# ==============================================================================
+# TODO: implement gui
+proc ::fwfwk::gui {} {}
+
+# ==============================================================================
+# executes the code block $script in all defined module namespaces. 
 # recursively from last children to parent. The root namespace is $namespace.
 # ------------------------------------------------------------------------------
 proc ::fwfwk::iterateSrcModules {ns script} {
@@ -355,7 +463,7 @@ proc ::fwfwk::iterateSrcModules {ns script} {
 # executes setSources procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setSources {{ns ::fwfwk}} {
+proc ::fwfwk::setSources {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::setSources"
@@ -367,7 +475,7 @@ proc ::fwfwk::setSources {{ns ::fwfwk}} {
 # executes setAddressSpace procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setAddressSpace {{ns ::fwfwk}} {
+proc ::fwfwk::setAddressSpace {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::setAddressSpace"
@@ -379,7 +487,7 @@ proc ::fwfwk::setAddressSpace {{ns ::fwfwk}} {
 ## @brief executes setProperties procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setProperties {{ns ::fwfwk}} {
+proc ::fwfwk::setProperties {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::setProperties"
@@ -391,7 +499,7 @@ proc ::fwfwk::setProperties {{ns ::fwfwk}} {
 ## @brief executes setProperties procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setPrjProperties {{ns ::fwfwk}} {
+proc ::fwfwk::setPrjProperties {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::setPrjProperties"
@@ -403,7 +511,7 @@ proc ::fwfwk::setPrjProperties {{ns ::fwfwk}} {
 ## @brief executes doCreate procedure from all namespacess
 # recursively from last children to parent, run on project create
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doOnCreate {{ns ::fwfwk}} {
+proc ::fwfwk::doOnCreate {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::doOnCreate"
@@ -415,7 +523,7 @@ proc ::fwfwk::doOnCreate {{ns ::fwfwk}} {
 ## @brief executes doOnBuild procedure from all namespacess
 # recursively from last children to parent before tool build starts
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doOnBuild {{ns ::fwfwk}} {
+proc ::fwfwk::doOnBuild {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::doOnBuild"
@@ -479,10 +587,8 @@ proc ::fwfwk::addSources {{ns ::} args} {
 
   puts "# INFO: executing ::fwfwk::addSources in $::fwfwk::ToolType with ${ns}::${srcVarName} "
 
-  variable ToolType
-  ::fwfwk::${ToolType}::addSources $args $sources
+  ::fwfwk::tool::addSources $args $sources
   cd $curDir
-
 }
 
 # ==============================================================================

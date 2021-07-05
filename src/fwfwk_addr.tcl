@@ -25,7 +25,7 @@ proc ::fwfwk::addr::main {args} {
   ::fwfwk::addAddressSpace ::fwfwk ::fwfwk::AddressSpace $::fwfwk::ProjectName PROJECT  0 ""
 
   # iterate over tree
-  ::fwfwk::setAddressSpace ::fwfwk
+  ::fwfwk::setAddressSpace
 
   # select output file, next use in-out converter
   switch $args {
