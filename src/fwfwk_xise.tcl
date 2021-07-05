@@ -12,90 +12,44 @@
 # -- 2019-12-22  0.1      Lukasz Butkowski	   Created
 # -------------------------------------------------------------------------------
 #
-# main_xise.tcl script for firmware Framework,
+# fwfwk_xise.tcl script for firmware Framework,
 # contains procedures for Xilinx ISE project creation and build
 # -------------------------------------------------------------------------------
 
 # ==============================================================================
-# namespace definition
-namespace eval ::fwfwk::xise {
-  # TODO place procedures definitions with description
-  namespace export create addSources build exportOut genAddIP clean
+proc testProject {} {
 }
 
 # ==============================================================================
-proc ::fwfwk::xise::main {command} {
-  puts "\n--------------------------------------------------------------------------------"
-  puts "-- running ::fwfwk::xise::main                                                --"
-  puts "--------------------------------------------------------------------------------"
-
-  switch $command {
-    "create" { create }
-    "build"  { build }
-    "clean"  { clean }
-    "test"   { test }
-    "gui"   { }
-    default  { puts "\n# ERROR: ::fwfwk::xise::main Unrecognized command: $command"; exit}
-  }
-
-  return 0
-}
-
-# ==============================================================================
-proc ::fwfwk::xise::test {} {
-
-}
-
-# ==============================================================================
-proc ::fwfwk::xise::create {} {
-
-  #check if project build folder exists, create prj and project build folder
-  if { ! [file exists $::fwfwk::PrjBuildPath] } {
-    if { ![file exists $::fwfwk::PrjPath ] } { file mkdir $::fwfwk::PrjPath }
-    file mkdir $::fwfwk::PrjBuildPath
-  }
-
-  # change directory to the current project build
-  cd $::fwfwk::PrjBuildPath
-
-  # delete existing project files if existing
-  set ProjExt [ list ise xise gise ]
-  foreach ext $ProjExt {
-    set ProjName "${::fwfwk::PrjBuildName}.$ext"
-    if { [ file exists $ProjName ] } {
-      file delete $ProjName
-    }
-  }
-
-  # new project
-  puts "\n# INFO: Creating ( $::fwfwk::PrjBuildName ) xise project ... \n"
-
+proc createProject {} {
   project new $::fwfwk::PrjBuildName
-
-  # open project
-  ::fwfwk::xise::openProject
-
-  # set project properties, FPGA type, etc..
-  ::fwfwk::setPrjProperties
-
-  #set sources
-  ::fwfwk::setSources
-
-  # set properties
-  ::fwfwk::setProperties
-
-  # execute doOnCreate
-  ::fwfwk::doOnCreate
-
-  # saving ISE project
-  project save
-  # closing ISE project
-  project close
-
+  openProject
 }
 
 # ==============================================================================
-proc ::fwfwk::xise::addSources {args srcList} {
+proc saveProject {} {
+  project save
+}
+
+# ==============================================================================
+proc closeProject {} {
+  project close
+}
+
+# ==============================================================================
+proc openProject {} {
+
+  set Prj ${::fwfwk::PrjBuildName}.xise
+  if { ! [ file exists $Prj ] } {
+    ## project file isn't there, rebuild it.
+    puts "# ERROR: ! Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
+    exit -1
+  }
+  project open $Prj
+}
+
+# ==============================================================================
+proc addSources {args srcList} {
 
   # default library work
   set library ""
@@ -136,33 +90,10 @@ proc ::fwfwk::xise::addSources {args srcList} {
 
 
 # ==============================================================================
-proc ::fwfwk::xise::build {args} {
-
-
-  puts "\n# Running build of ($::fwfwk::PrjBuildName) project...\n"
-
-  # change directory to the current project build
-  cd $::fwfwk::PrjBuildPath
-
-  # open project
-  ::fwfwk::xise::openProject
-
-  puts "\n-------------------------------------------------"
-  # execute doOnBuild
-  ::fwfwk::doOnBuild
-  puts "-------------------------------------------------"
+proc buildProject {args} {
+  
   # ------------------------------------------------------------------
-  # TODO create info files with version only if synthesize not done
-  # set task "Synthesize"
-
-  # set status [ process get $task status ]
-  # if { ( ( $status != "up_to_date" ) && ( $status != "warnings" ) ) } {
-  #  create_info_files
-  # }
-
-  # ------------------------------------------------------------------
-  # main compilation
-  # ------------------------------------------------------------------
+  # compilation
   set task "Generate Programming File"
   puts "# Running '$task'"
 
@@ -197,45 +128,20 @@ proc ::fwfwk::xise::build {args} {
       exit -1 }
   }
   # ------------------------------------------------------------------
-  set top [ project get top ]
-
-  # copy bit file to out folder
-  if {![file exists $::fwfwk::ProjectPath/out]} { file mkdir $::fwfwk::ProjectPath/out }
-  if {![file exists $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}]} { file mkdir $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} }
-
-  file copy -force $::fwfwk::PrjBuildPath/${top}.bit $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit
-  puts "\n-------------------------------------------------\n"
-  puts "BIT file: $top.bit moved to $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit\n"
-
-  puts "-------------------------------------------------\n"
-  puts "\n# INFO: Run completed (successfully).\n"
-
-  project close
-
+  variable Top [ project get top ]
 }
-
 
 # ==============================================================================
-proc ::fwfwk::xise::openProject {} {
-
-  set Prj ${::fwfwk::PrjBuildName}.xise
-  if { ! [ file exists $Prj ] } {
-
-    ## project file isn't there, rebuild it.
-    puts "# ERROR: ! Project ${::fwfwk::PrjBuildName} not found. Use ::fwfwk::xise::create to recreate it."
-    exit -1
-  }
-
-  project open $Prj
-
-  return
-
+proc exportOut {} {
+  variable Top
+  file copy -force $::fwfwk::PrjBuildPath/${Top}.bit $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit
+  puts "\n-------------------------------------------------\n"
+  puts "BIT file: $Top.bit moved to $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit\n"
 }
-
 
 # ==============================================================================
 #! function add .ngc ipcore file,if not exist it is trying to regenerate xco ipcore
-proc ::fwfwk::xise::genAddIP { IpPath } {
+proc genAddIP { IpPath } {
 
   set IpPath [file normalize $IpPath]
   set ipCoreName [file rootname [file tail $IpPath]]
@@ -259,7 +165,7 @@ proc ::fwfwk::xise::genAddIP { IpPath } {
     set speed [ project get speed ]
     set package [ project get package ]
     set lang [ project get "Preferred Language" ]
-    source [ ::fwfwk::xise::findRtfPath "data/projnav/scripts/dpm_cgUtils.tcl" ]
+    source [ findRtfPath "data/projnav/scripts/dpm_cgUtils.tcl" ]
     set result [ run_cg_regen ${ipCoreName} "${device}${speed}${package}" $lang CURRENT ]
     cd $CurrDir
 
@@ -271,7 +177,7 @@ proc ::fwfwk::xise::genAddIP { IpPath } {
 
 # ==============================================================================
 #! returns path for xilinx tools based on envarionment variable
-proc ::fwfwk::xise::findRtfPath { relativePath } {
+proc findRtfPath { relativePath } {
    set xilenv ""
    if { [info exists ::env(XILINX) ] } {
       if { [info exists ::env(MYXILINX)] } {
@@ -290,35 +196,19 @@ proc ::fwfwk::xise::findRtfPath { relativePath } {
 }
 
 # ==============================================================================
-proc ::fwfwk::xise::genReport {} {
+proc genReport {} {
 
   # change directory to the current project build
   cd $::fwfwk::PrjBuildPath
 
-  ::fwfwk::xise::openProject
-  set top [ project get top ]
-  regsub -all {/} $top "" top
+  openProject
+  variable Top [ project get top ]
+  regsub -all {/} $Top "" Top
   project close
-  set rc [catch {exec xreport $top &} msg]
+  set rc [catch {exec xreport $Top &} msg]
 
   return rc
 }
 
 # ==============================================================================
-proc ::fwfwk::xise::clean {} {
-
-  puts "\n# Running clean of ($::fwfwk::PrjBuildName) project...\n"
-
-  # change directory to the current project build
-  cd $::fwfwk::PrjBuildPath
-
-  set fileslist [glob -nocomplain -directory ./ -tails *]
-  regsub -all ipcores $fileslist "" fileslist
-  regsub -all ${::fwfwk::PrjBuildName}.xise $fileslist "" fileslist
-  regsub -all ${::fwfwk::PrjBuildName}.gise $fileslist "" fileslist
-  foreach file $fileslist {
-    puts "deleting $file"
-    file delete -force $file
-  }
-}
 

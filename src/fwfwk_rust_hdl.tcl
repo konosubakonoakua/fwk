@@ -18,40 +18,29 @@
 # contains procedures for rust_hdl tool
 # -------------------------------------------------------------------------------
 
-# ==============================================================================
-# namespace definition
-namespace eval ::fwfwk::rust_hdl {
-  array set SourcesArray {}
-  variable LibList {}
-}
+# do not execute tool dependent stages (setPrjProperties setProperties)
+variable SetPrjProperties 0
+
+array set SourcesArray {}
+variable SourcesArray
+variable LibList {}
 
 # ==============================================================================
-proc ::fwfwk::rust_hdl::main {command} {
-  puts "\n--------------------------------------------------------------------------------"
-  puts "-- running ::fwfwk::rust_hdl::main                                            --"
-  puts "--------------------------------------------------------------------------------"
-
-  switch $command {
-    "create" { create }
-    default  { puts "\n# ERROR: ::fwfwk::rust_hdl::main Unrecognized command: $command"}
-  }
-  
-  return 0
-}
+proc createProject {} {}
 
 # ==============================================================================
-proc ::fwfwk::rust_hdl::create {} {
+proc closeProject {} {}
 
-  ::fwfwk::setSources
-  ::fwfwk::doOnCreate
-
+# ==============================================================================
+proc saveProject {} {
+  variable SourcesArray
   set rustTomlFile [open ${::fwfwk::ProjectPath}/vhdl_ls.toml w]
-
+  
   puts $rustTomlFile "\[libraries\]"
 
-  ::fwfwk::rust_hdl::addToolLibraries
+  addToolLibraries
 
-  foreach { lib sourcess } [ array get ::fwfwk::rust_hdl::SourcesArray ] {
+  foreach { lib sourcess } [ array get SourcesArray ] {
     puts $rustTomlFile "${lib}.files = \["
 
     foreach src $sourcess {
@@ -61,21 +50,21 @@ proc ::fwfwk::rust_hdl::create {} {
   }
   close $rustTomlFile
   puts "-- created vhdl_ls.toml file in project root"
-
 }
 
 # ==============================================================================
 # add tool libraries based on availability in the environment paths
-proc ::fwfwk::rust_hdl::addToolLibraries {} {
+proc addToolLibraries {} {
+  variable SourcesArray
   set path ''
 
   # Xilinx ISE
   if { [info exists ::env(XILINX)] } {
     set path "$::env(XILINX)/vhdl/src"
     if { [file exists $path]} {
-      lappend ::fwfwk::rust_hdl::SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
-      lappend ::fwfwk::rust_hdl::SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
-      lappend ::fwfwk::rust_hdl::SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
+      lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
+      lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
+      lappend SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
     }
   }
 
@@ -83,9 +72,9 @@ proc ::fwfwk::rust_hdl::addToolLibraries {} {
   if { [info exists ::env(XILINX_VIVADO)] } {
     set path "$::env(XILINX_VIVADO)/data/vhdl/src"
     if { [file exists $path]} {
-      lappend ::fwfwk::rust_hdl::SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
-      lappend ::fwfwk::rust_hdl::SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
-      lappend ::fwfwk::rust_hdl::SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
+      lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
+      lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
+      lappend SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
     }
   }
 
@@ -102,7 +91,8 @@ proc ::fwfwk::rust_hdl::addToolLibraries {} {
 }
 
 # ==============================================================================
-proc ::fwfwk::rust_hdl::addSources {args srcList} {
+proc addSources {args srcList} {
+  variable SourcesArray
 
   # default library work
   set library work
@@ -114,7 +104,7 @@ proc ::fwfwk::rust_hdl::addSources {args srcList} {
     # Currently Rust HDL supports VHDL only
     set ext [file extension $src]
     if { $ext == ".vhd" } {
-      lappend ::fwfwk::rust_hdl::SourcesArray($library) $src
+      lappend SourcesArray($library) $src
     }
   }
 

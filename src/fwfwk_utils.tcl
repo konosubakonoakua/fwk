@@ -55,5 +55,31 @@ namespace eval ::fwfwk::utils {
     set valueBind 0
     return $argsLine
   }
+
+  # ==============================================================================
+  ## cleanDir
+  # Clean the files inside a directory additional arguments are not deleted
+  # ------------------------------------------------------------------------------
+  proc cleanDir { path {KeptFiles ""} } {
+    puts "-------------------------------------------------\n"
+    puts "INFO: Cleaning $path \n"
+    puts "-------------------------------------------------\n"
+    if {[file exists $path]} {
+      set curDir [pwd] 
+      cd $path
+      set fileslist [glob -nocomplain -directory . -tails *]
+      
+      foreach KeptFile $KeptFiles {
+        puts "INFO: Keeping $KeptFile"
+        regsub -all $KeptFile $fileslist "" fileslist
+      }
+
+      foreach file $fileslist {
+        puts "INFO: Deleting $file \n"
+        file delete -force $file
+      }
+      cd $curDir
+    }
+  }
 }
 
