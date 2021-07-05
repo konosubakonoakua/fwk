@@ -22,13 +22,27 @@ namespace eval ::fwfwk::addr {}
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::main {args} {
 
-  ::fwfwk::addAddressSpace ::fwfwk ::fwfwk::AddressSpace $::fwfwk::ProjectName PROJECT  0 ""
+  # initialize ::fwfwk::AddressSpace by adding PROJECT node
+  ::fwfwk::addAddressSpace ::fwfwk ::fwfwk::AddressSpace $::fwfwk::ProjectName PROJECT 0 ""
+
+  # foreach {key value} [array get ::fwfwk::AddressSpace] {
+  #   puts "$key:$value"
+  # }
 
   # iterate over tree
   ::fwfwk::setAddressSpace ::fwfwk
 
+  ::fwfwk::addr::genAddrTree
+
+  # puts "!!AddAddr: $::fwfwk::AddressSpace(0,ID)"
+  # foreach {key value} [array get ::fwfwk::AddressSpace] {
+  #   puts "$key:$value"
+  # }
+  set AddrType  [lindex $args 0]
+  set Separator [lindex $args 1]
+
   # select output file, next use in-out converter
-  switch $args {
+  switch $AddrType {
     map {
       if {![file exists $::fwfwk::ProjectPath/out]} { file mkdir $::fwfwk::ProjectPath/out }
       if {![file exists $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}]} { file mkdir $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} }
@@ -49,9 +63,9 @@ proc ::fwfwk::addr::main {args} {
         puts "Parsing $idx: $::fwfwk::AddressSpace($idx,Name) :\
               $::fwfwk::AddressSpace($idx,Type):\
               @$::fwfwk::AddressSpace($idx,BaseAddress) :\
-              $::fwfwk::AddressSpace($idx,AddressFile)"\
+              $::fwfwk::AddressSpace($idx,Type)"
 
-        set ParentName [::fwfwk::addr::getParentName $idx "."]
+        set ParentName [::fwfwk::addr::getParentName $idx $Separator]
 
         switch $::fwfwk::AddressSpace($idx,Type) {
           IBUS {
@@ -59,16 +73,32 @@ proc ::fwfwk::addr::main {args} {
               $ParentName \
               $::fwfwk::AddressSpace($idx,Name) \
               $::fwfwk::AddressSpace($idx,BaseAddress) \
-              $::fwfwk::AddressSpace($idx,AddressFile) \
+              $::fwfwk::AddressSpace($idx,Arg) \
               $::fwfwk::AddressSpace($idx,Variables) \
-              $mappfilemapp 0 "."
+              $mappfilemapp 0 $Separator
             ::fwfwk::addr::genMapFromIIFile \
               $ParentName \
               $::fwfwk::AddressSpace($idx,Name) \
               $::fwfwk::AddressSpace($idx,BaseAddress) \
-              $::fwfwk::AddressSpace($idx,AddressFile) \
+              $::fwfwk::AddressSpace($idx,Arg) \
               $::fwfwk::AddressSpace($idx,Variables) \
-              $mappfilemapt 1 "."
+              $mappfilemapt 1 $Separator
+          }
+          IPX {
+            ::fwfwk::addr::genMapFromIPX \
+              $ParentName \
+              $::fwfwk::AddressSpace($idx,Name) \
+              $::fwfwk::AddressSpace($idx,BaseAddress) \
+              $::fwfwk::AddressSpace($idx,Arg) \
+              $::fwfwk::AddressSpace($idx,Variables) \
+              $mappfilemapp 0 $Separator
+            ::fwfwk::addr::genMapFromIPX \
+              $ParentName \
+              $::fwfwk::AddressSpace($idx,Name) \
+              $::fwfwk::AddressSpace($idx,BaseAddress) \
+              $::fwfwk::AddressSpace($idx,Arg) \
+              $::fwfwk::AddressSpace($idx,Variables) \
+              $mappfilemapt 1 $Separator
           }
           default {}
         }
@@ -83,6 +113,7 @@ proc ::fwfwk::addr::main {args} {
       exit -7
     }
   }
+
   return 0
 }
 
@@ -98,15 +129,52 @@ proc ::fwfwk::addr::getParentName {idx Separator} {
   }
   # puts "Parent name: $ParentName"
   # puts "Parent id: $ParentID"
-  #for {set idx $ParentID} {$idx > 1} { set idx $::fwfwk::AddressSpace($idx,Parent)} {
-    # set ParentName $::fwfwk::AddressSpace($idx,Name)${Separator}${ParentName}
-  #}
+  # for {set idx $ParentID} {$idx > 1} { set idx $::fwfwk::AddressSpace($idx,Parent)} {
+  #   puts "Parent: $::fwfwk::AddressSpace($idx,Name)${Separator}${ParentName}"
+  # }
 
   return $ParentName
 
 }
 
 
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addr::genAddrTree {} {
+  puts "----------------------------------------------------"
+  puts "Address Space Tree:"
+  foreach {key value} [array get ::fwfwk::AddressSpace] {
+    lappend la [list  $key $value]
+  }
+  set las [lsort $la]
+  set ::fwfwk::AddressSpace(0,Depth) -4
+  foreach ele $las {
+    set addrKey [lindex $ele 0]
+    set curId  [lindex [split $addrKey ,] 0]
+    set curKey [lindex [split $addrKey ,] 1]
+    if { $curKey == "Parent" } {
+      set parentId $::fwfwk::AddressSpace($curId,Parent)
+      set parentDepth $::fwfwk::AddressSpace($parentId,Depth)
+      set curDepth [expr {$parentDepth +4}]
+      set ::fwfwk::AddressSpace($curId,Depth) $curDepth
+    }
+  }
+  foreach ele $las {
+    set addrKey [lindex $ele 0]
+    set curId  [lindex [split $addrKey  ,] 0]
+    set curKey [lindex [split $addrKey ,] 1]
+    if { $curKey == "Name" } {
+      set curDepth $::fwfwk::AddressSpace($curId,Depth)
+      set curName $::fwfwk::AddressSpace($curId,Name)
+      set curAddr [format "0x%08x" $::fwfwk::AddressSpace($curId,BaseAddress)]
+      set curAddrDepth [expr {22-$curDepth}]
+      #   puts "$::fwfwk::AddressSpace($curId,Parent) -> $::fwfwk::AddressSpace($curId,Depth) -> $curId [lindex $ele 1]"
+      puts [format "%*s- %-*s %*s" ${curDepth} "+"  22 ${curName} ${curAddrDepth} ${curAddr}]
+
+    }
+  }
+  puts "----------------------------------------------------"
+}
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressFile Variables MapFile args} {
@@ -121,7 +189,7 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
   set bar [expr {$BaseAddress >> 28}]
   set BaseAddress [expr {$BaseAddress & 0x0FFFFFFF}]
 
-  set addrchannel [ open $AddressFile r]
+  set addrchannel [ open [file normalize $AddressFile] r]
   # pars line by line
   while { [gets $addrchannel line] >= 0 } {
     # set proper bar based on variable name
@@ -221,4 +289,84 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
   }
 
   close $addrchannel
+}
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress ComponentName Variables MapFile args} {
+
+  set UseParent [lindex $args 0]
+  set Separator [lindex $args 1]
+
+  # variables passed as a list key value, convert to array for easier search
+  array set ConfVars $Variables
+
+  #initial BAR based on the address space:
+  set bar [expr {$BaseAddress >> 28}]
+  set BaseAddress [expr {$BaseAddress & 0x0FFFFFFF}]
+
+  set fracbits 0
+  set signed 0
+  set width 32
+  # check if ipx exist : if in Vivado
+  # puts  [namespace exists ::ipx]
+  # if {$ipx::open_core} { puts "% In Vivado"}
+
+  if {![namespace exists ::ipx] } {
+    puts "# WARNING: Not in Vivado: cannot generate address space for $ComponentName "
+    return
+  }
+
+  # # set ipDef [get_property IPDEF $ComponentName]
+  # # puts "IP: $ipCore XML: [get_property XML_FILE_NAME [get_ipdefs $ipDef]]"
+  # # get_files -of_object [get_ips $ipCore]
+
+  puts [get_ips $ComponentName]
+  set dir [get_property IP_DIR [get_ips $ComponentName]]
+  set componentXml [glob $dir/*.xml]
+  ipx::open_ipxact_file $componentXml
+
+  set regs [ipx::get_registers -of_object [ipx::get_address_blocks * -of_objects [ipx::get_memory_maps * -of_objects [ipx::current_core]]]]
+
+  foreach reg $regs {
+    #report_property -all $reg
+    set name [get_property NAME $reg]
+    set regAddr [get_property ADDRESS_OFFSET $reg]
+    set regAcc  [get_property ACCESS $reg]
+    set regSize [get_property SIZE $reg]
+
+
+    set address [expr {$regAddr + $BaseAddress}]
+    set size    $regSize
+    set realsize  [expr  {4 * $regSize}]
+
+    switch $regAcc {
+      "read-only" {
+        set rwAccess RO
+      }
+      "read-write" {
+        set rwAccess RW
+      }
+      "write-only" {
+        set rwAccess WO
+      }
+      default {
+        set rwAccess RW
+      }
+    }
+
+    if { $UseParent == 0  } {
+      set putline "${ModuleName}${Separator}${name}"
+    } else {
+      set putline "${ParentName}${ModuleName}${Separator}${name}"
+    }
+
+    set  putline [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${bar} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
+    puts $MapFile $putline
+
+  }
+  #  ipx::open_ipxact_file [get_property XML_FILE_NAME [get_ipdefs $ipDef]]
+  #  puts [ipx::get_registers -of_object [ipx::get_address_blocks * -of_objects [ipx::get_memory_maps * -of_objects [ipx::open_core $componentXml]]]]
+  ipx::unload_core
+  # pars line by line
+
 }

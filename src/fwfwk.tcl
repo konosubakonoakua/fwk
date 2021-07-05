@@ -729,14 +729,13 @@ proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Args {Config {}}} {
+proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Arg {Config {}}} {
 
   upvar ${&AddressSpace} AddressSpace
   upvar ${Config} Conf
 
   set curDir [pwd]
   if {[info exists ${ns}::TclPath]} { cd [subst $${ns}::TclPath] }
-
 
   # puts "============================="
   # puts "========= addAddressSpace : $Name $Type $BaseAddress $Args"
@@ -753,33 +752,32 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Args {
     set ParentAddress 0
   } else {
     set Parent 1
-    set id $AddressSpace(0,ID)
     set ParentAddress $AddressSpace(1,BaseAddress)
     incr AddressSpace(0,ID)
+    set id $AddressSpace(0,ID)
   }
 
   switch $Type {
     ARRAY {                     # array: append address space array to current address space
-      upvar ${Args} ArrayToAdd
+      upvar ${Arg} ArrayToAdd
       if {![info exists ArrayToAdd(1,Name)]} { # decrease if empty array
         incr AddressSpace(0,ID) -1
-        puts "\n ERROR: Array empty or does not exists: ${ns} $Name $Type $BaseAddress $Args"
+        puts "\n ERROR: Array empty or does not exists: ${ns} $Name $Type $BaseAddress $Arg"
         exit -4
       }
       foreach {key data} [array get ArrayToAdd] {
         set curId  [lindex [split $key ,] 0]
         set curKey [lindex [split $key ,] 1]
-        set newId [expr {$curId + $id}]
+        set newId [expr {$curId + $id - 1}]
         if { $curKey == "Parent" } {
-          if { $data == 0} { set newParent 1
-          } else {set newParent [expr {$data+$id}] }
+          if { $data == 0} { set newParent $curId
+          } else {set newParent [expr {$data+$id-1}] }
           set AddressSpace($newId,$curKey) $newParent
-
         } elseif { $curKey == "BaseAddress" } {
           set AddressSpace($newId,$curKey) [expr {$data + $ParentAddress +$BaseAddress}]
 
         } elseif { $curKey == "ID" } {
-          set AddressSpace(0,$curKey) [expr {$data+$id}]
+          set AddressSpace(0,$curKey) [expr {$data+$id-1}]
 
         } elseif { $curKey == "Name" } {
           if { $curId == 1 && $Name != "" } {
@@ -798,21 +796,30 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Args {
         }
 
       }
-
     }
     default {
       set AddressSpace($id,Parent) $Parent
       set AddressSpace($id,Name) $Name
       set AddressSpace($id,Type) $Type
       set AddressSpace($id,BaseAddress) $BaseAddress
-      set AddressSpace($id,AddressFile) [file normalize [lindex $Args 0]]
+      if { [file exists $Arg] } { # if argument is a file normalize path
+        set Arg [file normalize $Arg]
+      }
+      set AddressSpace($id,Arg) $Arg
       if { [info exists Conf] } {
         set AddressSpace($id,Variables) [array get Conf]
       } else {
         set AddressSpace($id,Variables) {}
       }
+
     }
   }
+
+  # puts "!!AddAddr: ${ns} : $AddressSpace(0,ID) : $Name $Type $BaseAddress $Arg"
+  # foreach {key value} [array get AddressSpace] {
+  #   lappend la "$key:$value"
+  # }
+  # puts [join [lsort $la] \n]
 
   cd $curDir
 }

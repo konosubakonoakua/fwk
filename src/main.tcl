@@ -132,7 +132,7 @@ proc ::fwfwk::run { args } {
       }
       "addr"   {
         # ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
-        source ${::fwfwk::Path}/fwfwk_addr.tcl; ::fwfwk::addr::main $addressType
+        source ${::fwfwk::Path}/fwfwk_addr.tcl; ::fwfwk::addr::main $addressType "."
       }
       default  {
         puts "# INFO: Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
