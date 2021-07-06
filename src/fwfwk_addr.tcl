@@ -33,7 +33,7 @@ proc ::fwfwk::addr::main {args} {
   # }
 
   # iterate over tree
-  ::fwfwk::setAddressSpace ::fwfwk
+  ::fwfwk::setAddressSpace
 
   # generate address tree
   ::fwfwk::addr::genAddrTree
