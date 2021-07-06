@@ -124,6 +124,7 @@ proc ::fwfwk::run { args } {
         # default prints just initial
       }
       "init" {
+        namespace delete ::fwfwk::src
         ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
       }
       "reinit" {

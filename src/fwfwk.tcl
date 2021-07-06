@@ -758,6 +758,16 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Arg {C
   }
 
   switch $Type {
+    INIT {
+      array unset AddressSpace
+      set id 1
+      set Parent 0
+      set AddressSpace(0,ID) 1
+      set AddressSpace($id,Parent) $Parent
+      set AddressSpace($id,Name) $Name
+      set AddressSpace($id,Type) $Type
+      set AddressSpace($id,BaseAddress) $BaseAddress
+    }
     ARRAY {                     # array: append address space array to current address space
       upvar ${Arg} ArrayToAdd
       if {![info exists ArrayToAdd(1,Name)]} { # decrease if empty array
@@ -775,6 +785,7 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Arg {C
           set AddressSpace($newId,$curKey) $newParent
         } elseif { $curKey == "BaseAddress" } {
           set AddressSpace($newId,$curKey) [expr {$data + $ParentAddress +$BaseAddress}]
+          #set AddressSpace($newId,$curKey) [expr {$data  +$BaseAddress}]
 
         } elseif { $curKey == "ID" } {
           set AddressSpace(0,$curKey) [expr {$data+$id-1}]
@@ -801,7 +812,7 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Arg {C
       set AddressSpace($id,Parent) $Parent
       set AddressSpace($id,Name) $Name
       set AddressSpace($id,Type) $Type
-      set AddressSpace($id,BaseAddress) $BaseAddress
+      set AddressSpace($id,BaseAddress)  [expr {$ParentAddress +$BaseAddress}]
       if { [file exists $Arg] } { # if argument is a file normalize path
         set Arg [file normalize $Arg]
       }

@@ -22,6 +22,9 @@ namespace eval ::fwfwk::addr {}
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::main {args} {
 
+  # clear address space before recreating it
+  array unset ::fwfwk::AddressSpace
+
   # initialize ::fwfwk::AddressSpace by adding PROJECT node
   ::fwfwk::addAddressSpace ::fwfwk ::fwfwk::AddressSpace $::fwfwk::ProjectName PROJECT 0 ""
 
@@ -32,12 +35,9 @@ proc ::fwfwk::addr::main {args} {
   # iterate over tree
   ::fwfwk::setAddressSpace ::fwfwk
 
+  # generate address tree
   ::fwfwk::addr::genAddrTree
 
-  # puts "!!AddAddr: $::fwfwk::AddressSpace(0,ID)"
-  # foreach {key value} [array get ::fwfwk::AddressSpace] {
-  #   puts "$key:$value"
-  # }
   set AddrType  [lindex $args 0]
   set Separator [lindex $args 1]
 
@@ -121,56 +121,65 @@ proc ::fwfwk::addr::main {args} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::getParentName {idx Separator} {
 
-  set ParentID $::fwfwk::AddressSpace($idx,Parent)
-  set ParentName ""
-
-  if { $idx > 1 } {
-    set ParentName $::fwfwk::AddressSpace($ParentID,Name)${Separator}${ParentName}
+  set ParentID   $::fwfwk::AddressSpace($idx,Parent)
+  if { $ParentID > 0} {
+    set NewParentName [::fwfwk::addr::getParentName $ParentID $Separator]
+    set ParentName $::fwfwk::AddressSpace($ParentID,Name)
+    if {$::fwfwk::AddressSpace($ParentID,Type) != "PROJECT"} {
+      set ParentName "$NewParentName$Separator$ParentName"
+      puts "$ParentID - $idx: $NewParentName , $ParentName"
+      return $ParentName
+    } else {
+      #set ParentName "$CurrName$Separator$ParentName"
+      return $ParentName
+    }
+  } else {
+    return ""
   }
-  # puts "Parent name: $ParentName"
-  # puts "Parent id: $ParentID"
-  # for {set idx $ParentID} {$idx > 1} { set idx $::fwfwk::AddressSpace($idx,Parent)} {
-  #   puts "Parent: $::fwfwk::AddressSpace($idx,Name)${Separator}${ParentName}"
-  # }
-
-  return $ParentName
 
 }
-
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::genAddrTree {} {
   puts "----------------------------------------------------"
   puts "Address Space Tree:"
-  foreach {key value} [array get ::fwfwk::AddressSpace] {
-    lappend la [list  $key $value]
+  # create Depth key
+  set ::fwfwk::AddressSpace(0,Depth) 0
+  for {set idx 1} {$idx <= $::fwfwk::AddressSpace(0,ID)} {incr idx} {
+    set ::fwfwk::AddressSpace($idx,Depth) 0
   }
-  set las [lsort $la]
-  set ::fwfwk::AddressSpace(0,Depth) -4
+  # sort array
+  foreach {key value} [array get ::fwfwk::AddressSpace] {
+    set curId  [lindex [split $key ,] 0]
+    set curKey [lindex [split $key ,] 1]
+    lappend la [list  $curId $curKey $value]
+  }
+  set las [lsort -integer -index 0  $la]
+  # calculate depth for each node
   foreach ele $las {
-    set addrKey [lindex $ele 0]
-    set curId  [lindex [split $addrKey ,] 0]
-    set curKey [lindex [split $addrKey ,] 1]
+    set curId  [lindex  $ele 0]
+    set curKey [lindex  $ele 1]
+    # puts "$curId,$curKey: $::fwfwk::AddressSpace($curId,$curKey)"
     if { $curKey == "Parent" } {
       set parentId $::fwfwk::AddressSpace($curId,Parent)
       set parentDepth $::fwfwk::AddressSpace($parentId,Depth)
-      set curDepth [expr {$parentDepth +4}]
+      set curDepth [expr {$parentDepth +1}]
       set ::fwfwk::AddressSpace($curId,Depth) $curDepth
     }
   }
+  # print tree
   foreach ele $las {
-    set addrKey [lindex $ele 0]
-    set curId  [lindex [split $addrKey  ,] 0]
-    set curKey [lindex [split $addrKey ,] 1]
+    set curId  [lindex  $ele 0]
+    set curKey [lindex  $ele 1]
+    #puts "$curId,$curKey: $::fwfwk::AddressSpace($curId,$curKey)"
     if { $curKey == "Name" } {
-      set curDepth $::fwfwk::AddressSpace($curId,Depth)
+      set curDepth [ expr {$::fwfwk::AddressSpace($curId,Depth) *2}]
       set curName $::fwfwk::AddressSpace($curId,Name)
       set curAddr [format "0x%08x" $::fwfwk::AddressSpace($curId,BaseAddress)]
       set curAddrDepth [expr {22-$curDepth}]
-      #   puts "$::fwfwk::AddressSpace($curId,Parent) -> $::fwfwk::AddressSpace($curId,Depth) -> $curId [lindex $ele 1]"
-      puts [format "%*s- %-*s %*s" ${curDepth} "+"  22 ${curName} ${curAddrDepth} ${curAddr}]
-
+      #puts "$::fwfwk::AddressSpace($curId,Parent) -> $::fwfwk::AddressSpace($curId,Depth) -> $curId [lindex $ele 1]"
+      puts [format "%*s- %-*s %*s" ${curDepth} "+"  24 ${curName} ${curAddrDepth} ${curAddr}]
     }
   }
   puts "----------------------------------------------------"
@@ -280,7 +289,7 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       if { $UseParent == 0  } {
         set putline "${ModuleName}${Separator}${name}"
       } else {
-        set putline "${ParentName}${ModuleName}${Separator}${name}"
+        set putline "${ParentName}${Separator}${ModuleName}${Separator}${name}"
       }
       set  putline [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${bar} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
       puts $MapFile $putline
@@ -321,8 +330,9 @@ proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress ComponentNa
   # # get_files -of_object [get_ips $ipCore]
 
   puts [get_ips $ComponentName]
-  set dir [get_property IP_DIR [get_ips $ComponentName]]
-  set componentXml [glob $dir/*.xml]
+  set IPfiles [join [get_files -of_objects  [get_ips $ComponentName]] \n]
+  # set dir [get_property IP_DIR [get_ips $ComponentName]]
+  set componentXml [file dirname [lindex $IPfiles [lsearch -regexp $IPfiles $ComponentName.*.xdc]]]/$ComponentName.xml
   ipx::open_ipxact_file $componentXml
 
   set regs [ipx::get_registers -of_object [ipx::get_address_blocks * -of_objects [ipx::get_memory_maps * -of_objects [ipx::current_core]]]]
@@ -357,7 +367,7 @@ proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress ComponentNa
     if { $UseParent == 0  } {
       set putline "${ModuleName}${Separator}${name}"
     } else {
-      set putline "${ParentName}${ModuleName}${Separator}${name}"
+      set putline "${ParentName}${Separator}${ModuleName}${Separator}${name}"
     }
 
     set  putline [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${bar} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
