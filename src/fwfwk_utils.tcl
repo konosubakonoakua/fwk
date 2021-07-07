@@ -81,5 +81,21 @@ namespace eval ::fwfwk::utils {
       cd $curDir
     }
   }
+
 }
 
+proc ::fwfwk::utils::findFiles { baseDir pattern } {
+  set dirs [ glob -nocomplain -types d [ file join $baseDir * ] ]
+  set files {}
+  foreach dir $dirs {
+    set curFile [concat [findFiles $dir $pattern ] ]
+    if { $curFile != "" } {
+      lappend files $curFile
+    }
+  }
+  set curFile [glob -nocomplain -types f [ file join $baseDir $pattern]]
+  if { $curFile != "" } {
+    lappend files $curFile
+  }
+  return $files
+}

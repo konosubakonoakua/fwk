@@ -135,15 +135,10 @@ proc ::fwfwk::run { args } {
         # default prints just initial
       }
       "init" {
-        namespace delete ::fwfwk::src
-        ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
-      }
-      "reinit" {
-        namespace delete ::fwfwk::src
+        if { [namespace exists ::fwfwk::src] } { namespace delete ::fwfwk::src }
         ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
       }
       "addr"   {
-        # ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
         source ${::fwfwk::Path}/fwfwk_addr.tcl; ::fwfwk::addr::main $addressType "."
       }
       "create" { ::fwfwk::create }
@@ -151,7 +146,7 @@ proc ::fwfwk::run { args } {
       "clean"  { ::fwfwk::clean }
       "test"   { ::fwfwk::test }
       "gui"    { ::fwfwk::gui }
-      default  { 
+      default  {
         puts "\n# ERROR: Unrecognized command: $command"
         return -1
       } 

@@ -28,13 +28,12 @@ proc ::fwfwk::addr::main {args} {
   # initialize ::fwfwk::AddressSpace by adding PROJECT node
   ::fwfwk::addAddressSpace ::fwfwk ::fwfwk::AddressSpace $::fwfwk::ProjectName PROJECT 0 ""
 
-  # foreach {key value} [array get ::fwfwk::AddressSpace] {
-  #   puts "$key:$value"
-  # }
-
   # iterate over tree
   ::fwfwk::setAddressSpace
 
+  # foreach {key value} [array get ::fwfwk::AddressSpace] {
+  #   puts "$key:$value"
+  # }
   # generate address tree
   ::fwfwk::addr::genAddrTree
 
@@ -126,12 +125,14 @@ proc ::fwfwk::addr::getParentName {idx Separator} {
     set NewParentName [::fwfwk::addr::getParentName $ParentID $Separator]
     set ParentName $::fwfwk::AddressSpace($ParentID,Name)
     if {$::fwfwk::AddressSpace($ParentID,Type) != "PROJECT"} {
-      set ParentName "$NewParentName$Separator$ParentName"
-      puts "$ParentID - $idx: $NewParentName , $ParentName"
+      if { $NewParentName == "" } {
+        set ParentName "$ParentName"
+      } else {
+        set ParentName "$NewParentName$Separator$ParentName"
+      }
       return $ParentName
     } else {
-      #set ParentName "$CurrName$Separator$ParentName"
-      return $ParentName
+      return ""
     }
   } else {
     return ""
@@ -177,7 +178,7 @@ proc ::fwfwk::addr::genAddrTree {} {
       set curDepth [ expr {$::fwfwk::AddressSpace($curId,Depth) *2}]
       set curName $::fwfwk::AddressSpace($curId,Name)
       set curAddr [format "0x%08x" $::fwfwk::AddressSpace($curId,BaseAddress)]
-      set curAddrDepth [expr {22-$curDepth}]
+      set curAddrDepth [expr {26-$curDepth}]
       #puts "$::fwfwk::AddressSpace($curId,Parent) -> $::fwfwk::AddressSpace($curId,Depth) -> $curId [lindex $ele 1]"
       puts [format "%*s- %-*s %*s" ${curDepth} "+"  24 ${curName} ${curAddrDepth} ${curAddr}]
     }
@@ -301,7 +302,7 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress ComponentName Variables MapFile args} {
+proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress IPComponent Variables MapFile args} {
 
   set UseParent [lindex $args 0]
   set Separator [lindex $args 1]
@@ -316,24 +317,25 @@ proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress ComponentNa
   set fracbits 0
   set signed 0
   set width 32
-  # check if ipx exist : if in Vivado
-  # puts  [namespace exists ::ipx]
-  # if {$ipx::open_core} { puts "% In Vivado"}
 
   if {![namespace exists ::ipx] } {
-    puts "# WARNING: Not in Vivado: cannot generate address space for $ComponentName "
-    return
+    puts "# WARNING: Not in Vivado: cannot generate address space for $IPComponent "
+    return -1
   }
 
-  # # set ipDef [get_property IPDEF $ComponentName]
-  # # puts "IP: $ipCore XML: [get_property XML_FILE_NAME [get_ipdefs $ipDef]]"
-  # # get_files -of_object [get_ips $ipCore]
-
-  puts [get_ips $ComponentName]
-  set IPfiles [join [get_files -of_objects  [get_ips $ComponentName]] \n]
-  # set dir [get_property IP_DIR [get_ips $ComponentName]]
-  set componentXml [file dirname [lindex $IPfiles [lsearch -regexp $IPfiles $ComponentName.*.xdc]]]/$ComponentName.xml
-  ipx::open_ipxact_file $componentXml
+  if { [file exists $IPComponent] } {
+    puts "Found IP ${IPComponent} file, using as IPX file"
+    ipx::open_ipxact_file $IPComponent
+  } else {
+    set componentXml [::fwfwk::utils::findFiles $::fwfwk::PrjPath ${IPComponent}.xml]
+    if { [file exists $componentXml] } {
+      puts "Found IP ${IPComponent}.xml file, using as IPX file"
+      ipx::open_ipxact_file $componentXml
+    } else {
+      puts "ERROR: Cannot find IP xml file: $IPComponent "
+      return -1
+    }
+  }
 
   set regs [ipx::get_registers -of_object [ipx::get_address_blocks * -of_objects [ipx::get_memory_maps * -of_objects [ipx::current_core]]]]
 
@@ -343,7 +345,6 @@ proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress ComponentNa
     set regAddr [get_property ADDRESS_OFFSET $reg]
     set regAcc  [get_property ACCESS $reg]
     set regSize [get_property SIZE $reg]
-
 
     set address [expr {$regAddr + $BaseAddress}]
     set size    $regSize

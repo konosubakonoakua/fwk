@@ -182,6 +182,12 @@ vivado_gui:
 	-log ${ProjectName}_${ProjectConf}.log \
 	-source ../../fwk/src/main.tcl -notrace -tclargs init gui -c ../../${cfgFile} -t vivado
 
+vivado_map: config
+	vivado -mode tcl -source ./fwk/src/main.tcl \
+	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	-tclargs init addr -c ${cfgFile} -t vivado -a $(AddrType) --exit
+
 vivado_clean:
 	$(TCLSH) ./fwk/src/main.tcl clean -c ${cfgFile} -t vivado
 
