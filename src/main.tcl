@@ -137,6 +137,7 @@ proc ::fwfwk::run { args } {
       "init" {
         if { [namespace exists ::fwfwk::src] } { namespace delete ::fwfwk::src }
         ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
+        ::fwfwk::genSrcTree
       }
       "addr"   {
         source ${::fwfwk::Path}/fwfwk_addr.tcl; ::fwfwk::addr::main $addressType "."

@@ -326,6 +326,20 @@ proc ::fwfwk::createNamespacesList {{ns ::}} {
   }
   lappend ::fwfwk::NamespacesList $ns
 }
+# ==============================================================================
+proc ::fwfwk::genSrcTree {} {
+  puts "----------------------------------------------------"
+  puts "Sourcess Tree:"
+  set nl [::fwfwk::createNamespacesList ::fwfwk::src]
+  set snl [lsort $nl]
+  foreach ele $snl {
+    set depth [subst $${ele}::NsLevel]
+    set curDepth [expr {$depth *2}]
+    set curName [lindex [split ${ele} ::] end]
+    puts [format "%*s- %-*s" ${curDepth} "+"  24 ${curName}]
+  }
+  puts "----------------------------------------------------"
+}
 
 # ==============================================================================
 proc ::fwfwk::createProject {} {
