@@ -21,6 +21,19 @@ proc testProject {} {
 }
 
 # ==============================================================================
+proc cleanProject {} {
+  # delete existing project files if existing
+  set ProjExt [ list ise xise gise ]
+  foreach ext $ProjExt {
+    set curFile "${::fwfwk::PrjBuildName}.$ext"
+    if { [ file exists $curFile ] } {
+      file delete -force $curFile
+    }
+  }
+
+}
+
+# ==============================================================================
 proc createProject {} {
   project new $::fwfwk::PrjBuildName
   openProject

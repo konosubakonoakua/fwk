@@ -328,12 +328,12 @@ proc ::fwfwk::createNamespacesList {{ns ::}} {
 }
 
 # ==============================================================================
-proc ::fwfwk::create {} {
+proc ::fwfwk::createProject {} {
   #check if project build folder exists, create prj and project build folder
   ::fwfwk::createPrjDir
 
   # deletes existing project files if existing and recreates it
-  ::fwfwk::clean
+  ::fwfwk::tool::cleanProject
 
   puts "\n# INFO: Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ...\n"
 
@@ -362,13 +362,13 @@ proc ::fwfwk::create {} {
 }
 
 # ==============================================================================
-proc ::fwfwk::build {} {
+proc ::fwfwk::buildProject {} {
 
   puts "\n# INFO:  Running build of ( $::fwfwk::PrjBuildName ) project ...\n"
 
   # change directory to the current project build
   cd $::fwfwk::PrjBuildPath
-  
+
   # open project
   ::fwfwk::tool::openProject
 
@@ -376,10 +376,10 @@ proc ::fwfwk::build {} {
   # execute doOnBuild
   ::fwfwk::doOnBuild
   puts "-------------------------------------------------"
- 
+
   # build project and close it afterwards
   ::fwfwk::tool::buildProject
-  
+
   # clean and create output folder
   ::fwfwk::createOutDir
   ::fwfwk::cleanOut
@@ -396,15 +396,15 @@ proc ::fwfwk::build {} {
 # ==============================================================================
 # Clean project directory
 # ------------------------------------------------------------------------------
-proc ::fwfwk::clean {} {
-  ::fwfwk::cleanProject
+proc ::fwfwk::cleanProject {} {
+  ::fwfwk::cleanPrj
   ::fwfwk::cleanOut
 }
 
 # ==============================================================================
 # Removes $::fwfwk::PrjBuildPath files
 # ------------------------------------------------------------------------------
-proc ::fwfwk::cleanProject {} {
+proc ::fwfwk::cleanPrj {} {
   ::fwfwk::utils::cleanDir $::fwfwk::PrjBuildPath
 }
 
@@ -431,14 +431,14 @@ proc ::fwfwk::createOutDir {} {
 
 # ==============================================================================
 # TODO: implement test
-proc ::fwfwk::test {} {}
+proc ::fwfwk::testProject {} {}
 
 # ==============================================================================
 # TODO: implement gui
-proc ::fwfwk::gui {} {}
+proc ::fwfwk::guiProject {} {}
 
 # ==============================================================================
-# executes the code block $script in all defined module namespaces. 
+# executes the code block $script in all defined module namespaces.
 # recursively from last children to parent. The root namespace is $namespace.
 # ------------------------------------------------------------------------------
 proc ::fwfwk::iterateSrcModules {ns script} {

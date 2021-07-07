@@ -21,6 +21,19 @@ proc testProject {} {
 }
 
 # ==============================================================================
+proc cleanProject {} {
+  # delete existing project files if existing
+  set ProjExt [ list ppr data gen]
+  foreach ext $ProjExt {
+    set curFile "${::fwfwk::PrjBuildName}.$ext"
+    if { [ file exists $curFile ] } {
+      file delete -force $curFile
+    }
+  }
+
+}
+
+# ==============================================================================
 proc createProject {} {
   create_project -force $::fwfwk::PrjBuildName
 }
@@ -29,7 +42,7 @@ proc createProject {} {
 proc openProject {} {
   open_project ${::fwfwk::PrjBuildName}.ppr
   update_compile_order -fileset [current_fileset]
-} 
+}
 
 # ==============================================================================
 proc closeProject {} {

@@ -21,6 +21,19 @@ proc testProject {} {
 }
 
 # ==============================================================================
+proc cleanProject {} {
+  # delete existing project files if existing
+  set ProjExt [ list xpr data gen]
+  foreach ext $ProjExt {
+    set curFile "${::fwfwk::PrjBuildName}.$ext"
+    if { [ file exists $curFile ] } {
+      file delete -force $curFile
+    }
+  }
+
+}
+
+# ==============================================================================
 proc createProject {} {
   create_project -force $::fwfwk::PrjBuildName
   # Enable -assert flag for the default synth run. Can be disabled in

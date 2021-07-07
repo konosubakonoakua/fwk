@@ -50,7 +50,7 @@ proc ::fwfwk::main {args} {
 
   # source main framework
   source fwfwk.tcl
-  
+
   # source fwfwk utils library
   source fwfwk_utils.tcl
 
@@ -78,7 +78,7 @@ proc ::fwfwk::main {args} {
 
   # get project config file arg
   set args [::fwfwk::utils::parseArgValue $args "-c" configFile]
-  
+
   # get tool
   set args [::fwfwk::utils::parseArgValue $args "-t" toolType]
 
@@ -87,6 +87,17 @@ proc ::fwfwk::main {args} {
   if { $toolType != $::fwfwk::ToolType && $toolType != "" } {
     puts "\n# WARNING: overwriting default tool type with  $toolType\n"
     set ::fwfwk::ToolType $toolType }
+
+  # source the tool backend
+  puts "# INFO: Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
+  namespace eval ::fwfwk::tool {
+    # indicates whether the tool has tool-specific procedures
+    variable SetPrjProperties 1
+
+    source ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl
+    namespace export createProject buildProject cleanProject
+    namespace export genAddIP exportOut addSources
+  }
 
   # --------------------------------------------
   set runResult [eval ::fwfwk::run $args]
@@ -118,17 +129,6 @@ proc ::fwfwk::run { args } {
   ::fwfwk::printProjectInfo
   ::fwfwk::listSubmodules
 
-  # source the tool backend 
-  puts "# INFO: Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
-  namespace eval ::fwfwk::tool {
-    # indicates whether the tool has tool-specific procedures
-    variable SetPrjProperties 1
-
-    source ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl
-    namespace export createProject buildProject cleanProject
-    namespace export genAddIP exportOut addSources
-  }
-
   foreach task $args {
     switch $task {
       "info"   {
@@ -141,15 +141,15 @@ proc ::fwfwk::run { args } {
       "addr"   {
         source ${::fwfwk::Path}/fwfwk_addr.tcl; ::fwfwk::addr::main $addressType "."
       }
-      "create" { ::fwfwk::create }
-      "build"  { ::fwfwk::build }
-      "clean"  { ::fwfwk::clean }
-      "test"   { ::fwfwk::test }
-      "gui"    { ::fwfwk::gui }
+      "create" { ::fwfwk::createProject }
+      "build"  { ::fwfwk::buildProject }
+      "clean"  { ::fwfwk::cleanProject }
+      "test"   { ::fwfwk::testProject }
+      "gui"    { ::fwfwk::guiProject }
       default  {
-        puts "\n# ERROR: Unrecognized command: $command"
+        puts "\n# ERROR: Unrecognized command: $task"
         return -1
-      } 
+      }
     }
   }
   return 0

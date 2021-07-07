@@ -26,6 +26,13 @@ variable SourcesArray
 variable LibList {}
 
 # ==============================================================================
+proc cleanProject {} {
+  if { [file exists ${::fwfwk::ProjectPath}/vhdl_ls.toml] } {
+    file delete -force ${::fwfwk::ProjectPath}/vhdl_ls.toml
+  }
+}
+
+# ==============================================================================
 proc createProject {} {}
 
 # ==============================================================================
