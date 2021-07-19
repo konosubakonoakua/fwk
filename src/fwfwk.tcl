@@ -849,7 +849,8 @@ proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Arg {Config {}}} {
+proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {Config {}}} {
+  # TODO add address space and ranges veryfication
 
   upvar ${&AddressSpace} AddressSpace
   upvar ${Config} Conf
@@ -863,6 +864,54 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Arg {C
   #   puts "$key, $value"
   # }
 
+  # ----------------------------------------------------------------------------
+  # address information in a few options
+  # 1. AccessMode@BaseAddress&Range - AccessMode@BaseAddress&Range, AccessMode@BaseAddress
+  # 2. {AccessMode BaseAddress Range}, {BaseAddress Range}, {AccessMode BaseAddress}
+  set addrInfoLen [llength $AddressInfo]
+
+  set AccessChannel 0
+  set BaseAddress 0
+  set Range 0xFFFFFFFFFFFFFFFF
+
+  if { $addrInfoLen == 1 } {
+    set match [regexp {([A-Z0-9]*)\@+([xXA-Fa-f0-9GMk]*)\&+([xXA-Fa-f0-9GMk]*)} $AddressInfo val AccessChannel BaseAddress Range]
+    # puts "$match : $acc $addr $range"
+    if { $match == 0 } {
+      set match [regexp {([xXA-Fa-f0-9GMk]*)\&+([xXA-Fa-f0-9GMk]*)} $AddressInfo val BaseAddress Range]
+      if { $match == 0 } {
+        set match [regexp {([A-Z0-9]*)\@+([xXA-Fa-f0-9GMk]*)} $AddressInfo val AccessChannel BaseAddress]
+        if { $match == 0 } {
+          set match [regexp {([xXA-Fa-f0-9GMk]*)} $AddressInfo val BaseAddress ]
+        }
+      }
+    }
+  } elseif { $addrInfoLen == 3 } {
+    set AccessChannel [lindex $AddressInfo 0]
+    set BaseAddress   [lindex $AddressInfo 1]
+    set Range         [lindex $AddressInfo 2]
+  } elseif { $addrInfoLen == 2 } {
+    set BaseAddress   [lindex $AddressInfo 0]
+    set Range         [lindex $AddressInfo 1]
+  }
+  # decode Address and Range if given with  unit prefix e.g. 2M
+  set match [regexp {([0-9]+)([GMk]+)} $Range val num unit]
+  if {$match == 1} {
+    if { $unit == "k" } { set unitMul 1024 }
+    if { $unit == "M" } { set unitMul 1048576 } ; # 1024*1024
+    if { $unit == "G" } { set unitMul 1073741824 } ; # 1024*1024*1024
+    set Range [format "0x%08X" [expr {$num * $unitMul - 1 }] ]
+  }
+  set match [regexp {([0-9]+)([GMk]+)} $BaseAddress val num unit]
+  if {$match == 1} {
+    if { $unit == "k" } { set unitMul 1024 }
+    if { $unit == "M" } { set unitMul 1048576 } ; # 1024*1024
+    if { $unit == "G" } { set unitMul 1073741824 } ; # 1024*1024*1024
+    set BaseAddress [format "0x%08X" [expr {$num * $unitMul - 1 }] ]
+  }
+  # ----------------------------------------------------------------------------
+
+  # puts "+ $AccessChannel $BaseAddress $Range"
   # check if address space has items
   # if not initialize parent 0 and first ID=1
   if {![info exists AddressSpace(0,ID)]} {
@@ -870,9 +919,12 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Arg {C
     set Parent 0
     set AddressSpace(0,ID) 1
     set ParentAddress 0
+    set ParentRange 0xFFFFFFFFFFFFFFFF
   } else {
     set Parent 1
     set ParentAddress $AddressSpace(1,BaseAddress)
+    set ParentRange   $AddressSpace(1,AddressRange)
+    set ParentAccCH   $AddressSpace(1,AccessChannel)
     incr AddressSpace(0,ID)
     set id $AddressSpace(0,ID)
   }
@@ -886,7 +938,9 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Arg {C
       set AddressSpace($id,Parent) $Parent
       set AddressSpace($id,Name) $Name
       set AddressSpace($id,Type) $Type
-      set AddressSpace($id,BaseAddress) $BaseAddress
+      set AddressSpace($id,BaseAddress)   $BaseAddress
+      set AddressSpace($id,AddressRange)  $Range
+      set AddressSpace($id,AccessChannel) $AccessChannel
     }
     ARRAY {                     # array: append address space array to current address space
       upvar ${Arg} ArrayToAdd
@@ -904,7 +958,7 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Arg {C
           } else {set newParent [expr {$data+$id-1}] }
           set AddressSpace($newId,$curKey) $newParent
         } elseif { $curKey == "BaseAddress" } {
-          set AddressSpace($newId,$curKey) [expr {$data + $ParentAddress +$BaseAddress}]
+          set AddressSpace($newId,$curKey) [expr {$data + $ParentAddress + $BaseAddress}]
           #set AddressSpace($newId,$curKey) [expr {$data  +$BaseAddress}]
 
         } elseif { $curKey == "ID" } {
@@ -922,17 +976,22 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Arg {C
           } else {
             set AddressSpace($newId,Variables) $ArrayToAdd($curId,Variables)
           }
+        } elseif { $curKey == "AddressRange" } {
+          set AddressSpace($newId,AddressRange) [expr {$Range & $data}]
         } else {
           set AddressSpace($newId,$curKey) $data
         }
-
+#        puts "- ${ns} : $AddressSpace(0,ID) : $Name $Type $BaseAddress $Range $Arg"
       }
     }
     default {
+      #puts "= ${ns} : $AddressSpace(0,ID) : $Name $Type $BaseAddress $Range $Arg"
       set AddressSpace($id,Parent) $Parent
       set AddressSpace($id,Name) $Name
       set AddressSpace($id,Type) $Type
-      set AddressSpace($id,BaseAddress)  [expr {$ParentAddress +$BaseAddress}]
+      set AddressSpace($id,BaseAddress)  [expr {($ParentAddress + $BaseAddress) & $ParentRange & $Range}]
+      set AddressSpace($id,AddressRange) $Range
+      set AddressSpace($id,AccessChannel) $AccessChannel
       if { [file exists $Arg] } { # if argument is a file normalize path
         set Arg [file normalize $Arg]
       }

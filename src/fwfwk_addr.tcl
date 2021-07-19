@@ -65,6 +65,15 @@ proc ::fwfwk::addr::main {args} {
               $::fwfwk::AddressSpace($idx,Type)"
 
         set ParentName [::fwfwk::addr::getParentName $idx $Separator]
+        #decode access channel
+        set match [regexp {([A-D]*)([0-9]+)} $::fwfwk::AddressSpace($idx,AccessChannel) val mode ch]
+        if { $mode == "D" } {
+          set accessChannel [expr {13 + $ch}]
+        } elseif { $mode == "B" } {
+          set accessChannel $ch
+        } else {
+          set accessChannel 0
+        }
 
         switch $::fwfwk::AddressSpace($idx,Type) {
           IBUS {
@@ -74,6 +83,7 @@ proc ::fwfwk::addr::main {args} {
               $::fwfwk::AddressSpace($idx,BaseAddress) \
               $::fwfwk::AddressSpace($idx,Arg) \
               $::fwfwk::AddressSpace($idx,Variables) \
+              $accessChannel \
               $mappfilemapp 0 $Separator
             ::fwfwk::addr::genMapFromIIFile \
               $ParentName \
@@ -81,6 +91,7 @@ proc ::fwfwk::addr::main {args} {
               $::fwfwk::AddressSpace($idx,BaseAddress) \
               $::fwfwk::AddressSpace($idx,Arg) \
               $::fwfwk::AddressSpace($idx,Variables) \
+              $accessChannel \
               $mappfilemapt 1 $Separator
           }
           IPX {
@@ -90,6 +101,7 @@ proc ::fwfwk::addr::main {args} {
               $::fwfwk::AddressSpace($idx,BaseAddress) \
               $::fwfwk::AddressSpace($idx,Arg) \
               $::fwfwk::AddressSpace($idx,Variables) \
+              $accessChannel \
               $mappfilemapp 0 $Separator
             ::fwfwk::addr::genMapFromIPX \
               $ParentName \
@@ -97,6 +109,7 @@ proc ::fwfwk::addr::main {args} {
               $::fwfwk::AddressSpace($idx,BaseAddress) \
               $::fwfwk::AddressSpace($idx,Arg) \
               $::fwfwk::AddressSpace($idx,Variables) \
+              $accessChannel \
               $mappfilemapt 1 $Separator
           }
           default {}
@@ -178,16 +191,18 @@ proc ::fwfwk::addr::genAddrTree {} {
       set curDepth [ expr {$::fwfwk::AddressSpace($curId,Depth) *2}]
       set curName $::fwfwk::AddressSpace($curId,Name)
       set curAddr [format "0x%08x" $::fwfwk::AddressSpace($curId,BaseAddress)]
+      set curRange [format "0x%08x" $::fwfwk::AddressSpace($curId,AddressRange)]
+      #set curRange $::fwfwk::AddressSpace($curId,AddressRange)
       set curAddrDepth [expr {26-$curDepth}]
       #puts "$::fwfwk::AddressSpace($curId,Parent) -> $::fwfwk::AddressSpace($curId,Depth) -> $curId [lindex $ele 1]"
-      puts [format "%*s- %-*s %*s" ${curDepth} "+"  24 ${curName} ${curAddrDepth} ${curAddr}]
+      puts [format "%*s- %-*s %*s %*s" ${curDepth} "+"  24 ${curName} ${curAddrDepth} ${curAddr} 18 ${curRange}]
     }
   }
   puts "----------------------------------------------------"
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressFile Variables MapFile args} {
+proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressFile Variables AccessChannel MapFile args} {
 
   set UseParent [lindex $args 0]
   set Separator [lindex $args 1]
@@ -195,17 +210,13 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
   # variables passed as a list key value, convert to array for easier search
   array set ConfVars $Variables
 
-  #initial BAR based on the address space:
-  set bar [expr {$BaseAddress >> 28}]
-  set BaseAddress [expr {$BaseAddress & 0x0FFFFFFF}]
-
-  set addrchannel [ open [file normalize $AddressFile] r]
+  set addrFile [ open [file normalize $AddressFile] r]
   # pars line by line
-  while { [gets $addrchannel line] >= 0 } {
+  while { [gets $addrFile line] >= 0 } {
     # set proper bar based on variable name
     set match [regexp {VIIItemDeclList.*Bar(\d+)} $line match bar]
     # addres for DMA description is in bytes
-    if { $bar == 13 } {
+    if { $AccessChannel == 13 } {
       set bytes 1
       set sizediv 4
     } else {
@@ -292,27 +303,23 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       } else {
         set putline "${ParentName}${Separator}${ModuleName}${Separator}${name}"
       }
-      set  putline [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${bar} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
+      set  putline [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${AccessChannel} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
       puts $MapFile $putline
 
     }
   }
 
-  close $addrchannel
+  close $addrFile
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress IPComponent Variables MapFile args} {
+proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress IPComponent Variables AccessChannel MapFile args} {
 
   set UseParent [lindex $args 0]
   set Separator [lindex $args 1]
 
   # variables passed as a list key value, convert to array for easier search
   array set ConfVars $Variables
-
-  #initial BAR based on the address space:
-  set bar [expr {$BaseAddress >> 28}]
-  set BaseAddress [expr {$BaseAddress & 0x0FFFFFFF}]
 
   set fracbits 0
   set signed 0
@@ -371,7 +378,7 @@ proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress IPComponent
       set putline "${ParentName}${Separator}${ModuleName}${Separator}${name}"
     }
 
-    set  putline [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${bar} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
+    set  putline [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${AccessChannel} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
     puts $MapFile $putline
 
   }
