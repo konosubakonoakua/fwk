@@ -192,10 +192,10 @@ proc ::fwfwk::addr::genAddrTree {} {
       set curName $::fwfwk::AddressSpace($curId,Name)
       set curAddr [format "0x%08x" $::fwfwk::AddressSpace($curId,BaseAddress)]
       set curRange [format "0x%08x" $::fwfwk::AddressSpace($curId,AddressRange)]
-      #set curRange $::fwfwk::AddressSpace($curId,AddressRange)
+      set curCH $::fwfwk::AddressSpace($curId,AccessChannel)
       set curAddrDepth [expr {26-$curDepth}]
       #puts "$::fwfwk::AddressSpace($curId,Parent) -> $::fwfwk::AddressSpace($curId,Depth) -> $curId [lindex $ele 1]"
-      puts [format "%*s- %-*s %*s %*s" ${curDepth} "+"  24 ${curName} ${curAddrDepth} ${curAddr} 18 ${curRange}]
+      puts [format "%*s- %-*s %*s %*s %s" ${curDepth} "+"  24 ${curName} ${curAddrDepth} ${curAddr} 18 ${curRange} ${curCH}]
     }
   }
   puts "----------------------------------------------------"

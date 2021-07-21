@@ -978,6 +978,8 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
           }
         } elseif { $curKey == "AddressRange" } {
           set AddressSpace($newId,AddressRange) [expr {$Range & $data}]
+        } elseif { $curKey == "AccessChannel" } {
+          set AddressSpace($newId,AccessChannel) $AccessChannel
         } else {
           set AddressSpace($newId,$curKey) $data
         }
@@ -1005,7 +1007,7 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
     }
   }
 
-  # puts "!!AddAddr: ${ns} : $AddressSpace(0,ID) : $Name $Type $BaseAddress $Arg"
+  # puts "!!AddAddr: ${ns} : $AddressSpace(0,ID) : $Name $Type $BaseAddress $Arg $AccessChannel"
   # foreach {key value} [array get AddressSpace] {
   #   lappend la "$key:$value"
   # }
