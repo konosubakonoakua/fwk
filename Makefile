@@ -123,6 +123,9 @@ init:
 map:
 	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a map
 
+rdl:
+	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a rdl
+
 # ----------------------------------------------------------------------------
 # Xilinx ISE
 xise: config

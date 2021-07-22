@@ -40,11 +40,61 @@ proc ::fwfwk::addr::main {args} {
   set AddrType  [lindex $args 0]
   set Separator [lindex $args 1]
 
+  if {![file exists $::fwfwk::ProjectPath/out]} { file mkdir $::fwfwk::ProjectPath/out }
+  if {![file exists $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}]} { file mkdir $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} }
+
   # select output file, next use in-out converter
   switch $AddrType {
+    rdl {
+      for {set idx 1} {$idx <= $::fwfwk::AddressSpace(0,ID)} {incr idx} {
+
+        puts "Parsing $idx: $::fwfwk::AddressSpace($idx,Name) :\
+              $::fwfwk::AddressSpace($idx,Type):\
+              @$::fwfwk::AddressSpace($idx,BaseAddress) :\
+              $::fwfwk::AddressSpace($idx,Type)"
+
+        set ParentName [::fwfwk::addr::getParentName $idx $Separator]
+        #decode access channel
+        set match [regexp {([A-D]*)([0-9]+)} $::fwfwk::AddressSpace($idx,AccessChannel) val mode ch]
+        if { $mode == "D" } {
+          set accessChannel [expr {13 + $ch}]
+        } elseif { $mode == "B" } {
+          set accessChannel $ch
+        } else {
+          set accessChannel 0
+        }
+        if {![file exists $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl]} { file mkdir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl }
+        if {![file exists $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl]} { file mkdir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl }
+
+        set fileNameRdl [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl rdl \
+                           $::fwfwk::AddressSpace($idx,Name).rdl]
+#                           ${::fwfwk::PrjBuildName}_$::fwfwk::AddressSpace($idx,AccessChannel).rdl]
+        set rdlFile [open $fileNameRdl w]
+
+        switch $::fwfwk::AddressSpace($idx,Type) {
+          IBUS {
+            ::fwfwk::addr::genRdlFromIIFile \
+              $ParentName \
+              $::fwfwk::AddressSpace($idx,Name) \
+              $::fwfwk::AddressSpace($idx,BaseAddress) \
+              $::fwfwk::AddressSpace($idx,Arg) \
+              $::fwfwk::AddressSpace($idx,Variables) \
+              $accessChannel \
+              $rdlFile 0 $Separator
+          }
+          default {
+            ::fwfwk::addr::genRdlFromParent \
+              $::fwfwk::AddressSpace($idx,Name) \
+              $idx \
+              $accessChannel \
+              $rdlFile
+          }
+        }
+
+        close $rdlFile
+      }
+    }
     map {
-      if {![file exists $::fwfwk::ProjectPath/out]} { file mkdir $::fwfwk::ProjectPath/out }
-      if {![file exists $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}]} { file mkdir $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} }
 
       set fileNameMapp [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.mapp]
       set fileNameMapt [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.mapt]
@@ -207,47 +257,157 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
   set UseParent [lindex $args 0]
   set Separator [lindex $args 1]
 
+  set regs [parseIIFile $ParentName $ModuleName $BaseAddress $AddressFile $Variables $AccessChannel]
+
+  foreach reg  $regs {
+    set type       [lindex $reg 0]
+    set ParentName [lindex $reg 1]
+    set ModuleName [lindex $reg 2]
+    set name       [lindex $reg 3]
+    set size       [lindex $reg 4]
+    set address    [lindex $reg 5]
+    set realsize   [lindex $reg 6]
+    set width      [lindex $reg 7]
+    set fracbits   [lindex $reg 8]
+    set signed     [lindex $reg 9]
+    set rwAccess   [lindex $reg 10]
+
+    if { $UseParent == 0  } {
+      set putline "${ModuleName}${Separator}${name}"
+    } else {
+      set putline "${ParentName}${Separator}${ModuleName}${Separator}${name}"
+    }
+    set  putline [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${AccessChannel} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
+    puts $MapFile $putline
+  }
+
+
+}
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addr::genRdlFromParent {ModuleName Idx AccessChannel RdlFile} {
+
+  puts $RdlFile "\naddrmap $ModuleName {"
+
+  # iterate over tree and find child
+  for {set idx 1} {$idx <= $::fwfwk::AddressSpace(0,ID)} {incr idx} {
+    if {$::fwfwk::AddressSpace($idx,Parent) == $Idx } { # found child
+      puts $RdlFile "  $::fwfwk::AddressSpace($idx,Name) $::fwfwk::AddressSpace($idx,Name) @$::fwfwk::AddressSpace($idx,BaseAddress) ;"
+    }
+  }
+
+  puts $RdlFile "}"
+
+}
+
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addr::genRdlFromIIFile {ParentName ModuleName BaseAddress AddressFile Variables AccessChannel RdlFile args} {
+
+  set UseParent [lindex $args 0]
+  set Separator [lindex $args 1]
+
+  set regs [parseIIFile $ParentName $ModuleName $BaseAddress $AddressFile $Variables $AccessChannel]
+
+  puts $RdlFile "addrmap $ModuleName {"
+
+  foreach reg  $regs {
+    set type       [lindex $reg 0]
+    set ParentName [lindex $reg 1]
+    set ModuleName [lindex $reg 2]
+    set name       [lindex $reg 3]
+    set size       [lindex $reg 4]
+    set address    [lindex $reg 5]
+    set realsize   [lindex $reg 6]
+    set width      [lindex $reg 7]
+    set fracbits   [lindex $reg 8]
+    set signed     [lindex $reg 9]
+    set swAccess   [lindex $reg 10]
+    set hwAccess   [lindex $reg 11]
+
+    # decode access mode
+    if { $swAccess == "ro" } { set swAccess "r"}
+    if { $swAccess == "wo" } { set swAccess "w"}
+    if { $hwAccess == "ro" } { set hwAccess "r"}
+    if { $hwAccess == "wo" } { set hwAccess "w"}
+
+    if { $type == "mem" } {
+			puts $RdlFile  "  external mem {"
+			puts $RdlFile  "    mementries = $size ;"
+			puts $RdlFile  "    memwidth   = $width ;"
+			puts $RdlFile  "    sw         = $swAccess ;"
+			puts $RdlFile  "  } $name ;"
+    } else {
+      puts $RdlFile  "  reg {"
+      puts $RdlFile  "    field {"
+      puts $RdlFile  "      sw    = $swAccess ;"
+      puts $RdlFile  "      hw    = $hwAccess ;"
+      puts $RdlFile  "    } data\[$width\] ;"
+      puts $RdlFile  "  } $name\[$size\] ;\n"
+    }
+
+  }
+
+  puts $RdlFile "}"
+
+}
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addr::parseIIFile {ParentName ModuleName BaseAddress AddressFile Variables AccessChannel} {
+
+  set regs {}
+
   # variables passed as a list key value, convert to array for easier search
   array set ConfVars $Variables
 
   set addrFile [ open [file normalize $AddressFile] r]
+
   # pars line by line
   while { [gets $addrFile line] >= 0 } {
     # set proper bar based on variable name
-    set match [regexp {VIIItemDeclList.*Bar(\d+)} $line match bar]
-    # addres for DMA description is in bytes
-    if { $AccessChannel == 13 } {
-      set bytes 1
-      set sizediv 4
-    } else {
-      set bytes 4
-      set sizediv 1
-    }
+    # set match [regexp {VIIItemDeclList.*Bar(\d+)} $line match bar]
+    # address for DMA description is in bytes: set bytes 1
+    set bytes 4
+
     # search for II items
     set match [regexp {^\s*VII_(AREA|WORD|BITS)} $line]
     if {1 == $match} {
       set reg     [split $line ","]
+      set type    [string trim [lindex $reg 0]]
       set name    [string trim [lindex $reg 1]]
       set width   [string trim [lindex $reg 2]]
       set size    [string trim [lindex $reg 3]]
       set address [string trim [lindex $reg 6]]
       set signed  [string trim [lindex $reg 7]]
-      set rwAccess  [string trim [lindex $reg 4]]
+      set swAccess  [string trim [lindex $reg 4]]
+      set hwAccess  [string trim [lindex $reg 5]]
       if {1 == [string match "VII_UNSIGNED*" $signed]} {
         set signed 0
       } else {
         set signed 1
       }
 
-      if {1 == [string match "VII_WACCESS*" $rwAccess]} {
-        set rwAccess "RW"
-      } elseif {1 == [string match "VII_WNOACCESS*" $rwAccess]} {
-        set rwAccess "RO"
-      } elseif {1 == [string match "VII_RNOACCESS*" $rwAccess]} {
-        set rwAccess "WO"
+      if {1 == [string match "VII_WACCESS*" $swAccess]} {
+        set swAccess "rw"
+      } elseif {1 == [string match "VII_WNOACCESS*" $swAccess]} {
+        set swAccess "ro"
+      } elseif {1 == [string match "VII_RNOACCESS*" $swAccess]} {
+        set swAccess "wo"
       } else {
-        set rwAccess "ERROR"
+        set swAccess "rw"
       }
+
+      if {1 == [string match "VII_REXTERNAL*" $hwAccess] &&  $swAccess == "ro" } {
+        set hwAccess "wo"
+      } elseif {1 == [string match "VII_RINTERNAL*" $hwAccess]} {
+        set hwAccess "ro"
+      } elseif {1 == [string match "VII_REXTERNAL*" $hwAccess]} {
+        set hwAccess "rw"
+      } else {
+        set hwAccess "rw"
+      }
+
+      if { $type == "VII_AREA" } { set type "mem"  } else { set type "reg" }
 
       set fracmatch [regexp {[-]{4}fracbits([-]*[a-zA-Z0-9_\*/\+]+)} $line -> fracbits]
       if {0 == $fracmatch} {
@@ -293,23 +453,17 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
       }
       set realsize [expr ($size)*$bytes]
       # workaround for DMA constants
-      set size [expr $size / $sizediv]
+      # set size [expr $size / $sizediv]
       if { $size == 0 } { set size 1}
       set spaces [expr {50-[string length $name]}]
       #set cnt $modulecount($prefix)
-
-      if { $UseParent == 0  } {
-        set putline "${ModuleName}${Separator}${name}"
-      } else {
-        set putline "${ParentName}${Separator}${ModuleName}${Separator}${name}"
-      }
-      set  putline [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${AccessChannel} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
-      puts $MapFile $putline
-
+      set reg [concat ${type} ${ParentName} ${ModuleName} ${name} ${size} ${address} ${realsize} ${width} ${fracbits} ${signed} ${swAccess} ${hwAccess}]
+      lappend regs $reg
     }
   }
-
   close $addrFile
+
+  return $regs
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
