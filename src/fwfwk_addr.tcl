@@ -257,27 +257,26 @@ proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressF
   set UseParent [lindex $args 0]
   set Separator [lindex $args 1]
 
-  set regs [parseIIFile $ParentName $ModuleName $BaseAddress $AddressFile $Variables $AccessChannel]
+  set regs [parseIIFile $BaseAddress $AddressFile $Variables $AccessChannel]
 
   foreach reg  $regs {
     set type       [lindex $reg 0]
-    set ParentName [lindex $reg 1]
-    set ModuleName [lindex $reg 2]
-    set name       [lindex $reg 3]
-    set size       [lindex $reg 4]
-    set address    [lindex $reg 5]
-    set realsize   [lindex $reg 6]
-    set width      [lindex $reg 7]
-    set fracbits   [lindex $reg 8]
-    set signed     [lindex $reg 9]
-    set rwAccess   [lindex $reg 10]
+    set name       [lindex $reg 1]
+    set size       [lindex $reg 2]
+    set address    [lindex $reg 3]
+    set realsize   [lindex $reg 4]
+    set width      [lindex $reg 5]
+    set fracbits   [lindex $reg 6]
+    set signed     [lindex $reg 7]
+    set swAccess   [lindex $reg 8]
+    set hwAccess   [lindex $reg 9]
 
     if { $UseParent == 0  } {
       set putline "${ModuleName}${Separator}${name}"
     } else {
       set putline "${ParentName}${Separator}${ModuleName}${Separator}${name}"
     }
-    set  putline [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${AccessChannel} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
+    set  putline [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${AccessChannel} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${swAccess}]
     puts $MapFile $putline
   }
 
@@ -307,23 +306,21 @@ proc ::fwfwk::addr::genRdlFromIIFile {ParentName ModuleName BaseAddress AddressF
   set UseParent [lindex $args 0]
   set Separator [lindex $args 1]
 
-  set regs [parseIIFile $ParentName $ModuleName $BaseAddress $AddressFile $Variables $AccessChannel]
+  set regs [parseIIFile $BaseAddress $AddressFile $Variables $AccessChannel]
 
   puts $RdlFile "addrmap $ModuleName {"
 
   foreach reg  $regs {
     set type       [lindex $reg 0]
-    set ParentName [lindex $reg 1]
-    set ModuleName [lindex $reg 2]
-    set name       [lindex $reg 3]
-    set size       [lindex $reg 4]
-    set address    [lindex $reg 5]
-    set realsize   [lindex $reg 6]
-    set width      [lindex $reg 7]
-    set fracbits   [lindex $reg 8]
-    set signed     [lindex $reg 9]
-    set swAccess   [lindex $reg 10]
-    set hwAccess   [lindex $reg 11]
+    set name       [lindex $reg 1]
+    set size       [lindex $reg 2]
+    set address    [lindex $reg 3]
+    set realsize   [lindex $reg 4]
+    set width      [lindex $reg 5]
+    set fracbits   [lindex $reg 6]
+    set signed     [lindex $reg 7]
+    set swAccess   [lindex $reg 8]
+    set hwAccess   [lindex $reg 9]
 
     # decode access mode
     if { $swAccess == "ro" } { set swAccess "r"}
@@ -353,7 +350,8 @@ proc ::fwfwk::addr::genRdlFromIIFile {ParentName ModuleName BaseAddress AddressF
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addr::parseIIFile {ParentName ModuleName BaseAddress AddressFile Variables AccessChannel} {
+# parses II  file, calculates items addresses and eval variables
+proc ::fwfwk::addr::parseIIFile {BaseAddress AddressFile Variables AccessChannel} {
 
   set regs {}
 
@@ -407,7 +405,7 @@ proc ::fwfwk::addr::parseIIFile {ParentName ModuleName BaseAddress AddressFile V
         set hwAccess "rw"
       }
 
-      if { $type == "VII_AREA" } { set type "mem"  } else { set type "reg" }
+      if { $type == "VII_WORD" } { set type "reg"  } else { set type "mem" }
 
       set fracmatch [regexp {[-]{4}fracbits([-]*[a-zA-Z0-9_\*/\+]+)} $line -> fracbits]
       if {0 == $fracmatch} {
@@ -457,7 +455,7 @@ proc ::fwfwk::addr::parseIIFile {ParentName ModuleName BaseAddress AddressFile V
       if { $size == 0 } { set size 1}
       set spaces [expr {50-[string length $name]}]
       #set cnt $modulecount($prefix)
-      set reg [concat ${type} ${ParentName} ${ModuleName} ${name} ${size} ${address} ${realsize} ${width} ${fracbits} ${signed} ${swAccess} ${hwAccess}]
+      set reg [concat ${type} ${name} ${size} ${address} ${realsize} ${width} ${fracbits} ${signed} ${swAccess} ${hwAccess}]
       lappend regs $reg
     }
   }
