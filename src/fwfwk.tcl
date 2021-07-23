@@ -149,13 +149,16 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
   # check if Tcl file exist before creating new namespace
   # set tclfile to temp to be accessible for created namespace
-  if { [ file isfile $TclFile ] }  { # full path
+  if { [ file isfile $TclFile ] }  {
+    # full path
     set ::fwfwk::tmp [file normalize $TclFile ]
-  } elseif { [ file isfile $::fwfwk::ProjectPath/$TclFile ] } { # relative to project path
+  } elseif { [ file isfile $::fwfwk::ProjectPath/$TclFile ] } {
+    # relative to project path
     set ::fwfwk::tmp [file normalize $::fwfwk::ProjectPath/$TclFile ]
   } else {
+    # relative to tcl file
     set curDir [pwd]
-    if {[info exists ${ns}::TclPath] } { # relative to tcl file
+    if {[info exists ${ns}::TclPath] } {
       cd [subst $${ns}::TclPath]
     }
     if { [ file isfile $TclFile ] } {
@@ -264,10 +267,13 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   }
 
   # check provided cfgFile
-  if {[file exists $excutionFolder/$cfgFile]} { # if provided in relation to execution folders
+  if {[file exists $excutionFolder/$cfgFile]} {
+    # if provided in relation to execution folders
     set cfgFile $excutionFolder/$cfgFile
-  } elseif {[file exists $cfgFile]} { # if provided in absolute path
-  } else { # file do not exist
+  } elseif {[file exists $cfgFile]} {
+    # if provided in absolute path
+  } else {
+    # file do not exist
     puts "# ERROR: $cfgFile does not exist"
     exit -7
   }
@@ -942,9 +948,10 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
       set AddressSpace($id,AddressRange)  $Range
       set AddressSpace($id,AccessChannel) $AccessChannel
     }
-    ARRAY {                     # array: append address space array to current address space
+    ARRAY { ; # array: append address space array to current address space
       upvar ${Arg} ArrayToAdd
-      if {![info exists ArrayToAdd(1,Name)]} { # decrease if empty array
+      # decrease if empty array
+      if {![info exists ArrayToAdd(1,Name)]} {
         incr AddressSpace(0,ID) -1
         puts "\n ERROR: Array empty or does not exists: ${ns} $Name $Type $BaseAddress $Arg"
         exit -4
@@ -994,7 +1001,8 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
       set AddressSpace($id,BaseAddress)  [expr {($ParentAddress + $BaseAddress) & $ParentRange & $Range}]
       set AddressSpace($id,AddressRange) $Range
       set AddressSpace($id,AccessChannel) $AccessChannel
-      if { [file exists $Arg] } { # if argument is a file normalize path
+      # if argument is a file normalize path
+      if { [file exists $Arg] } {
         set Arg [file normalize $Arg]
       }
       set AddressSpace($id,Arg) $Arg

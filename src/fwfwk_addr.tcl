@@ -290,7 +290,8 @@ proc ::fwfwk::addr::genRdlFromParent {ModuleName Idx AccessChannel RdlFile} {
 
   # iterate over tree and find child
   for {set idx 1} {$idx <= $::fwfwk::AddressSpace(0,ID)} {incr idx} {
-    if {$::fwfwk::AddressSpace($idx,Parent) == $Idx } { # found child
+    if {$::fwfwk::AddressSpace($idx,Parent) == $Idx } {
+      # found child
       puts $RdlFile "  $::fwfwk::AddressSpace($idx,Name) $::fwfwk::AddressSpace($idx,Name) @$::fwfwk::AddressSpace($idx,BaseAddress) ;"
     }
   }
