@@ -107,7 +107,7 @@ namespace eval ::fwfwk {
 
   proc genPrjVerFile {{ns} fileType fileName} {}
   proc genModVerFile {{ns} fileType fileName} {}
-  proc addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Args {Config {}}} {}
+  proc addAddressSpace {{ns} {_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 }
 # ==============================================================================
 # ==============================================================================
@@ -133,7 +133,7 @@ proc parseVhdlConfigFile {varName vhdlFile} {}
 proc getVersion {} {}
 proc genModVerFile {fileType fileName} {}
 proc genPrjVerFile {fileType fileName} {}
-proc addAddressSpace {{&AddressSpace} Name Type BaseAddress Args {Config {}}} {}
+proc addAddressSpace {{_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 
 # ==============================================================================
 # ==============================================================================
@@ -855,10 +855,10 @@ proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {Config {}}} {
+proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {Config {}}} {
   # TODO add address space and ranges veryfication
 
-  upvar ${&AddressSpace} AddressSpace
+  upvar ${_AddressSpace} AddressSpace
   upvar ${Config} Conf
 
   set curDir [pwd]
