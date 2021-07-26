@@ -876,7 +876,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
   # 2. {AccessMode BaseAddress Range}, {BaseAddress Range}, {AccessMode BaseAddress}
   set addrInfoLen [llength $AddressInfo]
 
-  set AccessChannel 0
+  set AccessChannel {}
   set BaseAddress 0
   set Range 0xFFFFFFFFFFFFFFFF
 
@@ -985,7 +985,8 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
           }
         } elseif { $curKey == "AddressRange" } {
           set AddressSpace($newId,AddressRange) [expr {$Range & $data}]
-        } elseif { $curKey == "AccessChannel" } {
+        } elseif { $curKey == "AccessChannel" && $data == {}} {
+          puts "AccessChannel is empty, setting the one that was passed to addAddressSpace: $AccessChannel"
           set AddressSpace($newId,AccessChannel) $AccessChannel
         } else {
           set AddressSpace($newId,$curKey) $data

@@ -232,6 +232,9 @@ proc ::fwfwk::addr::genAddrTree {} {
       set ::fwfwk::AddressSpace($curId,Depth) $curDepth
     }
   }
+  # make sure each node has an access channel
+  set ::fwfwk::AddressSpace(0,AccessChannel) 0
+  set ::fwfwk::AddressSpace(1,AccessChannel) 0
   # print tree
   foreach ele $las {
     set curId  [lindex  $ele 0]
@@ -249,7 +252,79 @@ proc ::fwfwk::addr::genAddrTree {} {
     }
   }
   puts "----------------------------------------------------"
+  puts "Now converting AddressSpace to a dict and splitting it by AccessChannel"
+  puts "----------------------------------------------------"
+
+  # make this a nested dict without INIT (curId==0) and PROJECT (curId==1):
+  foreach ele $las {
+    set curId  [lindex  $ele 0]
+    set curKey [lindex  $ele 1]
+    set curVal [lindex  $ele 2]
+    # create a nested dict
+    # the key-value pair is curId and [dict create $curKey $curVal]
+    if [expr $curId > 1] {
+      dict set ::fwfwk::DictAddressSpace $curId $curKey $curVal
+    }
+  }
+
+  set AccessChannels {}
+  dict for {id content} $::fwfwk::DictAddressSpace {
+    set curParent           [dict get $content Parent]
+    set curAccessChannel    [dict get $content AccessChannel]
+    set AccessChannelExists [dict exists $AccessChannels $curAccessChannel]
+
+    # If the parent was PROJECT then we shouldn't compare the access channels,
+    # the node is at the top now and will get a new parent later on.
+    if {$curParent == 1} {
+      set AccessChannelsEqual 0
+    } else {
+      set parentAccessChannel [dict get $::fwfwk::DictAddressSpace $curParent AccessChannel]
+      set AccessChannelsEqual [expr {$curAccessChannel eq $parentAccessChannel}]
+    }
+
+    # check if we are sane. The access channel should exist if the parent has the same one.
+    if [expr {!$AccessChannelExists && $AccessChannelsEqual}] {
+      puts "\n#ERROR: the parent's access channel does not exist"
+      puts "At id $id, content $content"
+      exit -2
+    }
+
+    # check for an empty access channel and assume the parent's one by default
+    if {$curAccessChannel == {}} {
+      if {[info exists $parentAccessChannel]} {
+        puts "\n#WARNING: empty access channel, trying to set the parent's one"
+        puts "At id $id, content $content"
+        set curAccessChannel $parentAccessChannel
+      } else {
+        puts "\n#ERROR: a top-level node has an empty access channel"
+        puts "At id $id, content $content"
+        exit -2
+      }
+    }
+
+    # add this node to the corresponding access channel
+    dict set AccessChannels $curAccessChannel $id $content
+
+    # if the direct parent had a different access channel, move it directly under top
+    if [expr {!$AccessChannelsEqual}] {
+      dict set AccessChannels $curAccessChannel $id Parent 1
+    }
+  }
+
+  # give each access channel a new top
+  foreach ch [dict keys $AccessChannels] {
+    set NodesInChannel [dict size [dict get $AccessChannels $ch]]
+    dict set AccessChannels $ch 1 Name ${ch}_top
+  }
+
+  # the top is at the end now, so sort each channel by ID again
+  dict for {ch nodes} $AccessChannels {
+    foreach node [lsort [dict keys $nodes]] {
+      dict set ::fwfwk::AccessChannels $ch $node [dict get $nodes $node]
+    }
+  }
 }
+
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressFile Variables AccessChannel MapFile args} {
