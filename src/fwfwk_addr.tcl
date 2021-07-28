@@ -396,7 +396,7 @@ proc ::fwfwk::addr::genRdlFromParent {Nodes Idx RdlFile} {
     }
   }
 
-  puts $RdlFile "}"
+  puts $RdlFile "} ;"
 
 }
 
@@ -446,7 +446,7 @@ proc ::fwfwk::addr::genRdlFromIIFile {ParentName ModuleName BaseAddress AddressF
 
   }
 
-  puts $RdlFile "}"
+  puts $RdlFile "} ;"
 
 }
 # ==============================================================================
