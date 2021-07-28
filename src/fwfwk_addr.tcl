@@ -107,10 +107,29 @@ proc ::fwfwk::addr::main {args} {
       }
       puts "List of .rdl files in project:"
       dict for {channelname files} $::fwfwk::RdlFilenames {
-        puts "  in $channelname:"
+        puts "  in access channel $channelname:"
         dict for {nodeId filename} $files {
-          puts "    nodeId=$nodeId, filename=$filename"
+          puts "    nodeId = $nodeId, filename = $filename"
         }
+      }
+
+      # create a .mapp and .mapt file for each access channel
+      dict for {channelname files} $::fwfwk::RdlFilenames {
+
+        set DesyRDLPath [file normalize "../../desyrdl/"]
+
+        # initialize list with common .rdl files from desyrdl
+        set RdlFilenamesPerCh [lsort [glob -nocomplain -dir $DesyRDLPath/libraries/rdl *.rdl]]
+
+        foreach nodeId [lsort -decreasing [dict keys $files]] {
+          lappend RdlFilenamesPerCh [dict get $files $nodeId]
+        }
+
+        set outPath $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}
+        set cmdArgs "$DesyRDLPath/desyrdl/desyrdl.py -o $outPath -i $RdlFilenamesPerCh -f map"
+
+        # Tcl treats any output on stderr as an error, so pipe it to stdout
+        exec sh -c "python $cmdArgs 2>&1"
       }
     }
     map {
