@@ -72,10 +72,16 @@ proc ::fwfwk::addr::main {args} {
           set fileNameRdl [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl rdl \
                              [dict get $nodes $nodeId Name].rdl]
 #                           ${::fwfwk::PrjBuildName}_$::fwfwk::AddressSpace($idx,AccessChannel).rdl]
+          set fileNameSV  [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl rdl \
+                             [dict get $nodes $nodeId Name].sv]
 
           switch [dict get $nodes $nodeId Type] {
             RDL {
               file copy -force [file normalize [dict get $nodes $nodeId Arg]] $fileNameRdl
+              set Variables [dict get $nodes $nodeId Variables]
+              if {[llength $Variables] > 0} {
+                genSVFromConfig $Variables $fileNameSV
+              }
             }
             IBUS {
               set rdlFileHandle [open $fileNameRdl w]
@@ -659,4 +665,29 @@ proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress IPComponent
   ipx::unload_core
   # pars line by line
 
+}
+# ==============================================================================
+# ------------------------------------------------------------------------------
+
+proc ::fwfwk::addr::genSVFromConfig {Config fileName} {
+  # we want to align variables in the config file below, so first
+  # obtain the maximum length of a config variable name
+  set maxlen 0
+  dict for {key value} $Config {
+    set len [string length $key]
+    if {$len > $maxlen} {
+      set maxlen $len
+    }
+  }
+
+  set fileHandle [open [file normalize $fileName] w]
+  puts "Writing configuration constants to $fileName"
+  dict for {key value} $Config {
+    # - for left-justified
+    # * to take the width from an arg (here: $maxlen)
+    # s for no conversion, just a string
+    set line [format "`define %-*s %s " $maxlen $key $value]
+    puts $fileHandle $line
+  }
+  close $fileHandle
 }

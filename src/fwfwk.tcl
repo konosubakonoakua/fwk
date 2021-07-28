@@ -1008,7 +1008,12 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
       }
       set AddressSpace($id,Arg) $Arg
       if { [info exists Conf] } {
-        set AddressSpace($id,Variables) [array get Conf]
+        # "array get" doesn't preserve order, so apply new ordering
+        set tmp [array get Conf]
+        foreach key [lsort [dict keys $tmp]] {
+          dict set ConfVars $key [dict get $tmp $key]
+        }
+        set AddressSpace($id,Variables) $ConfVars
       } else {
         set AddressSpace($id,Variables) {}
       }
