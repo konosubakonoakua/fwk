@@ -59,41 +59,57 @@ proc ::fwfwk::addr::main {args} {
           set accessChannel 0
         }
 
-        foreach node [dict keys $nodes] {
+        foreach nodeId [dict keys $nodes] {
 
-          puts "Parsing $node: [dict get $nodes $node Name] :\
-                [dict get $nodes $node Type]:\
-                @[dict get $nodes $node BaseAddress] :\
-                [dict get $nodes $node Type]"
+          puts "Parsing $nodeId: [dict get $nodes $nodeId Name] :\
+                [dict get $nodes $nodeId Type]:\
+                @[dict get $nodes $nodeId BaseAddress] :\
+                [dict get $nodes $nodeId Type]"
 
           if {![file exists $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl]} { file mkdir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl }
           if {![file exists $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl]} { file mkdir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl }
 
           set fileNameRdl [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl rdl \
-                             [dict get $nodes $node Name].rdl]
+                             [dict get $nodes $nodeId Name].rdl]
 #                           ${::fwfwk::PrjBuildName}_$::fwfwk::AddressSpace($idx,AccessChannel).rdl]
-          set rdlFile [open $fileNameRdl w]
 
-          switch [dict get $nodes $node Type] {
+          switch [dict get $nodes $nodeId Type] {
+            RDL {
+              file copy -force [file normalize [dict get $nodes $nodeId Arg]] $fileNameRdl
+            }
             IBUS {
+              set rdlFileHandle [open $fileNameRdl w]
               ::fwfwk::addr::genRdlFromIIFile \
                 $ParentName \
-                [dict get $nodes $node Name] \
-                [dict get $nodes $node BaseAddress] \
-                [dict get $nodes $node Arg] \
-                [dict get $nodes $node Variables] \
+                [dict get $nodes $nodeId Name] \
+                [dict get $nodes $nodeId BaseAddress] \
+                [dict get $nodes $nodeId Arg] \
+                [dict get $nodes $nodeId Variables] \
                 $accessChannel \
-                $rdlFile 0 $Separator
+                $rdlFileHandle 0 $Separator
+              close $rdlFileHandle
             }
-            default {
+            TOP {
+              set rdlFileHandle [open $fileNameRdl w]
               ::fwfwk::addr::genRdlFromParent \
                 $nodes \
-                $node \
-                $rdlFile
+                $nodeId \
+                $rdlFileHandle
+              close $rdlFileHandle
             }
+            default {puts "Node $nodeId not handled by DesyRDL"}
           }
 
-          close $rdlFile
+          # add .rdl file to a dict, one dict per access channel.
+          # key: nodeId, value: filename
+          dict set ::fwfwk::RdlFilenames $channelname $nodeId $fileNameRdl
+        }
+      }
+      puts "List of .rdl files in project:"
+      dict for {channelname files} $::fwfwk::RdlFilenames {
+        puts "  in $channelname:"
+        dict for {nodeId filename} $files {
+          puts "    nodeId=$nodeId, filename=$filename"
         }
       }
     }
@@ -319,7 +335,7 @@ proc ::fwfwk::addr::genAddrTree {} {
     set NodesInChannel [dict size [dict get $AccessChannels $ch]]
     dict set AccessChannels $ch 1 Name ${ch}_top
     dict set AccessChannels $ch 1 AccessChannel ${ch}
-    dict set AccessChannels $ch 1 Type PROJECT
+    dict set AccessChannels $ch 1 Type TOP
     dict set AccessChannels $ch 1 BaseAddress 0
     dict set AccessChannels $ch 1 Parent 0 ; # make it easier to iterate over the dict
     dict set AccessChannels $ch 1 Arg ""
