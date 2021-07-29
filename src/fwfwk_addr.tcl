@@ -45,7 +45,7 @@ proc ::fwfwk::addr::main {args} {
 
   # select output file, next use in-out converter
   switch $AddrType {
-    rdl {
+    map {
       dict for {channelname nodes} $::fwfwk::AccessChannels {
         set ParentName [dict get $nodes 1 Name]
 
@@ -120,6 +120,7 @@ proc ::fwfwk::addr::main {args} {
       }
 
       # DesyRDL is called for each access channel individually
+      puts "Generating VHDL files and mapfiles per access channel..."
       dict for {channelname files} $::fwfwk::RdlFilenames {
 
         set DesyRDLPath [file normalize "../../desyrdl/"]
@@ -143,81 +144,26 @@ proc ::fwfwk::addr::main {args} {
         set cmdArgs "$DesyRDLPath/desyrdl/desyrdl.py -o $outPath -i $RdlFilenamesPerCh -f vhdl"
         exec sh -c "python $cmdArgs 2>&1"
       }
-    }
-    map {
+      puts "  Done."
 
-      set fileNameMapp [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.mapp]
-      set fileNameMapt [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.mapt]
+      # Merge mapfiles
       puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
-      puts "Creating mapp file: $fileNameMapp"
-      puts "Creating mapt file: $fileNameMapt"
+      set inPath $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}
+      foreach maptype {mapp mapt} {
+        set fileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.$maptype]
+        puts "Creating $maptype file: $fileName"
+        set mapfile [open $fileName w]
+        puts $mapfile "@MAPFILE_REVISION ${::fwfwk::VerString}"
 
-      set mappfilemapp [open $fileNameMapp w]
-      set mappfilemapt [open $fileNameMapt w]
-      puts $mappfilemapp "@MAPFILE_REVISION ${::fwfwk::VerString}"
-      puts $mappfilemapt "@MAPFILE_REVISION ${::fwfwk::VerString}"
-      # iterate over tree
-      for {set idx 1} {$idx <= $::fwfwk::AddressSpace(0,ID)} {incr idx} {
-
-        puts "Parsing $idx: $::fwfwk::AddressSpace($idx,Name) :\
-              $::fwfwk::AddressSpace($idx,Type):\
-              @$::fwfwk::AddressSpace($idx,BaseAddress) :\
-              $::fwfwk::AddressSpace($idx,Type)"
-
-        set ParentName [::fwfwk::addr::getParentName $idx $Separator]
-        #decode access channel
-        set match [regexp {([A-D]*)([0-9]+)} $::fwfwk::AddressSpace($idx,AccessChannel) val mode ch]
-        if { $mode == "D" } {
-          set accessChannel [expr {13 + $ch}]
-        } elseif { $mode == "B" } {
-          set accessChannel $ch
-        } else {
-          set accessChannel 0
-        }
-
-        switch $::fwfwk::AddressSpace($idx,Type) {
-          IBUS {
-            ::fwfwk::addr::genMapFromIIFile \
-              $ParentName \
-              $::fwfwk::AddressSpace($idx,Name) \
-              $::fwfwk::AddressSpace($idx,BaseAddress) \
-              $::fwfwk::AddressSpace($idx,Arg) \
-              $::fwfwk::AddressSpace($idx,Variables) \
-              $accessChannel \
-              $mappfilemapp 0 $Separator
-            ::fwfwk::addr::genMapFromIIFile \
-              $ParentName \
-              $::fwfwk::AddressSpace($idx,Name) \
-              $::fwfwk::AddressSpace($idx,BaseAddress) \
-              $::fwfwk::AddressSpace($idx,Arg) \
-              $::fwfwk::AddressSpace($idx,Variables) \
-              $accessChannel \
-              $mappfilemapt 1 $Separator
+        foreach infile [glob -dir $inPath *.$maptype] {
+          set inchannel [open $infile]
+          while {[gets $inchannel line] >= 0} {
+            puts $mapfile $line
           }
-          IPX {
-            ::fwfwk::addr::genMapFromIPX \
-              $ParentName \
-              $::fwfwk::AddressSpace($idx,Name) \
-              $::fwfwk::AddressSpace($idx,BaseAddress) \
-              $::fwfwk::AddressSpace($idx,Arg) \
-              $::fwfwk::AddressSpace($idx,Variables) \
-              $accessChannel \
-              $mappfilemapp 0 $Separator
-            ::fwfwk::addr::genMapFromIPX \
-              $ParentName \
-              $::fwfwk::AddressSpace($idx,Name) \
-              $::fwfwk::AddressSpace($idx,BaseAddress) \
-              $::fwfwk::AddressSpace($idx,Arg) \
-              $::fwfwk::AddressSpace($idx,Variables) \
-              $accessChannel \
-              $mappfilemapt 1 $Separator
-          }
-          default {}
+          close $inchannel
         }
+        close $mapfile
       }
-
-      close $mappfilemapp
-      close $mappfilemapt
       puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
     }
     default {
@@ -380,37 +326,6 @@ proc ::fwfwk::addr::genAddrTree {} {
     }
   }
 }
-
-# ==============================================================================
-# ------------------------------------------------------------------------------
-proc ::fwfwk::addr::genMapFromIIFile {ParentName ModuleName BaseAddress AddressFile Variables AccessChannel MapFile args} {
-
-  set UseParent [lindex $args 0]
-  set Separator [lindex $args 1]
-
-  set regs [parseIIFile $BaseAddress $AddressFile $Variables $AccessChannel]
-
-  foreach reg  $regs {
-    set type       [lindex $reg 0]
-    set name       [lindex $reg 1]
-    set size       [lindex $reg 2]
-    set address    [lindex $reg 3]
-    set realsize   [lindex $reg 4]
-    set width      [lindex $reg 5]
-    set fracbits   [lindex $reg 6]
-    set signed     [lindex $reg 7]
-    set swAccess   [lindex $reg 8]
-    set hwAccess   [lindex $reg 9]
-
-    if { $UseParent == 0  } {
-      set putline "${ModuleName}${Separator}${name}"
-    } else {
-      set putline "${ParentName}${Separator}${ModuleName}${Separator}${name}"
-    }
-    set  putline [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${AccessChannel} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${swAccess}]
-    puts $MapFile $putline
-  }
-
 
 }
 # ==============================================================================
