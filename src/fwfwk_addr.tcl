@@ -119,7 +119,7 @@ proc ::fwfwk::addr::main {args} {
         }
       }
 
-      # create a .mapp and .mapt file for each access channel
+      # DesyRDL is called for each access channel individually
       dict for {channelname files} $::fwfwk::RdlFilenames {
 
         set DesyRDLPath [file normalize "../../desyrdl/"]
@@ -131,10 +131,16 @@ proc ::fwfwk::addr::main {args} {
           lappend RdlFilenamesPerCh [dict get $files $nodeId]
         }
 
+        # generate a .mapp and .mapt file
         set outPath $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}
         set cmdArgs "$DesyRDLPath/desyrdl/desyrdl.py -o $outPath -i $RdlFilenamesPerCh -f map"
 
         # Tcl treats any output on stderr as an error, so pipe it to stdout
+        exec sh -c "python $cmdArgs 2>&1"
+
+        # generate VHDL files
+        set outPath [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl vhdl]
+        set cmdArgs "$DesyRDLPath/desyrdl/desyrdl.py -o $outPath -i $RdlFilenamesPerCh -f vhdl"
         exec sh -c "python $cmdArgs 2>&1"
       }
     }
