@@ -46,18 +46,8 @@ proc ::fwfwk::addr::main {args} {
   # select output file, next use in-out converter
   switch $AddrType {
     map {
-      dict for {channelname nodes} $::fwfwk::AccessChannels {
+      dict for {accessChannel nodes} $::fwfwk::AccessChannels {
         set ParentName [dict get $nodes 1 Name]
-
-        #decode access channel
-        set match [regexp {([A-D]*)([0-9]+)} $channelname val mode ch]
-        if { $mode == "D" } {
-          set accessChannel [expr {13 + $ch}]
-        } elseif { $mode == "B" } {
-          set accessChannel $ch
-        } else {
-          set accessChannel 0
-        }
 
         foreach nodeId [dict keys $nodes] {
 
@@ -98,6 +88,7 @@ proc ::fwfwk::addr::main {args} {
             TOP {
               set rdlFileHandle [open $fileNameRdl w]
               ::fwfwk::addr::genRdlFromParent \
+                $accessChannel \
                 $nodes \
                 $nodeId \
                 $rdlFileHandle
@@ -108,12 +99,12 @@ proc ::fwfwk::addr::main {args} {
 
           # add .rdl file to a dict, one dict per access channel.
           # key: nodeId, value: filename
-          dict set ::fwfwk::RdlFilenames $channelname $nodeId $fileNameRdl
+          dict set ::fwfwk::RdlFilenames $accessChannel $nodeId $fileNameRdl
         }
       }
       puts "List of .rdl files in project:"
-      dict for {channelname files} $::fwfwk::RdlFilenames {
-        puts "  in access channel $channelname:"
+      dict for {accessChannel files} $::fwfwk::RdlFilenames {
+        puts "  in access channel $accessChannel:"
         dict for {nodeId filename} $files {
           puts "    nodeId = $nodeId, filename = $filename"
         }
@@ -121,7 +112,7 @@ proc ::fwfwk::addr::main {args} {
 
       # DesyRDL is called for each access channel individually
       puts "Generating VHDL files and mapfiles per access channel..."
-      dict for {channelname files} $::fwfwk::RdlFilenames {
+      dict for {accessChannel files} $::fwfwk::RdlFilenames {
 
         set DesyRDLPath [file normalize "../../desyrdl/"]
 
@@ -266,7 +257,7 @@ proc ::fwfwk::addr::genAddrTree {} {
   set AccessChannels {}
   dict for {id content} $::fwfwk::DictAddressSpace {
     set curParent           [dict get $content Parent]
-    set curAccessChannel    [dict get $content AccessChannel]
+    set curAccessChannel    [decodeAccessChannel [dict get $content AccessChannel]]
     set AccessChannelExists [dict exists $AccessChannels $curAccessChannel]
 
     # If the parent was PROJECT then we shouldn't compare the access channels,
@@ -274,7 +265,7 @@ proc ::fwfwk::addr::genAddrTree {} {
     if {$curParent == 1} {
       set AccessChannelsEqual 0
     } else {
-      set parentAccessChannel [dict get $::fwfwk::DictAddressSpace $curParent AccessChannel]
+      set parentAccessChannel [decodeAccessChannel [dict get $::fwfwk::DictAddressSpace $curParent AccessChannel]]
       set AccessChannelsEqual [expr {$curAccessChannel eq $parentAccessChannel}]
     }
 
@@ -310,7 +301,7 @@ proc ::fwfwk::addr::genAddrTree {} {
   # give each access channel a new top
   foreach ch [dict keys $AccessChannels] {
     set NodesInChannel [dict size [dict get $AccessChannels $ch]]
-    dict set AccessChannels $ch 1 Name ${ch}_top
+    dict set AccessChannels $ch 1 Name ch${ch}_top
     dict set AccessChannels $ch 1 AccessChannel ${ch}
     dict set AccessChannels $ch 1 Type TOP
     dict set AccessChannels $ch 1 BaseAddress 0
@@ -330,11 +321,13 @@ proc ::fwfwk::addr::genAddrTree {} {
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addr::genRdlFromParent {Nodes Idx RdlFile} {
+proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile} {
 
   set ModuleName [dict get $Nodes $Idx Name]
 
+  puts $RdlFile "property access_channel {type = longint unsigned; component = addrmap | reg | regfile | mem ; } ;"
   puts $RdlFile "\naddrmap $ModuleName {"
+  puts $RdlFile "  access_channel = $AccessChannel ;"
 
   dict for {id content} $Nodes {
     if {[dict get $content Parent] == $Idx} {
@@ -611,4 +604,17 @@ proc ::fwfwk::addr::genSVFromConfig {Config fileName} {
     puts $fileHandle $line
   }
   close $fileHandle
+}
+
+proc ::fwfwk::addr::decodeAccessChannel {channelname} {
+  set match [regexp {([A-D]*)([0-9]+)} $channelname val mode ch]
+  if { $mode == "D" } {
+    set accessChannel [expr {13 + $ch}]
+  } elseif { $mode == "B" } {
+    set accessChannel $ch
+  } else {
+    set accessChannel 0
+  }
+
+  return $accessChannel
 }
