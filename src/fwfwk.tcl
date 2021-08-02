@@ -346,13 +346,13 @@ proc ::fwfwk::createProject {} {
   #check if project build folder exists, create prj and project build folder
   ::fwfwk::createPrjDir
 
+  # change directory to the current project build
+  cd $::fwfwk::PrjBuildPath
+
   # deletes existing project files if existing and recreates it
   ::fwfwk::tool::cleanProject
 
   puts "\n# INFO: Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ...\n"
-
-  # change directory to the current project build
-  cd $::fwfwk::PrjBuildPath
 
   # create new project
   ::fwfwk::tool::createProject
