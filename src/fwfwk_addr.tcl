@@ -114,26 +114,21 @@ proc ::fwfwk::addr::main {args} {
       puts "Generating VHDL files and mapfiles per access channel..."
       dict for {accessChannel files} $::fwfwk::RdlFilenames {
 
-        set DesyRDLPath [file normalize "../../desyrdl/"]
-
-        # initialize list with common .rdl files from desyrdl
-        set RdlFilenamesPerCh [lsort [glob -nocomplain -dir $DesyRDLPath/libraries/rdl *.rdl]]
-
         foreach nodeId [lsort -decreasing [dict keys $files]] {
           lappend RdlFilenamesPerCh [dict get $files $nodeId]
         }
 
         # generate a .mapp and .mapt file
         set outPath $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}
-        set cmdArgs "$DesyRDLPath/desyrdl/desyrdl.py -o $outPath -i $RdlFilenamesPerCh -f map"
+        set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f map"
 
         # Tcl treats any output on stderr as an error, so pipe it to stdout
-        exec sh -c "python $cmdArgs 2>&1"
+        exec sh -c "$cmdToRun 2>&1"
 
         # generate VHDL files
         set outPath [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl vhdl]
-        set cmdArgs "$DesyRDLPath/desyrdl/desyrdl.py -o $outPath -i $RdlFilenamesPerCh -f vhdl"
-        exec sh -c "python $cmdArgs 2>&1"
+        set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f vhdl"
+        exec sh -c "$cmdToRun 2>&1"
       }
       puts "  Done."
 
