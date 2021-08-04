@@ -9,7 +9,7 @@
 # -- Copyright (c) 2019 DESY
 # -------------------------------------------------------------------------------
 # -- Date        Version  Author               Description
-# -- 2019-12-22  0.1      Lukasz Butkowski	   Created
+# -- 2019-12-22  0.1      Lukasz Butkowski     Created
 # -------------------------------------------------------------------------------
 # Description:
 # firmware framework script handling address generation
@@ -318,16 +318,16 @@ proc ::fwfwk::addr::genAddrTree {} {
   }
 }
 
-}
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile} {
 
   set ModuleName [dict get $Nodes $Idx Name]
 
-  puts $RdlFile "property access_channel {type = longint unsigned; component = addrmap | reg | regfile | mem ; } ;"
   puts $RdlFile "\naddrmap $ModuleName {"
-  puts $RdlFile "  access_channel = $AccessChannel ;"
+  puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
+  puts $RdlFile "  desyrdl_interface = \"AXI4\" ;"
+  # TODO add a configuration value or so for the interface
 
   dict for {id content} $Nodes {
     if {[dict get $content Parent] == $Idx} {
@@ -349,6 +349,8 @@ proc ::fwfwk::addr::genRdlFromIIFile {ParentName ModuleName BaseAddress AddressF
   set regs [parseIIFile $BaseAddress $AddressFile $Variables $AccessChannel]
 
   puts $RdlFile "addrmap $ModuleName {"
+  puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
+  puts $RdlFile "  desyrdl_interface  = \"II\" ;"
 
   foreach reg  $regs {
     set type       [lindex $reg 0]
@@ -368,17 +370,30 @@ proc ::fwfwk::addr::genRdlFromIIFile {ParentName ModuleName BaseAddress AddressF
     if { $hwAccess == "ro" } { set hwAccess "r"}
     if { $hwAccess == "wo" } { set hwAccess "w"}
 
+    # decode data type to [u]<int|(fixed<N>)>
+    # not covered by II files: char, float, double, half
+    if { $fracbits > 0 } {
+      set data_type "fixed$fracbits"
+    } else {
+      set data_type "int"
+    }
+    # prepend "u" if unsigned
+    if { $signed  == 0 } { set data_type "u$data_type" }
+
+
     if { $type == "mem" } {
-			puts $RdlFile  "  external mem {"
-			puts $RdlFile  "    mementries = $size ;"
-			puts $RdlFile  "    memwidth   = $width ;"
-			puts $RdlFile  "    sw         = $swAccess ;"
-			puts $RdlFile  "  } $name ;"
+      puts $RdlFile  "  external mem {"
+      puts $RdlFile  "    mementries        = $size ;"
+      puts $RdlFile  "    memwidth          = $width ;"
+      puts $RdlFile  "    sw                = $swAccess ;"
+      puts $RdlFile  "    desyrdl_data_type = \"$data_type\" ;"
+      puts $RdlFile  "  } $name ;"
     } else {
       puts $RdlFile  "  reg {"
       puts $RdlFile  "    field {"
-      puts $RdlFile  "      sw    = $swAccess ;"
-      puts $RdlFile  "      hw    = $hwAccess ;"
+      puts $RdlFile  "      sw                = $swAccess ;"
+      puts $RdlFile  "      hw                = $hwAccess ;"
+      puts $RdlFile  "      desyrdl_data_type = \"$data_type\" ;"
       puts $RdlFile  "    } data\[$width\] ;"
       puts $RdlFile  "  } $name\[$size\] ;\n"
     }
