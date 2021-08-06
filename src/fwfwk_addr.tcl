@@ -60,18 +60,19 @@ proc ::fwfwk::addr::main {args} {
           if {![file exists $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl]} { file mkdir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl }
 
           set fileNameRdl [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl rdl \
-                             [dict get $nodes $nodeId Name].rdl]
+                             ch${accessChannel}_[dict get $nodes $nodeId Name].rdl]
 #                           ${::fwfwk::PrjBuildName}_$::fwfwk::AddressSpace($idx,AccessChannel).rdl]
           set fileNameSV  [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl rdl \
                              [dict get $nodes $nodeId Name].sv]
 
+          set Variables [dict get $nodes $nodeId Variables]
+          if {[llength $Variables] > 0} {
+            genSVFromConfig $Variables $fileNameSV
+          }
+
           switch [dict get $nodes $nodeId Type] {
             RDL {
               file copy -force [file normalize [dict get $nodes $nodeId Arg]] $fileNameRdl
-              set Variables [dict get $nodes $nodeId Variables]
-              if {[llength $Variables] > 0} {
-                genSVFromConfig $Variables $fileNameSV
-              }
             }
             IBUS {
               set rdlFileHandle [open $fileNameRdl w]
@@ -112,14 +113,16 @@ proc ::fwfwk::addr::main {args} {
 
       # DesyRDL is called for each access channel individually
       puts "Generating VHDL files and mapfiles per access channel..."
+      set tmpMapPath [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl map]
       dict for {accessChannel files} $::fwfwk::RdlFilenames {
 
+        set RdlFilenamesPerCh {}
         foreach nodeId [lsort -decreasing [dict keys $files]] {
           lappend RdlFilenamesPerCh [dict get $files $nodeId]
         }
 
         # generate a .mapp and .mapt file
-        set outPath $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}
+        set outPath $tmpMapPath
         set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f map"
 
         # Tcl treats any output on stderr as an error, so pipe it to stdout
@@ -134,14 +137,13 @@ proc ::fwfwk::addr::main {args} {
 
       # Merge mapfiles
       puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
-      set inPath $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}
       foreach maptype {mapp mapt} {
         set fileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.$maptype]
         puts "Creating $maptype file: $fileName"
         set mapfile [open $fileName w]
         puts $mapfile "@MAPFILE_REVISION ${::fwfwk::VerString}"
 
-        foreach infile [glob -dir $inPath *.$maptype] {
+        foreach infile [glob -dir $tmpMapPath *.$maptype] {
           set inchannel [open $infile]
           while {[gets $inchannel line] >= 0} {
             puts $mapfile $line
@@ -296,7 +298,7 @@ proc ::fwfwk::addr::genAddrTree {} {
   # give each access channel a new top
   foreach ch [dict keys $AccessChannels] {
     set NodesInChannel [dict size [dict get $AccessChannels $ch]]
-    dict set AccessChannels $ch 1 Name ch${ch}_top
+    dict set AccessChannels $ch 1 Name top_ch${ch}
     dict set AccessChannels $ch 1 AccessChannel ${ch}
     dict set AccessChannels $ch 1 Type TOP
     dict set AccessChannels $ch 1 BaseAddress 0
