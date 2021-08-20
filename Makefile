@@ -49,6 +49,7 @@ Makefile for Firmware Framework projects.
     make project            - generate project based on the configuration
     make gui                - open generated project based on the configuration
     make build              - build generated project based on the configuration
+    make sim                - sun simlation of generated project based on the configuration
     make clean              - cleans project build folder
     make info               - prints configuration
     -- Tool Depended
@@ -112,6 +113,8 @@ gui: config $(ToolType)_gui
 
 build: config $(ToolType)_build
 
+sim: config $(ToolType)_sim
+
 clean: config $(ToolType)_clean
 
 info:
@@ -174,6 +177,12 @@ vivado_build: config
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs init addr build -c ${cfgFile} -t vivado -a $(AddrType) --exit
+
+vivado_sim: config
+	vivado -mode tcl -source ./fwk/src/main.tcl \
+	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	-tclargs init addr simulate -c ${cfgFile} -t vivado -a $(AddrType) --exit
 
 vivado_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \

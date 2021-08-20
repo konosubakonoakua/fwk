@@ -408,6 +408,32 @@ proc ::fwfwk::buildProject {} {
 }
 
 # ==============================================================================
+proc ::fwfwk::simulateProject {} {
+
+  puts "\n# INFO:  Running Simulation of ( $::fwfwk::PrjBuildName ) project ...\n"
+
+  # change directory to the current project build
+  cd $::fwfwk::PrjBuildPath
+
+  # open project
+  ::fwfwk::tool::openProject
+
+  ::fwfwk::setSim
+
+  ::fwfwk::tool::simProject
+
+  puts "\n-------------------------------------------------"
+  # execute doOnBuild
+  ::fwfwk::doOnSim
+  puts "-------------------------------------------------"
+
+  ::fwfwk::tool::closeProject
+
+  puts "-------------------------------------------------\n"
+  puts "\n# INFO: Sim Run completed (successfully).\n"
+}
+
+# ==============================================================================
 # Clean project directory
 # ------------------------------------------------------------------------------
 proc ::fwfwk::cleanProject {} {
@@ -542,6 +568,29 @@ proc ::fwfwk::doOnBuild {{ns ::fwfwk::src}} {
   ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::doOnBuild"
     doOnBuild
+  }
+}
+
+# ==============================================================================
+## @brief executes doOnSim procedure from all namespacess
+# recursively from last children to parent before tool build starts
+# ------------------------------------------------------------------------------
+proc ::fwfwk::doOnSim {{ns ::fwfwk::src}} {
+
+  ::fwfwk::iterateSrcModules $ns {
+    puts "# INFO: executing [namespace current]::doOnSim"
+    doOnSim
+  }
+}
+# ==============================================================================
+## @brief executes setSim procedure from all namespacess
+# recursively from last children to parent before tool build starts
+# ------------------------------------------------------------------------------
+proc ::fwfwk::setSim {{ns ::fwfwk::src}} {
+
+  ::fwfwk::iterateSrcModules $ns {
+    puts "# INFO: executing [namespace current]::setSim"
+    setSim
   }
 }
 
