@@ -69,7 +69,7 @@ proc ::fwfwk::addr::main {args} {
         set match [regexp {([A-D]*)([0-9]+)} $::fwfwk::AddressSpace($idx,AccessChannel) val mode ch]
         if { $mode == "D" } {
           set accessChannel [expr {13 + $ch}]
-        } elseif { $mode == "B" } {
+        } elseif { $mode != "" } {
           set accessChannel $ch
         } else {
           set accessChannel 0

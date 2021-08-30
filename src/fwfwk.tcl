@@ -940,9 +940,17 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
     set BaseAddress   [lindex $AddressInfo 1]
     set Range         [lindex $AddressInfo 2]
   } elseif { $addrInfoLen == 2 } {
-    set BaseAddress   [lindex $AddressInfo 0]
-    set Range         [lindex $AddressInfo 1]
+    set match [regexp {([A-D]+)([0-9]+)} [lindex $AddressInfo 0] val mode ch]
+    if { $match == "1" } {
+      set AccessChannel   [lindex $AddressInfo 0]
+      set BaseAddress     [lindex $AddressInfo 1]
+    } else {
+      set BaseAddress   [lindex $AddressInfo 0]
+      set Range         [lindex $AddressInfo 1]
+    }
   }
+  puts "addLen: $addrInfoLen"
+
   # decode Address and Range if given with  unit prefix e.g. 2M
   set match [regexp {([0-9]+)([GMk]+)} $Range val num unit]
   if {$match == 1} {
@@ -971,6 +979,7 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
     set ParentRange 0xFFFFFFFFFFFFFFFF
   } else {
     set Parent 1
+    set ParentName    $AddressSpace(1,Name)
     set ParentAddress $AddressSpace(1,BaseAddress)
     set ParentRange   $AddressSpace(1,AddressRange)
     set ParentAccCH   $AddressSpace(1,AccessChannel)
@@ -1016,6 +1025,8 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
         } elseif { $curKey == "Name" } {
           if { $curId == 1 && $Name != "" } {
             set AddressSpace($newId,$curKey) $Name
+          } elseif { $data == "" } {
+            set AddressSpace($newId,$curKey) $Name
           } else {
             set AddressSpace($newId,$curKey) $data
           }
@@ -1028,7 +1039,13 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
         } elseif { $curKey == "AddressRange" } {
           set AddressSpace($newId,AddressRange) [expr {$Range & $data}]
         } elseif { $curKey == "AccessChannel" } {
-          set AddressSpace($newId,AccessChannel) $AccessChannel
+          if {$AccessChannel == 0 && $ArrayToAdd($curId,AccessChannel) == 0 } { # overwrite with parent when others not provided
+            set AddressSpace($newId,AccessChannel) $ParentAccCH
+          } elseif { $AccessChannel == 0} { # do not overwrite access channel if not provided
+            set AddressSpace($newId,AccessChannel) $ArrayToAdd($curId,AccessChannel)
+          } else {
+            set AddressSpace($newId,AccessChannel) $AccessChannel
+          }
         } else {
           set AddressSpace($newId,$curKey) $data
         }
