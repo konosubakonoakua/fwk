@@ -204,4 +204,8 @@ vivado_clean:
 # rust_hdl
 rust_hdl:
 	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl
+# ----------------------------------------------------------------------------
+# vhd tool
+vhdl_tool:
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t vhdl_tool
 
