@@ -386,6 +386,9 @@ proc ::fwfwk::buildProject {} {
   # open project
   ::fwfwk::tool::openProject
 
+  # create output folder
+  ::fwfwk::createOutDir
+
   puts "\n-------------------------------------------------"
   # execute doOnBuild
   ::fwfwk::doOnBuild
@@ -393,10 +396,6 @@ proc ::fwfwk::buildProject {} {
 
   # build project and close it afterwards
   ::fwfwk::tool::buildProject
-
-  # clean and create output folder
-  ::fwfwk::createOutDir
-  ::fwfwk::cleanOut
 
   # copy artifacts in the out directory
   ::fwfwk::tool::exportOut
