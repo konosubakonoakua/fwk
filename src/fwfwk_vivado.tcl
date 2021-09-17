@@ -110,3 +110,18 @@ proc exportOut {} {
 
   write_hw_platform -fixed -force  -include_bit -file $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.xsa
 }
+
+# ==============================================================================
+#! export HW and bit file to out folder
+proc simProject {} {
+
+
+  update_compile_order -fileset sim_1
+  launch_simulation
+
+  create_wave_config
+  save_wave_config $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.wcfg
+  add_files -fileset sim_1 -norecurse $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.wcfg
+  set_property xsim.view $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.wcfg [get_filesets sim_1]
+
+}

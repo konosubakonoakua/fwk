@@ -142,11 +142,12 @@ proc ::fwfwk::run { args } {
       "addr"   {
         source ${::fwfwk::Path}/fwfwk_addr.tcl; ::fwfwk::addr::main $addressType "."
       }
-      "create" { ::fwfwk::createProject }
-      "build"  { ::fwfwk::buildProject }
-      "clean"  { ::fwfwk::cleanProject }
-      "test"   { ::fwfwk::testProject }
-      "gui"    { ::fwfwk::guiProject }
+      "create"   { ::fwfwk::createProject }
+      "build"    { ::fwfwk::buildProject }
+      "simulate" { ::fwfwk::simulateProject }
+      "clean"    { ::fwfwk::cleanProject }
+      "test"     { ::fwfwk::testProject }
+      "gui"      { ::fwfwk::guiProject }
       default  {
         puts "\n# ERROR: Unrecognized command: $task"
         return -1

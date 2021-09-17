@@ -352,13 +352,13 @@ proc ::fwfwk::createProject {} {
   #check if project build folder exists, create prj and project build folder
   ::fwfwk::createPrjDir
 
+  # change directory to the current project build
+  cd $::fwfwk::PrjBuildPath
+
   # deletes existing project files if existing and recreates it
   ::fwfwk::tool::cleanProject
 
   puts "\n# INFO: Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ...\n"
-
-  # change directory to the current project build
-  cd $::fwfwk::PrjBuildPath
 
   # create new project
   ::fwfwk::tool::createProject
@@ -392,6 +392,9 @@ proc ::fwfwk::buildProject {} {
   # open project
   ::fwfwk::tool::openProject
 
+  # create output folder
+  ::fwfwk::createOutDir
+
   puts "\n-------------------------------------------------"
   # execute doOnBuild
   ::fwfwk::doOnBuild
@@ -400,10 +403,6 @@ proc ::fwfwk::buildProject {} {
   # build project and close it afterwards
   ::fwfwk::tool::buildProject
 
-  # clean and create output folder
-  ::fwfwk::createOutDir
-  ::fwfwk::cleanOut
-
   # copy artifacts in the out directory
   ::fwfwk::tool::exportOut
 
@@ -411,6 +410,32 @@ proc ::fwfwk::buildProject {} {
 
   puts "-------------------------------------------------\n"
   puts "\n# INFO: Run completed (successfully).\n"
+}
+
+# ==============================================================================
+proc ::fwfwk::simulateProject {} {
+
+  puts "\n# INFO:  Running Simulation of ( $::fwfwk::PrjBuildName ) project ...\n"
+
+  # change directory to the current project build
+  cd $::fwfwk::PrjBuildPath
+
+  # open project
+  ::fwfwk::tool::openProject
+
+  ::fwfwk::setSim
+
+  ::fwfwk::tool::simProject
+
+  puts "\n-------------------------------------------------"
+  # execute doOnBuild
+  ::fwfwk::doOnSim
+  puts "-------------------------------------------------"
+
+  ::fwfwk::tool::closeProject
+
+  puts "-------------------------------------------------\n"
+  puts "\n# INFO: Sim Run completed (successfully).\n"
 }
 
 # ==============================================================================
@@ -548,6 +573,29 @@ proc ::fwfwk::doOnBuild {{ns ::fwfwk::src}} {
   ::fwfwk::iterateSrcModules $ns {
     puts "# INFO: executing [namespace current]::doOnBuild"
     doOnBuild
+  }
+}
+
+# ==============================================================================
+## @brief executes doOnSim procedure from all namespacess
+# recursively from last children to parent before tool build starts
+# ------------------------------------------------------------------------------
+proc ::fwfwk::doOnSim {{ns ::fwfwk::src}} {
+
+  ::fwfwk::iterateSrcModules $ns {
+    puts "# INFO: executing [namespace current]::doOnSim"
+    doOnSim
+  }
+}
+# ==============================================================================
+## @brief executes setSim procedure from all namespacess
+# recursively from last children to parent before tool build starts
+# ------------------------------------------------------------------------------
+proc ::fwfwk::setSim {{ns ::fwfwk::src}} {
+
+  ::fwfwk::iterateSrcModules $ns {
+    puts "# INFO: executing [namespace current]::setSim"
+    setSim
   }
 }
 
@@ -897,9 +945,17 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
     set BaseAddress   [lindex $AddressInfo 1]
     set Range         [lindex $AddressInfo 2]
   } elseif { $addrInfoLen == 2 } {
-    set BaseAddress   [lindex $AddressInfo 0]
-    set Range         [lindex $AddressInfo 1]
+    set match [regexp {([A-D]+)([0-9]+)} [lindex $AddressInfo 0] val mode ch]
+    if { $match == "1" } {
+      set AccessChannel   [lindex $AddressInfo 0]
+      set BaseAddress     [lindex $AddressInfo 1]
+    } else {
+      set BaseAddress   [lindex $AddressInfo 0]
+      set Range         [lindex $AddressInfo 1]
+    }
   }
+  puts "addLen: $addrInfoLen"
+
   # decode Address and Range if given with  unit prefix e.g. 2M
   set match [regexp {([0-9]+)([GMk]+)} $Range val num unit]
   if {$match == 1} {
@@ -928,6 +984,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
     set ParentRange 0xFFFFFFFFFFFFFFFF
   } else {
     set Parent 1
+    set ParentName    $AddressSpace(1,Name)
     set ParentAddress $AddressSpace(1,BaseAddress)
     set ParentRange   $AddressSpace(1,AddressRange)
     set ParentAccCH   $AddressSpace(1,AccessChannel)
@@ -974,6 +1031,8 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
         } elseif { $curKey == "Name" } {
           if { $curId == 1 && $Name != "" } {
             set AddressSpace($newId,$curKey) $Name
+          } elseif { $data == "" } {
+            set AddressSpace($newId,$curKey) $Name
           } else {
             set AddressSpace($newId,$curKey) $data
           }
@@ -985,9 +1044,14 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
           }
         } elseif { $curKey == "AddressRange" } {
           set AddressSpace($newId,AddressRange) [expr {$Range & $data}]
-        } elseif { $curKey == "AccessChannel" && $data == {}} {
-          puts "AccessChannel is empty, setting the one that was passed to addAddressSpace: $AccessChannel"
-          set AddressSpace($newId,AccessChannel) $AccessChannel
+        } elseif { $curKey == "AccessChannel" } {
+          if {$AccessChannel == 0 && $ArrayToAdd($curId,AccessChannel) == 0 } { # overwrite with parent when others not provided
+            set AddressSpace($newId,AccessChannel) $ParentAccCH
+          } elseif { $AccessChannel == 0} { # do not overwrite access channel if not provided
+            set AddressSpace($newId,AccessChannel) $ArrayToAdd($curId,AccessChannel)
+          } else {
+            set AddressSpace($newId,AccessChannel) $AccessChannel
+          }
         } else {
           set AddressSpace($newId,$curKey) $data
         }
@@ -1002,8 +1066,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
       set AddressSpace($id,BaseAddress)  [expr {($ParentAddress + $BaseAddress) & $ParentRange & $Range}]
       set AddressSpace($id,AddressRange) $Range
       set AddressSpace($id,AccessChannel) $AccessChannel
-      # if argument is a file normalize path
-      if { [file exists $Arg] } {
+      if { [file exists $Arg] } { # if argument is a file normalize path
         set Arg [file normalize $Arg]
       }
       set AddressSpace($id,Arg) $Arg

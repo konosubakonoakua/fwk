@@ -49,6 +49,7 @@ Makefile for Firmware Framework projects.
     make project            - generate project based on the configuration
     make gui                - open generated project based on the configuration
     make build              - build generated project based on the configuration
+    make sim                - sun simlation of generated project based on the configuration
     make clean              - cleans project build folder
     make info               - prints configuration
     -- Tool Depended
@@ -112,6 +113,8 @@ gui: config $(ToolType)_gui
 
 build: config $(ToolType)_build
 
+sim: config $(ToolType)_sim
+
 clean: config $(ToolType)_clean
 
 info:
@@ -129,13 +132,13 @@ rdl:
 # ----------------------------------------------------------------------------
 # Xilinx ISE
 xise: config
-	xtclsh ./fwk/src/main.tcl init addr create -c ${cfgFile} -t xise -a $(AddrType)
+	xtclsh ./fwk/src/main.tcl init addr create -c ${cfgFile} -t xise -a $(AddrType) --exit
 
 xise_build: config
 	xtclsh ./fwk/src/main.tcl init build -c ${cfgFile} -t xise --exit
 
 xise_clean:
-	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t xise
+	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t xise --exit
 
 xise_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; ise ${ProjectName}_${ProjectConf}.xise
@@ -178,6 +181,12 @@ vivado_build: config
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs init addr build -c ${cfgFile} -t vivado -a $(AddrType) --exit
 
+vivado_sim: config
+	vivado -mode tcl -source ./fwk/src/main.tcl \
+	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	-tclargs init addr simulate -c ${cfgFile} -t vivado -a $(AddrType) --exit
+
 vivado_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \
 	vivado ${ProjectName}_${ProjectConf}.xpr \
@@ -198,4 +207,8 @@ vivado_clean:
 # rust_hdl
 rust_hdl:
 	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl
+# ----------------------------------------------------------------------------
+# vhd tool
+vhdl_tool:
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t vhdl_tool
 

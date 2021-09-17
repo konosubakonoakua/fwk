@@ -155,8 +155,8 @@ proc ::fwfwk::addr::main {args} {
       puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
     }
     default {
-      puts "# ERROR: Not supported option ::fwfwk::addr::main $args"
-      exit -7
+      puts "# WARNING: Not supported option ::fwfwk::addr::main $args"
+      #exit -7
     }
   }
 
