@@ -45,6 +45,10 @@ namespace eval ::fwfwk {
   variable VerString ""
 
   array set AddressSpace {}
+  set AddressSpaceDict   {}
+  set AddressSpaceChDict {}
+  set RdlFiles {}
+
   # ==============================================================================
   ## @brief
   # addFwModule {ns ModuleName TclFile}
@@ -903,7 +907,7 @@ proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {Config {}}} {
+proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo Arg {Config {}}} {
   # TODO add address space and ranges veryfication
 
   upvar ${_AddressSpace} AddressSpace
@@ -954,7 +958,6 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
       set Range         [lindex $AddressInfo 1]
     }
   }
-  puts "addLen: $addrInfoLen"
 
   # decode Address and Range if given with  unit prefix e.g. 2M
   set match [regexp {([0-9]+)([GMk]+)} $Range val num unit]
@@ -972,6 +975,14 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
     set BaseAddress [format "0x%08X" [expr {$num * $unitMul - 1 }] ]
   }
   # ----------------------------------------------------------------------------
+  # number of address space items -
+  # "" just this one do not count items and do not replicate
+  # 1,2,... replicate address spaces
+  # decoded with Identifier
+  set Num        [lindex $Identifier 1]
+  set Identifier [lindex $Identifier 0]
+
+  # ----------------------------------------------------------------------------
 
   # puts "+ $AccessChannel $BaseAddress $Range"
   # check if address space has items
@@ -984,10 +995,12 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
     set ParentRange 0xFFFFFFFFFFFFFFFF
   } else {
     set Parent 1
-    set ParentName    $AddressSpace(1,Name)
+    # set ParentId      $AddressSpace(1,Id)
+    # set ParentName    $AddressSpace(1,Name)
     set ParentAddress $AddressSpace(1,BaseAddress)
     set ParentRange   $AddressSpace(1,AddressRange)
     set ParentAccCH   $AddressSpace(1,AccessChannel)
+    set ParentNum     $AddressSpace(1,Num)
     incr AddressSpace(0,ID)
     set id $AddressSpace(0,ID)
   }
@@ -999,18 +1012,20 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
       set Parent 0
       set AddressSpace(0,ID) 1
       set AddressSpace($id,Parent) $Parent
-      set AddressSpace($id,Name) $Name
+      set AddressSpace($id,Id)   $Identifier
+      set AddressSpace($id,Name) $Identifier
       set AddressSpace($id,Type) $Type
       set AddressSpace($id,BaseAddress)   $BaseAddress
       set AddressSpace($id,AddressRange)  $Range
       set AddressSpace($id,AccessChannel) $AccessChannel
+      set AddressSpace($id,Num)           $Num
     }
     ARRAY { ; # array: append address space array to current address space
       upvar ${Arg} ArrayToAdd
       # decrease if empty array
       if {![info exists ArrayToAdd(1,Name)]} {
         incr AddressSpace(0,ID) -1
-        puts "\n ERROR: Array empty or does not exists: ${ns} $Name $Type $BaseAddress $Arg"
+        puts "\n ERROR: Array empty or does not exists: ${ns} $Identifier $Type $BaseAddress $Arg"
         exit -4
       }
       foreach {key data} [array get ArrayToAdd] {
@@ -1029,12 +1044,15 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
           set AddressSpace(0,$curKey) [expr {$data+$id-1}]
 
         } elseif { $curKey == "Name" } {
-          if { $curId == 1 && $Name != "" } {
-            set AddressSpace($newId,$curKey) $Name
+          if { $curId == 1 && $Identifier != "" } {
+            set AddressSpace($newId,Name)  $data
+            set AddressSpace($newId,Id)    $Identifier
           } elseif { $data == "" } {
-            set AddressSpace($newId,$curKey) $Name
+            set AddressSpace($newId,Name) $Identifier
+            set AddressSpace($newId,Id)   $Identifier
           } else {
-            set AddressSpace($newId,$curKey) $data
+            set AddressSpace($newId,Name) $data
+            set AddressSpace($newId,Id)   $data
           }
         } elseif { $curKey == "Variables" } {
           if { [info exists Conf] } {
@@ -1052,20 +1070,23 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
           } else {
             set AddressSpace($newId,AccessChannel) $AccessChannel
           }
+        } elseif { $curKey == "Num" } {
+          set AddressSpace($newId,Num) $Num
         } else {
           set AddressSpace($newId,$curKey) $data
         }
-#        puts "- ${ns} : $AddressSpace(0,ID) : $Name $Type $BaseAddress $Range $Arg"
+       # puts "- ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg"
       }
     }
     default {
-      #puts "= ${ns} : $AddressSpace(0,ID) : $Name $Type $BaseAddress $Range $Arg"
+      #puts "= ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg"
       set AddressSpace($id,Parent) $Parent
-      set AddressSpace($id,Name) $Name
+      set AddressSpace($id,Name) $Identifier
       set AddressSpace($id,Type) $Type
       set AddressSpace($id,BaseAddress)  [expr {($ParentAddress + $BaseAddress) & $ParentRange & $Range}]
       set AddressSpace($id,AddressRange) $Range
       set AddressSpace($id,AccessChannel) $AccessChannel
+      set AddressSpace($id,Num) $Num
       if { [file exists $Arg] } { # if argument is a file normalize path
         set Arg [file normalize $Arg]
       }
@@ -1084,7 +1105,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Name Type AddressInfo Arg {C
     }
   }
 
-  # puts "!!AddAddr: ${ns} : $AddressSpace(0,ID) : $Name $Type $BaseAddress $Arg $AccessChannel"
+  # puts "!!AddAddr: ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Arg $AccessChannel"
   # foreach {key value} [array get AddressSpace] {
   #   lappend la "$key:$value"
   # }

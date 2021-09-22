@@ -212,3 +212,8 @@ rust_hdl:
 vhdl_tool:
 	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t vhdl_tool
 
+
+# ----------------------------------------------------------------------------
+# desyrdl
+desyrdl:
+	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a $(AddrType)

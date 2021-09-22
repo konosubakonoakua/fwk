@@ -20,6 +20,7 @@ namespace eval ::fwfwk {}
 global Exit
 set Exit 0
 
+
 # -----------------------------------------------------------------------------
 # main
 proc ::fwfwk::main {args} {
@@ -48,11 +49,23 @@ proc ::fwfwk::main {args} {
     set ::fwfwk::Path ${::fwfwk::ProjectPath}/fwk/src
   }
 
+  # -----------------------------------------------------------------------------
+  # load libraries
+  # load dict library for Tcl version 8.4 (e.g. Xilinx ISE)
+  set TclVersion [info patchlevel]
+  set match [regexp {(\d+)\.(\d+).(\d+)} $TclVersion totalmach TclMajor TclMinor TclPatch]
+  if { "$TclMajor.$TclMinor" == "8.4" } {
+    source $::fwfwk::Path/dict.tcl
+  }
+
   # source main framework
   source fwfwk.tcl
 
   # source fwfwk utils library
   source fwfwk_utils.tcl
+
+  # source fwfwk address library
+  source fwfwk_addr.tcl;
 
   # default variables settings
   set taskoption ""
@@ -140,7 +153,7 @@ proc ::fwfwk::run { args } {
         ::fwfwk::genSrcTree
       }
       "addr"   {
-        source ${::fwfwk::Path}/fwfwk_addr.tcl; ::fwfwk::addr::main $addressType "."
+        ::fwfwk::addr::main $addressType "."
       }
       "create"   { ::fwfwk::createProject }
       "build"    { ::fwfwk::buildProject }
