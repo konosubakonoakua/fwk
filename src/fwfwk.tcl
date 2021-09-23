@@ -362,7 +362,8 @@ proc ::fwfwk::createProject {} {
   # deletes existing project files if existing and recreates it
   ::fwfwk::tool::cleanProject
 
-  puts "\n# INFO: Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ...\n"
+  puts "\n== CREATE =="
+  puts "# INFO: Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ..."
 
   # create new project
   ::fwfwk::tool::createProject
@@ -371,6 +372,12 @@ proc ::fwfwk::createProject {} {
   if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setPrjProperties }
 
   #set sources
+  puts "\n== GEN/ADD ADDRESS SPACE =="
+  ::fwfwk::addr::genAddrSrc
+  ::fwfwk::addr::addAddrSrc
+
+  #set sources
+  puts "\n== SET SOURCESS =="
   ::fwfwk::setSources
 
   # set properties
@@ -378,6 +385,7 @@ proc ::fwfwk::createProject {} {
 
 
   # execute doOnCreate
+  puts "\n== DO ON CREATE =="
   ::fwfwk::doOnCreate
 
   # save project and close
@@ -399,14 +407,18 @@ proc ::fwfwk::buildProject {} {
   # create output folder
   ::fwfwk::createOutDir
 
-  puts "\n-------------------------------------------------"
+  puts "== RE-GEN ADDRESS SPACE =="
+  ::fwfwk::addr::genAddrSrc
+
+  puts "\n== DO ON BUILD =="
   # execute doOnBuild
   ::fwfwk::doOnBuild
-  puts "-------------------------------------------------"
 
+  puts "\n== BUILD =="
   # build project and close it afterwards
   ::fwfwk::tool::buildProject
 
+  puts "\n== EXPORT ARTIFACTS =="
   # copy artifacts in the out directory
   ::fwfwk::tool::exportOut
 
@@ -1005,8 +1017,8 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
     set id $AddressSpace(0,ID)
   }
 
-  switch $Type {
-    INIT {
+  switch -regexp $Type {
+    TOP|INIT|PROJECT {
       array unset AddressSpace
       set id 1
       set Parent 0
@@ -1018,7 +1030,9 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
       set AddressSpace($id,BaseAddress)   $BaseAddress
       set AddressSpace($id,AddressRange)  $Range
       set AddressSpace($id,AccessChannel) $AccessChannel
+      set AddressSpace($id,Variables)     {}
       set AddressSpace($id,Num)           $Num
+      # puts "^ ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg $AccessChannel"
     }
     ARRAY { ; # array: append address space array to current address space
       upvar ${Arg} ArrayToAdd
@@ -1041,19 +1055,17 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
           #set AddressSpace($newId,$curKey) [expr {$data  +$BaseAddress}]
 
         } elseif { $curKey == "ID" } {
-          set AddressSpace(0,$curKey) [expr {$data+$id-1}]
-
-        } elseif { $curKey == "Name" } {
+          set AddressSpace(0,ID) [expr {$data+$id-1}]
+          # if {$curId != 0} {
+          #   unset AddressSpace($newId,ID)
+          # }
+        } elseif { $curKey == "Id" } { # address space Identifier
           if { $curId == 1 && $Identifier != "" } {
-            set AddressSpace($newId,Name)  $data
             set AddressSpace($newId,Id)    $Identifier
-          } elseif { $data == "" } {
-            set AddressSpace($newId,Name) $Identifier
-            set AddressSpace($newId,Id)   $Identifier
           } else {
-            set AddressSpace($newId,Name) $data
-            set AddressSpace($newId,Id)   $data
+            set AddressSpace($newId,Id) $ArrayToAdd($curId,Id)
           }
+
         } elseif { $curKey == "Variables" } {
           if { [info exists Conf] } {
             set AddressSpace($newId,Variables) [array get Conf]
@@ -1075,12 +1087,14 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
         } else {
           set AddressSpace($newId,$curKey) $data
         }
-       # puts "- ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg"
+        #puts "AddressSpace($newId,$curKey) $data"
       }
+     # puts "- ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg $AccessChannel"
     }
     default {
-      #puts "= ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg"
+      # puts "= ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg"
       set AddressSpace($id,Parent) $Parent
+      set AddressSpace($id,Id)   $Identifier
       set AddressSpace($id,Name) $Identifier
       set AddressSpace($id,Type) $Type
       set AddressSpace($id,BaseAddress)  [expr {($ParentAddress + $BaseAddress) & $ParentRange & $Range}]

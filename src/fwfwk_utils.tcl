@@ -61,21 +61,20 @@ namespace eval ::fwfwk::utils {
   # Clean the files inside a directory additional arguments are not deleted
   # ------------------------------------------------------------------------------
   proc cleanDir { path {KeptFiles ""} } {
-    puts "-------------------------------------------------\n"
-    puts "INFO: Cleaning $path \n"
-    puts "-------------------------------------------------\n"
+    #puts "-------------------------------------------------\n"
+    puts "# INFO: Cleaning $path"
+    #puts "-------------------------------------------------\n"
     if {[file exists $path]} {
-      set curDir [pwd] 
+      set curDir [pwd]
       cd $path
       set fileslist [glob -nocomplain -directory . -tails *]
-      
+
       foreach KeptFile $KeptFiles {
-        puts "INFO: Keeping $KeptFile"
+        puts "  Keeping $KeptFile"
         regsub -all $KeptFile $fileslist "" fileslist
       }
-
       foreach file $fileslist {
-        puts "INFO: Deleting $file \n"
+        #puts "INFO: Deleting $file \n"
         file delete -force $file
       }
       cd $curDir

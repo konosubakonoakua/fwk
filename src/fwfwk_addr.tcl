@@ -15,18 +15,27 @@
 # firmware framework script handling address generation
 # -------------------------------------------------------------------------------
 
-namespace eval ::fwfwk::addr {}
+namespace eval ::fwfwk::addr {
+  variable ArtifactsPath
+  variable TypesToGen {vhdl map}; # by default generate all
+  variable TypesToAdd
+}
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::main {args} {
+  variable ArtifactsPath
+  variable TypesToGen
+  variable TypesToAdd
 
   # decode argument list
   set AddrType  [lindex $args 0]
-  set Separator [lindex $args 1]
 
   # clear address space before recreating it
   array unset ::fwfwk::AddressSpace
+
+  # set Artifacts Path
+  set ArtifactsPath $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl
 
   # initialize ::fwfwk::AddressSpace by adding PROJECT node
   ::fwfwk::addAddressSpace ::fwfwk ::fwfwk::AddressSpace $::fwfwk::ProjectName PROJECT 0 ""
@@ -37,88 +46,94 @@ proc ::fwfwk::addr::main {args} {
   # foreach {key value} [array get ::fwfwk::AddressSpace] {
   #   puts "$key:$value"
   # }
-
-  # generate address tree
+  # gen and print address tree
   ::fwfwk::addr::genAddrTree
+
   # generate address dictionaries
   ::fwfwk::addr::genAddrDict
 
-  # generate RDL files
+  # --------------------------------------------------------
+  # Artifacts
+  if {![file exists $ArtifactsPath]} { file mkdir $ArtifactsPath }
+  # generate RDL files - address space database
   ::fwfwk::addr::genRdlFiles
 
-  # generate outputs types
-  if {![file exists $::fwfwk::ProjectPath/out]} { file mkdir $::fwfwk::ProjectPath/out }
-  if {![file exists $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}]} { file mkdir $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} }
-
-  # select output file, next use in-out converter
-  switch $AddrType {
-    map {
-      ::fwfwk::addr::runDesyRdl map
-
-      # Merge mapfiles
-      set tmpMapPath [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl map]
-      puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
-      foreach maptype {mapp mapt} {
-        set fileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.$maptype]
-        puts "Creating $maptype file: $fileName"
-        set mapfile [open $fileName w]
-        puts $mapfile "@MAPFILE_REVISION ${::fwfwk::VerString}"
-
-        foreach infile [glob -nocomplain -directory $tmpMapPath *.$maptype] {
-          set inchannel [open $infile]
-          while {[gets $inchannel line] >= 0} {
-            puts $mapfile $line
-          }
-          close $inchannel
-        }
-        close $mapfile
-      }
-      puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
-    }
-    vhdl {
-      ::fwfwk::addr::runDesyRdl vhdl
-    }
-    default {
-      puts  "Generate only RDL files"
-      # puts "# WARNING: Not supported option ::fwfwk::addr::main $args"
-      # exit -7
-    }
+  # generate output if an argument provided
+  if { $AddrType != "" } {
+    set TypesToGen $AddrType
+    ::fwfwk::addr::genAddrSrc
   }
 
   return 0
 }
-proc ::fwfwk::addr::runDesyRdl {outType} {
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addr::genAddrSrc {} {
+  variable ArtifactsPath
+  variable TypesToGen
+  # select output file, next use in-out converter
+  foreach type $TypesToGen {
+    switch $type {
+      map {
+        ::fwfwk::addr::runDesyRdl map
 
-  set outPath [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl $outType]
-  puts "----------------------------------------------------"
-  puts "DesyRdl generating $outType files"
-  puts "path: $outPath"
+        # Merge mapfiles
+        set tmpMapPath [file join $ArtifactsPath map]
+        puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+        foreach maptype {mapp mapt} {
+          set fileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.$maptype]
+          puts "Creating $maptype file: $fileName"
+          set mapfile [open $fileName w]
+          puts $mapfile "@MAPFILE_REVISION ${::fwfwk::VerString}"
 
-  # run DesyRDL separately for each access channel
-  dict for {accessChannel files} $::fwfwk::RdlFiles {
-    set RdlFilenamesPerCh {}
-    foreach nodeId [lsort -decreasing [dict keys $files]] {
-      set rdlFile [dict get $files $nodeId]
-      # append to the list only if file does not exist
-      if { [lsearch $RdlFilenamesPerCh $rdlFile] == -1 } {
-        lappend RdlFilenamesPerCh $rdlFile
+          foreach infile [glob -nocomplain -directory $tmpMapPath *.$maptype] {
+            set inchannel [open $infile]
+            while {[gets $inchannel line] >= 0} {
+              puts $mapfile $line
+            };                  # 
+            close $inchannel
+          }
+          close $mapfile
+        }
+        puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+      }
+      vhdl {
+        ::fwfwk::addr::runDesyRdl vhdl
+      }
+      default {
+        puts  "Generate only RDL files"
+        # puts "# WARNING: Not supported option ::fwfwk::addr::main $args"
+        # exit -7
       }
     }
+  }
+}
 
-    set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f $outType"
-    # -----------------------------------------------------------------------------
-    if { [catch { exec sh -c "$cmdToRun" } resulttext] } {
-      puts "\n !! DesyRdl failed: \n"
-      set einfo $::errorInfo
-      set ecode $::errorCode
-      puts "\[CODE\]: $ecode"
-      puts "\[ERROR\]:\n $einfo"
-      exit -2
-    # } else {
-    #   puts $resulttext
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addr::addAddrSrc {} {
+  variable ArtifactsPath
+  variable TypesToAdd
+
+  if { ![info exists TypesToAdd] } {
+    puts "# WARINIG: variable ::fwfwk::addr::TypesToAdd not set"
+    puts "           address space variable not added"
+    puts "           please set ::fwfwk::addr::TypesToAdd in project.tcl init{}"
+    return
+  }
+  puts "Adding address space $TypesToAdd files to project"
+  foreach type $TypesToAdd {
+    switch $type {
+      vhdl {
+        variable ::fwfwk::src::Vhdl_desyrdl
+        foreach srcFile [glob -nocomplain -directory $ArtifactsPath/vhdl *.vhd] {
+          lappend ::fwfwk::src::Vhdl_desyrdl $srcFile
+        }
+        ::fwfwk::addSources ::fwfwk::src "Vhdl_desyrdl" -lib desyrdl
+      }
     }
   }
-  puts "----------------------------------------------------"
+
 }
 
 # ==============================================================================
@@ -179,22 +194,24 @@ proc ::fwfwk::addr::genAddrTree {} {
   set ::fwfwk::AddressSpace(1,AccessChannel) 0
   # print tree
   foreach ele $las {
-    set curId  [lindex  $ele 0]
+    set curId  [lindex  $ele 0]; # 
     set curKey [lindex  $ele 1]
     #puts "$curId,$curKey: $::fwfwk::AddressSpace($curId,$curKey)"
     if { $curKey == "Name" } {
       set curDepth [ expr {$::fwfwk::AddressSpace($curId,Depth) *2}]
       set curName $::fwfwk::AddressSpace($curId,Name)
+      set curIdentifier $::fwfwk::AddressSpace($curId,Id)
       set curAddr [format "0x%08x" $::fwfwk::AddressSpace($curId,BaseAddress)]
       set curRange [format "0x%08x" $::fwfwk::AddressSpace($curId,AddressRange)]
       set curCH $::fwfwk::AddressSpace($curId,AccessChannel)
-      set curAddrDepth [expr {26-$curDepth}]
+      set curNum $::fwfwk::AddressSpace($curId,Num)
+      set curAddrDepth [expr {20-$curDepth}]
+      set name "${curIdentifier}\[$curNum\] (${curName})"
       #puts "$::fwfwk::AddressSpace($curId,Parent) -> $::fwfwk::AddressSpace($curId,Depth) -> $curId [lindex $ele 1]"
-      puts [format "%*s- %-*s %*s %*s %s" ${curDepth} "+"  24 ${curName} ${curAddrDepth} ${curAddr} 18 ${curRange} ${curCH}]
+      puts [format "%*s- %-*s %*s %*s %s" ${curDepth} "+-"  46 ${name} ${curAddrDepth} ${curAddr} 18 ${curRange} ${curCH}]
     }
   }
 }
-
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
@@ -222,6 +239,7 @@ proc ::fwfwk::addr::genAddrDict {} {
     # create a nested dict
     # the key-value pair is curId and [dict create $curKey $curVal]
     if { $curId > 1 } {
+      # puts "$curId $curKey $curVal"
       dict set ::fwfwk::AddressSpaceDict $curId $curKey $curVal
     }
   }
@@ -231,6 +249,7 @@ proc ::fwfwk::addr::genAddrDict {} {
     set curAccessChannel    [decodeAccessChannel [dict get $content AccessChannel]]
     set AccessChannelExists [dict exists $::fwfwk::AddressSpaceChDict $curAccessChannel]
 
+    # puts "$id $content"
     # If the parent was PROJECT then we shouldn't compare the access channels,
     # the node is at the top now and will get a new parent later on.
     if {$curParent == 1} {
@@ -240,32 +259,12 @@ proc ::fwfwk::addr::genAddrDict {} {
       set AccessChannelsEqual [expr {$curAccessChannel eq $parentAccessChannel}]
     }
 
-    # check if we are sane. The access channel should exist if the parent has the same one.
-    if [expr {!$AccessChannelExists && $AccessChannelsEqual}] {
-      puts "\n#ERROR: the parent's access channel does not exist"
-      puts "At id $id, content $content"
-      exit -2
-    }
-
-    # check for an empty access channel and assume the parent's one by default
-    if {$curAccessChannel == {}} {
-      if {[info exists $parentAccessChannel]} {
-        puts "\n#WARNING: empty access channel, trying to set the parent's one"
-        puts "At id $id, content $content"
-        set curAccessChannel $parentAccessChannel
-      } else {
-        puts "\n#ERROR: a top-level node has an empty access channel"
-        puts "At id $id, content $content"
-        exit -2
-      }
-    }
-
     # add this node to the corresponding access channel
     dict set AccessChannels $curAccessChannel $id $content
 
     # if the direct parent had a different access channel, move it directly under top
     if [expr {!$AccessChannelsEqual}] {
-      dict set AccessChannels $curAccessChannel $id Parent 1
+     dict set AccessChannels $curAccessChannel $id Parent 1
     }
   }
 
@@ -293,8 +292,13 @@ proc ::fwfwk::addr::genAddrDict {} {
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::genRdlFiles {} {
+  variable ArtifactsPath
   puts "----------------------------------------------------"
   puts "Generating Rdl files:"
+
+  if {![file exists $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl]} { file mkdir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl }
+
+  ::fwfwk::utils::cleanDir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl; # clean out type
 
   dict for {accessChannel nodes} $::fwfwk::AddressSpaceChDict {
     set ParentName [dict get $nodes 1 Name]
@@ -305,9 +309,6 @@ proc ::fwfwk::addr::genRdlFiles {} {
                 \[[dict get $nodes $nodeId Num]\] \
                 [dict get $nodes $nodeId Type]:\
                 @[dict get $nodes $nodeId BaseAddress]"
-
-      if {![file exists $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl]} { file mkdir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl }
-      if {![file exists $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl]} { file mkdir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl }
 
       set fileNameRdl [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl rdl \
                          ch${accessChannel}_[dict get $nodes $nodeId Name].rdl]
@@ -361,6 +362,7 @@ proc ::fwfwk::addr::genRdlFiles {} {
       puts "    nodeId = $nodeId, filename = $filename"
     }
   }
+  puts "----------------------------------------------------"
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
@@ -457,6 +459,45 @@ proc ::fwfwk::addr::genRdlFromIIFile {ParentName ModuleName BaseAddress AddressF
   puts $RdlFile "} ;"
 
 }
+
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addr::runDesyRdl {outType} {
+  variable ArtifactsPath
+
+  set outPath [file join $ArtifactsPath $outType]
+  ::fwfwk::utils::cleanDir $outPath; # clean out type
+  puts "----------------------------------------------------"
+  puts "DesyRdl generating $outType files"
+  puts "path: $outPath"
+
+  # run DesyRDL separately for each access channel
+  dict for {accessChannel files} $::fwfwk::RdlFiles {
+    set RdlFilenamesPerCh {}
+    foreach nodeId [lsort -decreasing [dict keys $files]] {
+      set rdlFile [dict get $files $nodeId]
+      # append to the list only if file does not exist
+      if { [lsearch $RdlFilenamesPerCh $rdlFile] == -1 } {
+        lappend RdlFilenamesPerCh $rdlFile
+      }
+    }
+
+    set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f $outType"
+    # -----------------------------------------------------------------------------
+    if { [catch { exec sh -c "$cmdToRun" } resulttext] } {
+      puts "\n !! DesyRdl failed: \n"
+      set einfo $::errorInfo
+      set ecode $::errorCode
+      puts "\[CODE\]: $ecode"
+      puts "\[ERROR\]:\n $einfo"
+      exit -2
+    # } else {
+    #   puts $resulttext
+    }
+  }
+  puts "----------------------------------------------------"
+}
+
 # ==============================================================================
 # ------------------------------------------------------------------------------
 # parses II  file, calculates items addresses and eval variables
@@ -651,7 +692,6 @@ proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress IPComponent
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
-
 proc ::fwfwk::addr::genSVFromConfig {Config fileName} {
   # we want to align variables in the config file below, so first
   # obtain the maximum length of a config variable name
@@ -675,6 +715,8 @@ proc ::fwfwk::addr::genSVFromConfig {Config fileName} {
   close $fileHandle
 }
 
+# ==============================================================================
+# ------------------------------------------------------------------------------
 proc ::fwfwk::addr::decodeAccessChannel {channelname} {
   set mode ""
   set match [regexp {([A-D]*)([0-9]+)} $channelname val mode ch]
