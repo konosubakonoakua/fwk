@@ -1,0 +1,3 @@
+[submodule "desyrdl"]
+	path = tls/desyrdl
+	url = git@gitlab.msktools.desy.de:fpgafw/tools/desyrdl.git

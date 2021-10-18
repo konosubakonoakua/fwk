@@ -372,7 +372,7 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile} {
 
   puts $RdlFile "\naddrmap $ModuleName {"
   puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
-  puts $RdlFile "  desyrdl_interface = \"AXI4\" ;"
+  puts $RdlFile "  desyrdl_interface = \"AXI4L\" ;"
   # TODO add a configuration value or so for the interface
 
   dict for {id content} $Nodes {
