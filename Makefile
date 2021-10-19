@@ -40,13 +40,9 @@ endif
 
 # ------------------------------------------------------------------------------
 # check and set VENV
-VENV_NAME?=.fwk
+VENV_NAME=.fwk
 VIRTUAL_ENV=$(PWD)/${VENV_NAME}
 PYTHON=${VENV_NAME}/bin/python
-
-ifeq (,$(wildcard $(VENV_NAME)/bin/activate))
-$(error No virtual enviroment '$(VENV_NAME)' found. Please run 'make install' first)
-endif
 
 $(info VIRTUAL ENVIRONMENT: $(VIRTUAL_ENV))
 export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
@@ -112,6 +108,9 @@ else
 endif
 
 config: $(ProjectFolder)
+  ifeq (,$(wildcard $(VIRTUAL_ENV)/bin/activate))
+	$(error No virtual enviroment '$(VIRTUAL_ENV)' found. Please run 'make install' first)
+  endif
 
 ${ProjectFolder}:
 	$(MKDIR_P) $(call FixPath,${ProjectFolder})
