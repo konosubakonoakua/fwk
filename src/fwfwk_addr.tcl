@@ -343,7 +343,18 @@ proc ::fwfwk::addr::genRdlFiles {} {
             $accessChannel \
             $nodes \
             $nodeId \
-            $rdlFileHandle
+            $rdlFileHandle \
+            false
+          close $rdlFileHandle
+        }
+        INTERCONNECT {
+          set rdlFileHandle [open $fileNameRdl w]
+          ::fwfwk::addr::genRdlFromParent \
+            $accessChannel \
+            $nodes \
+            $nodeId \
+            $rdlFileHandle \
+            true
           close $rdlFileHandle
         }
         default {puts "Node $nodeId not handled by DesyRDL"}
@@ -366,11 +377,12 @@ proc ::fwfwk::addr::genRdlFiles {} {
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile} {
+proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
 
   set ModuleName [dict get $Nodes $Idx Name]
 
   puts $RdlFile "\naddrmap $ModuleName {"
+  puts $RdlFile "  desyrdl_generate_hdl = $GenHdl ;"
   puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
   puts $RdlFile "  desyrdl_interface = \"AXI4L\" ;"
   # TODO add a configuration value or so for the interface
@@ -380,10 +392,10 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile} {
       set num [dict get $content Num]
       set identifier [dict get $content Id]
       if { $num == "" } {
-        puts $RdlFile "  [dict get $content Name] $identifier @[dict get $content BaseAddress];"
+        puts $RdlFile "  external [dict get $content Name] $identifier @[dict get $content BaseAddress];"
       } else {
         set stride [expr {[dict get $content AddressRange] + 1}]
-        puts $RdlFile "  [dict get $content Name] $identifier \[$num\] @[dict get $content BaseAddress] += $stride;"
+        puts $RdlFile "  external [dict get $content Name] $identifier \[$num\] @[dict get $content BaseAddress] += $stride;"
 
       }
 

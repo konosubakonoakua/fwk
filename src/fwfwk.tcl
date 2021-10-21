@@ -1018,7 +1018,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
   }
 
   switch -regexp $Type {
-    TOP|INIT|PROJECT {
+    TOP|INIT|INTERCONNECT|PROJECT {
       array unset AddressSpace
       set id 1
       set Parent 0
