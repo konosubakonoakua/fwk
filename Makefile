@@ -201,6 +201,17 @@ vivado_clean:
 	$(TCLSH) ./fwk/src/main.tcl clean -c ${cfgFile} -t vivado
 
 # ----------------------------------------------------------------------------
+# xsdk
+xsdk:
+	xsct -eval source ./fwk/src/main.tcl init create -c ${cfgFile} -t xsdk
+
+xsdk_build:
+	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t xsdk
+
+xsdk_gui:
+	xsdk -workspace prj
+
+# ----------------------------------------------------------------------------
 # rust_hdl
 rust_hdl:
 	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl
