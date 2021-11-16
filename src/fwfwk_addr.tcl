@@ -268,19 +268,6 @@ proc ::fwfwk::addr::genAddrDict {} {
     }
   }
 
-  # give each access channel a new top
-  foreach ch [dict keys $AccessChannels] {
-    set NodesInChannel [dict size [dict get $AccessChannels $ch]]
-    dict set AccessChannels $ch 1 Name ch${ch}_top
-    dict set AccessChannels $ch 1 AccessChannel ${ch}
-    dict set AccessChannels $ch 1 Type TOP
-    dict set AccessChannels $ch 1 BaseAddress 0
-    dict set AccessChannels $ch 1 Num ""
-    dict set AccessChannels $ch 1 Parent 0 ; # make it easier to iterate over the dict
-    dict set AccessChannels $ch 1 Arg ""
-    dict set AccessChannels $ch 1 Variables ""
-  }
-
   # the top is at the end now, so sort each channel by ID again
   dict for {ch nodes} $AccessChannels {
     foreach node [lsort [dict keys $nodes]] {
@@ -341,7 +328,8 @@ proc ::fwfwk::addr::genRdlFiles {} {
             $nodes \
             $nodeId \
             $rdlFileHandle \
-            false
+            false \
+            true
           close $rdlFileHandle
         }
         INTERCONNECT {
@@ -351,7 +339,8 @@ proc ::fwfwk::addr::genRdlFiles {} {
             $nodes \
             $nodeId \
             $rdlFileHandle \
-            true
+            true \
+            false
           close $rdlFileHandle
         }
         default {puts "Node $nodeId not handled by DesyRDL"}
@@ -362,7 +351,50 @@ proc ::fwfwk::addr::genRdlFiles {} {
       dict set ::fwfwk::RdlFiles $accessChannel $nodeId $fileNameRdl
     }
   }
+
+  #
+  # Generate a separate top level RDL file.
+  #
+  # We need all nodes with Parent==1 at once, from all access channels.
+  set i 2
+  dict for {accessChannel nodes} $::fwfwk::AddressSpaceChDict {
+    foreach nodeId [dict keys $nodes] {
+      if {[dict get $nodes $nodeId Parent] ne 1} { continue }
+      dict set upperNodes $i [dict get $nodes $nodeId]
+      set i [expr {$i+1}]
+    }
+  }
+  # A bridge is only valid in SystemRDL when there are multiple nodes
+  # underneath. This is the case for multiple access channels.
+  if {$i > 3} {
+    set IsBridge "true"
+  } else {
+    set IsBridge "false"
+  }
+  # Create the new top
+  dict set upperNodes 1 Name top
+  dict set upperNodes 1 AccessChannel 0
+  dict set upperNodes 1 Type TOP
+  dict set upperNodes 1 BaseAddress 0
+  dict set upperNodes 1 Num ""
+  dict set upperNodes 1 Parent 0 ; # make it easier to iterate over the dict
+  dict set upperNodes 1 Arg ""
+  dict set upperNodes 1 Variables ""
+  set fileNameRdl [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl rdl \
+    top.rdl]
+  set rdlFileHandle [open $fileNameRdl w]
+  ::fwfwk::addr::genRdlFromParent \
+    0 \
+    $upperNodes \
+    1 \
+    $rdlFileHandle \
+    false \
+    $IsBridge
+  close $rdlFileHandle
+  set ::fwfwk::RdlTopFile $fileNameRdl
+
   puts "\nList of .rdl files in project:"
+  puts "Top: filename = $::fwfwk::RdlTopFile"
   dict for {accessChannel files} $::fwfwk::RdlFiles {
     puts "  access channel $accessChannel:"
     dict for {nodeId filename} $files {
@@ -374,15 +406,15 @@ proc ::fwfwk::addr::genRdlFiles {} {
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
+proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl IsBridge} {
 
   set ModuleName [dict get $Nodes $Idx Name]
 
   puts $RdlFile "\naddrmap $ModuleName {"
+  puts $RdlFile "  bridge = $IsBridge ;"
   puts $RdlFile "  desyrdl_generate_hdl = $GenHdl ;"
   puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
   puts $RdlFile "  desyrdl_interface = \"AXI4L\" ;"
-  # TODO add a configuration value or so for the interface
 
   dict for {id content} $Nodes {
     if {[dict get $content Parent] == $Idx} {
@@ -395,6 +427,14 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
         puts $RdlFile "  [dict get $content Name] $identifier \[$num\] @[dict get $content BaseAddress] += $stride;"
 
       }
+      # Hide intances of a bridge, only because we drop the generated
+      # top-level node from the name in the mapfile and it would look
+      # like this:
+      # .APP 16384 0 65536 1 32 0 0 RW
+      # instead of
+      # top.APP 16384 0 65536 1 32 0 0 RW
+      # so we hide it.
+      puts $RdlFile "  ${identifier}->desyrdl_hidden = $IsBridge ;"
 
     }
   }
@@ -480,29 +520,28 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
   puts "DesyRdl generating $outType files"
   puts "path: $outPath"
 
-  # run DesyRDL separately for each access channel
+  set RdlFilenames {}
   dict for {accessChannel files} $::fwfwk::RdlFiles {
-    set RdlFilenamesPerCh {}
     foreach nodeId [lsort -decreasing [dict keys $files]] {
       set rdlFile [dict get $files $nodeId]
       # append to the list only if file does not exist
-      if { [lsearch $RdlFilenamesPerCh $rdlFile] == -1 } {
-        lappend RdlFilenamesPerCh $rdlFile
+      if { [lsearch $RdlFilenames $rdlFile] == -1 } {
+        lappend RdlFilenames $rdlFile
       }
     }
+  }
+  lappend RdlFilenames $::fwfwk::RdlTopFile
 
-    set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f $outType"
-    # -----------------------------------------------------------------------------
-    if { [catch { exec sh -c "$cmdToRun" } resulttext] } {
-      puts "\n !! DesyRdl failed: \n"
-      set einfo $::errorInfo
-      set ecode $::errorCode
-      puts "\[CODE\]: $ecode"
-      puts "\[ERROR\]:\n $einfo"
-      exit -2
-    # } else {
-    #   puts $resulttext
-    }
+  set cmdToRun "desyrdl -o $outPath -i $RdlFilenames -f $outType"
+  puts $cmdToRun
+  # -----------------------------------------------------------------------------
+  if { [catch { exec sh -c "$cmdToRun" } resulttext] } {
+    puts "\n !! DesyRdl failed: \n"
+    set einfo $::errorInfo
+    set ecode $::errorCode
+    puts "\[CODE\]: $ecode"
+    puts "\[ERROR\]:\n $einfo"
+    exit -2
   }
   puts "----------------------------------------------------"
 }
