@@ -301,8 +301,6 @@ proc ::fwfwk::addr::genRdlFiles {} {
   ::fwfwk::utils::cleanDir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl; # clean out type
 
   dict for {accessChannel nodes} $::fwfwk::AddressSpaceChDict {
-    set ParentName [dict get $nodes 1 Name]
-
     foreach nodeId [dict keys $nodes] {
 
       puts "Parsing $nodeId: [dict get $nodes $nodeId Name] :\
@@ -328,7 +326,6 @@ proc ::fwfwk::addr::genRdlFiles {} {
         IBUS {
           set rdlFileHandle [open $fileNameRdl w]
           ::fwfwk::addr::genRdlFromIIFile \
-            $ParentName \
             [dict get $nodes $nodeId Name] \
             [dict get $nodes $nodeId BaseAddress] \
             [dict get $nodes $nodeId Arg] \
@@ -408,7 +405,7 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addr::genRdlFromIIFile {ParentName ModuleName BaseAddress AddressFile Variables AccessChannel RdlFile} {
+proc ::fwfwk::addr::genRdlFromIIFile {ModuleName BaseAddress AddressFile Variables AccessChannel RdlFile} {
 
   # set UseParent [lindex $args 0]
   # set Separator [lindex $args 1]
