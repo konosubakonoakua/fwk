@@ -389,10 +389,10 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
       set num [dict get $content Num]
       set identifier [dict get $content Id]
       if { $num == "" } {
-        puts $RdlFile "  external [dict get $content Name] $identifier @[dict get $content BaseAddress];"
+        puts $RdlFile "  [dict get $content Name] $identifier @[dict get $content BaseAddress];"
       } else {
         set stride [expr {[dict get $content AddressRange] + 1}]
-        puts $RdlFile "  external [dict get $content Name] $identifier \[$num\] @[dict get $content BaseAddress] += $stride;"
+        puts $RdlFile "  [dict get $content Name] $identifier \[$num\] @[dict get $content BaseAddress] += $stride;"
 
       }
 
