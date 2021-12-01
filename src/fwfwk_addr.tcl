@@ -313,11 +313,9 @@ proc ::fwfwk::addr::genRdlFiles {} {
         IBUS {
           set rdlFileHandle [open $fileNameRdl w]
           ::fwfwk::addr::genRdlFromIIFile \
-            [dict get $nodes $nodeId Name] \
-            [dict get $nodes $nodeId BaseAddress] \
-            [dict get $nodes $nodeId Arg] \
-            [dict get $nodes $nodeId Variables] \
             $accessChannel \
+            $nodes \
+            $nodeId \
             $rdlFileHandle
           close $rdlFileHandle
         }
@@ -399,7 +397,7 @@ proc ::fwfwk::addr::genRdlFiles {} {
     puts "  access channel $accessChannel:"
     dict for {nodeId filename} $files {
       set filename [string replace $filename 0 [expr {[string length ${::fwfwk::ProjectPath}/]-1}]]
-      puts "    nodeId = $nodeId, filename = $filename"
+      puts "    nodeId = $nodeId, parent = [dict get $::fwfwk::AddressSpaceChDict $accessChannel $nodeId Parent], filename = $filename"
     }
   }
   puts "----------------------------------------------------"
@@ -445,10 +443,11 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl IsB
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addr::genRdlFromIIFile {ModuleName BaseAddress AddressFile Variables AccessChannel RdlFile} {
-
-  # set UseParent [lindex $args 0]
-  # set Separator [lindex $args 1]
+proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
+  set ModuleName  [dict get $Nodes $Idx Name]
+  set BaseAddress [dict get $Nodes $Idx BaseAddress]
+  set AddressFile [dict get $Nodes $Idx Arg]
+  set Variables   [dict get $Nodes $Idx Variables]
 
   set regs [parseIIFile $BaseAddress $AddressFile $Variables $AccessChannel]
 
@@ -456,6 +455,20 @@ proc ::fwfwk::addr::genRdlFromIIFile {ModuleName BaseAddress AddressFile Variabl
   puts $RdlFile "  desyrdl_generate_hdl = false ;"
   puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
   puts $RdlFile "  desyrdl_interface  = \"II\" ;"
+
+  # find nodes with this node as parent, instantiate them
+  dict for {id content} $Nodes {
+    if {[dict get $content Parent] == $Idx} {
+      set num [dict get $content Num]
+      set identifier [dict get $content Id]
+      if { $num == "" } {
+        puts $RdlFile "  [dict get $content Name] $identifier @[dict get $content BaseAddress];"
+      } else {
+        set stride [expr {[dict get $content AddressRange] + 1}]
+        puts $RdlFile "  [dict get $content Name] $identifier \[$num\] @[dict get $content BaseAddress] += $stride;"
+      }
+    }
+  }
 
   foreach reg  $regs {
     set type       [lindex $reg 0]
