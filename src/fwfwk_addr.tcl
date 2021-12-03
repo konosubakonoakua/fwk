@@ -77,25 +77,25 @@ proc ::fwfwk::addr::genAddrSrc {} {
       map {
         ::fwfwk::addr::runDesyRdl map
 
-        # Merge mapfiles
-        set tmpMapPath [file join $ArtifactsPath map]
-        puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
-        foreach maptype {mapp mapt} {
-          set fileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.$maptype]
-          puts "Creating $maptype file: $fileName"
-          set mapfile [open $fileName w]
-          puts $mapfile "@MAPFILE_REVISION ${::fwfwk::VerString}"
-
-          foreach infile [glob -nocomplain -directory $tmpMapPath *.$maptype] {
+        # copy mapfiles per access channel
+        foreach accessChannel [dict keys $::fwfwk::RdlFiles] {
+          set tmpMapPath [file join $ArtifactsPath map $accessChannel]
+          puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+          foreach maptype {mapp mapt} {
+            set fileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}_ch${accessChannel}.$maptype]
+            puts "Creating $maptype file: $fileName"
+            set mapfile [open $fileName w]
+            puts $mapfile "@MAPFILE_REVISION ${::fwfwk::VerString}"
+            set infile [file join $tmpMapPath mapfile.$maptype]
             set inchannel [open $infile]
             while {[gets $inchannel line] >= 0} {
               puts $mapfile $line
-            };                  # 
+            };
             close $inchannel
+            close $mapfile
           }
-          close $mapfile
+          puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
         }
-        puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
       }
       vhdl {
         ::fwfwk::addr::runDesyRdl vhdl
@@ -126,8 +126,10 @@ proc ::fwfwk::addr::addAddrSrc {} {
     switch $type {
       vhdl {
         variable ::fwfwk::src::Vhdl_desyrdl
-        foreach srcFile [glob -nocomplain -directory $ArtifactsPath/vhdl *.vhd] {
-          lappend ::fwfwk::src::Vhdl_desyrdl $srcFile
+        foreach accessChannel [dict keys $::fwfwk::RdlFiles] {
+          foreach srcFile [glob -nocomplain -directory $ArtifactsPath/vhdl/$accessChannel *.vhd] {
+            lappend ::fwfwk::src::Vhdl_desyrdl $srcFile
+          }
         }
         ::fwfwk::addSources ::fwfwk::src "Vhdl_desyrdl" -lib desyrdl
       }
@@ -490,14 +492,15 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
 proc ::fwfwk::addr::runDesyRdl {outType} {
   variable ArtifactsPath
 
-  set outPath [file join $ArtifactsPath $outType]
-  ::fwfwk::utils::cleanDir $outPath; # clean out type
-  puts "----------------------------------------------------"
-  puts "DesyRdl generating $outType files"
-  puts "path: $outPath"
-
   # run DesyRDL separately for each access channel
   dict for {accessChannel files} $::fwfwk::RdlFiles {
+    set outPath [file join $ArtifactsPath $outType $accessChannel]
+    file mkdir $outPath
+    ::fwfwk::utils::cleanDir $outPath; # clean out type
+    puts "----------------------------------------------------"
+    puts "DesyRdl generating $outType files"
+    puts "path: $outPath"
+
     set RdlFilenamesPerCh {}
     foreach nodeId [lsort -decreasing [dict keys $files]] {
       set rdlFile [dict get $files $nodeId]
