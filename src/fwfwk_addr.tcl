@@ -396,9 +396,6 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
 
       }
 
-      # Make sure the access channel property is assigned
-      set acc [decodeAccessChannel [dict get $content AccessChannel]]
-      puts $RdlFile "  ${identifier}->desyrdl_access_channel = $acc ;"
     }
   }
 
