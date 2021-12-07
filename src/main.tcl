@@ -1,19 +1,21 @@
-# -------------------------------------------------------------------------------
-# --          ____  _____________  __                                          --
-# --         / __ \/ ____/ ___/\ \/ /                 _   _   _                --
-# --        / / / / __/  \__ \  \  /                 / \ / \ / \               --
-# --       / /_/ / /___ ___/ /  / /               = ( M | S | K )=             --
-# --      /_____/_____//____/  /_/                   \_/ \_/ \_/               --
-# --                                                                           --
-# -------------------------------------------------------------------------------
-# -- Copyright (c) 2019 DESY
-# -------------------------------------------------------------------------------
-# -- Date        Version  Author               Description
-# -- 2019-12-22  0.1      Lukasz Butkowski	   Created
-# -------------------------------------------------------------------------------
-#
-# main tcl script for firmware Framework
-# -------------------------------------------------------------------------------
+## -------------------------------------------------------------------------- #
+#           ____  _____________  __                                           #
+#          / __ \/ ____/ ___/\ \/ /                 _   _   _                 #
+#         / / / / __/  \__ \  \  /                 / \ / \ / \                #
+#        / /_/ / /___ ___/ /  / /               = ( M | S | K )=              #
+#       /_____/_____//____/  /_/                   \_/ \_/ \_/                #
+#                                                                             #
+# --------------------------------------------------------------------------- #
+# @copyright Copyright 2019-2021 DESY
+# SPDX-License-Identifier: Apache-2.0
+# --------------------------------------------------------------------------- #
+# @date 2019-12-22
+# @author Lukasz Butkowski  <lukasz.butkowski@desy.de>
+# --------------------------------------------------------------------------- #
+# @brief
+# Part of DESY FPGA Firmware Framework (fwk)
+# Main Tcl script for the firmware framework. Starting point.
+# --------------------------------------------------------------------------- #
 
 namespace eval ::fwfwk {}
 
@@ -48,11 +50,23 @@ proc ::fwfwk::main {args} {
     set ::fwfwk::Path ${::fwfwk::ProjectPath}/fwk/src
   }
 
+  # -----------------------------------------------------------------------------
+  # load libraries
+  # load dict library for Tcl version 8.4 (e.g. Xilinx ISE)
+  set TclVersion [info patchlevel]
+  set match [regexp {(\d+)\.(\d+).(\d+)} $TclVersion totalmach TclMajor TclMinor TclPatch]
+  if { "$TclMajor.$TclMinor" == "8.4" } {
+    source $::fwfwk::Path/dict.tcl
+  }
+
   # source main framework
   source fwfwk.tcl
 
   # source fwfwk utils library
   source fwfwk_utils.tcl
+
+  # source fwfwk address library
+  source fwfwk_addr.tcl;
 
   # default variables settings
   set taskoption ""
@@ -90,14 +104,18 @@ proc ::fwfwk::main {args} {
 
   # source the tool backend
   puts "# INFO: Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
-  namespace eval ::fwfwk::tool {
-    # indicates whether the tool has tool-specific procedures
-    variable SetPrjProperties 1
-
-    source ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl
-    namespace export createProject buildProject cleanProject
-    namespace export genAddIP exportOut addSources
+  if { [file exists ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl] } {
+    namespace eval ::fwfwk::tool {
+      # indicates whether the tool has tool-specific procedures
+      variable SetPrjProperties 1
+      source ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl
+      namespace export createProject buildProject cleanProject
+      namespace export genAddIP exportOut addSources
+    }
   }
+
+  # create out folder if does not exist
+  ::fwfwk::createOutDir
 
   # --------------------------------------------
   set runResult [eval ::fwfwk::run $args]
@@ -136,11 +154,13 @@ proc ::fwfwk::run { args } {
       }
       "init" {
         if { [namespace exists ::fwfwk::src] } { namespace delete ::fwfwk::src }
+        puts "\n== INIT =="
         ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
         ::fwfwk::genSrcTree
       }
       "addr"   {
-        source ${::fwfwk::Path}/fwfwk_addr.tcl; ::fwfwk::addr::main $addressType "."
+        puts "\n== ADDRESS SPACE =="
+        ::fwfwk::addr::main $addressType
       }
       "create"   { ::fwfwk::createProject }
       "build"    { ::fwfwk::buildProject }

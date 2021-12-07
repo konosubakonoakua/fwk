@@ -1,22 +1,22 @@
-# -------------------------------------------------------------------------------
-# --          ____  _____________  __                                          --
-# --         / __ \/ ____/ ___/\ \/ /                 _   _   _                --
-# --        / / / / __/  \__ \  \  /                 / \ / \ / \               --
-# --       / /_/ / /___ ___/ /  / /               = ( M | S | K )=             --
-# --      /_____/_____//____/  /_/                   \_/ \_/ \_/               --
-# --                                                                           --
-# -------------------------------------------------------------------------------
-# -- Copyright (c) 2021 DESY
-# -------------------------------------------------------------------------------
-# -- Date        Version  Author               Description
-# -- 2021-06-07  0.1      Andrea Bellandi      Created
-# -------------------------------------------------------------------------------
-#
-# define firmware framework namespace
-# -------------------------------------------------------------------------------
-
-## utils namespace
-# contains common utilities for internal use
+## -------------------------------------------------------------------------- #
+#           ____  _____________  __                                           #
+#          / __ \/ ____/ ___/\ \/ /                 _   _   _                 #
+#         / / / / __/  \__ \  \  /                 / \ / \ / \                #
+#        / /_/ / /___ ___/ /  / /               = ( M | S | K )=              #
+#       /_____/_____//____/  /_/                   \_/ \_/ \_/                #
+#                                                                             #
+# --------------------------------------------------------------------------- #
+# @copyright Copyright 2021 DESY
+# SPDX-License-Identifier: Apache-2.0
+# --------------------------------------------------------------------------- #
+# @date 2021-06-07
+# @author Andrea Bellandi   <andrea.bellandi@desy.de>
+# @author Lukasz Butkowski  <lukasz.butkowski@desy.de>
+# --------------------------------------------------------------------------- #
+# @brief
+# Part of DESY FPGA Firmware Framework (fwk)
+# Contains common utilities for internal use
+# --------------------------------------------------------------------------- #
 
 namespace eval ::fwfwk::utils {
   # -----------------------------------------------------------------------------  
@@ -61,21 +61,20 @@ namespace eval ::fwfwk::utils {
   # Clean the files inside a directory additional arguments are not deleted
   # ------------------------------------------------------------------------------
   proc cleanDir { path {KeptFiles ""} } {
-    puts "-------------------------------------------------\n"
-    puts "INFO: Cleaning $path \n"
-    puts "-------------------------------------------------\n"
+    #puts "-------------------------------------------------\n"
+    puts "# INFO: Cleaning $path"
+    #puts "-------------------------------------------------\n"
     if {[file exists $path]} {
-      set curDir [pwd] 
+      set curDir [pwd]
       cd $path
       set fileslist [glob -nocomplain -directory . -tails *]
-      
+
       foreach KeptFile $KeptFiles {
-        puts "INFO: Keeping $KeptFile"
+        puts "  Keeping $KeptFile"
         regsub -all $KeptFile $fileslist "" fileslist
       }
-
       foreach file $fileslist {
-        puts "INFO: Deleting $file \n"
+        #puts "INFO: Deleting $file \n"
         file delete -force $file
       }
       cd $curDir

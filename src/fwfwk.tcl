@@ -1,22 +1,24 @@
-# -------------------------------------------------------------------------------
-# --          ____  _____________  __                                          --
-# --         / __ \/ ____/ ___/\ \/ /                 _   _   _                --
-# --        / / / / __/  \__ \  \  /                 / \ / \ / \               --
-# --       / /_/ / /___ ___/ /  / /               = ( M | S | K )=             --
-# --      /_____/_____//____/  /_/                   \_/ \_/ \_/               --
-# --                                                                           --
-# -------------------------------------------------------------------------------
-# -- Copyright (c) 2019 DESY
-# -------------------------------------------------------------------------------
-# -- Date        Version  Author               Description
-# -- 2019-12-22  0.1      Lukasz Butkowski     Created
-# -------------------------------------------------------------------------------
-#
-# define firmware framework namespace
-# -------------------------------------------------------------------------------
+## -------------------------------------------------------------------------- #
+#           ____  _____________  __                                           #
+#          / __ \/ ____/ ___/\ \/ /                 _   _   _                 #
+#         / / / / __/  \__ \  \  /                 / \ / \ / \                #
+#        / /_/ / /___ ___/ /  / /               = ( M | S | K )=              #
+#       /_____/_____//____/  /_/                   \_/ \_/ \_/                #
+#                                                                             #
+# --------------------------------------------------------------------------- #
+# @copyright Copyright 2019-2021 DESY
+# SPDX-License-Identifier: Apache-2.0
+# --------------------------------------------------------------------------- #
+# @date 2019-12-22
+# @author Lukasz Butkowski  <lukasz.butkowski@desy.de>
+# @author Michael Buechler <michael.buechler@desy.de>
+# --------------------------------------------------------------------------- #
+# @brief
+# Part of DESY FPGA Firmware Framework (fwk)
+# Main FPGA firmware framework with namespaces definitions
+# --------------------------------------------------------------------------- #
 
 # ==============================================================================
-# --------------------------------------------------------------------
 ## main framework namespace
 # consist of namespace variables and procedures
 namespace eval ::fwfwk {
@@ -45,6 +47,10 @@ namespace eval ::fwfwk {
   variable VerString ""
 
   array set AddressSpace {}
+  set AddressSpaceDict   {}
+  set AddressSpaceChDict {}
+  set RdlFiles {}
+
   # ==============================================================================
   ## @brief
   # addFwModule {ns ModuleName TclFile}
@@ -107,7 +113,7 @@ namespace eval ::fwfwk {
 
   proc genPrjVerFile {{ns} fileType fileName} {}
   proc genModVerFile {{ns} fileType fileName} {}
-  proc addAddressSpace {{ns} {&AddressSpace} Name Type BaseAddress Args {Config {}}} {}
+  proc addAddressSpace {{ns} {_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 }
 # ==============================================================================
 # ==============================================================================
@@ -133,7 +139,7 @@ proc parseVhdlConfigFile {varName vhdlFile} {}
 proc getVersion {} {}
 proc genModVerFile {fileType fileName} {}
 proc genPrjVerFile {fileType fileName} {}
-proc addAddressSpace {{&AddressSpace} Name Type BaseAddress Args {Config {}}} {}
+proc addAddressSpace {{_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 
 # ==============================================================================
 # ==============================================================================
@@ -149,13 +155,16 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
   # check if Tcl file exist before creating new namespace
   # set tclfile to temp to be accessible for created namespace
-  if { [ file isfile $TclFile ] }  { # full path
+  if { [ file isfile $TclFile ] }  {
+    # full path
     set ::fwfwk::tmp [file normalize $TclFile ]
-  } elseif { [ file isfile $::fwfwk::ProjectPath/$TclFile ] } { # relative to project path
+  } elseif { [ file isfile $::fwfwk::ProjectPath/$TclFile ] } {
+    # relative to project path
     set ::fwfwk::tmp [file normalize $::fwfwk::ProjectPath/$TclFile ]
   } else {
+    # relative to tcl file
     set curDir [pwd]
-    if {[info exists ${ns}::TclPath] } { # relative to tcl file
+    if {[info exists ${ns}::TclPath] } {
       cd [subst $${ns}::TclPath]
     }
     if { [ file isfile $TclFile ] } {
@@ -264,10 +273,13 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   }
 
   # check provided cfgFile
-  if {[file exists $excutionFolder/$cfgFile]} { # if provided in relation to execution folders
+  if {[file exists $excutionFolder/$cfgFile]} {
+    # if provided in relation to execution folders
     set cfgFile $excutionFolder/$cfgFile
-  } elseif {[file exists $cfgFile]} { # if provided in absolute path
-  } else { # file do not exist
+  } elseif {[file exists $cfgFile]} {
+    # if provided in absolute path
+  } else {
+    # file do not exist
     puts "# ERROR: $cfgFile does not exist"
     exit -7
   }
@@ -352,7 +364,8 @@ proc ::fwfwk::createProject {} {
   # deletes existing project files if existing and recreates it
   ::fwfwk::tool::cleanProject
 
-  puts "\n# INFO: Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ...\n"
+  puts "\n== CREATE =="
+  puts "# INFO: Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ..."
 
   # create new project
   ::fwfwk::tool::createProject
@@ -361,6 +374,12 @@ proc ::fwfwk::createProject {} {
   if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setPrjProperties }
 
   #set sources
+  puts "\n== GEN/ADD ADDRESS SPACE =="
+  ::fwfwk::addr::genAddrSrc
+  ::fwfwk::addr::addAddrSrc
+
+  #set sources
+  puts "\n== SET SOURCESS =="
   ::fwfwk::setSources
 
   # set properties
@@ -368,6 +387,7 @@ proc ::fwfwk::createProject {} {
 
 
   # execute doOnCreate
+  puts "\n== DO ON CREATE =="
   ::fwfwk::doOnCreate
 
   # save project and close
@@ -389,14 +409,18 @@ proc ::fwfwk::buildProject {} {
   # create output folder
   ::fwfwk::createOutDir
 
-  puts "\n-------------------------------------------------"
+  puts "== RE-GEN ADDRESS SPACE =="
+  ::fwfwk::addr::genAddrSrc
+
+  puts "\n== DO ON BUILD =="
   # execute doOnBuild
   ::fwfwk::doOnBuild
-  puts "-------------------------------------------------"
 
+  puts "\n== BUILD =="
   # build project and close it afterwards
   ::fwfwk::tool::buildProject
 
+  puts "\n== EXPORT ARTIFACTS =="
   # copy artifacts in the out directory
   ::fwfwk::tool::exportOut
 
@@ -897,10 +921,10 @@ proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {Config {}}} {
+proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo Arg {Config {}}} {
   # TODO add address space and ranges veryfication
 
-  upvar ${&AddressSpace} AddressSpace
+  upvar ${_AddressSpace} AddressSpace
   upvar ${Config} Conf
 
   set curDir [pwd]
@@ -918,7 +942,7 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
   # 2. {AccessMode BaseAddress Range}, {BaseAddress Range}, {AccessMode BaseAddress}
   set addrInfoLen [llength $AddressInfo]
 
-  set AccessChannel 0
+  set AccessChannel {}
   set BaseAddress 0
   set Range 0xFFFFFFFFFFFFFFFF
 
@@ -948,7 +972,6 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
       set Range         [lindex $AddressInfo 1]
     }
   }
-  puts "addLen: $addrInfoLen"
 
   # decode Address and Range if given with  unit prefix e.g. 2M
   set match [regexp {([0-9]+)([GMk]+)} $Range val num unit]
@@ -966,6 +989,14 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
     set BaseAddress [format "0x%08X" [expr {$num * $unitMul - 1 }] ]
   }
   # ----------------------------------------------------------------------------
+  # number of address space items -
+  # "" just this one do not count items and do not replicate
+  # 1,2,... replicate address spaces
+  # decoded with Identifier
+  set Num        [lindex $Identifier 1]
+  set Identifier [lindex $Identifier 0]
+
+  # ----------------------------------------------------------------------------
 
   # puts "+ $AccessChannel $BaseAddress $Range"
   # check if address space has items
@@ -978,32 +1009,39 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
     set ParentRange 0xFFFFFFFFFFFFFFFF
   } else {
     set Parent 1
-    set ParentName    $AddressSpace(1,Name)
+    # set ParentId      $AddressSpace(1,Id)
+    # set ParentName    $AddressSpace(1,Name)
     set ParentAddress $AddressSpace(1,BaseAddress)
     set ParentRange   $AddressSpace(1,AddressRange)
     set ParentAccCH   $AddressSpace(1,AccessChannel)
+    set ParentNum     $AddressSpace(1,Num)
     incr AddressSpace(0,ID)
     set id $AddressSpace(0,ID)
   }
 
-  switch $Type {
-    INIT {
+  switch -regexp $Type {
+    TOP|INIT|INTERCONNECT|PROJECT {
       array unset AddressSpace
       set id 1
       set Parent 0
       set AddressSpace(0,ID) 1
       set AddressSpace($id,Parent) $Parent
-      set AddressSpace($id,Name) $Name
+      set AddressSpace($id,Id)   $Identifier
+      set AddressSpace($id,Name) $Identifier
       set AddressSpace($id,Type) $Type
       set AddressSpace($id,BaseAddress)   $BaseAddress
       set AddressSpace($id,AddressRange)  $Range
       set AddressSpace($id,AccessChannel) $AccessChannel
+      set AddressSpace($id,Variables)     {}
+      set AddressSpace($id,Num)           $Num
+      # puts "^ ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg $AccessChannel"
     }
-    ARRAY {                     # array: append address space array to current address space
+    ARRAY { ; # array: append address space array to current address space
       upvar ${Arg} ArrayToAdd
-      if {![info exists ArrayToAdd(1,Name)]} { # decrease if empty array
+      # decrease if empty array
+      if {![info exists ArrayToAdd(1,Name)]} {
         incr AddressSpace(0,ID) -1
-        puts "\n ERROR: Array empty or does not exists: ${ns} $Name $Type $BaseAddress $Arg"
+        puts "\n ERROR: Array empty or does not exists: ${ns} $Identifier $Type $BaseAddress $Arg"
         exit -4
       }
       foreach {key data} [array get ArrayToAdd] {
@@ -1019,16 +1057,17 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
           #set AddressSpace($newId,$curKey) [expr {$data  +$BaseAddress}]
 
         } elseif { $curKey == "ID" } {
-          set AddressSpace(0,$curKey) [expr {$data+$id-1}]
-
-        } elseif { $curKey == "Name" } {
-          if { $curId == 1 && $Name != "" } {
-            set AddressSpace($newId,$curKey) $Name
-          } elseif { $data == "" } {
-            set AddressSpace($newId,$curKey) $Name
+          set AddressSpace(0,ID) [expr {$data+$id-1}]
+          # if {$curId != 0} {
+          #   unset AddressSpace($newId,ID)
+          # }
+        } elseif { $curKey == "Id" } { # address space Identifier
+          if { $curId == 1 && $Identifier != "" } {
+            set AddressSpace($newId,Id)    $Identifier
           } else {
-            set AddressSpace($newId,$curKey) $data
+            set AddressSpace($newId,Id) $ArrayToAdd($curId,Id)
           }
+
         } elseif { $curKey == "Variables" } {
           if { [info exists Conf] } {
             set AddressSpace($newId,Variables) [array get Conf]
@@ -1045,26 +1084,36 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
           } else {
             set AddressSpace($newId,AccessChannel) $AccessChannel
           }
+        } elseif { $curKey == "Num" } {
+          set AddressSpace($newId,Num) $Num
         } else {
           set AddressSpace($newId,$curKey) $data
         }
-#        puts "- ${ns} : $AddressSpace(0,ID) : $Name $Type $BaseAddress $Range $Arg"
+        #puts "AddressSpace($newId,$curKey) $data"
       }
+     # puts "- ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg $AccessChannel"
     }
     default {
-      #puts "= ${ns} : $AddressSpace(0,ID) : $Name $Type $BaseAddress $Range $Arg"
+      # puts "= ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg"
       set AddressSpace($id,Parent) $Parent
-      set AddressSpace($id,Name) $Name
+      set AddressSpace($id,Id)   $Identifier
+      set AddressSpace($id,Name) $Identifier
       set AddressSpace($id,Type) $Type
       set AddressSpace($id,BaseAddress)  [expr {($ParentAddress + $BaseAddress) & $ParentRange & $Range}]
       set AddressSpace($id,AddressRange) $Range
       set AddressSpace($id,AccessChannel) $AccessChannel
+      set AddressSpace($id,Num) $Num
       if { [file exists $Arg] } { # if argument is a file normalize path
         set Arg [file normalize $Arg]
       }
       set AddressSpace($id,Arg) $Arg
       if { [info exists Conf] } {
-        set AddressSpace($id,Variables) [array get Conf]
+        # "array get" doesn't preserve order, so apply new ordering
+        set tmp [array get Conf]
+        foreach key [lsort [dict keys $tmp]] {
+          dict set ConfVars $key [dict get $tmp $key]
+        }
+        set AddressSpace($id,Variables) $ConfVars
       } else {
         set AddressSpace($id,Variables) {}
       }
@@ -1072,7 +1121,7 @@ proc ::fwfwk::addAddressSpace {{ns} {&AddressSpace} Name Type AddressInfo Arg {C
     }
   }
 
-  # puts "!!AddAddr: ${ns} : $AddressSpace(0,ID) : $Name $Type $BaseAddress $Arg $AccessChannel"
+  # puts "!!AddAddr: ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Arg $AccessChannel"
   # foreach {key value} [array get AddressSpace] {
   #   lappend la "$key:$value"
   # }

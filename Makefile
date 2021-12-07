@@ -9,6 +9,9 @@
 # main MSK FPGA Firmware Framework Make-file
 
 
+SHELL = /bin/bash -c
+
+.PHONY: config install
 
 # ----------------------------------------------------------------------------
 # check if there is xtclsh in path
@@ -34,6 +37,15 @@ $(info TCL shell: $(TCLSH))
 ifneq (,$(wildcard ./src/main.tcl))
 $(error $(WRONGPATH_MSG))
 endif
+
+# ------------------------------------------------------------------------------
+# check and set VENV
+VENV_NAME=.fwk
+VIRTUAL_ENV=$(PWD)/${VENV_NAME}
+PYTHON=${VENV_NAME}/bin/python
+
+$(info VIRTUAL ENVIRONMENT: $(VIRTUAL_ENV))
+export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
 
 # ------------------------------------------------------------------------------
 # HELP
@@ -68,8 +80,6 @@ HELPMSG=$(subst \#end::adocHelp[],,$(HELPMSG1))
 default:
 	$(info $(HELPMSG))
 
-.PHONY: config
-
 # ----------------------------------------------------------------------------
 # default variables
 cfg=default
@@ -79,7 +89,6 @@ $(error Configuration file: cfg/$(cfg).cfg :do not exist)
 else
 cfgFile=cfg/$(cfg).cfg
 endif
-
 
 # ----------------------------------------------------------------------------
 # load configuration from files
@@ -99,9 +108,21 @@ else
 endif
 
 config: $(ProjectFolder)
+  ifeq (,$(wildcard $(VIRTUAL_ENV)/bin/activate))
+	$(error No virtual enviroment '$(VIRTUAL_ENV)' found. Please run 'make install' first)
+  endif
 
 ${ProjectFolder}:
 	$(MKDIR_P) $(call FixPath,${ProjectFolder})
+
+# ----------------------------------------------------------------------------
+# Install all dependencies in local environment
+$(VIRTUAL_ENV):
+	python3 -m venv $(VIRTUAL_ENV)
+
+install: $(VIRTUAL_ENV)
+	pip install pip --upgrade
+	pip install -e fwk/tls/desyrdl
 
 # ----------------------------------------------------------------------------
 # Tool independent generic commands
@@ -117,19 +138,22 @@ sim: config $(ToolType)_sim
 
 clean: config $(ToolType)_clean
 
-info:
+info: config
 	$(TCLSH) ./fwk/src/main.tcl info -c ${cfgFile}
 
-init:
+init: config
 	$(TCLSH) ./fwk/src/main.tcl init -c ${cfgFile}
 
-map:
+map: config
 	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a map
+
+rdl: config
+	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a rdl
 
 # ----------------------------------------------------------------------------
 # Xilinx ISE
 xise: config
-	xtclsh ./fwk/src/main.tcl init addr create -c ${cfgFile} -t xise -a $(AddrType) --exit
+	xtclsh ./fwk/src/main.tcl init addr create -c ${cfgFile} -t xise --exit
 
 xise_build: config
 	xtclsh ./fwk/src/main.tcl init build -c ${cfgFile} -t xise --exit
@@ -146,15 +170,15 @@ planahead: config
 	planAhead -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs "init addr create -c ${cfgFile} -t planahead -a $(AddrType) --exit"
+	-tclargs "init addr create -c ${cfgFile} -t planahead --exit"
 
 planahead_build: config
 	planAhead -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs "init addr build -c ${cfgFile} -t planahead -a $(AddrType) --exit"
+	-tclargs "init addr build -c ${cfgFile} -t planahead --exit"
 
-planahead_gui:
+planahead_gui: config
 	@cd prj/${ProjectName}_${ProjectConf} ; \
 	planAhead ${ProjectName}_${ProjectConf}.ppr \
 	-journal ${ProjectName}_${ProjectConf}.jou \
@@ -170,21 +194,21 @@ vivado: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs init addr create -c ${cfgFile} -t vivado -a $(AddrType) --exit
+	-tclargs init addr create -c ${cfgFile} -t vivado --exit
 
 vivado_build: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs init addr build -c ${cfgFile} -t vivado -a $(AddrType) --exit
+	-tclargs init addr build -c ${cfgFile} -t vivado --exit
 
 vivado_sim: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs init addr simulate -c ${cfgFile} -t vivado -a $(AddrType) --exit
+	-tclargs init addr simulate -c ${cfgFile} -t vivado --exit
 
-vivado_gui:
+vivado_gui: config
 	@cd prj/${ProjectName}_${ProjectConf} ; \
 	vivado ${ProjectName}_${ProjectConf}.xpr \
 	-journal ${ProjectName}_${ProjectConf}.jou \
@@ -213,10 +237,15 @@ xsdk_gui:
 
 # ----------------------------------------------------------------------------
 # rust_hdl
-rust_hdl:
-	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl
+rust_hdl: config
+	$(TCLSH) ./fwk/src/main.tcl init addr create -c ${cfgFile} -t rust_hdl
 # ----------------------------------------------------------------------------
 # vhd tool
-vhdl_tool:
-	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t vhdl_tool
+vhdl_tool: config
+	$(TCLSH) ./fwk/src/main.tcl init addr create -c ${cfgFile} -t vhdl_tool
 
+
+# ----------------------------------------------------------------------------
+# desyrdl
+desyrdl: config
+	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile}  -t desyrdl
