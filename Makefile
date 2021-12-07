@@ -121,6 +121,7 @@ $(VIRTUAL_ENV):
 	python3 -m venv $(VIRTUAL_ENV)
 
 install: $(VIRTUAL_ENV)
+	pip install pip --upgrade
 	pip install -e fwk/tls/desyrdl
 
 # ----------------------------------------------------------------------------
