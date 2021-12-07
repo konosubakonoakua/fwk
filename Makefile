@@ -244,6 +244,16 @@ rust_hdl: config
 vhdl_tool: config
 	$(TCLSH) ./fwk/src/main.tcl init addr create -c ${cfgFile} -t vhdl_tool
 
+# ----------------------------------------------------------------------------
+# vitis
+vitis:
+	xsct -eval source ./fwk/src/main.tcl init create -c ${cfgFile} -t vitis
+
+vitis_build:
+	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t vitis
+
+vitis_gui:
+	vitis -workspace prj/${ProjectName}_${ProjectConf}
 
 # ----------------------------------------------------------------------------
 # desyrdl
