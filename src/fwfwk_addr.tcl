@@ -128,9 +128,9 @@ proc ::fwfwk::addr::addAddrSrc {} {
   foreach type $TypesToAdd {
     switch $type {
       vhdl {
-        variable ::fwfwk::src::Vhdl_desyrdl
+        variable ::fwfwk::src::Vhdl_desyrdl {}
         foreach accessChannel [dict keys $::fwfwk::RdlFiles] {
-          foreach srcFile [glob -nocomplain -directory $ArtifactsPath/vhdl/$accessChannel *.vhd] {
+          foreach srcFile [glob -nocomplain -directory $ArtifactsPath/vhdl *.vhd] {
             lappend ::fwfwk::src::Vhdl_desyrdl $srcFile
           }
         }
