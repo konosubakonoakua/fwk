@@ -82,14 +82,14 @@ proc ::fwfwk::addr::genAddrSrc {} {
 
         # copy mapfiles per access channel
         foreach accessChannel [dict keys $::fwfwk::RdlFiles] {
-          set tmpMapPath [file join $ArtifactsPath map $accessChannel]
+          set tmpMapPath [file join $ArtifactsPath map]
           puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
           foreach maptype {mapp mapt} {
             set fileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}_ch${accessChannel}.$maptype]
             puts "Creating $maptype file: $fileName"
             set mapfile [open $fileName w]
             puts $mapfile "@MAPFILE_REVISION ${::fwfwk::VerString}"
-            set infile [file join $tmpMapPath mapfile.$maptype]
+            set infile [file join $tmpMapPath mapfile_ch${accessChannel}.$maptype]
             set inchannel [open $infile]
             while {[gets $inchannel line] >= 0} {
               puts $mapfile $line
@@ -492,15 +492,15 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
 proc ::fwfwk::addr::runDesyRdl {outType} {
   variable ArtifactsPath
 
+  set outPath [file join $ArtifactsPath $outType]
+  file mkdir $outPath
+  ::fwfwk::utils::cleanDir $outPath; # clean out type
+  puts "----------------------------------------------------"
+  puts "DesyRdl generating $outType files"
+  puts "path: $outPath"
+
   # run DesyRDL separately for each access channel
   dict for {accessChannel files} $::fwfwk::RdlFiles {
-    set outPath [file join $ArtifactsPath $outType $accessChannel]
-    file mkdir $outPath
-    ::fwfwk::utils::cleanDir $outPath; # clean out type
-    puts "----------------------------------------------------"
-    puts "DesyRdl generating $outType files"
-    puts "path: $outPath"
-
     set RdlFilenamesPerCh {}
     foreach nodeId [lsort -decreasing [dict keys $files]] {
       set rdlFile [dict get $files $nodeId]
