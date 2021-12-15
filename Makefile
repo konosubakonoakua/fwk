@@ -245,6 +245,21 @@ vhdl_tool: config
 	$(TCLSH) ./fwk/src/main.tcl init addr create -c ${cfgFile} -t vhdl_tool
 
 # ----------------------------------------------------------------------------
+# ghdl
+ghdl : config
+	$(TCLSH) ./fwk/src/main.tcl init addr create -c ${cfgFile} -t ghdl
+	@echo "== CMAKE =="
+	@cd prj/${ProjectName}_${ProjectConf}/ && cmake ./
+
+ghdl_sim : config
+	@echo -e "\n== GHDL SIM =="
+	@env CTEST_OUTPUT_ON_FAILURE=1 $(MAKE) -C prj/${ProjectName}_${ProjectConf} -s elab test
+
+ghdl_build : config
+	@echo -e "\n== GHDL SYNTH =="
+	$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s synth
+
+# ----------------------------------------------------------------------------
 # vitis
 vitis:
 	xsct -eval source ./fwk/src/main.tcl init create -c ${cfgFile} -t vitis
