@@ -419,7 +419,7 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
   puts $RdlFile "addrmap $ModuleName {"
   puts $RdlFile "  desyrdl_generate_hdl = false ;"
   puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
-  puts $RdlFile "  desyrdl_interface  = \"II\" ;"
+  puts $RdlFile "  desyrdl_interface  = \"IBUS\" ;"
 
   # find nodes with this node as parent, instantiate them
   dict for {id content} $Nodes {
