@@ -112,6 +112,8 @@ proc ::fwfwk::main {args} {
       namespace export createProject buildProject cleanProject
       namespace export genAddIP exportOut addSources
     }
+  } else {
+    puts "\n# WARNING: no tool fwfwk_${::fwfwk::ToolType}.tcl backend found.\n"
   }
 
   # create out folder if does not exist

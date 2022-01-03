@@ -26,6 +26,7 @@ Rynning Makefile from framwork location, run it from 1 level up project
 
 endef
 
+
 # use xtclsh if available, else tclsh
 ifneq (, $(shell which xtclsh))
 TCLSH := $(shell which xtclsh)
@@ -44,8 +45,21 @@ VENV_NAME=.fwk
 VIRTUAL_ENV=$(PWD)/${VENV_NAME}
 PYTHON=${VENV_NAME}/bin/python
 
-$(info VIRTUAL ENVIRONMENT: $(VIRTUAL_ENV))
-export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
+define NOVIRT_ENV
+WARNING
+No virtual enviroment '$(VIRTUAL_ENV)' found.
+Trying to use globally installed tools.
+Please run 'make install' first to have all needed tools intalled locally.
+
+endef
+
+set_venv:
+  ifeq (,$(wildcard $(VIRTUAL_ENV)/bin/activate))
+	$(warning ${NOVIRT_ENV})
+  else
+  $(info VIRTUAL ENVIRONMENT: $(VIRTUAL_ENV))
+  export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
+  endif
 
 # ------------------------------------------------------------------------------
 # HELP
@@ -107,10 +121,7 @@ else
 	FixPath=$1
 endif
 
-config: $(ProjectFolder)
-  ifeq (,$(wildcard $(VIRTUAL_ENV)/bin/activate))
-	$(error No virtual enviroment '$(VIRTUAL_ENV)' found. Please run 'make install' first)
-  endif
+config: $(ProjectFolder) set_venv
 
 ${ProjectFolder}:
 	$(MKDIR_P) $(call FixPath,${ProjectFolder})
