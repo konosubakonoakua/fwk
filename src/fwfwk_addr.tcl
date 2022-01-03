@@ -21,7 +21,7 @@
 namespace eval ::fwfwk::addr {
   variable ArtifactsPath
   variable TypesToGen {vhdl map}; # by default generate all
-  variable TypesToAdd
+  variable TypesToAdd {}
 }
 
 # ==============================================================================
@@ -39,7 +39,6 @@ proc ::fwfwk::addr::main {args} {
 
   # set Artifacts Path
   set ArtifactsPath $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl
-
   # initialize ::fwfwk::AddressSpace by adding PROJECT node
   ::fwfwk::addAddressSpace ::fwfwk ::fwfwk::AddressSpace $::fwfwk::ProjectName PROJECT 0 ""
 

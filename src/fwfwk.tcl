@@ -375,8 +375,10 @@ proc ::fwfwk::createProject {} {
 
   #set sources
   puts "\n== GEN/ADD ADDRESS SPACE =="
-  ::fwfwk::addr::genAddrSrc
-  ::fwfwk::addr::addAddrSrc
+  if { $::fwfwk::addr::TypesToGen != {} } {
+    ::fwfwk::addr::main $::fwfwk::addr::TypesToGen
+    ::fwfwk::addr::addAddrSrc
+  } else { puts "Noting to generate set in ::fwfwk::addr::TypesToGen" }
 
   #set sources
   puts "\n== SET SOURCESS =="
@@ -410,7 +412,9 @@ proc ::fwfwk::buildProject {} {
   ::fwfwk::createOutDir
 
   puts "== RE-GEN ADDRESS SPACE =="
-  ::fwfwk::addr::genAddrSrc
+  if { $::fwfwk::addr::TypesToGen != {} } {
+    ::fwfwk::addr::main $::fwfwk::addr::TypesToGen
+  } else { puts "Noting to generate set in ::fwfwk::addr::TypesToGen" }
 
   puts "\n== DO ON BUILD =="
   # execute doOnBuild

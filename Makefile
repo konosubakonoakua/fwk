@@ -164,7 +164,7 @@ rdl: config
 # ----------------------------------------------------------------------------
 # Xilinx ISE
 xise: config
-	xtclsh ./fwk/src/main.tcl init addr create -c ${cfgFile} -t xise --exit
+	xtclsh ./fwk/src/main.tcl init create -c ${cfgFile} -t xise --exit
 
 xise_build: config
 	xtclsh ./fwk/src/main.tcl init build -c ${cfgFile} -t xise --exit
@@ -181,13 +181,13 @@ planahead: config
 	planAhead -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs "init addr create -c ${cfgFile} -t planahead --exit"
+	-tclargs "init create -c ${cfgFile} -t planahead --exit"
 
 planahead_build: config
 	planAhead -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs "init addr build -c ${cfgFile} -t planahead --exit"
+	-tclargs "init build -c ${cfgFile} -t planahead --exit"
 
 planahead_gui: config
 	@cd prj/${ProjectName}_${ProjectConf} ; \
@@ -205,19 +205,19 @@ vivado: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs init addr create -c ${cfgFile} -t vivado --exit
+	-tclargs init create -c ${cfgFile} -t vivado --exit
 
 vivado_build: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs init addr build -c ${cfgFile} -t vivado --exit
+	-tclargs init build -c ${cfgFile} -t vivado --exit
 
 vivado_sim: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs init addr simulate -c ${cfgFile} -t vivado --exit
+	-tclargs init simulate -c ${cfgFile} -t vivado --exit
 
 vivado_gui: config
 	@cd prj/${ProjectName}_${ProjectConf} ; \
@@ -249,11 +249,11 @@ xsdk_gui:
 # ----------------------------------------------------------------------------
 # rust_hdl
 rust_hdl: config
-	$(TCLSH) ./fwk/src/main.tcl init addr create -c ${cfgFile} -t rust_hdl
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl
 # ----------------------------------------------------------------------------
 # vhd tool
 vhdl_tool: config
-	$(TCLSH) ./fwk/src/main.tcl init addr create -c ${cfgFile} -t vhdl_tool
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t vhdl_tool
 
 # ----------------------------------------------------------------------------
 # ghdl
