@@ -184,8 +184,9 @@ if { [catch { eval ::fwfwk::main $::argv } resulttext] } {
   puts "\n !! Project script failed: \n"
   set einfo $::errorInfo
   set ecode $::errorCode
-  puts "\[CODE\]: $ecode"
-  puts "\[ERROR\]:\n $einfo"
+  puts "\[ERROR CODE\]: $ecode"
+  puts "\[ERROR INFO\]:\n $einfo"
+  puts "\[ERROR\]: Failed. Check ERROR INFO for details."
   if { $Exit == 1 } {
     puts "Exiting tool..."
     exit -10
