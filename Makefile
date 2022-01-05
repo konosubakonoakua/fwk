@@ -130,6 +130,7 @@ ${ProjectFolder}:
 # Install all dependencies in local environment
 $(VIRTUAL_ENV):
 	python3 -m venv $(VIRTUAL_ENV)
+  export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
 
 install: $(VIRTUAL_ENV)
 	pip install pip --upgrade
