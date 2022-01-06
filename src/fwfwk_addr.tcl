@@ -469,7 +469,7 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
       puts $RdlFile  "    memwidth          = $width ;"
       puts $RdlFile  "    sw                = $swAccess ;"
       puts $RdlFile  "    desyrdl_data_type = \"$data_type\" ;"
-      puts $RdlFile  "  } $name ;"
+      puts $RdlFile  "  } $name @$address ;"
     } else {
       puts $RdlFile  "  reg {"
       puts $RdlFile  "    field {"
@@ -477,7 +477,7 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
       puts $RdlFile  "      hw                = $hwAccess ;"
       puts $RdlFile  "      desyrdl_data_type = \"$data_type\" ;"
       puts $RdlFile  "    } data\[$width\] ;"
-      puts $RdlFile  "  } $name\[$size\] ;\n"
+      puts $RdlFile  "  } $name\[$size\] @$address ;\n"
     }
 
   }
@@ -616,7 +616,7 @@ proc ::fwfwk::addr::parseIIFile {BaseAddress AddressFile Variables AccessChannel
           regsub $addel $address $ConfVars($addel) address
         }
       }
-      set address [expr  ($address) * $bytes + $BaseAddress]
+      set address [expr  ($address) * $bytes]
 
       # recalculate realsize
       set sizelist [split $size "*/+-"]
