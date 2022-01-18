@@ -40,28 +40,6 @@ $(error $(WRONGPATH_MSG))
 endif
 
 # ------------------------------------------------------------------------------
-# check and set VENV
-VENV_NAME=.fwk
-VIRTUAL_ENV=$(PWD)/${VENV_NAME}
-PYTHON=${VENV_NAME}/bin/python
-
-define NOVIRT_ENV
-WARNING
-No virtual enviroment '$(VIRTUAL_ENV)' found.
-Trying to use globally installed tools.
-Please run 'make install' first to have all needed tools intalled locally.
-
-endef
-
-set_venv:
-  ifeq (,$(wildcard $(VIRTUAL_ENV)/bin/activate))
-	$(warning ${NOVIRT_ENV})
-  else
-  $(info VIRTUAL ENVIRONMENT: $(VIRTUAL_ENV))
-  export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
-  endif
-
-# ------------------------------------------------------------------------------
 # HELP
 define HELPMSG0
 #tag::adocHelp[]
@@ -93,6 +71,28 @@ HELPMSG=$(subst \#end::adocHelp[],,$(HELPMSG1))
 # default message
 default:
 	$(info $(HELPMSG))
+
+# ------------------------------------------------------------------------------
+# check and set VENV
+VENV_NAME=.fwk
+VIRTUAL_ENV=$(PWD)/${VENV_NAME}
+PYTHON=${VENV_NAME}/bin/python
+
+define NOVIRT_ENV
+WARNING
+No virtual enviroment '$(VIRTUAL_ENV)' found.
+Trying to use globally installed tools.
+Please run 'make install' first to have all needed tools intalled locally.
+
+endef
+
+set_venv:
+  ifeq (,$(wildcard $(VIRTUAL_ENV)/bin/activate))
+	$(warning ${NOVIRT_ENV})
+  else
+  $(info VIRTUAL ENVIRONMENT: $(VIRTUAL_ENV))
+  export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
+  endif
 
 # ----------------------------------------------------------------------------
 # default variables
@@ -239,10 +239,10 @@ vivado_clean:
 # ----------------------------------------------------------------------------
 # xsdk
 xsdk:
-	xsct -eval source ./fwk/src/main.tcl init create -c ${cfgFile} -t xsdk
+	xsct -eval source ./fwk/src/main.tcl init create -c ${cfgFile} -t xsdk --exit
 
 xsdk_build:
-	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t xsdk
+	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t xsdk --exit
 
 xsdk_gui:
 	xsdk -workspace prj
@@ -250,16 +250,16 @@ xsdk_gui:
 # ----------------------------------------------------------------------------
 # rust_hdl
 rust_hdl: config
-	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl --exit
 # ----------------------------------------------------------------------------
 # vhd tool
 vhdl_tool: config
-	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t vhdl_tool
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t vhdl_tool --exit
 
 # ----------------------------------------------------------------------------
 # ghdl
 ghdl : config
-	$(TCLSH) ./fwk/src/main.tcl init addr create -c ${cfgFile} -t ghdl
+	$(TCLSH) ./fwk/src/main.tcl init addr create -c ${cfgFile} -t ghdl --exit
 	@echo "== CMAKE =="
 	@cd prj/${ProjectName}_${ProjectConf}/ && cmake ./
 
@@ -274,10 +274,10 @@ ghdl_build : config
 # ----------------------------------------------------------------------------
 # vitis
 vitis:
-	xsct -eval source ./fwk/src/main.tcl init create -c ${cfgFile} -t vitis
+	xsct -eval source ./fwk/src/main.tcl init create -c ${cfgFile} -t vitis --exit
 
 vitis_build:
-	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t vitis
+	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t vitis --exit
 
 vitis_gui:
 	vitis -workspace prj/${ProjectName}_${ProjectConf}

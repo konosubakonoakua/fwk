@@ -28,6 +28,7 @@ proc ::fwfwk::main {args} {
 
   global scriptFolder
   global excutionFolder
+  global Exit
 
   # set lang to be used
   set ::env(LANG) "en_US.UTF-8"
