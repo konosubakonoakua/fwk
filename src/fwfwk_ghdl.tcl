@@ -42,6 +42,10 @@ proc closeProject {} {}
 # ==============================================================================
 proc saveProject {} {
 
+  # ghdl uses Tcl just to crate cmake file sim is run using make
+  # no tcl in sum process, all set sim commands should be here
+  ::fwfwk::setSim
+
   variable SourcesArray
 
   addToolLibraries
@@ -74,7 +78,9 @@ proc saveProject {} {
   puts $CMakeListFile "add_custom_target(elab DEPENDS $::fwfwk::src::SimTop)"
 
   puts $CMakeListFile "add_custom_target(${::fwfwk::src::Top}_synth COMMAND ghdl -m -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top DEPENDS $depLibs)"
-  puts $CMakeListFile "add_custom_target(synth COMMAND ghdl --synth -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top DEPENDS ${::fwfwk::src::Top}_synth $depLibs)"
+  puts $CMakeListFile "add_custom_target(synth COMMAND \
+                       ghdl --synth -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top > ${::fwfwk::src::Top}_synth.vhd \
+                       DEPENDS ${::fwfwk::src::Top}_synth $depLibs)"
 
   close $CMakeListFile
   puts "-- created CMakeList.txt file in project build $::fwfwk::PrjBuildPath"
@@ -139,3 +145,9 @@ proc addSources {args srcList} {
   }
 
 }
+
+# ==============================================================================
+proc simProject {} {
+
+}
+
