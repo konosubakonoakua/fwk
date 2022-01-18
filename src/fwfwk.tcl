@@ -430,8 +430,13 @@ proc ::fwfwk::buildProject {} {
 
   ::fwfwk::tool::closeProject
 
+  puts "\n== DO POST BUILD =="
+  # execute doPostBuild
+  ::fwfwk::doPostBuild
+
   puts "-------------------------------------------------\n"
   puts "\n# INFO: Run completed (successfully).\n"
+
 }
 
 # ==============================================================================
@@ -533,8 +538,9 @@ proc ::fwfwk::iterateSrcModules {ns script} {
 proc ::fwfwk::setSources {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
-    puts "# INFO: executing [namespace current]::setSources"
-    setSources
+    if { [info procs setSources] > 0 } {
+      puts "# INFO: executing [namespace current]::setSources"
+      setSources }
   }
 }
 
@@ -545,8 +551,9 @@ proc ::fwfwk::setSources {{ns ::fwfwk::src}} {
 proc ::fwfwk::setAddressSpace {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
-    puts "# INFO: executing [namespace current]::setAddressSpace"
-    setAddressSpace
+    if { [info procs setAddressSpace] > 0 } {
+      puts "# INFO: executing [namespace current]::setAddressSpace"
+      setAddressSpace }
   }
 }
 
@@ -557,8 +564,9 @@ proc ::fwfwk::setAddressSpace {{ns ::fwfwk::src}} {
 proc ::fwfwk::setProperties {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
-    puts "# INFO: executing [namespace current]::setProperties"
-    setProperties
+    if { [info procs setProperties] > 0 } {
+      puts "# INFO: executing [namespace current]::setProperties"
+      setProperties }
   }
 }
 
@@ -569,8 +577,9 @@ proc ::fwfwk::setProperties {{ns ::fwfwk::src}} {
 proc ::fwfwk::setPrjProperties {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
-    puts "# INFO: executing [namespace current]::setPrjProperties"
-    setPrjProperties
+    if { [info procs setPrjProperties] > 0 } {
+      puts "# INFO: executing [namespace current]::setPrjProperties"
+      setPrjProperties }
   }
 }
 
@@ -581,8 +590,10 @@ proc ::fwfwk::setPrjProperties {{ns ::fwfwk::src}} {
 proc ::fwfwk::doOnCreate {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
-    puts "# INFO: executing [namespace current]::doOnCreate"
-    doOnCreate
+    if { [info procs doOnCreate] > 0 } {
+      puts "# INFO: executing [namespace current]::doOnCreate"
+      doOnCreate }
+
   }
 }
 
@@ -593,8 +604,21 @@ proc ::fwfwk::doOnCreate {{ns ::fwfwk::src}} {
 proc ::fwfwk::doOnBuild {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
-    puts "# INFO: executing [namespace current]::doOnBuild"
-    doOnBuild
+    if { [info procs doOnBuild] > 0 } {
+      puts "# INFO: executing [namespace current]::doOnBuild"
+      doOnBuild }
+  }
+}
+# ==============================================================================
+## @brief executes doPostBuild procedure from all namespacess
+# recursively from last children to parent before tool build starts
+# ------------------------------------------------------------------------------
+proc ::fwfwk::doPostBuild {{ns ::fwfwk::src}} {
+
+  ::fwfwk::iterateSrcModules $ns {
+    if { [info procs doPostBuild] > 0 } {
+      puts "# INFO: executing [namespace current]::doPostBuild"
+      doPostBuild }
   }
 }
 
@@ -605,8 +629,9 @@ proc ::fwfwk::doOnBuild {{ns ::fwfwk::src}} {
 proc ::fwfwk::doOnSim {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
-    puts "# INFO: executing [namespace current]::doOnSim"
-    doOnSim
+    if { [info procs doOnSim] > 0 } {
+      puts "# INFO: executing [namespace current]::doOnSim"
+      doOnSim }
   }
 }
 # ==============================================================================
@@ -616,8 +641,9 @@ proc ::fwfwk::doOnSim {{ns ::fwfwk::src}} {
 proc ::fwfwk::setSim {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
-    puts "# INFO: executing [namespace current]::setSim"
-    setSim
+    if { [info procs setSim] > 0 } {
+      puts "# INFO: executing [namespace current]::setSim"
+      setSim }
   }
 }
 
