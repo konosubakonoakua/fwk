@@ -470,7 +470,7 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
       puts $RdlFile  "    sw                = $swAccess ;"
       puts $RdlFile  "    desyrdl_data_type = \"$data_type\" ;"
       puts $RdlFile  "  } $name @$address ;"
-    } else {
+    } elseif { $type == "reg" } {
       puts $RdlFile  "  reg {"
       puts $RdlFile  "    field {"
       puts $RdlFile  "      sw                = $swAccess ;"
@@ -478,6 +478,8 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
       puts $RdlFile  "      desyrdl_data_type = \"$data_type\" ;"
       puts $RdlFile  "    } data\[$width\] ;"
       puts $RdlFile  "  } $name\[$size\] @$address ;\n"
+    } else {
+      puts $RdlFile  " // external placed over tcl \"$name\[$size\] @$address \""
     }
 
   }
@@ -545,7 +547,7 @@ proc ::fwfwk::addr::parseIIFile {BaseAddress AddressFile Variables AccessChannel
     set bytes 4
 
     # search for II items
-    set match [regexp {^\s*VII_(AREA|WORD|BITS)} $line]
+    set match [regexp {^\s*VII_(AREA|EXTB|WORD|BITS)} $line]
     if {1 == $match} {
       set reg     [split $line ","]
       set type    [string trim [lindex $reg 0]]
@@ -582,7 +584,11 @@ proc ::fwfwk::addr::parseIIFile {BaseAddress AddressFile Variables AccessChannel
         set hwAccess "rw"
       }
 
-      if { $type == "VII_WORD" } { set type "reg"  } else { set type "mem" }
+      if { $type == "VII_WORD" } {
+        set type "reg"
+      } elseif { $type == "VII_EXTB" } {
+        set type "ext"
+      } else { set type "mem" }
 
       set fracmatch [regexp {[-]{4}fracbits([-]*[a-zA-Z0-9_\*/\+]+)} $line -> fracbits]
       if {0 == $fracmatch} {
