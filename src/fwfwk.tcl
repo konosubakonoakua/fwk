@@ -1107,9 +1107,9 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
         } elseif { $curKey == "AddressRange" } {
           set AddressSpace($newId,AddressRange) [expr {$Range & $data}]
         } elseif { $curKey == "AccessChannel" } {
-          if {$AccessChannel == 0 && $ArrayToAdd($curId,AccessChannel) == 0 } { # overwrite with parent when others not provided
+          if {$AccessChannel == "" && $ArrayToAdd($curId,AccessChannel) == "" } { # overwrite with parent when others not provided
             set AddressSpace($newId,AccessChannel) $ParentAccCH
-          } elseif { $AccessChannel == 0} { # do not overwrite access channel if not provided
+          } elseif { $AccessChannel == ""} { # do not overwrite access channel if not provided
             set AddressSpace($newId,AccessChannel) $ArrayToAdd($curId,AccessChannel)
           } else {
             set AddressSpace($newId,AccessChannel) $AccessChannel
