@@ -17,6 +17,3 @@
 
 .Documentation Structure
 * TODO
-
-.VHDL Code Style
-* TODO
