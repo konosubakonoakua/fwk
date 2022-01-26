@@ -1,7 +1,7 @@
 = FPGA Firmware Framework Documentation
 ifndef::imagesdir[:imagesdir: ../images]
 
-image::fwk_logo.png[width=60%]
+image:fwk_logo.svg[]
 
 Welcome to the FPGA firmware framework documentation page.
 
