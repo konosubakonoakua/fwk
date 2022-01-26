@@ -1,22 +1,33 @@
 = Introduction
+ifndef::imagesdir[:imagesdir: ../images]
 
 The main purpose of the framework is to standardize FPGA firmware project structure and project build process.
 This is a set of rules and procedures which helps in the firmware build or simulation processes.
 
-Some main points about FPGA firmware framework:
+Some main points about the FPGA firmware framework:
 
-* it is based mainly on **Tcl** scripts, which are supported by most of the HDL tools
-* it follows an IP-based approach where each designed module can be wrapped into an IP-Core
-* it is a separate module which should be included into the project structure
+* decouple sources from vendor HDL tools (one configuration file can be used to crate project for various tools)
+* provides command line flow and allows contiguous integration (CI) over Jenkins, GitlabCI ...
+* base mainly on **Tcl** scripts, which are supported by most of the HDL tools
+* follows an IP-based approach where each designed module can be wrapped into an IP-Core
+* gives a possibility to integrate or share various IPs/modules within designs
+* mange address space of the registers in the design
 
 NOTE: The FPGA firmware framework is shortly called `*fwk*`
 
-NOTE: The `fwk` git repository should be added as a submodule to the superproject,
-which should consist of other components. However, this is not mandatory and it can work with no revision control environment. 
+NOTE: The `*fwk*` git repository should be added as a submodule to the superproject,
+which should consist of other sources components. However, this is not mandatory and it can work with no revision control environment.
 
+== General Structure
+
+In <<fig_fwk_general>> general block diagram of `fwk` idea is presented.
+
+.General framework structure
+[#fig_fwk_general]
+image::fwk_general.svg[]
+{empty}
 
 == Main framework components
-
 In the firmware framework, there are three major components:
 
 1. Project
@@ -25,10 +36,10 @@ The Project is where modules come together to produce an output.
 The project can realize a complete built of FPGA bit file or it can even be a simulation environment.
 It also contains necessary tcl scripts for project creation, simulation etc along with the documentation.
 In git this is a super project which consist of submodules.
-The project has defined structure which is described in <<ch_prj.adoc#ch_fwk_prj,Project Section>>. 
+The project has defined structure which is described in <<ch_prj.adoc#ch_fwk_prj,Project Section>>.
 +
 2. Sources Module
-+ 
++
 A module is a block of logic which can be separated/abstracted from the rest of the project.
 It is the piece of code that can be turned into an IP-Core.
 It _can_ carry its own address space and can be inside different projects with many configurations.
