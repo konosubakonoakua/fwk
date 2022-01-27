@@ -4,6 +4,9 @@
 
 * Framework
 ** xref:ch_intro.adoc[]
+*** xref:ch_intro.adoc#ch_fwk_tools_supp[Supported tools]
+*** xref:ch_intro.adoc#ch_fwk_requirements[Requirements]
+** xref:ch_main_comp.adoc[]
 ** xref:ch_prj.adoc[]
 ** xref:ch_src_modules.adoc[]
 ** xref:ch_fwk.adoc[]

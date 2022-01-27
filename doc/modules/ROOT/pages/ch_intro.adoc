@@ -27,26 +27,45 @@ In <<fig_fwk_general>> general block diagram of `fwk` idea is presented.
 image::fwk_general.svg[]
 {empty}
 
-== Main framework components
-In the firmware framework, there are three major components:
+[#ch_fwk_tools_supp]
+== Supported vendor tools
 
-1. Project
-+
-The Project is where modules come together to produce an output.
-The project can realize a complete built of FPGA bit file or it can even be a simulation environment.
-It also contains necessary tcl scripts for project creation, simulation etc along with the documentation.
-In git this is a super project which consist of submodules.
-The project has defined structure which is described in <<ch_prj.adoc#ch_fwk_prj,Project Section>>.
-+
-2. Sources Module
-+
-A module is a block of logic which can be separated/abstracted from the rest of the project.
-It is the piece of code that can be turned into an IP-Core.
-It _can_ carry its own address space and can be inside different projects with many configurations.
-A module can be anything from Board Support Package (BSP), Application (App), a VHDL library and more.
-Modules have a defined folder structure which is described in <<ch_fwk_src_modules,Module Section>>
-+
-3. Framework (FWK)
-+
-It is a set of scripts and functions/procedures that combine all the input files needed to produce build.
-This documentation is under FWK but it is also explaining many other sub-components of the general framework
+The list of the vendor tools supported by `fwk` is given in the <<fwk_vendor_tools_tab>>.
+
+[#fwk_vendor_tools_tab]
+[%autowidth]
+.Tools support
+|===
+| Tool Name        | Support
+
+| Xilinx Vivado    | yes
+| Xilinx ISE       | yes
+| Xilinx PlanAhead | yes
+| Xilinx Vitis     | initial (in progress)
+| Xilinx XSDK      | initial (in progress)
+| GDHL             | yes
+| VHDL LS          | yes
+| VHDL Tool        | yes
+| MG ModelSim      | no (planned)
+| Intel Quartus    | no (planned)
+|===
+
+[#ch_fwk_requirements]
+== Requirements
+
+`fwk` requires a number of tools to be installed on the system.
+
+`fwk` is OS independed, it can run on Linux or Windows. Depends more on the vendor tool.
+
+.Mandatory
+* *GNU Make*
+* *Tcl*
+
+NOTE: On Windows `make` is shipped with Xilinx Vitis, `tcl` is shipped with Xilinx Vivado as `xtclsh`
+
+.Optional
+* *CMake* - used by GHDL backend
+* *python 3* - needed for address map generation using desyrdl
+** *python3 pip*
+** *python3 venv*
+* *desyrdl* - address space (VHDL,map,h,..) generation from the SystemRDL files

@@ -1,6 +1,5 @@
 [#ch_fwk_prj]
 = Project
-:icons: font
 ifndef::imagesdir[:imagesdir: ../images]
 
 The project consist of all sources, configurations, documentation and tools required to produce a build.
@@ -59,9 +58,9 @@ NOTE: All the mandatory as well as additional parameters defined in the configur
 // BspName     :: defines the BSP name, e.g. sis8300l
 // BspConf     :: defines the BSP configuration,  e.g. default
 // BspTcl      :: defines the relative path to the bsp Tcl file, e.g. src/bsp/sis8300l/tcl/bsp.tcl
-// AppName     :: defines application name 
-// AppConf     :: 
-// AppTcl      :: 
+// AppName     :: defines application name
+// AppConf     ::
+// AppTcl      ::
 // ToolType    :: defines tool that has to be used with current configuration
 
 .The list of mandatory FWK parameters:
