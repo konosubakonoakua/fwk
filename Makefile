@@ -259,7 +259,7 @@ vhdl_tool: config
 # ----------------------------------------------------------------------------
 # ghdl
 ghdl : config
-	$(TCLSH) ./fwk/src/main.tcl init addr create -c ${cfgFile} -t ghdl --exit
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t ghdl --exit
 	@echo "== CMAKE =="
 	@cd prj/${ProjectName}_${ProjectConf}/ && cmake ./
 
