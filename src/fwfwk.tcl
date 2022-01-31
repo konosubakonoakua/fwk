@@ -744,6 +744,16 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
     while { [gets $Cfg line] >= 0 } {
       set match [regexp -expanded {(^\s*\t*--.*)} $line]
       if {1 != $match} {
+        set match [regexp {constant\s+(\w+).*:.*(std_logic_vector).*:=\s*([Xx]*)"([0-9a-fA-F]+)"\s*;(.*)} $line totalmatch name type hex value]
+        if {1 == $match} {
+          if { $hex == "x" || $hex == "X" } {
+            #set Constants($name) [ expr "0x$value" ]
+            set Constants($name) 0x$value
+          } else {
+            binary scan [binary format B64 [format %064s $value]] W dec
+            set Constants($name) $dec
+          }
+        }
         set match [regexp {constant\s+(\w+).*:.*(integer|natural).*:=\s*([\d\(\)\+\-\*\/\.]+)\s*;(.*)} $line totalmatch name type value]
         if {1 == $match} {
           set Constants($name) [ expr $value ]
