@@ -752,6 +752,7 @@ proc ::fwfwk::addr::genVHFromConfig {Config fileName} {
     # - for left-justified
     # * to take the width from an arg (here: $maxlen)
     # s for no conversion, just a string
+    if {![string is double -strict $value]} { set value "\"$value\""}; # put stings in double quote
     set line [format "`define %-*s %s " $maxlen $key $value]
     puts $fileHandle $line
   }
