@@ -315,12 +315,12 @@ proc ::fwfwk::addr::genRdlFiles {} {
       set fileNameRdl [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl rdl \
                          ch${accessChannel}_[dict get $nodes $nodeId Name].rdl]
       #                           ${::fwfwk::PrjBuildName}_$::fwfwk::AddressSpace($idx,AccessChannel).rdl]
-      set fileNameSV  [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl rdl \
-                         [dict get $nodes $nodeId Name].sv]
+      set fileNameVH  [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl rdl \
+                         [dict get $nodes $nodeId Name].vh]
 
       set cfgVariables [dict get $nodes $nodeId Variables]
       if {[llength $cfgVariables] > 0} {
-        genSVFromConfig $cfgVariables $fileNameSV
+        genVHFromConfig $cfgVariables $fileNameVH
       }
 
       switch [dict get $nodes $nodeId Type] {
@@ -736,7 +736,7 @@ proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress IPComponent
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addr::genSVFromConfig {Config fileName} {
+proc ::fwfwk::addr::genVHFromConfig {Config fileName} {
   # we want to align variables in the config file below, so first
   # obtain the maximum length of a config variable name
   set maxlen 0
