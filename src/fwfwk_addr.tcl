@@ -287,7 +287,7 @@ proc ::fwfwk::addr::genAddrDict {} {
 
   # the top is at the end now, so sort each channel by ID again
   dict for {ch nodes} $AccessChannels {
-    foreach node [lsort [dict keys $nodes]] {
+    foreach node [lsort -integer [dict keys $nodes]] {
       dict set ::fwfwk::AddressSpaceChDict $ch $node [dict get $nodes $node]
     }
   }
@@ -513,7 +513,7 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
   # run DesyRDL separately for each access channel
   dict for {accessChannel files} $::fwfwk::RdlFiles {
     set RdlFilenamesPerCh {}
-    foreach nodeId [lsort -decreasing [dict keys $files]] {
+    foreach nodeId [lsort -integer -decreasing [dict keys $files]] {
       set rdlFile [dict get $files $nodeId]
       # append to the list only if file does not exist
       if { [lsearch $RdlFilenamesPerCh $rdlFile] == -1 } {
