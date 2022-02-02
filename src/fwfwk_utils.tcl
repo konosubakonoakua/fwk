@@ -98,3 +98,31 @@ proc ::fwfwk::utils::findFiles { baseDir pattern } {
   }
   return $files
 }
+
+#	Implementation of grep based on Tcler's Wiki.
+# return list of matched lines
+proc ::fwfwk::utils::grepFiles {pattern filenames} {
+  set result [list]
+  foreach filename $filenames {
+    set file [open $filename r]
+    set lnum 0
+    while {[gets $file line] >= 0} {
+      incr lnum
+      if {[regexp -- $pattern $line]} {
+        lappend result "${line}"
+      }
+    }
+    close $file
+  }
+  return $result
+}
+
+# include color grep to print color regexp to console
+namespace eval ::fwfwk::utils::cgrep {
+  source ./cgrep.tcl
+}
+
+proc ::fwfwk::utils::cgrep {lines args} {
+  ::fwfwk::utils::cgrep::main $lines $args
+}
+
