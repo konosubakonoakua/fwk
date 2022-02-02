@@ -88,10 +88,15 @@ proc buildProject {args} {
   reset_run "impl_1"
   reset_run "synth_1"
 
-  if {[catch { eval launch_runs synth_1 } resulttext ]} { puts $resulttext; exit -1 }
-  if {[catch { wait_on_run synth_1 } resulttext ]} { exit -1 }
+  if {[catch { launch_runs synth_1 } resulttext ]} { puts $resulttext; exit -1 }
+  wait_on_run synth_1
 
-  if {[catch { eval launch_runs impl_1 } resulttext ]} { puts $resulttext; exit -1 }
+  if {[catch { launch_runs impl_1 } resulttext ]} {
+    puts "Synth report:"
+    set grepResult [::fwfwk::utils::grepFiles "ERROR" [glob ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.runs/synth_1/*.srp]]
+    puts [::fwfwk::utils::cgrep $grepResult "ERROR" -fg red -style bright]
+
+    puts "$resulttext"; exit -1 }
   if {[catch { wait_on_run impl_1 } resulttext ]} { exit -1 }
 
   catch { launch_runs impl_1 -to_step Bitgen }
