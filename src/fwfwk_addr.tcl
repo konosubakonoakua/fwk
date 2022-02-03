@@ -274,7 +274,7 @@ proc ::fwfwk::addr::genAddrDict {} {
 
   # give each access channel a new top
   foreach ch [dict keys $AccessChannels] {
-    set NodesInChannel [dict size [dict get $AccessChannels $ch]]
+    # set NodesInChannel [dict size [dict get $AccessChannels $ch]]
     dict set AccessChannels $ch 1 Name ch${ch}_top
     dict set AccessChannels $ch 1 AccessChannel ${ch}
     dict set AccessChannels $ch 1 Type TOP
@@ -379,11 +379,21 @@ proc ::fwfwk::addr::genRdlFiles {} {
 proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
 
   set ModuleName [dict get $Nodes $Idx Name]
-
+  # count items under root parent channel,
+  # use bridge only if > 1
+  set NodesUnderParent 0
+  dict for {id content} $Nodes {
+    if {[dict get $content Parent] == $Idx} {
+      set NodesUnderParent [expr {$NodesUnderParent+1}]
+    }
+  }
   puts $RdlFile "\naddrmap $ModuleName {"
   puts $RdlFile "  desyrdl_generate_hdl = $GenHdl ;"
   puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
   puts $RdlFile "  desyrdl_interface = \"AXI4L\" ;"
+  if {$NodesUnderParent > 1 && $Idx == 1 } {
+    puts $RdlFile "  bridge;"
+  }
   # TODO add a configuration value or so for the interface
 
   dict for {id content} $Nodes {
@@ -398,6 +408,13 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
       #   }
       #   set properties "#($properties)"
       # }
+      #if { $NodesUnderParent > 1 && $Idx == 1 } {
+        puts $RdlFile "  addrmap {"
+        puts $RdlFile "    desyrdl_generate_hdl = $GenHdl ;"
+        puts $RdlFile "    desyrdl_access_channel = $AccessChannel ;"
+        puts $RdlFile "    desyrdl_interface = \"AXI4L\" ;"
+      #}
+
       set num [dict get $content Num]
       set identifier [dict get $content Id]
       if { $num == "" } {
@@ -405,9 +422,10 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
       } else {
         set stride [expr {[dict get $content AddressRange] + 1}]
         puts $RdlFile "  [dict get $content Name] $properties $identifier \[$num\] @[dict get $content BaseAddress] += $stride;"
-
       }
-
+      #if { $NodesUnderParent > 1 && $Idx == 1 } {
+      puts $RdlFile "} [dict get $content Name] @[dict get $content BaseAddress];"
+      #}
     }
   }
 
@@ -522,6 +540,7 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
     }
 
     set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f $outType"
+#    puts [exec bash -c $cmdToRun]
     # -----------------------------------------------------------------------------
     if { [catch { exec sh -c "$cmdToRun" } resulttext] } {
       puts "\n !! DesyRdl failed: \n"
