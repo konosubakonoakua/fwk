@@ -500,10 +500,10 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
       puts $RdlFile  "  } $name @$address ;"
     } elseif { $type == "reg" } {
       puts $RdlFile  "  reg {"
+      puts $RdlFile  "    default sw        = $swAccess ;"
+      puts $RdlFile  "    default hw        = $hwAccess ;"
+      puts $RdlFile  "    desyrdl_data_type = \"$data_type\" ;"
       puts $RdlFile  "    field {"
-      puts $RdlFile  "      sw                = $swAccess ;"
-      puts $RdlFile  "      hw                = $hwAccess ;"
-      puts $RdlFile  "      desyrdl_data_type = \"$data_type\" ;"
       puts $RdlFile  "    } data\[$width\] ;"
       puts $RdlFile  "  } $name\[$size\] @$address ;\n"
     } else {
