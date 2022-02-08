@@ -409,7 +409,7 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
       #   set properties "#($properties)"
       # }
       #if { $NodesUnderParent > 1 && $Idx == 1 } {
-        puts $RdlFile "  addrmap {"
+        puts $RdlFile "  addrmap \{"
         puts $RdlFile "    desyrdl_generate_hdl = $GenHdl ;"
         puts $RdlFile "    desyrdl_access_channel = $AccessChannel ;"
         puts $RdlFile "    desyrdl_interface = \"AXI4L\" ;"
@@ -429,7 +429,7 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
     }
   }
 
-  puts $RdlFile "} ;"
+  puts $RdlFile "\} ;"
 
 }
 
@@ -443,7 +443,7 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
 
   set regs [parseIIFile $BaseAddress $AddressFile $Variables $AccessChannel]
 
-  puts $RdlFile "addrmap $ModuleName {"
+  puts $RdlFile "addrmap $ModuleName \{"
   puts $RdlFile "  desyrdl_generate_hdl = false ;"
   puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
   puts $RdlFile "  desyrdl_interface  = \"IBUS\" ;"
@@ -492,27 +492,27 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
 
 
     if { $type == "mem" } {
-      puts $RdlFile  "  external mem {"
+      puts $RdlFile  "  external mem \{"
       puts $RdlFile  "    mementries        = $size ;"
       puts $RdlFile  "    memwidth          = $width ;"
       puts $RdlFile  "    sw                = $swAccess ;"
       puts $RdlFile  "    desyrdl_data_type = \"$data_type\" ;"
-      puts $RdlFile  "  } $name @$address ;"
+      puts $RdlFile  "  \} $name @$address ;"
     } elseif { $type == "reg" } {
-      puts $RdlFile  "  reg {"
+      puts $RdlFile  "  reg \{"
       puts $RdlFile  "    default sw        = $swAccess ;"
       puts $RdlFile  "    default hw        = $hwAccess ;"
       puts $RdlFile  "    desyrdl_data_type = \"$data_type\" ;"
-      puts $RdlFile  "    field {"
-      puts $RdlFile  "    } data\[$width\] ;"
-      puts $RdlFile  "  } $name\[$size\] @$address ;\n"
+      puts $RdlFile  "    field \{"
+      puts $RdlFile  "    \} data\[$width\] ;"
+      puts $RdlFile  "  \} $name\[$size\] @$address ;\n"
     } else {
       puts $RdlFile  " // external placed over tcl \"$name\[$size\] @$address \""
     }
 
   }
 
-  puts $RdlFile "} ;"
+  puts $RdlFile "\} ;"
 
 }
 
