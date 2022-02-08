@@ -286,3 +286,13 @@ vitis_gui:
 # desyrdl
 desyrdl: config
 	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile}  -t desyrdl
+
+
+# ----------------------------------------------------------------------------
+# documentation targets
+doc: config
+	$(TCLSH) ./fwk/src/main.tcl init doc -c ${cfgFile}
+
+# asciidoctor-pdf -a ProjectConf=${ProjectConf} \
+# -o out/${ProjectName}_${ProjectConf}.pdf \
+# doc/main.adoc

@@ -69,6 +69,9 @@ proc ::fwfwk::main {args} {
   # source fwfwk address library
   source fwfwk_addr.tcl;
 
+  # source fwfwk doc library
+  source fwfwk_doc.tcl;
+
   # default variables settings
   set taskoption ""
   set addressType ""
@@ -164,6 +167,10 @@ proc ::fwfwk::run { args } {
       "addr"   {
         puts "\n== ADDRESS SPACE =="
         ::fwfwk::addr::main $addressType
+      }
+      "doc"   {
+        puts "\n== DOCUMENTATION =="
+        ::fwfwk::doc::main
       }
       "create"   { ::fwfwk::createProject }
       "build"    { ::fwfwk::buildProject }
