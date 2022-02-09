@@ -387,7 +387,7 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
       set NodesUnderParent [expr {$NodesUnderParent+1}]
     }
   }
-  puts $RdlFile "\naddrmap $ModuleName {"
+  puts $RdlFile "\naddrmap $ModuleName \{"
   puts $RdlFile "  desyrdl_generate_hdl = $GenHdl ;"
   puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
   puts $RdlFile "  desyrdl_interface = \"AXI4L\" ;"
@@ -424,7 +424,7 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
         puts $RdlFile "  [dict get $content Name] $properties $identifier \[$num\] @[dict get $content BaseAddress] += $stride;"
       }
       #if { $NodesUnderParent > 1 && $Idx == 1 } {
-      puts $RdlFile "} [dict get $content Name] @[dict get $content BaseAddress];"
+      puts $RdlFile "\} [dict get $content Name] @[dict get $content BaseAddress];"
       #}
     }
   }
