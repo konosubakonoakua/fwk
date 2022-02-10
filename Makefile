@@ -291,7 +291,13 @@ desyrdl: config
 # ----------------------------------------------------------------------------
 # documentation targets
 doc: config
-	$(TCLSH) ./fwk/src/main.tcl init doc -c ${cfgFile}
+	$(TCLSH) ./fwk/src/main.tcl init doc -dt "pdf antora" -c ${cfgFile}
+
+doc_antora: config
+	$(TCLSH) ./fwk/src/main.tcl init doc -dt antora -c ${cfgFile}
+
+doc_pdf: config
+	$(TCLSH) ./fwk/src/main.tcl init doc -dt pdf -c ${cfgFile}
 
 # asciidoctor-pdf -a ProjectConf=${ProjectConf} \
 # -o out/${ProjectName}_${ProjectConf}.pdf \

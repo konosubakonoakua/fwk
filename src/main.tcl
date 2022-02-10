@@ -142,9 +142,13 @@ proc ::fwfwk::run { args } {
 
   variable taskOption {}
   variable addressType {}
+  variable docType {}
 
   # get addrestype option args
   set args [::fwfwk::utils::parseArgValue $args "-a" addressType]
+
+  # get doc type
+  set args [::fwfwk::utils::parseArgValue $args "-dt" docType]
 
   # get task option arg
   set args [::fwfwk::utils::parseArgValue $args "-o" taskOption]
@@ -170,7 +174,7 @@ proc ::fwfwk::run { args } {
       }
       "doc"   {
         puts "\n== DOCUMENTATION =="
-        ::fwfwk::doc::main
+        ::fwfwk::doc::main $docType
       }
       "create"   { ::fwfwk::createProject }
       "build"    { ::fwfwk::buildProject }

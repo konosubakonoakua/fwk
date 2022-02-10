@@ -117,6 +117,30 @@ proc ::fwfwk::utils::grepFiles {pattern filenames} {
   return $result
 }
 
+## list all namespaces
+proc ::fwfwk::utils::listns {{parentns ::}} {
+  set result [list]
+  foreach ns [namespace children $parentns] {
+    eval lappend result [::fwfwk::utils::listns $ns]
+    lappend result $ns
+  }
+  return $result
+}
+
+# check if docker image with given name/ID exists
+proc ::fwfwk::utils::existsDockerName {dockerName} {
+  set cmdToRun \
+    [list \
+       docker inspect --type=image --format=""  \
+       $dockerName
+      ]
+  if { [catch { eval exec $cmdToRun } resulttext] } {
+    return 0
+  } else {
+    return 1
+  }
+}
+
 # include color grep to print color regexp to console
 namespace eval ::fwfwk::utils::cgrep {
   source ./cgrep.tcl
