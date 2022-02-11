@@ -102,6 +102,9 @@ proc ::fwfwk::addr::genAddrSrc {} {
       vhdl {
         ::fwfwk::addr::runDesyRdl vhdl
       }
+      h {
+        ::fwfwk::addr::runDesyRdl h
+      }
       default {
         puts  "Generate only RDL files"
         # puts "# WARNING: Not supported option ::fwfwk::addr::main $args"
