@@ -26,6 +26,9 @@ proc ::fwfwk::doc::main {args} {
 
   set docTypes [lindex $args 0]
 
+  # check if project do is properly initialized and create initial files if needed
+  ::fwfwk::doc::initPrjDoc
+
   foreach type $docTypes {
     puts "type: $type"
     switch $type {
@@ -36,12 +39,40 @@ proc ::fwfwk::doc::main {args} {
       pdf {
         ::fwfwk::doc::genPdf
       }
+      adoc {
+        ::fwfwk::addr::main {adoc}
+        ::fwfwk::doc::genAdocReg
+      }
       default {
         puts "No doc type specyfied"
       }
     }
 
   }
+}
+proc ::fwfwk::doc::initPrjDoc {} {
+
+  if {![file exists ${::fwfwk::ProjectPath}/doc/antora.yml]} {
+    set fileH [open ${::fwfwk::ProjectPath}/doc/antora.yml w]
+    puts $fileH "name: ${::fwfwk::ProjectName}"
+    puts $fileH "title: ${::fwfwk::ProjectName}"
+    puts $fileH "version: ~"
+    puts $fileH "start_page: index.adoc"
+    close $fileH
+  }
+  if {![file exists ${::fwfwk::ProjectPath}/doc/modules/ROOT/pages]} { file mkdir ${::fwfwk::ProjectPath}/doc/modules/ROOT/pages}
+
+  if {![file exists ${::fwfwk::ProjectPath}/doc/modules/ROOT/pages/index.adoc]} {
+    set fileH [open ${::fwfwk::ProjectPath}/doc/modules/ROOT/pages/index.adoc w]
+    puts $fileH "= Project ${::fwfwk::ProjectName} documentation"
+    close $fileH
+  }
+  if {![file exists ${::fwfwk::ProjectPath}/doc/main.adoc]} {
+    set fileH [open ${::fwfwk::ProjectPath}/doc/main.adoc w]
+    puts $fileH "include::modules/ROOT/pages/index.adoc[]"
+    close $fileH
+  }
+
 }
 
 # ------------------------------------------------------------------------------
@@ -52,11 +83,16 @@ proc ::fwfwk::doc::genPdf {args} {
   set cmdToRun \
     [list \
        asciidoctor-pdf \
+       -r asciidoctor-diagram \
+       -r asciidoctor-mathematical \
+       -a mathematical-format=svg \
        -a pdf-themesdir=${::fwfwk::ProjectPath}/fwk/tpl/doc \
        -a pdf-theme=fwk \
        -o ${::fwfwk::ProjectPath}/out/${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}.pdf \
        $mainAdocFile \
        -a toc \
+       -a stem \
+       -a toclevels=4 \
        -a sectnums \
        -a text-align=justify \
        -a icons=font \
@@ -139,6 +175,7 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
   puts $antoraPlaybook "    idseparator: '-'"
   puts $antoraPlaybook "    linkattrs: ''"
   puts $antoraPlaybook "    toc: ~"
+  puts $antoraPlaybook "    page-toclevels: 3@"
   puts $antoraPlaybook "    source-highlighter: ~" ;# enabled with supplemental UI, default has no VHDL, Tcl, etc.
   puts $antoraPlaybook "    kroki-fetch-diagram: true"
   puts $antoraPlaybook "    steam: '@'"
@@ -146,6 +183,9 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
   puts $antoraPlaybook "    hide-uri-scheme: '@'"
   puts $antoraPlaybook "    icons: font"
   puts $antoraPlaybook "    xrefstyle: short"
+  puts $antoraPlaybook "    ProjectName: ${::fwfwk::ProjectName}"
+  puts $antoraPlaybook "    ProjectConf: ${::fwfwk::ProjectConf}"
+  puts $antoraPlaybook "    ProjectVersion: ${::fwfwk::VerString}"
   puts $antoraPlaybook "  extensions:"
   puts $antoraPlaybook "    - asciidoctor-kroki"
   puts $antoraPlaybook "    - '@djencks/asciidoctor-mathjax'"
@@ -191,3 +231,68 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
   close $antoraPlaybook
 
 }
+
+
+proc ::fwfwk::doc::genAdocReg {} {
+
+  #
+  set topFile [open $::fwfwk::addr::ArtifactsPath/adoc/addressmap.adoc w]
+  puts $topFile "= Address Space"
+  puts $topFile ":toc:"
+  puts $topFile ":page-toclevels: 4"
+  puts $topFile "\n\n"
+  puts $topFile "== Tree"
+  dict for {accessChannel nodes} $::fwfwk::AddressSpaceChDict {
+    puts $topFile ".Address Tree $accessChannel "
+    puts $topFile "\[plantuml, format=svg\]"
+    puts $topFile "...."
+    puts $topFile "@startmindmap"
+    puts $topFile "skinparam monochrome true"
+    puts $topFile "skinparam ranksep 20"
+    puts $topFile "skinparam arrowThickness 0.7"
+    puts $topFile "skinparam packageTitleAlignment left"
+    puts $topFile "skinparam usecaseBorderThickness 0.4"
+    puts $topFile "skinparam defaultFontSize 12"
+    puts $topFile "skinparam rectangleBorderThickness 1"
+    puts $topFile "* Access channel $accessChannel"
+    foreach nodeId [dict keys $nodes] {
+      set instanceName [dict get $nodes $nodeId Id]
+      set name [dict get $nodes $nodeId Name]
+      set depth [expr [dict get $nodes $nodeId Depth] + 0 ]
+      if { $instanceName != "" } {
+        puts $topFile "[string repeat * $depth] ${instanceName} ($name)"
+      }
+    }
+    puts $topFile "@endmindmap"
+    puts $topFile "...."
+  }
+  dict for {accessChannel nodes} $::fwfwk::AddressSpaceChDict {
+    # puts $topFile "\nxref:ch_${accessChannel}_address_map.adoc\[Access channel $accessChannel\]\n"
+    puts $topFile "\ninclude::ch_${accessChannel}_address_map.adoc\[Access channel $accessChannel,leveloffset=1\]\n"
+    foreach nodeId [dict keys $nodes] {
+    }
+  }
+
+  close $topFile
+
+  dict for {accessChannel nodes} $::fwfwk::AddressSpaceChDict {
+    set chFile [open $::fwfwk::addr::ArtifactsPath/adoc/ch_${accessChannel}_address_map.adoc w]
+    puts $chFile "= Access channel $accessChannel\n"
+    foreach nodeId [dict keys $nodes] {
+      set instanceName [dict get $nodes $nodeId Id]
+      set depth [expr [dict get $nodes $nodeId Depth] - 1 ]
+      # set depth [dict get $nodes $nodeId Depth]
+      # if virtual top do not palce in doc
+      if { $instanceName != "" } {
+        puts $chFile "include::registers_${instanceName}.adoc\[leveloffset=\+$depth]\n"
+      }
+
+    }
+    close $chFile
+  }
+  if {![file exists $::fwfwk::ProjectPath/doc/modules/addressmap_$::fwfwk::ProjectConf/pages ]} {
+    file mkdir $::fwfwk::ProjectPath/doc/modules/addressmap_$::fwfwk::ProjectConf/pages}
+  file delete -force $::fwfwk::ProjectPath/doc/modules/addressmap_$::fwfwk::ProjectConf/pages
+  file copy -force $::fwfwk::addr::ArtifactsPath/adoc/ $::fwfwk::ProjectPath/doc/modules/addressmap_$::fwfwk::ProjectConf/pages
+}
+

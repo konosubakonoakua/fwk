@@ -105,6 +105,9 @@ proc ::fwfwk::addr::genAddrSrc {} {
       h {
         ::fwfwk::addr::runDesyRdl h
       }
+      adoc {
+        ::fwfwk::addr::runDesyRdl adoc
+      }
       default {
         puts  "Generate only RDL files"
         # puts "# WARNING: Not supported option ::fwfwk::addr::main $args"
@@ -285,6 +288,8 @@ proc ::fwfwk::addr::genAddrDict {} {
     dict set AccessChannels $ch 1 Num ""
     dict set AccessChannels $ch 1 Parent 0 ; # make it easier to iterate over the dict
     dict set AccessChannels $ch 1 Arg ""
+    dict set AccessChannels $ch 1 Depth ""
+    dict set AccessChannels $ch 1 Id ""
     dict set AccessChannels $ch 1 Variables ""
   }
 
@@ -421,10 +426,10 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
       set num [dict get $content Num]
       set identifier [dict get $content Id]
       if { $num == "" } {
-        puts $RdlFile "  [dict get $content Name] $properties $identifier @[dict get $content BaseAddress];"
+        puts $RdlFile "    [dict get $content Name] $properties $identifier @[dict get $content BaseAddress];"
       } else {
         set stride [expr {[dict get $content AddressRange] + 1}]
-        puts $RdlFile "  [dict get $content Name] $properties $identifier \[$num\] @[dict get $content BaseAddress] += $stride;"
+        puts $RdlFile "    [dict get $content Name] $properties $identifier \[$num\] @[dict get $content BaseAddress] += $stride;"
       }
       #if { $NodesUnderParent > 1 && $Idx == 1 } {
       puts $RdlFile "  \} ch${AccessChannel}_${identifier};"
@@ -543,7 +548,7 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
     }
 
     set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f $outType"
-#    puts [exec bash -c $cmdToRun]
+    puts [exec bash -c $cmdToRun]
     # -----------------------------------------------------------------------------
     if { [catch { exec sh -c "$cmdToRun" } resulttext] } {
       puts "\n !! DesyRdl failed: \n"
