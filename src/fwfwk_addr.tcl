@@ -548,7 +548,7 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
     }
 
     set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f $outType"
-    puts [exec bash -c $cmdToRun]
+    # puts [exec bash -c $cmdToRun]
     # -----------------------------------------------------------------------------
     if { [catch { exec sh -c "$cmdToRun" } resulttext] } {
       puts "\n !! DesyRdl failed: \n"
