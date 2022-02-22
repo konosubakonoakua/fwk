@@ -7,46 +7,13 @@ Tcl language is supported by most of the HDL tools like Xilinx Vivaod/ISE, Model
 This means that framework can be natively run within the tools as a part of the project.
 
 
-== Namespaces
-
-FWK is organized in namespaces. Namespaces are organized in a tree.
-Each tool depended procedure has its own namespace.
-
-Each `fwk` module has:
-
-`**::fwfwk**`::
-Main firmware framework namespace.
-It is a ROOT of the namespaces tree.
-All the project parameters and variables can be accessed from this namespace e.g. `::fwfwk::ToolType`.
-It provides all generic procedures which are described in <<ch_fwfwk_main_namespace>>.
-
-`**::fwfwk::<ToolTypp>**`::
-Namespace with the tool depended variables and procedures.
-
-`**::fwfwk::src**`::
-Main project namespace. Project Tcl is run under this namespace.
-
-`**::fwfwk::src::<module>::<submodule>**`::
-Namespace with the sources module variables and procedures.
-If module includes sub-module then module namespace contains sub modules namespaces.
-Module Tcl runs under this namespace.
-
-
-.Example namespaces tree
-----
-::fwfwk
-::fwfwk::src::app
-::fwfwk::src::app::daq
-::fwfwk::src::app::timing
-::fwfwk::src::bsp
-::fwfwk::src::bsp::pcie
-::fwfwk::xise
-::fwfwk::vivado
-----
-
 == Tcl sources
 
-All the Tcl source files are located in icon:folder-o[]`src` location.
+There three main groups of Tcl files: FWK tool Tcl's, project Tcl's and module Tcl's.
+
+=== FWK tool Tcl
+
+They are the core of the tool. All the Tcl source files are located in icon:folder-o[]`src` location.
 The framework is run over one `main` procedure with arguments provided from the `maint.tcl` file.
 Depends on the arguments there are correct Tcl files soruced.
 
@@ -75,6 +42,15 @@ Tcl with the main framework procedures
 `**fwfwk_<ToolType>.tcl**`::
 Tcl with the tool depended procedures
 
+=== Project Tcl
+
+Project Tcl is the entry point for the FWK.
+It defines main sources modules used in the project and specifies root of the address tree.
+
+=== Sources Tcl
+
+Each of the sources module should have at least one Tcl file wich is sources by the FWK.
+This Tcl allows to add module sources and define behavior during the project creation, build or simulation.
 
 == Flow
 
@@ -102,6 +78,45 @@ The main flow steps are following:
 [#fig_fwk_flow]
 .Framework Process Diagram
 image::fwk_flow.svg[]
+
+
+== Namespaces
+
+FWK is organized in namespaces. Namespaces are organized in a tree.
+Each tool depended procedure has its own namespace.
+
+Each `fwk` module has:
+
+`**::fwfwk**`::
+Main firmware framework namespace.
+It is a ROOT of the namespaces tree.
+All the project parameters and variables can be accessed from this namespace e.g. `::fwfwk::ToolType`.
+It provides all generic procedures which are described in <<ch_fwfwk_main_namespace>>.
+
+`**::fwfwk::tool*`::
+Namespace with the tool depended variables and procedures. E.g. Vivado or ISE procedures.
+It is the namespace where `fwfwk_<ToolType>.tcl` is loaded.
+
+`**::fwfwk::src**`::
+The main project namespace. Project Tcl is run under this namespace.
+Collects all the source modules.
+
+`**::fwfwk::src::<module>::<submodule>**`::
+Namespace with the sources module variables and procedures.
+If module includes sub-module then module namespace contains sub modules namespaces.
+Module Tcl runs under this namespace.
+
+
+.Example namespaces tree
+----
+::fwfwk
+::fwfwk::src::app
+::fwfwk::src::app::daq
+::fwfwk::src::app::timing
+::fwfwk::src::bsp
+::fwfwk::src::bsp::pcie
+::fwfwk::tool
+----
 
 [#ch_fwfwk_main_namespace]
 == ::fwfwk namespace
