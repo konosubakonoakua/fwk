@@ -612,7 +612,7 @@ proc ::fwfwk::doOnBuild {{ns ::fwfwk::src}} {
 }
 # ==============================================================================
 ## @brief executes doPostBuild procedure from all namespacess
-# recursively from last children to parent before tool build starts
+# recursively from last children to parent after build
 # ------------------------------------------------------------------------------
 proc ::fwfwk::doPostBuild {{ns ::fwfwk::src}} {
 
