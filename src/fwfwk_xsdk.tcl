@@ -16,6 +16,9 @@ proc testProject {} {
 
 # ==============================================================================
 proc cleanProject {} {
+    # delete existing project files if existing
+  file delete -force -- $::fwfwk::ProjectPath/prj
+
 }
 
 # ==============================================================================

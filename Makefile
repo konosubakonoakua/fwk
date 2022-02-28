@@ -238,11 +238,14 @@ vivado_clean:
 
 # ----------------------------------------------------------------------------
 # xsdk
-xsdk:
+xsdk: config
 	xsct -eval source ./fwk/src/main.tcl init create -c ${cfgFile} -t xsdk --exit
 
 xsdk_build:
 	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t xsdk --exit
+
+xsdk_clean:
+	xsct -eval source ./fwk/src/main.tcl init clean -c ${cfgFile} -t xsdk --exit
 
 xsdk_gui:
 	xsdk -workspace prj
