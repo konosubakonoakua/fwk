@@ -458,19 +458,19 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
   puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
   puts $RdlFile "  desyrdl_interface  = \"IBUS\" ;"
 
-  # find nodes with this node as parent, instantiate them
-  dict for {id content} $Nodes {
-    if {[dict get $content Parent] == $Idx} {
-      set num [dict get $content Num]
-      set identifier [dict get $content Id]
-      if { $num == "" } {
-        puts $RdlFile "  [dict get $content Name] $identifier @[dict get $content BaseAddress];"
-      } else {
-        set stride [expr {[dict get $content AddressRange] + 1}]
-        puts $RdlFile "  [dict get $content Name] $identifier \[$num\] @[dict get $content BaseAddress] += $stride;"
-      }
-    }
-  }
+  # # find nodes with this node as parent, instantiate them
+  # dict for {id content} $Nodes {
+  #   if {[dict get $content Parent] == $Idx} {
+  #     set num [dict get $content Num]
+  #     set identifier [dict get $content Id]
+  #     if { $num == "" } {
+  #       puts $RdlFile "  [dict get $content Name] $identifier @[dict get $content BaseAddress];"
+  #     } else {
+  #       set stride [expr {[dict get $content AddressRange] + 1}]
+  #       puts $RdlFile "  [dict get $content Name] $identifier \[$num\] @[dict get $content BaseAddress] += $stride;"
+  #     }
+  #   }
+  # }
 
   foreach reg  $regs {
     set type       [lindex $reg 0]
