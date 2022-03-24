@@ -549,6 +549,13 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
       }
     }
 
+    # The Tcl interpreter might set these environment variables, causing
+    # problems when running our own Python program below. A specific example is
+    # Vivado <2020.2 which bundles Python 2.7 while Vivado 2020.2 bundles
+    # Python 3.8.
+    array set orig_env [array get ::env "PYTHON*"]
+    array unset ::env "PYTHON*"
+
     set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f $outType"
     # puts [exec bash -c $cmdToRun]
     # -----------------------------------------------------------------------------
@@ -562,6 +569,8 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
     # } else {
     #   puts $resulttext
     }
+
+    array set ::env [array get orig_env]
   }
   puts "----------------------------------------------------"
 }
