@@ -238,6 +238,9 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     set curDir [pwd]
     cd [subst $${CurrentNamespace}::TclPath]
 
+    # get module version
+    ::fwfwk::getVersion $CurrentNamespace
+
     if { [llength [namespace which ${CurrentNamespace}::init]] } { puts "${CurrentNamespace}::init";
       ${CurrentNamespace}::init
     }
@@ -1148,6 +1151,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
         set Arg [file normalize $Arg]
       }
       set AddressSpace($id,Arg) $Arg
+      set Conf(C_VERSION) [subst $${ns}::VerHex]; # inject version to configuration
       if { [info exists Conf] } {
         # "array get" doesn't preserve order, so apply new ordering
         set tmp [array get Conf]

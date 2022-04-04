@@ -329,6 +329,9 @@ proc ::fwfwk::addr::genRdlFiles {} {
       set cfgVariables [dict get $nodes $nodeId Variables]
       if {[llength $cfgVariables] > 0} {
         genVHFromConfig $cfgVariables $fileNameVH
+      } else { # create dummy file if no configuration provided
+        set tmpFile [open $fileNameVH w]
+        close $tmpFile
       }
 
       switch [dict get $nodes $nodeId Type] {
