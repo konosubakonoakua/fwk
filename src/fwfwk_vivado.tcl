@@ -118,6 +118,7 @@ proc printRunResults {} {
   set runMessage {}
   puts "\n# INFO: runs results:"
   puts "--------------------------------"
+  set runMessage {}
   # report error of run
   foreach run [get_runs] {
     set result [get_property STATUS $run]
@@ -130,7 +131,7 @@ proc printRunResults {} {
       exit -2
     }
   }
-  foreach mes $message { puts $mes }
+  foreach mes $runMessage { puts $mes }
 
 }
 # ==============================================================================
