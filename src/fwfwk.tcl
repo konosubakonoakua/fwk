@@ -844,18 +844,23 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
     cd $::fwfwk::ProjectPath
   }
 
+  set VerMajor 0
+  set VerMinor 0
+  set VerPatch 0
+  set VerCommits 0
+
   set rc [catch {set gitinfo [exec git describe --long --tags --first-parent]} msg]
   if { $rc != 0 } {
     # if no tags use commit count for HEAD
-    set VerMajor 0
-    set VerMinor 0
-    set VerPatch 0
     set rc [catch {set gitinfo [exec git rev-list HEAD --count]} msg]
     if { $rc == 0 } {
       set VerCommits $msg
     } else {set VerCommits 0}
   } else {
-    regexp {.*(\d+)\.(\d+)\.(\d+)[-]*(\d*).*} $msg match VerMajor VerMinor VerPatch VerCommits
+    set match 0
+    regexp {.*(\d+)\.(\d+)[.]*(\d*)[-]*(\d*).*} $msg match VerMajor VerMinor VerPatch VerCommits
+    if { $match == 0 } { puts "# WARNING: NO VERSION. Latest TAG has no minimal semantic versioning <Major.Minor> syntax. e.g. 1.2.0"}
+    if { $VerPatch == "" } { set VerPatch 0; puts "# WARNING: Version Tag has no Patch Level. Setting Patch = 0"}
   }
 
   set rc [catch {set gitinfo [exec git rev-parse --short HEAD]} msg]
