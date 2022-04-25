@@ -131,16 +131,25 @@ proc addSources {args srcList} {
   variable SourcesArray
 
   # default library work
-  set library work
+  set defLibrary work
 
   # parse the library argument
+  set library ""
   set args [::fwfwk::utils::parseArgValue $args "-lib" library]
 
   foreach src $srcList {
-    # Currently GHDL supports VHDL only
-    set ext [file extension $src]
+    # Currently Rust HDL supports VHDL only
+    set srcFile [lindex $src 0]
+    set srcLib  [lindex $src 2]
+    set ext [file extension $srcFile]
     if { $ext == ".vhd" } {
-      lappend SourcesArray($library) $src
+      if { $library != ""} {    # -lib arg higher prio
+        lappend SourcesArray($library) $srcFile
+      } elseif { $srcLib != ""} { # if no -lib use file library
+        lappend SourcesArray($srcLib) $srcFile
+      } else { # use default tool library
+        lappend SourcesArray($defLibrary) $srcFile
+      }
     }
   }
 

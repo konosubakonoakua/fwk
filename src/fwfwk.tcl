@@ -698,8 +698,14 @@ proc ::fwfwk::addSources {{ns ::} args} {
   cd [file dirname [file normalize [subst $${nsq}::TclFile]]]
 
   # normalize sources path
-  foreach src [subst $${ns}::${srcVarName}] {
-    lappend sources [file normalize "$src"]
+  foreach srcList [subst $${ns}::${srcVarName}] {
+    # set src [lindex $srcList 0];    # first item on list is the source file
+    # lappend sources [file normalize "$src"]; # [lrange $srcList 1 end]
+    set src {}
+    set srcPath [lindex $srcList 0];    # first item on list is the source file
+    lappend src [file normalize "$srcPath"]
+    foreach prop [lrange $srcList 1 end] { lappend src $prop}
+    lappend sources $src
   }
   if { ![llength $sources] } {
     return -code error "#  ERROR: ::fwfwk::addSourcess ${ns}::${srcVarName} variable empty\n"

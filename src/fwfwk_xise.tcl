@@ -66,39 +66,55 @@ proc openProject {} {
 proc addSources {args srcList} {
 
   # default library work
-  set library ""
+  set libraryArg ""
+
+  # get file list
+  # get file libraries list
+  set srcFiles {}
+  set libList  {}
+  foreach srcFile $srcList  {
+    lappend srcFiles [lindex $srcFile 0]
+    lappend libList  [lindex $srcFile 2]
+  }
+
+  foreach library $libList {
+    if { "" != $library } {
+      if {[catch { lib_vhdl get $library name } resulttext ]} {
+        puts "#INFO: Creating library: $library"
+        lib_vhdl new $library
+      }
+    }
+  }
 
   # parse the library argument
-  set args [::fwfwk::utils::parseArgValue $args "-lib" library]
-      
-  if { "" != $library } {
-    if {[catch { lib_vhdl get $library name } resulttext ]} {
+  set args [::fwfwk::utils::parseArgValue $args "-lib" libraryArg]
+
+  if { "" != $libraryArg } {
+    if {[catch { lib_vhdl get $libraryArg name } resulttext ]} {
       puts "#INFO: Creating library: $library"
       lib_vhdl new $library
     }
-
-    lappend args -lib_vhdl
-    lappend args $library
   }
 
-  foreach src $srcList {
-    if { $args == "" } {
-
-      if {[set result [catch {eval xfile add $src} resulttext]]} {
-        puts $::errorInfo
-        puts "args: $args"
-        puts "src : $src "
-        exit -2
-      }
-    } else {
-
-      if {[set result [catch {eval xfile add $src $args} resulttext]]} {
-        puts $::errorInfo
-        puts "args: $args"
-        puts "src : $src "
-        exit -2
-      }
+  foreach srcItem $srcList {
+    set srcPath [lindex $srcItem 0]
+    set srcLib  [lindex $srcItem 2]
+    set largs $args;            # reset args
+    if { $libraryArg != "" } {
+      lappend largs -lib_vhdl
+      lappend largs $libraryArg
+    } elseif { $srcLib != "" } {
+      lappend largs -lib_vhdl
+      lappend largs $srcLib
     }
+
+    if {[set result [catch {eval xfile add $srcPath $largs} resulttext]]} {
+      puts $::errorInfo
+      puts "args: $args"
+      puts "src : $srcPath "
+      exit -2
+    }
+
   }
 }
 

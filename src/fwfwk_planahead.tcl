@@ -62,22 +62,67 @@ proc addSources {args srcList} {
   # parse the library argument
   set args [::fwfwk::utils::parseArgValue $args "-lib" library]
 
+  # get file list
+  set srcFiles {}
+  foreach srcFile $srcList  {
+    lappend srcFiles [lindex $srcFile 0]
+  }
+
+  # add files
   if { $args == "" } {
-    if {[set result [catch {add_files $srcList} resulttext]]} {
+    if {[set result [catch {eval add_files $srcFiles} resulttext]]} {
       puts $::errorInfo
-      puts "add_files $args $srcList"
+      puts "add_files $args $srcFiles"
       exit -2
     }
   } else {
-    if {[set result [catch {eval add_files $args $srcList} resulttext]]} {
+    if {[set result [catch {eval add_files $args $srcFiles} resulttext]]} {
       puts $::errorInfo
-      puts "add_files $args $srcList"
+      puts "add_files $args $srcFiles"
       exit -2
     }
   }
 
+  # set files properties
+  foreach srcItem $srcList  {
+    set srcFile   [lindex $srcItem 0]
+    set srcType   [lindex $srcItem 1]
+    set srcLib    [lindex $srcItem 2]
+    set usedIn    [lindex $srcItem 3]
+    set procOrder [lindex $srcItem 4]
+    switch [string tolower $srcType] { # support upper and lower case in the list or different format
+      "vhdl" {
+        set_property FILE_TYPE "VHDL" [get_files $srcFile]
+        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile] }
+        #if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
+      }
+      "verilog" {
+        set_property FILE_TYPE "Verilog" [get_files $srcFile]
+        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile] }
+        #if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
+      }
+      "vhdl 2008" {             # 2008 not supported - VHDL
+        set_property FILE_TYPE "VHDL" [get_files $srcFile]
+        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile] }
+        # if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
+        puts "# WARNING: VHDL 2008 type not supported in PlanAhead"
+      }
+      "ucf" {
+        set_property FILE_TYPE "UCF" [get_files $srcFile]
+        if { $srcLib != "" }    { add_files -fileset $srcLib -norecurse [get_files $srcFile]}; # add file to constrains fileset
+        # if { $usedIn != "" }    { set_property USED_IN          $usedIn    [get_files $srcFile] }
+        # if { $procOrder != "" } { set_property PROCESSING_ORDER $procOrder [get_files $srcFile] }
+      }
+      default {
+        #do nothing
+      }
+    }
+  }
+
+
+  # overwrite src lib definition with argument one
   if { "" != $library} {
-    set_property library $library [get_files  $srcList]
+    set_property library $library [get_files  $srcFiles]
   }
 }
 
