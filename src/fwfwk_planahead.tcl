@@ -164,3 +164,8 @@ proc exportOut {} {
 proc genAddIP { IpPath } {
 
 }
+
+# ==============================================================================
+# dummy
+proc addGenIPs { args sources} {}
+

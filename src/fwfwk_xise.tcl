@@ -169,6 +169,11 @@ proc exportOut {} {
   puts "BIT file: $Top.bit moved to $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit\n"
 }
 
+
+# ==============================================================================
+#!
+proc addGenIPs { args sources} {}
+
 # ==============================================================================
 #! function add .ngc ipcore file,if not exist it is trying to regenerate xco ipcore
 proc genAddIP { IpPath } {

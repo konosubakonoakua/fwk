@@ -178,6 +178,51 @@ proc printRunResults {} {
   foreach mes $runMessage { puts $mes }
 
 }
+
+
+
+# ==============================================================================
+#! add and generate tool IPs using definition list
+proc addGenIPs { args ipsList } {
+
+  foreach item $ipsList {
+    set ipCoreFile  [lindex $item 0]
+    set ipFileType  [lindex $item 1]
+    set useIpCon    [lindex $item 2]
+    set genSimFiles [lindex $item 3]
+
+    if { "xci" == [string tolower $ipFileType] } {
+      puts "# INFO: Adding XCI IP core from the list: $ipCoreFile"
+
+      set ipRepoDir   [file dirname $ipCoreFile]
+      set ipRepoName  [file rootname [file tail $ipCoreFile]]
+
+      set_property IP_REPO_PATHS $ipRepoDir [current_project]
+      update_ip_catalog
+
+      import_ip -files $ipCoreFile
+
+      if {[string compare -nocase $useIpCon "true"] == 0} {
+        puts "# INFO: Will use the XDC(s) of the IP $ipRepoName"
+      } else {
+        set ipXdcFiles [get_files -of_objects [get_files "${ipRepoName}.xci"] -filter {FILE_TYPE == XDC}]
+        set_property IS_ENABLED FALSE [get_files $ipXdcFiles]
+        puts "# INFO: Disabled the XDC(s) of the IP $ipRepoName"
+      }
+
+      if {[string compare -nocase $genSimFiles "true"] == 0} {
+        puts "# INFO: Will generate simulation files for the IP $ipRepoName."
+        generate_target simulation [get_ips $ipRepoName]
+      } else {
+        puts "# INFO: No simulation file will be generated for the IP $ipRepoName."
+      }
+
+    }
+  }
+
+}
+
+
 # ==============================================================================
 #! export HW and bit file to out folder
 proc exportOut {} {

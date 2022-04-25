@@ -213,6 +213,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     # aliases to ::fwfwk function to be available in new namespace
     interp alias {}  ${CurrentNamespace}::addSrcModule {} ::fwfwk::addSrcModule ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addSources {} ::fwfwk::addSources ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addGenIPSources {} ::fwfwk::addGenIPSources ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::parseVhdlConfigFile {} ::fwfwk::parseVhdlConfigFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::getVersion {} ::fwfwk::getVersion ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::genModVerFile {} ::fwfwk::genModVerFile ${CurrentNamespace}
@@ -654,10 +655,12 @@ proc ::fwfwk::setSim {{ns ::fwfwk::src}} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addSources {{ns ::} args} {
+proc ::fwfwk::checkSources {{ns ::} pargs psources} {
 
   set argsIndex 0
-  set sources {};
+  #set sources {};
+  upvar $pargs args
+  upvar $psources sources
 
   # check if first argument is relative namespacess
   if {[namespace exists  ${ns}::[lindex $args 0]] } {
@@ -692,9 +695,6 @@ proc ::fwfwk::addSources {{ns ::} args} {
   set nsq [namespace qualifiers ${ns}::${srcVarName}]
   set nst [namespace tail ${ns}::${srcVarName}]
 
-  # go to namespace tcl file location (sources have relative path to tcl)
-  set curDir [pwd]
-
   cd [file dirname [file normalize [subst $${nsq}::TclFile]]]
 
   # normalize sources path
@@ -713,8 +713,38 @@ proc ::fwfwk::addSources {{ns ::} args} {
 
   puts "# INFO: executing ::fwfwk::addSources in $::fwfwk::ToolType with ${ns}::${srcVarName} "
 
+}
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addSources {{ns ::} args} {
+
+  set sources {}
+
+  # go to namespace tcl file location (sources have relative path to tcl)
+  set curDir [pwd]
+
+  ::fwfwk::checkSources $ns args sources
+
   ::fwfwk::tool::addSources $args $sources
+
   cd $curDir
+
+}
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addGenIPSources {{ns ::} args} {
+
+  set sources {}
+
+  # go to namespace tcl file location (sources have relative path to tcl)
+  set curDir [pwd]
+
+  ::fwfwk::checkSources $ns args sources
+
+  ::fwfwk::tool::addGenIPs $args $sources
+
+  cd $curDir
+
 }
 
 # ==============================================================================

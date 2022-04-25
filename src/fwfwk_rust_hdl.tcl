@@ -125,3 +125,7 @@ proc addSources {args srcList} {
   }
 
 }
+
+# ==============================================================================
+# dummy
+proc addGenIPs { args sources} {}
