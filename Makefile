@@ -268,7 +268,7 @@ ghdl : config
 
 ghdl_sim : config
 	@echo -e "\n== GHDL SIM =="
-	@env CTEST_OUTPUT_ON_FAILURE=1 $(MAKE) -C prj/${ProjectName}_${ProjectConf} -s elab test
+	@env CTEST_OUTPUT_ON_FAILURE=TRUE $(MAKE) -C prj/${ProjectName}_${ProjectConf} -s elab test ARGS="-V"
 
 ghdl_build : config
 	@echo -e "\n== GHDL SYNTH =="
