@@ -168,7 +168,7 @@ proc buildProject {args} {
 
 proc printRunResults {} {
   set runMessage {}
-  puts "\n# INFO: runs results:"
+  ::fwfwk::printInfo "runs results:"
   puts "--------------------------------"
   set runMessage {}
   # report error of run
@@ -200,7 +200,7 @@ proc addGenIPs { args ipsList } {
     set genSimFiles [lindex $item 3]
 
     if { "xci" == [string tolower $ipFileType] } {
-      puts "# INFO: Adding XCI IP core from the list: $ipCoreFile"
+      ::fwfwk::printInfo "Adding XCI IP core from the list: $ipCoreFile"
 
       set ipRepoDir   [file dirname $ipCoreFile]
       set ipRepoName  [file rootname [file tail $ipCoreFile]]
@@ -211,18 +211,18 @@ proc addGenIPs { args ipsList } {
       import_ip -files $ipCoreFile
 
       if {[string compare -nocase $useIpCon "true"] == 0} {
-        puts "# INFO: Will use the XDC(s) of the IP $ipRepoName"
+        ::fwfwk::printInfo "Will use the XDC(s) of the IP $ipRepoName"
       } else {
         set ipXdcFiles [get_files -of_objects [get_files "${ipRepoName}.xci"] -filter {FILE_TYPE == XDC}]
         set_property IS_ENABLED FALSE [get_files $ipXdcFiles]
-        puts "# INFO: Disabled the XDC(s) of the IP $ipRepoName"
+        ::fwfwk::printInfo "Disabled the XDC(s) of the IP $ipRepoName"
       }
 
       if {[string compare -nocase $genSimFiles "true"] == 0} {
-        puts "# INFO: Will generate simulation files for the IP $ipRepoName."
+        ::fwfwk::printInfo "Will generate simulation files for the IP $ipRepoName."
         generate_target simulation [get_ips $ipRepoName]
       } else {
-        puts "# INFO: No simulation file will be generated for the IP $ipRepoName."
+        ::fwfwk::printInfo "No simulation file will be generated for the IP $ipRepoName."
       }
 
     }

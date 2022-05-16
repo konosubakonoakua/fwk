@@ -124,7 +124,7 @@ proc ::fwfwk::addr::addAddrSrc {} {
   variable TypesToAdd
 
   if { ![info exists TypesToAdd] } {
-    puts "# WARINIG: variable ::fwfwk::addr::TypesToAdd not set"
+    ::fwfwk::printWarning "variable ::fwfwk::addr::TypesToAdd not set"
     puts "           address space variable not added"
     puts "           please set ::fwfwk::addr::TypesToAdd in project.tcl init{}"
     return
@@ -712,7 +712,7 @@ proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress IPComponent
   set width 32
 
   if {![namespace exists ::ipx] } {
-    puts "# WARNING: Not in Vivado: cannot generate address space for $IPComponent "
+    ::fwfwk::printWarning "Not in Vivado: cannot generate address space for $IPComponent "
     return -1
   }
 
@@ -725,7 +725,7 @@ proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress IPComponent
       puts "Found IP ${IPComponent}.xml file, using as IPX file"
       ipx::open_ipxact_file $componentXml
     } else {
-      puts "ERROR: Cannot find IP xml file: $IPComponent "
+      ::fwfwk::printError "Cannot find IP xml file: $IPComponent "
       return -1
     }
   }

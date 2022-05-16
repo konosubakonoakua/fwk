@@ -19,13 +19,16 @@
 
 namespace eval ::fwfwk {}
 
+global colorTerminal
 global Exit
 set Exit 0
+set colorTerminal 0
 
 # -----------------------------------------------------------------------------
 # main
 proc ::fwfwk::main {args} {
 
+  global colorTerminal
   global scriptFolder
   global excutionFolder
   global Exit
@@ -78,14 +81,22 @@ proc ::fwfwk::main {args} {
   set toolType ""
   set Exit 0
   set configFile "../../cfg/default.cfg"
+  
+  # get noexit option arg
+  set args [::fwfwk::utils::parseArgValue $args "--colorterm" colorTerminal]
 
-  puts "\n--------------------------------------------------------------------------------"
-  puts "-- running firmware framework main tcl script                 & MSK DESY &    --"
-  puts "--------------------------------------------------------------------------------"
-  puts "\n# INFO: Absolute path of the firmware framework project:\n# INFO: \[::fwfwk::ProjectPath\] ${::fwfwk::ProjectPath}\n"
+  ::fwfwk::printc {-fg blue -style bright} "\n--------------------------------------------------------------------------------"
+  ::fwfwk::printc {-fg blue -style bright} "-- running firmware framework main tcl script                 & MSK DESY &    --"
+  ::fwfwk::printc {-fg blue -style bright} "--------------------------------------------------------------------------------\n"
+
+  # ::fwfwk::printCBM "\n--------------------------------------------------------------------------------"
+  # ::fwfwk::printCBM "-- running firmware framework main tcl script                 & MSK DESY &    --"
+  # ::fwfwk::printCBM "--------------------------------------------------------------------------------\n"
+
+  ::fwfwk::printInfo "Absolute path of the firmware framework project:\n\[::fwfwk::ProjectPath\] ${::fwfwk::ProjectPath}"
 
   #puts "Arguments:"
-  puts "# INFO: main.tcl \[args\]: $args\n"
+  ::fwfwk::printInfo "main.tcl \[args\]: $args"
 
   if { [llength $args] == 0 } {
     return
@@ -103,11 +114,11 @@ proc ::fwfwk::main {args} {
   ::fwfwk::loadProjectInfo $configFile
 
   if { $toolType != $::fwfwk::ToolType && $toolType != "" } {
-    puts "\n# WARNING: overwriting default tool type with  $toolType\n"
+    ::fwfwk::printWarning "overwriting default tool type with $toolType\n"
     set ::fwfwk::ToolType $toolType }
 
   # source the tool backend
-  puts "# INFO: Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
+  ::fwfwk::printInfo "Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
   if { [file exists ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl] } {
     namespace eval ::fwfwk::tool {
       # indicates whether the tool has tool-specific procedures
@@ -117,7 +128,7 @@ proc ::fwfwk::main {args} {
       namespace export genAddIP exportOut addSources
     }
   } else {
-    puts "\n# WARNING: no tool fwfwk_${::fwfwk::ToolType}.tcl backend found.\n"
+    ::fwfwk::printWarning "no tool fwfwk_${::fwfwk::ToolType}.tcl backend found.\n"
   }
 
   # create out folder if does not exist
@@ -164,16 +175,19 @@ proc ::fwfwk::run { args } {
       }
       "init" {
         if { [namespace exists ::fwfwk::src] } { namespace delete ::fwfwk::src }
-        puts "\n== INIT =="
+        puts ""
+        ::fwfwk::printCBM "== INIT =="
         ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
         ::fwfwk::genSrcTree
       }
       "addr"   {
-        puts "\n== ADDRESS SPACE =="
+        puts ""
+        ::fwfwk::printCBM "== ADDRESS SPACE =="
         ::fwfwk::addr::main $addressType
       }
       "doc"   {
-        puts "\n== DOCUMENTATION =="
+        puts ""
+        ::fwfwk::printCBM "== DOCUMENTATION =="
         ::fwfwk::doc::main $docType
       }
       "create"   { ::fwfwk::createProject }
@@ -183,7 +197,7 @@ proc ::fwfwk::run { args } {
       "test"     { ::fwfwk::testProject }
       "gui"      { ::fwfwk::guiProject }
       default  {
-        puts "\n# ERROR: Unrecognized command: $task"
+        ::fwfwk::printError "Unrecognized command: $task"
         return -1
       }
     }
@@ -198,7 +212,7 @@ if { [catch { eval ::fwfwk::main $::argv } resulttext] } {
   set ecode $::errorCode
   puts "\[ERROR CODE\]: $ecode"
   puts "\[ERROR INFO\]:\n $einfo"
-  puts "\[ERROR\]: Failed. Check ERROR INFO for details."
+  ::fwfwk::printError "Failed. Check ERROR INFO for details."
   if { $Exit == 1 } {
     puts "Exiting tool..."
     exit -10
