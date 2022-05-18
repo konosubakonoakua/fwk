@@ -449,7 +449,7 @@ proc ::fwfwk::buildProject {} {
   ::fwfwk::doPostBuild
 
   puts "-------------------------------------------------\n"
-  ::fwfwk::printInfo "Run completed (successfully).\n"
+  ::fwfwk::printSuccess "Run completed (successfully).\n"
 
 }
 
@@ -465,10 +465,10 @@ proc ::fwfwk::simulateProject {} {
   # open project
   ::fwfwk::tool::openProject
 
-  puts "\n== SET SIM =="
+  ::fwfwk::printCBM "== SET SIM =="
   ::fwfwk::setSim
 
-  puts "\n== SIMULATE =="
+  ::fwfwk::printCBM "== SIMULATE =="
   ::fwfwk::tool::simProject
 
   # puts "\n-------------------------------------------------"
@@ -479,7 +479,7 @@ proc ::fwfwk::simulateProject {} {
   ::fwfwk::tool::closeProject
 
   puts "-------------------------------------------------\n"
-  ::fwfwk::printInfo "Sim Run completed (successfully).\n"
+  ::fwfwk::printSuccess "Sim Run completed (successfully).\n"
 }
 
 # ==============================================================================
@@ -769,8 +769,8 @@ proc ::fwfwk::printProjectInfo {} {
   ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
   ::fwfwk::utils::cprint "ProjectName : $::fwfwk::ProjectName "  {"ProjectName" -fg white -style none}
   ::fwfwk::utils::cprint "ProjectConf : $::fwfwk::ProjectConf "  {"ProjectConf" -fg white -style none}
-  ::fwfwk::utils::cprint "ProjectTcl  : $::fwfwk::ProjectTcl "   {".*" -fg white -style none}
-  ::fwfwk::utils::cprint "ToolType    : $::fwfwk::ToolType"      {".*" -fg white -style none}
+  ::fwfwk::utils::cprint "ProjectTcl  : $::fwfwk::ProjectTcl "   {"ProjectTcl"  -fg white -style none}
+  ::fwfwk::utils::cprint "ToolType    : $::fwfwk::ToolType"      {"ToolType"    -fg white -style none}
   ::fwfwk::utils::cprint "....................................." {".*" -fg white -style none}
   ::fwfwk::utils::cprint "Project Version : $::fwfwk::VerString" {".*" -fg white -style bright }
   ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
@@ -1241,6 +1241,16 @@ proc ::fwfwk::printInfo { message } {
   }
   puts $infoMessage
   #::fwfwk::utils::cprint $infoMessage {"# INFO:"  -style bright}
+}
+proc ::fwfwk::printSuccess { message } {
+  global colorTerminal
+  set infoMessage "# INFO: $message"
+  if {$colorTerminal == 0 } {
+    puts $infoMessage
+  } else {
+    # ::fwfwk::utils::cprint $infoMessage {"(?i)(# INFO:|success|successfull)" -fg green -style bright}
+    puts "\033\[1;32m$infoMessage\033\[0m"
+  }
 }
 proc ::fwfwk::printWarning { message } {
   global colorTerminal

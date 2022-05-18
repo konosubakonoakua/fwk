@@ -47,7 +47,7 @@ proc ::fwfwk::main {args} {
     cd $::fwfwk::ProjectPath/fwk/src
   } else {
     # go to script location
-    puts "root: [file tail $dispScriptFile]"
+    # puts "root: [file tail $dispScriptFile]"
     if { [file tail $dispScriptFile] == "vsim"} {
       set args [lrange [lindex $args end] 2 end]
       proc exit {{arg}} { if { $arg != "" } {quit -code $arg} else {quit}}
@@ -88,7 +88,7 @@ proc ::fwfwk::main {args} {
   set toolType ""
   set Exit 0
   set configFile "../../cfg/default.cfg"
-  
+
   # get noexit option arg
   set args [::fwfwk::utils::parseArgValue $args "--colorterm" colorTerminal]
 
@@ -148,6 +148,7 @@ proc ::fwfwk::main {args} {
   # exit tool
   if { $Exit == 1 } {
     puts "Exiting tool..."
+    if { [file tail $dispScriptFile] == "vsim"} {quit -sim}; # when vsim quit simulation first
     cd $executionFolder
     exit $runResult
   }
@@ -181,19 +182,16 @@ proc ::fwfwk::run { args } {
       }
       "init" {
         if { [namespace exists ::fwfwk::src] } { namespace delete ::fwfwk::src }
-        puts ""
-        ::fwfwk::printCBM "== INIT =="
+        ::fwfwk::printCBM "\n== INIT =="
         ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
         ::fwfwk::genSrcTree
       }
       "addr"   {
-        puts ""
-        ::fwfwk::printCBM "== ADDRESS SPACE =="
+        ::fwfwk::printCBM "\n== ADDRESS SPACE =="
         ::fwfwk::addr::main $addressType
       }
       "doc"   {
-        puts ""
-        ::fwfwk::printCBM "== DOCUMENTATION =="
+        ::fwfwk::printCBM "\n== DOCUMENTATION =="
         ::fwfwk::doc::main $docType
       }
       "create"   { ::fwfwk::createProject }
@@ -210,15 +208,7 @@ proc ::fwfwk::run { args } {
   }
   return 0
 }
-# if {[info exists ::argv0] && $::argv0 eq [info script]} {
-#   puts "///////"
-#   puts [info exists ::argv0]
-#   puts $::argv0
-#   puts [info script]
-#   puts [info frame]
-#   puts [info level]
-#   puts "///////"
-# }
+
 # -----------------------------------------------------------------------------
 if { [catch { eval ::fwfwk::main $::argv } resulttext] } {
   puts "\n !! Project script failed: \n"

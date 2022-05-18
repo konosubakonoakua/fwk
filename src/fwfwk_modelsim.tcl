@@ -52,7 +52,7 @@ proc compileSources {} {
   variable last_compile_time
 
   foreach { lib sourcess } [ array get SourcesArray ] {
-    puts "# INFO: Compiling Sources Into ${lib} library"
+    ::fwfwk::printInfo "Compiling Sources Into ${lib} library"
 
     vlib $lib
     vmap work $lib
@@ -162,8 +162,8 @@ proc simProject {} {
   }
 
   if { $customWaveTcl == 0 } {
-    puts "# WARNING: No ::fwfwk::src::SimWaveTcl variable defined or file does not exist"
-    puts "# WARNING: Using default Wave loging: all recursive."
+    ::fwfwk::printWarning "No ::fwfwk::src::SimWaveTcl variable defined or file does not exist"
+    ::fwfwk::printWarning "Using default Wave loging: all recursive."
 
     log -r *
 
@@ -172,10 +172,10 @@ proc simProject {} {
     #  Use ModelSim's color scheme if ::fwfwk::src::SimColorsMsim is set to true
     if { [info exists ::fwfwk::src::SimColorsMsim] && $::fwfwk::src::SimColorsMsim } {
       set UseFwkColors false
-      puts "\n# INFO: Variable ::fwfwk::src::SimColorsMsim is set. Will use ModelSim's color scheme."
+      ::fwfwk::printInfo "Variable ::fwfwk::src::SimColorsMsim is set. Will use ModelSim's color scheme."
     } else {
       set UseFwkColors true
-      puts "\n# INFO: Variable ::fwfwk::src::SimColorsMsim is not set."
+      ::fwfwk::printInfo "Variable ::fwfwk::src::SimColorsMsim is not set."
 
       # Load fwk's default color scheme
       # (this also initialises the global variable ColorScheme)
@@ -184,10 +184,10 @@ proc simProject {} {
       # Set user colors, if they have been specified
       # (this will overwrite the default colors that have been previously set in variable ColorScheme)
       if {[info exists ::fwfwk::src::SimColorsUsr]} {
-        puts "\n# INFO: Variable ::fwfwk::src::SimColorsUsr is set. Will apply the user's color scheme."
+        ::fwfwk::printInfo "Variable ::fwfwk::src::SimColorsUsr is set. Will apply the user's color scheme."
         setUsrColors
       } else {
-        puts "\n# INFO: Variable ::fwfwk::src::SimColorsUsr is not set. Will use the fwk's default color scheme."
+        ::fwfwk::printInfo "Variable ::fwfwk::src::SimColorsUsr is not set. Will use the fwk's default color scheme."
       }
     }
 
@@ -217,7 +217,7 @@ proc simProject {} {
 
   }
 
-  puts "\n== RUN SIMULATION =="
+  ::fwfwk::printCBM "== RUN SIMULATION =="
   if {[info exists ::fwfwk::src::SimTime]} {
     run $::fwfwk::src::SimTime
   } else {
@@ -227,11 +227,12 @@ proc simProject {} {
   WaveRestoreZoom {0 ps} [eval simtime]
 
   # Get performance-related statistics about elaboration and simulation
-  echo "\n------------------------------------------------------------"
+  ::fwfwk::printCBM "\n== SIMULATION STATS =="
+  echo "------------------------------------------------------------"
   echo [simstats]
   echo "------------------------------------------------------------\n"
 
-  puts "# INFO: Simulation transcript : [transcript path]\n"
+  ::fwfwk::printInfo "Simulation transcript : [transcript path]\n"
 }
 
 # ==============================================================================
@@ -460,19 +461,19 @@ proc setUsrColors {} {
           # Change only the colors of I/O, local and macro signals
           if {[string first "rsrv_" $signalType] == -1} {
             dict set ColorScheme $signalType [list $wave_color $name_color]
-            puts "# INFO: Applied the following user colors for $signalType signals : $wave_color (wave color) and $name_color (name color)."
+            ::fwfwk::printInfo "Applied the following user colors for $signalType signals : $wave_color (wave color) and $name_color (name color)."
           } else {
-            puts "# WARNING: Changing the default color scheme for signal states 'X', 'Z' and 'U' is not permitted. Will ignore the input request ($item)."
+            ::fwfwk::printWarning "Changing the default color scheme for signal states 'X', 'Z' and 'U' is not permitted. Will ignore the input request ($item)."
           }
         } else {
-          puts "# WARNING: Found invalid signal type: $signalType in input list <$item>. Will ignore these user settings."
+          ::fwfwk::printWarning "Found invalid signal type: $signalType in input list <$item>. Will ignore these user settings."
         }
       } else {
-        puts "# WARNING: Found wrong format of input color list ($item). Will ignore these user settings."
+        ::fwfwk::printWarning "Found wrong format of input color list ($item). Will ignore these user settings."
       }
     }
   } else {
-    puts "\n# WARNING: Variable ::fwfwk::src::SimColorsUsr is empty! Will use the fwk's default color scheme."
+    ::fwfwk::printWarning "Variable ::fwfwk::src::SimColorsUsr is empty! Will use the fwk's default color scheme."
   }
 
   ### puts "\n-- ColorScheme : [llength $ColorScheme] : $ColorScheme"

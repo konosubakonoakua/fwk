@@ -277,20 +277,14 @@ ghdl_build : config
 # ----------------------------------------------------------------------------
 # modelsim
 modelsim : config
-# $(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t modelsim --exit
-	# vsim -c -do "do ./fwk/src/main.tcl init create -c ${cfgFile} -t modelsim --exit"
-	vsim -c -logfile prj/${ProjectName}_${ProjectConf}/modelsim.log -do "do ./fwk/src/main.tcl init create -c ${cfgFile} -t modelsim --exit"
+	vsim -c -logfile prj/${ProjectName}_${ProjectConf}/modelsim.log -do "do ./fwk/src/main.tcl init create -c ${cfgFile} -t modelsim --exit --colorterm ${COLORTERM}"
 
 modelsim_gui : config
-# $(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t modelsim --exit 
-	# vsim -do "do ./fwk/src/main.tcl init simulate -c ${cfgFile} -t modelsim"
-	vsim -appendlog -logfile prj/${ProjectName}_${ProjectConf}/modelsim.log -do "do ./fwk/src/main.tcl init simulate -c ${cfgFile} -t modelsim"
+	vsim -appendlog -logfile prj/${ProjectName}_${ProjectConf}/modelsim.log -do "do ./fwk/src/main.tcl init simulate -c ${cfgFile} -t modelsim --colorterm ${COLORTERM}"
 
 modelsim_sim : config
-	@echo -e "\n== MODELSIM SIM =="
-	# @cd $(CURDIR)/prj/${ProjectName}_${ProjectConf} && vsim -do $(CURDIR)/prj/${ProjectName}_${ProjectConf}/modelsim.do
-	# vsim -c -do "do ./fwk/src/main.tcl init simulate -c ${cfgFile} -t modelsim"
-	vsim -c -appendlog -logfile prj/${ProjectName}_${ProjectConf}/modelsim.log -do "do ./fwk/src/main.tcl init simulate -c ${cfgFile} -t modelsim"
+	@echo -e "\n\033[1;36m== MODELSIM SIM ==\033[0m"
+	vsim -c -appendlog -logfile prj/${ProjectName}_${ProjectConf}/modelsim.log -do "do ./fwk/src/main.tcl init simulate -c ${cfgFile} -t modelsim --exit --colorterm ${COLORTERM}"
 
 modelsim_clean:
 	$(TCLSH) ./fwk/src/main.tcl clean -c ${cfgFile} -t modelsim
