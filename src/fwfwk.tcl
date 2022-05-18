@@ -146,10 +146,10 @@ proc addAddressSpace {{_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
   puts "----------------------------------------"
-  puts "# INFO: Creating namespace ${ns}::${ModuleName} ... "
+  ::fwfwk::printInfo "Creating namespace ${ns}::${ModuleName} ... "
 
   if { [namespace exists ${ns}::${ModuleName}] } {
-    puts "# ERROR: namespace ${ns}::${ModuleName} already exists, please add Module: ${ModuleName} only one time "
+    ::fwfwk::printError "namespace ${ns}::${ModuleName} already exists, please add Module: ${ModuleName} only one time "
     exit -2
   }
 
@@ -170,7 +170,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     if { [ file isfile $TclFile ] } {
       set ::fwfwk::tmp [file normalize $TclFile ]
     } else {
-      puts "\n# ERROR: ${ns}::${ModuleName} cannot open Tcl file, namespace not created\n"
+      ::fwfwk::printError "${ns}::${ModuleName} cannot open Tcl file, namespace not created\n"
       exit -2
     }
     cd $curDir
@@ -247,7 +247,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     }
     cd $curDir
 
-    puts "# INFO: Created namespace [namespace current]"
+    ::fwfwk::printInfo "Created namespace [namespace current]"
     puts "........................................"
   }
 
@@ -260,7 +260,7 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   global executionFolder
 
   set configFile [file join $::fwfwk::ProjectPath cfg default.cfg]
-  puts "# INFO: Getting default project configuration from: default.cfg"
+    ::fwfwk::printInfo "Getting default project configuration from: default.cfg"
 
   if {[file exists $configFile]} {
     set Cfg [open $configFile r]
@@ -273,7 +273,7 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
     }
 
   } else  {
-    puts "# ERROR: Cannot open default.cfg"
+      ::fwfwk::printError "Cannot open default.cfg"
     exit -7
   }
 
@@ -285,13 +285,13 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
     # if provided in absolute path
   } else {
     # file do not exist
-    puts "# ERROR: $cfgFile does not exist"
+      ::fwfwk::printError "$cfgFile does not exist"
     exit -7
   }
 
   # updating default configuration with changed config
   if { [file normalize $configFile] != [file normalize $cfgFile]  } {
-    puts "# INFO: Getting project configuration from: $cfgFile"
+      ::fwfwk::printInfo "Getting project configuration from: $cfgFile"
 
     set Cfg [open $cfgFile r]
     while { [gets $Cfg line] >= 0 } {
@@ -369,8 +369,9 @@ proc ::fwfwk::createProject {} {
   # deletes existing project files if existing and recreates it
   ::fwfwk::tool::cleanProject
 
-  puts "\n== CREATE =="
-  puts "# INFO: Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ..."
+  puts ""
+  ::fwfwk::printCBM "== CREATE =="
+    ::fwfwk::printInfo "Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ..."
 
   # create new project
   ::fwfwk::tool::createProject
@@ -379,14 +380,16 @@ proc ::fwfwk::createProject {} {
   if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setPrjProperties }
 
   #set sources
-  puts "\n== GEN/ADD ADDRESS SPACE =="
+  puts ""
+  ::fwfwk::printCBM "== GEN/ADD ADDRESS SPACE =="
   if { $::fwfwk::addr::TypesToGen != {} } {
     ::fwfwk::addr::main $::fwfwk::addr::TypesToGen
     ::fwfwk::addr::addAddrSrc
   } else { puts "Noting to generate set in ::fwfwk::addr::TypesToGen" }
 
   #set sources
-  puts "\n== SET SOURCESS =="
+  puts ""
+  ::fwfwk::printCBM "== SET SOURCESS =="
   ::fwfwk::setSources
 
   # set properties
@@ -394,7 +397,8 @@ proc ::fwfwk::createProject {} {
 
 
   # execute doOnCreate
-  puts "\n== DO ON CREATE =="
+  puts ""
+  ::fwfwk::printCBM "== DO ON CREATE =="
   ::fwfwk::doOnCreate
 
   # save project and close
@@ -405,7 +409,8 @@ proc ::fwfwk::createProject {} {
 # ==============================================================================
 proc ::fwfwk::buildProject {} {
 
-  puts "\n# INFO:  Running build of ( $::fwfwk::PrjBuildName ) project ...\n"
+  puts ""
+  ::fwfwk::printInfo "Running build of ( $::fwfwk::PrjBuildName ) project ...\n"
 
   # change directory to the current project build
   cd $::fwfwk::PrjBuildPath
@@ -416,38 +421,43 @@ proc ::fwfwk::buildProject {} {
   # create output folder
   ::fwfwk::createOutDir
 
-  puts "== RE-GEN ADDRESS SPACE =="
+  ::fwfwk::printCBM "== RE-GEN ADDRESS SPACE =="
   if { $::fwfwk::addr::TypesToGen != {} } {
     ::fwfwk::addr::main $::fwfwk::addr::TypesToGen
   } else { puts "Noting to generate set in ::fwfwk::addr::TypesToGen" }
 
-  puts "\n== DO ON BUILD =="
+  puts ""
+  ::fwfwk::printCBM "== DO ON BUILD =="
   # execute doOnBuild
   ::fwfwk::doOnBuild
 
-  puts "\n== BUILD =="
+  puts ""
+  ::fwfwk::printCBM "== BUILD =="
   # build project and close it afterwards
   ::fwfwk::tool::buildProject
 
-  puts "\n== EXPORT ARTIFACTS =="
+  puts ""
+  ::fwfwk::printCBM "== EXPORT ARTIFACTS =="
   # copy artifacts in the out directory
   ::fwfwk::tool::exportOut
 
   ::fwfwk::tool::closeProject
 
-  puts "\n== DO POST BUILD =="
+  puts ""
+  ::fwfwk::printCBM "== DO POST BUILD =="
   # execute doPostBuild
   ::fwfwk::doPostBuild
 
   puts "-------------------------------------------------\n"
-  puts "\n# INFO: Run completed (successfully).\n"
+  ::fwfwk::printInfo "Run completed (successfully).\n"
 
 }
 
 # ==============================================================================
 proc ::fwfwk::simulateProject {} {
 
-  puts "\n# INFO:  Running Simulation of ( $::fwfwk::PrjBuildName ) project ...\n"
+  puts ""
+  ::fwfwk::printInfo "Running Simulation of ( $::fwfwk::PrjBuildName ) project ...\n"
 
   # change directory to the current project build
   cd $::fwfwk::PrjBuildPath
@@ -469,7 +479,7 @@ proc ::fwfwk::simulateProject {} {
   ::fwfwk::tool::closeProject
 
   puts "-------------------------------------------------\n"
-  puts "\n# INFO: Sim Run completed (successfully).\n"
+  ::fwfwk::printInfo "Sim Run completed (successfully).\n"
 }
 
 # ==============================================================================
@@ -546,7 +556,7 @@ proc ::fwfwk::setSources {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     if { [info procs setSources] > 0 } {
-      puts "# INFO: executing [namespace current]::setSources"
+        ::fwfwk::printInfo "executing [namespace current]::setSources"
       setSources }
   }
 }
@@ -559,7 +569,7 @@ proc ::fwfwk::setAddressSpace {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     if { [info procs setAddressSpace] > 0 } {
-      puts "# INFO: executing [namespace current]::setAddressSpace"
+        ::fwfwk::printInfo "executing [namespace current]::setAddressSpace"
       setAddressSpace }
   }
 }
@@ -572,7 +582,7 @@ proc ::fwfwk::setProperties {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     if { [info procs setProperties] > 0 } {
-      puts "# INFO: executing [namespace current]::setProperties"
+        ::fwfwk::printInfo "executing [namespace current]::setProperties"
       setProperties }
   }
 }
@@ -585,7 +595,7 @@ proc ::fwfwk::setPrjProperties {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     if { [info procs setPrjProperties] > 0 } {
-      puts "# INFO: executing [namespace current]::setPrjProperties"
+        ::fwfwk::printInfo "executing [namespace current]::setPrjProperties"
       setPrjProperties }
   }
 }
@@ -598,7 +608,7 @@ proc ::fwfwk::doOnCreate {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     if { [info procs doOnCreate] > 0 } {
-      puts "# INFO: executing [namespace current]::doOnCreate"
+        ::fwfwk::printInfo "executing [namespace current]::doOnCreate"
       doOnCreate }
 
   }
@@ -612,7 +622,7 @@ proc ::fwfwk::doOnBuild {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     if { [info procs doOnBuild] > 0 } {
-      puts "# INFO: executing [namespace current]::doOnBuild"
+        ::fwfwk::printInfo "executing [namespace current]::doOnBuild"
       doOnBuild }
   }
 }
@@ -624,7 +634,7 @@ proc ::fwfwk::doPostBuild {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     if { [info procs doPostBuild] > 0 } {
-      puts "# INFO: executing [namespace current]::doPostBuild"
+        ::fwfwk::printInfo "executing [namespace current]::doPostBuild"
       doPostBuild }
   }
 }
@@ -637,7 +647,7 @@ proc ::fwfwk::doOnSim {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     if { [info procs doOnSim] > 0 } {
-      puts "# INFO: executing [namespace current]::doOnSim"
+        ::fwfwk::printInfo "executing [namespace current]::doOnSim"
       doOnSim }
   }
 }
@@ -649,7 +659,7 @@ proc ::fwfwk::setSim {{ns ::fwfwk::src}} {
 
   ::fwfwk::iterateSrcModules $ns {
     if { [info procs setSim] > 0 } {
-      puts "# INFO: executing [namespace current]::setSim"
+        ::fwfwk::printInfo "executing [namespace current]::setSim"
       setSim }
   }
 }
@@ -713,7 +723,7 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
     return -code error "#  ERROR: ::fwfwk::addSourcess ${ns}::${srcVarName} variable empty\n"
   }
 
-  puts "# INFO: executing ::fwfwk::addSources in $::fwfwk::ToolType with ${ns}::${srcVarName} "
+  ::fwfwk::printInfo "executing ::fwfwk::addSources in $::fwfwk::ToolType with ${ns}::${srcVarName}"
 
 }
 # ==============================================================================
@@ -754,15 +764,16 @@ proc ::fwfwk::addGenIPSources {{ns ::} args} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::printProjectInfo {} {
 
-  puts "-------------------------------------"
-  puts "# INFO: Loaded Configuration:"
-  puts "ProjectName : $::fwfwk::ProjectName "
-  puts "ProjectConf : $::fwfwk::ProjectConf "
-  puts "ProjectTcl  : $::fwfwk::ProjectTcl "
-  puts "ToolType    : $::fwfwk::ToolType"
-  puts "....................................."
-  puts "Project Version : $::fwfwk::VerString"
-  puts "-------------------------------------"
+  ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
+  ::fwfwk::utils::cprint "Loaded Configuration:"                 {".*" -fg cyan -style none}
+  ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
+  ::fwfwk::utils::cprint "ProjectName : $::fwfwk::ProjectName "  {"ProjectName" -fg white -style none}
+  ::fwfwk::utils::cprint "ProjectConf : $::fwfwk::ProjectConf "  {"ProjectConf" -fg white -style none}
+  ::fwfwk::utils::cprint "ProjectTcl  : $::fwfwk::ProjectTcl "   {".*" -fg white -style none}
+  ::fwfwk::utils::cprint "ToolType    : $::fwfwk::ToolType"      {".*" -fg white -style none}
+  ::fwfwk::utils::cprint "....................................." {".*" -fg white -style none}
+  ::fwfwk::utils::cprint "Project Version : $::fwfwk::VerString" {".*" -fg white -style bright }
+  ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
 }
 
 # ==============================================================================
@@ -774,7 +785,7 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
   set type {}
   set value {}
 
-  puts "# INFO: parsing vhdl configuration file $vhdlFile into ${ns}::${varName}"
+  ::fwfwk::printInfo "parsing vhdl configuration file $vhdlFile into ${ns}::${varName}"
 
   set curDir [pwd]
   cd [file dirname [file normalize [subst $${ns}::TclFile]]]
@@ -812,7 +823,7 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
     array set ${ns}::${varName} [array get Constants]
     return [array get Constants]
     close $Cfg
-  } else { puts "# ERROR: ::fwfwk::parseVhdlConfigFile cannot open $vhdlFile" ; exit -7 }
+  } else { ::fwfwk::printError "::fwfwk::parseVhdlConfigFile cannot open $vhdlFile" ; exit -7 }
   return
 }
 
@@ -821,8 +832,8 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::listSubmodules {} {
 
-  puts "             Submodules"
-  puts "-------------------------------------"
+  ::fwfwk::utils::cprint "             Submodules" {".*" -fg cyan -style bright}
+  ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
   puts [format "%-*s %-*s %-*s" 30 "Module path" 24 "Version" 24 "on branch"]
   puts "..................................................................."
   set gitInfo [exec git -C $::fwfwk::ProjectPath submodule status]
@@ -858,7 +869,7 @@ proc ::fwfwk::getSubmoduleVersion {modulePath} {
       set VerShasum [format %08x 0x$msg]
     } else {
       set VerShasum [format %08x 0]
-      puts "\n# WARNING: no Git repository nor commits available to generate version\n"
+      ::fwfwk::printWarning "no Git repository nor commits available to generate version\n"
     }
     set version "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
   } else {
@@ -897,8 +908,8 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   } else {
     set match 0
     regexp {.*(\d+)\.(\d+)[.]*(\d*)[-]*(\d*).*} $msg match VerMajor VerMinor VerPatch VerCommits
-    if { $match == 0 } { puts "# WARNING: NO VERSION. Latest TAG has no minimal semantic versioning <Major.Minor> syntax. e.g. 1.2.0"}
-    if { $VerPatch == "" } { set VerPatch 0; puts "# WARNING: Version Tag has no Patch Level. Setting Patch = 0"}
+    if { $match == 0 } { ::fwfwk::printWarning "NO VERSION. Latest TAG has no minimal semantic versioning <Major.Minor> syntax. e.g. 1.2.0"}
+    if { $VerPatch == "" } { set VerPatch 0;  ::fwfwk::printWarning "Version Tag has no Patch Level. Setting Patch = 0"}
   }
 
   set rc [catch {set gitinfo [exec git rev-parse --short HEAD]} msg]
@@ -906,7 +917,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
     set VerShasum [format %08x 0x$msg]
   } else {
     set VerShasum [format %08x 0]
-    puts "\n# WARNING: no Git repository nor commits available to generate version\n"
+    ::fwfwk::printWarning "no Git repository nor commits available to generate version\n"
   }
 
   cd $curDir
@@ -956,13 +967,13 @@ proc ::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName} {
       cd [subst $${ns}::TclPath]
 
       set verFile [open $fileName w]
-      puts "# INFO: Created version file: $fileType $fileName"
+      ::fwfwk::printInfo "Created version file: $fileType $fileName"
       puts $verFile $subbed
       close $verFile
       cd $curDir
     }
     default {
-      puts "\n# ERROR: ::fwfwk::genVerFile not supported fileType: $fileType\n"
+      ::fwfwk::printError "::fwfwk::genVerFile not supported fileType: $fileType\n"
     }
   }
 
@@ -995,13 +1006,13 @@ proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
       cd [subst $${ns}::TclPath]
 
       set verFile [open $fileName w]
-      puts "# INFO: Created version file: $fileType $fileName"
+      ::fwfwk::printInfo "Created version file: $fileType $fileName"
       puts $verFile $subbed
       close $verFile
       cd $curDir
     }
     default {
-      puts "\n# ERROR: ::fwfwk::genVerFile not supported fileType: $fileType\n"
+      ::fwfwk::printError "::fwfwk::genVerFile not supported fileType: $fileType\n"
     }
   }
 }
@@ -1128,7 +1139,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
       # decrease if empty array
       if {![info exists ArrayToAdd(1,Name)]} {
         incr AddressSpace(0,ID) -1
-        puts "\n ERROR: Array empty or does not exists: ${ns} $Identifier $Type $BaseAddress $Arg"
+        ::fwfwk::printError "Array empty or does not exists: ${ns} $Identifier $Type $BaseAddress $Arg"
         exit -4
       }
       foreach {key data} [array get ArrayToAdd] {
@@ -1217,3 +1228,65 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
 
   cd $curDir
 }
+
+# ==============================================================================
+# debug print function
+proc ::fwfwk::printInfo { message } {
+  global colorTerminal
+  if {$colorTerminal == 0 } {
+    set infoMessage "# INFO: $message"
+  } else {
+    set infoMessage "\033\[1;38;5;8m# INFO: \033\[0m $message"
+    #set infoMessage "\33\[1;37m# INFO: \33\[0m $message"
+  }
+  puts $infoMessage
+  #::fwfwk::utils::cprint $infoMessage {"# INFO:"  -style bright}
+}
+proc ::fwfwk::printWarning { message } {
+  global colorTerminal
+  if {$colorTerminal == 0 } {
+    set infoMessage "# WARNING: $message"
+  } else {
+    set infoMessage "\033\[1;38;5;11m# WARNING: \033\[0m $message"
+  }
+  puts $infoMessage
+  # set infoMessage "# WARNING: $message"
+  # ::fwfwk::utils::cprint $infoMessage {"# WARNING:" -fg yellow -style bright}
+}
+proc ::fwfwk::printError { message } {
+  global colorTerminal
+  if {$colorTerminal == 0 } {
+    set infoMessage "# ERROR: $message"
+  } else {
+    set infoMessage "\033\[1;38;5;1m# ERROR: \033\[0m $message"
+  }
+  puts $infoMessage
+  # set infoMessage "# ERROR: $message"
+  # ::fwfwk::utils::cprint $infoMessage {"# ERROR:" -fg red -style bright}
+}
+
+proc ::fwfwk::printCBM {message} {
+  global colorTerminal
+  if {$colorTerminal == 0 } {
+    set infoMessage $message
+  } else {
+    set infoMessage "\033\[1;38;5;6m${message}\033\[0m"
+  }
+  puts $infoMessage
+  # ::fwfwk::printc {-fg cyan -style bright} $message
+}
+
+proc ::fwfwk::printc {argv message} {
+  global colorTerminal
+  if {$colorTerminal == 0 } {
+    puts $message
+  } else {
+    lappend args ".*"
+    foreach arg $argv {
+      lappend args $arg
+    }
+    ::fwfwk::utils::cprint $message $args
+  }
+}
+
+

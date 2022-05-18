@@ -80,7 +80,7 @@ proc addSources {args srcList} {
   foreach library $libList {
     if { "" != $library } {
       if {[catch { lib_vhdl get $library name } resulttext ]} {
-        puts "#INFO: Creating library: $library"
+        ::fwfwk::printInfo "Creating library: $library"
         lib_vhdl new $library
       }
     }
@@ -91,7 +91,7 @@ proc addSources {args srcList} {
 
   if { "" != $libraryArg } {
     if {[catch { lib_vhdl get $libraryArg name } resulttext ]} {
-      puts "#INFO: Creating library: $library"
+      ::fwfwk::printInfo "Creating library: $library"
       lib_vhdl new $library
     }
   }
@@ -121,7 +121,7 @@ proc addSources {args srcList} {
 
 # ==============================================================================
 proc buildProject {args} {
-  
+
   # ------------------------------------------------------------------
   # compilation
   set task "Generate Programming File"
@@ -142,19 +142,19 @@ proc buildProject {args} {
   if { $tskstatus == "out_of_date" } {
     set tskstatus [ process get "Synthesize" status ]
     if { $tskstatus == "errors" } {
-      puts "# ERROR:! $::fwfwk::PrjBuildName $task run failed because of XST process, check output for details. !\n"
+      ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed because of XST process, check output for details. !\n"
       exit -1 }
     set tskstatus [ process get "Translate" status ]
     if { $tskstatus == "errors" } {
-      puts "# ERROR:! $::fwfwk::PrjBuildName $task run failed because of Translate process, check output for details. !\n"
+      ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed because of Translate process, check output for details. !\n"
       exit -1 }
     set tskstatus [ process get "Map" status ]
     if { $tskstatus == "errors" } {
-      puts "# ERROR:! $::fwfwk::PrjBuildName $task run failed because of Map process, check output for details. !\n"
+      ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed because of Map process, check output for details. !\n"
       exit -1 }
     set tskstatus [ process get "Place & Route" status ]
     if { $tskstatus == "errors" } {
-      puts "# ERROR:! $::fwfwk::PrjBuildName $task run failed because of Place & Route process, check output for details. !\n"
+      ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed because of Place & Route process, check output for details. !\n"
       exit -1 }
   }
   # ------------------------------------------------------------------
@@ -184,7 +184,7 @@ proc genAddIP { IpPath } {
   set ipCorePath $::fwfwk::PrjBuildPath/ipcores
 
   if {[file exists "$ipCorePath/${ipCoreName}/${ipCoreName}.ngc"] } {
-    puts "# INFO: adding IP core ${ipCoreName} generated netlist\n $ipCorePath/${ipCoreName}/${ipCoreName}.ngc"
+    ::fwfwk::printInfo "adding IP core ${ipCoreName} generated netlist\n $ipCorePath/${ipCoreName}/${ipCoreName}.ngc"
     xfile add "${ipCorePath}/${ipCoreName}/${ipCoreName}.ngc"
 
   } else {
@@ -205,7 +205,7 @@ proc genAddIP { IpPath } {
     cd $CurrDir
 
     xfile add "${ipCorePath}/${ipCoreName}/${ipCoreName}.ngc"
-    puts "\n# INFO: regeneration of $ipCoreName  is done !\n"
+    ::fwfwk::printInfo "regeneration of $ipCoreName  is done !\n"
 
   }
 }

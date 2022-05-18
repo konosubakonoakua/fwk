@@ -62,7 +62,7 @@ namespace eval ::fwfwk::utils {
   # ------------------------------------------------------------------------------
   proc cleanDir { path {KeptFiles ""} } {
     #puts "-------------------------------------------------\n"
-    puts "# INFO: Cleaning $path"
+    ::fwfwk::printInfo "Cleaning $path"
     #puts "-------------------------------------------------\n"
     if {[file exists $path]} {
       set curDir [pwd]
@@ -148,5 +148,17 @@ namespace eval ::fwfwk::utils::cgrep {
 
 proc ::fwfwk::utils::cgrep {lines args} {
   ::fwfwk::utils::cgrep::main $lines $args
+}
+
+proc ::fwfwk::utils::cprint {message argv} {
+  global colorTerminal
+  if {$colorTerminal == 0 } {
+    puts $message
+  } else {
+    set args [::fwfwk::utils::cgrep::process_args $argv]
+    puts [::fwfwk::utils::cgrep::render_line $message \
+            [::fwfwk::utils::cgrep::resequence \
+               [::fwfwk::utils::cgrep::get_matches $message $args]]]
+  }
 }
 

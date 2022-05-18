@@ -78,7 +78,7 @@ proc ::fwfwk::doc::initPrjDoc {} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::doc::genPdf {args} {
   puts "\n----------------------------------------"
-  puts "# INFO: Generating PDF using asciidoctor-pdf:"
+  ::fwfwk::printInfo "Generating PDF using asciidoctor-pdf:"
   set mainAdocFile ${::fwfwk::ProjectPath}/doc/main.adoc
   set cmdToRun \
     [list \
@@ -117,7 +117,7 @@ proc ::fwfwk::doc::genPdf {args} {
 
   set cmdToRunDocker [concat $cmdToRunDocker $cmdToRun]
   if { [::fwfwk::utils::existsDockerName $dockerImageName]} {
-    puts "# INFO: Found Docker image, generating pdf using $dockerImageName image:"
+    ::fwfwk::printInfo "Found Docker image, generating pdf using $dockerImageName image:"
     if { [catch { eval exec $cmdToRunDocker >@stdout } resulttext] } { puts $resulttext }
   } else {
     if { [catch { eval exec $cmdToRun >@stdout } resulttext] } { puts $resulttext }
@@ -129,7 +129,7 @@ proc ::fwfwk::doc::genPdf {args} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::doc::genAntora {args} {
   puts "\n----------------------------------------"
-  puts "# INFO: Generating static HTML using Antora:"
+  ::fwfwk::printInfo "Generating static HTML using Antora:"
   puts ">>> "
   set AntoraPlaybookFile ${::fwfwk::PrjBuildPath}/antora_playbook.yml
 
@@ -148,7 +148,7 @@ proc ::fwfwk::doc::genAntora {args} {
   set cmdToRunDocker [concat $cmdToRunDocker $cmdToRun]
 
   if { [::fwfwk::utils::existsDockerName $dockerImageName]} {
-    puts "# INFO: Found Docker image, generating antora using $dockerImageName image:"
+    ::fwfwk::printInfo "Found Docker image, generating antora using $dockerImageName image:"
     if { [catch { eval exec $cmdToRunDocker >@stdout } resulttext] } { puts $resulttext }
   } else {
     if { [catch { eval exec $cmdToRun >@stdout } resulttext] } { puts $resulttext }

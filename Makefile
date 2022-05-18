@@ -10,7 +10,7 @@
 
 
 SHELL = /bin/bash -c
-
+COLORTERM = 1
 .PHONY: config install
 
 # ----------------------------------------------------------------------------
@@ -151,27 +151,27 @@ sim: config $(ToolType)_sim
 clean: config $(ToolType)_clean
 
 info: config
-	$(TCLSH) ./fwk/src/main.tcl info -c ${cfgFile}
+	$(TCLSH) ./fwk/src/main.tcl info -c ${cfgFile} --colorterm ${COLORTERM}
 
 init: config
-	$(TCLSH) ./fwk/src/main.tcl init -c ${cfgFile}
+	$(TCLSH) ./fwk/src/main.tcl init -c ${cfgFile} --colorterm ${COLORTERM}
 
 map: config
-	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a map
+	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a map --colorterm ${COLORTERM}
 
 rdl: config
-	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a rdl
+	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a rdl --colorterm ${COLORTERM}
 
 # ----------------------------------------------------------------------------
 # Xilinx ISE
 xise: config
-	xtclsh ./fwk/src/main.tcl init create -c ${cfgFile} -t xise --exit
+	xtclsh ./fwk/src/main.tcl init create -c ${cfgFile} -t xise --exit --colorterm ${COLORTERM}
 
 xise_build: config
-	xtclsh ./fwk/src/main.tcl init build -c ${cfgFile} -t xise --exit
+	xtclsh ./fwk/src/main.tcl init build -c ${cfgFile} -t xise --exit --colorterm ${COLORTERM}
 
 xise_clean:
-	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t xise --exit
+	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t xise --exit --colorterm ${COLORTERM}
 
 xise_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; ise ${ProjectName}_${ProjectConf}.xise
@@ -182,13 +182,13 @@ planahead: config
 	planAhead -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs "init create -c ${cfgFile} -t planahead --exit"
+	-tclargs "init create -c ${cfgFile} -t planahead --exit --colorterm ${COLORTERM}"
 
 planahead_build: config
 	planAhead -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs "init build -c ${cfgFile} -t planahead --exit"
+	-tclargs "init build -c ${cfgFile} -t planahead --exit --colorterm ${COLORTERM}"
 
 planahead_gui: config
 	@cd prj/${ProjectName}_${ProjectConf} ; \
@@ -198,7 +198,7 @@ planahead_gui: config
 	-source ../../fwk/src/main.tcl -notrace  -tclargs "init gui -c ../../${cfgFile} -t planahead"
 
 planahead_clean:
-	$(TCLSH) ./fwk/src/main.tcl clean -c ${cfgFile} -t planahead
+	$(TCLSH) ./fwk/src/main.tcl clean -c ${cfgFile} -t planahead  --colorterm ${COLORTERM}
 
 # ----------------------------------------------------------------------------
 # Xilinx Vivado
@@ -206,19 +206,19 @@ vivado: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs init create -c ${cfgFile} -t vivado --exit
+	-tclargs init create -c ${cfgFile} -t vivado --exit --colorterm ${COLORTERM}
 
 vivado_build: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs init build -c ${cfgFile} -t vivado --exit
+	-tclargs init build -c ${cfgFile} -t vivado --exit --colorterm ${COLORTERM}
 
 vivado_sim: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs init simulate -c ${cfgFile} -t vivado --exit
+	-tclargs init simulate -c ${cfgFile} -t vivado --exit --colorterm ${COLORTERM}
 
 vivado_gui: config
 	@cd prj/${ProjectName}_${ProjectConf} ; \
@@ -231,18 +231,18 @@ vivado_map: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
-	-tclargs init addr -c ${cfgFile} -t vivado -a $(AddrType) --exit
+	-tclargs init addr -c ${cfgFile} -t vivado -a $(AddrType) --exit --colorterm ${COLORTERM}
 
 vivado_clean:
-	$(TCLSH) ./fwk/src/main.tcl clean -c ${cfgFile} -t vivado
+	$(TCLSH) ./fwk/src/main.tcl clean -c ${cfgFile} -t vivado --colorterm ${COLORTERM}
 
 # ----------------------------------------------------------------------------
 # xsdk
 xsdk: config
-	xsct -eval source ./fwk/src/main.tcl init create -c ${cfgFile} -t xsdk --exit
+	xsct -eval source ./fwk/src/main.tcl init create -c ${cfgFile} -t xsdk --exit --colorterm ${COLORTERM}
 
 xsdk_build:
-	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t xsdk --exit
+	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t xsdk --exit --colorterm ${COLORTERM}
 
 xsdk_clean:
 	xsct -eval source ./fwk/src/main.tcl init clean -c ${cfgFile} -t xsdk --exit
@@ -253,25 +253,25 @@ xsdk_gui:
 # ----------------------------------------------------------------------------
 # rust_hdl
 rust_hdl: config
-	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl --exit
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl --exit --colorterm ${COLORTERM}
 # ----------------------------------------------------------------------------
 # vhd tool
 vhdl_tool: config
-	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t vhdl_tool --exit
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t vhdl_tool --exit --colorterm ${COLORTERM}
 
 # ----------------------------------------------------------------------------
 # ghdl
 ghdl : config
-	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t ghdl --exit
-	@echo "== CMAKE =="
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t ghdl --exit --colorterm ${COLORTERM}
+	@echo -e "\033[1;36m== CMAKE ==\033[0m"
 	@cd prj/${ProjectName}_${ProjectConf}/ && cmake ./
 
 ghdl_sim : config
-	@echo -e "\n== GHDL SIM =="
+	@echo -e "\n\033[1;36m== GHDL SIM ==\033[0m"
 	@env CTEST_OUTPUT_ON_FAILURE=TRUE $(MAKE) -C prj/${ProjectName}_${ProjectConf} -s elab test ARGS="-V"
 
 ghdl_build : config
-	@echo -e "\n== GHDL SYNTH =="
+	@echo -e "\n\033[1;36m== GHDL SYNTH ==\033[0m"
 	$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s synth
 
 # ----------------------------------------------------------------------------
@@ -299,10 +299,10 @@ modelsim_clean:
 # ----------------------------------------------------------------------------
 # vitis
 vitis:
-	xsct -eval source ./fwk/src/main.tcl init create -c ${cfgFile} -t vitis --exit
+	xsct -eval source ./fwk/src/main.tcl init create -c ${cfgFile} -t vitis --exit  --colorterm ${COLORTERM}
 
 vitis_build:
-	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t vitis --exit
+	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t vitis --exit  --colorterm ${COLORTERM}
 
 vitis_gui:
 	vitis -workspace prj/${ProjectName}_${ProjectConf}
@@ -310,22 +310,22 @@ vitis_gui:
 # ----------------------------------------------------------------------------
 # desyrdl
 desyrdl: config
-	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile}  -t desyrdl
+	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile}  -t desyrdl  --colorterm ${COLORTERM}
 
 
 # ----------------------------------------------------------------------------
 # documentation targets
 doc: config
-	$(TCLSH) ./fwk/src/main.tcl init doc -dt "adoc pdf antora" -c ${cfgFile}
+	$(TCLSH) ./fwk/src/main.tcl init doc -dt "adoc pdf antora" -c ${cfgFile} --colorterm ${COLORTERM}
 
 doc_antora: config
-	$(TCLSH) ./fwk/src/main.tcl init doc -dt antora -c ${cfgFile}
+	$(TCLSH) ./fwk/src/main.tcl init doc -dt antora -c ${cfgFile} --colorterm ${COLORTERM}
 
 doc_pdf: config
-	$(TCLSH) ./fwk/src/main.tcl init doc -dt pdf -c ${cfgFile}
+	$(TCLSH) ./fwk/src/main.tcl init doc -dt pdf -c ${cfgFile} --colorterm ${COLORTERM}
 
 doc_adoc: config
-	$(TCLSH) ./fwk/src/main.tcl init doc -dt adoc -c ${cfgFile}
+	$(TCLSH) ./fwk/src/main.tcl init doc -dt adoc -c ${cfgFile} --colorterm ${COLORTERM}
 
 # asciidoctor-pdf -a ProjectConf=${ProjectConf} \
 # -o out/${ProjectName}_${ProjectConf}.pdf \
