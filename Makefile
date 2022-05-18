@@ -275,6 +275,28 @@ ghdl_build : config
 	$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s synth
 
 # ----------------------------------------------------------------------------
+# modelsim
+modelsim : config
+# $(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t modelsim --exit
+	# vsim -c -do "do ./fwk/src/main.tcl init create -c ${cfgFile} -t modelsim --exit"
+	vsim -c -logfile prj/${ProjectName}_${ProjectConf}/modelsim.log -do "do ./fwk/src/main.tcl init create -c ${cfgFile} -t modelsim --exit"
+
+modelsim_gui : config
+# $(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t modelsim --exit 
+	# vsim -do "do ./fwk/src/main.tcl init simulate -c ${cfgFile} -t modelsim"
+	vsim -appendlog -logfile prj/${ProjectName}_${ProjectConf}/modelsim.log -do "do ./fwk/src/main.tcl init simulate -c ${cfgFile} -t modelsim"
+
+modelsim_sim : config
+	@echo -e "\n== MODELSIM SIM =="
+	# @cd $(CURDIR)/prj/${ProjectName}_${ProjectConf} && vsim -do $(CURDIR)/prj/${ProjectName}_${ProjectConf}/modelsim.do
+	# vsim -c -do "do ./fwk/src/main.tcl init simulate -c ${cfgFile} -t modelsim"
+	vsim -c -appendlog -logfile prj/${ProjectName}_${ProjectConf}/modelsim.log -do "do ./fwk/src/main.tcl init simulate -c ${cfgFile} -t modelsim"
+
+modelsim_clean:
+	$(TCLSH) ./fwk/src/main.tcl clean -c ${cfgFile} -t modelsim
+
+
+# ----------------------------------------------------------------------------
 # vitis
 vitis:
 	xsct -eval source ./fwk/src/main.tcl init create -c ${cfgFile} -t vitis --exit

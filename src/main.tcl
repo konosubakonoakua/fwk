@@ -27,7 +27,7 @@ set Exit 0
 proc ::fwfwk::main {args} {
 
   global scriptFolder
-  global excutionFolder
+  global executionFolder
   global Exit
 
   # set lang to be used
@@ -37,14 +37,21 @@ proc ::fwfwk::main {args} {
 
   set dispScriptFile [file normalize [info script]]
   set scriptFolder [file dirname $dispScriptFile]
-  set excutionFolder [pwd]
+  set executionFolder [pwd]
 
   # if rexecuting, Path already exist:
   if {[info exists ::fwfwk::ProjectPath] } {
     cd $::fwfwk::ProjectPath/fwk/src
   } else {
     # go to script location
-    cd $scriptFolder
+    puts "root: [file tail $dispScriptFile]"
+    if { [file tail $dispScriptFile] == "vsim"} {
+      set args [lrange [lindex $args end] 2 end]
+      proc exit {{arg}} { if { $arg != "" } {quit -code $arg} else {quit}}
+      cd fwk/src
+    } else {
+      cd $scriptFolder
+    }
 
     # set absolute path of the current project
     set ::fwfwk::ProjectPath [file normalize "../../"]
@@ -127,11 +134,10 @@ proc ::fwfwk::main {args} {
   set runResult [eval ::fwfwk::run $args]
   # --------------------------------------------
 
-  cd $excutionFolder
-
   # exit tool
   if { $Exit == 1 } {
     puts "Exiting tool..."
+    cd $executionFolder
     exit $runResult
   }
 
@@ -190,7 +196,15 @@ proc ::fwfwk::run { args } {
   }
   return 0
 }
-
+# if {[info exists ::argv0] && $::argv0 eq [info script]} {
+#   puts "///////"
+#   puts [info exists ::argv0]
+#   puts $::argv0
+#   puts [info script]
+#   puts [info frame]
+#   puts [info level]
+#   puts "///////"
+# }
 # -----------------------------------------------------------------------------
 if { [catch { eval ::fwfwk::main $::argv } resulttext] } {
   puts "\n !! Project script failed: \n"

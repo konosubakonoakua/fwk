@@ -257,7 +257,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 # ==============================================================================
 proc ::fwfwk::loadProjectInfo {cfgFile} {
 
-  global excutionFolder
+  global executionFolder
 
   set configFile [file join $::fwfwk::ProjectPath cfg default.cfg]
   puts "# INFO: Getting default project configuration from: default.cfg"
@@ -278,9 +278,9 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   }
 
   # check provided cfgFile
-  if {[file exists $excutionFolder/$cfgFile]} {
+  if {[file exists $executionFolder/$cfgFile]} {
     # if provided in relation to execution folders
-    set cfgFile $excutionFolder/$cfgFile
+    set cfgFile $executionFolder/$cfgFile
   } elseif {[file exists $cfgFile]} {
     # if provided in absolute path
   } else {
@@ -455,14 +455,16 @@ proc ::fwfwk::simulateProject {} {
   # open project
   ::fwfwk::tool::openProject
 
+  puts "\n== SET SIM =="
   ::fwfwk::setSim
 
+  puts "\n== SIMULATE =="
   ::fwfwk::tool::simProject
 
-  puts "\n-------------------------------------------------"
-  # execute doOnBuild
-  ::fwfwk::doOnSim
-  puts "-------------------------------------------------"
+  # puts "\n-------------------------------------------------"
+  # # execute doOnBuild
+  # ::fwfwk::doOnSim
+  # puts "-------------------------------------------------"
 
   ::fwfwk::tool::closeProject
 
