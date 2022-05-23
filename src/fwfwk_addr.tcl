@@ -134,8 +134,11 @@ proc ::fwfwk::addr::addAddrSrc {} {
     switch $type {
       vhdl {
         variable ::fwfwk::src::Vhdl_desyrdl {}
-        foreach accessChannel [dict keys $::fwfwk::RdlFiles] {
-          foreach srcFile [glob -nocomplain -directory $ArtifactsPath/vhdl *.vhd] {
+        set fp [open $ArtifactsPath/$type/gen_files_$type.txt "r"]
+        set lines [read $fp]
+        close $fp
+        foreach srcFile $lines {
+          if {[string index $srcFile 0] ne "#"} {
             lappend ::fwfwk::src::Vhdl_desyrdl $srcFile
           }
         }
