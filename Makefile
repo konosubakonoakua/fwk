@@ -22,7 +22,7 @@ Consider running Xilinx settings script: source $${XILINX_PATH}/settings64.sh
 endef
 
 define WRONGPATH_MSG
-Rynning Makefile from framwork location, run it from 1 level up project
+Running Makefile from framwork location, run it from 1 level up project
 
 endef
 
@@ -38,6 +38,28 @@ $(info TCL shell: $(TCLSH))
 ifneq (,$(wildcard ./src/main.tcl))
 $(error $(WRONGPATH_MSG))
 endif
+
+# ------------------------------------------------------------------------------
+# check and set VENV
+VENV_NAME=.fwk
+VIRTUAL_ENV=$(PWD)/${VENV_NAME}
+PYTHON=${VENV_NAME}/bin/python
+
+define NOVIRT_ENV
+WARNING
+No virtual enviroment '$(VIRTUAL_ENV)' found.
+Trying to use globally installed tools.
+Please run 'make install' first to have all needed tools intalled locally.
+
+endef
+
+set_venv:
+  ifeq (,$(wildcard $(VIRTUAL_ENV)/bin/activate))
+	$(warning ${NOVIRT_ENV})
+  else
+  $(info VIRTUAL ENVIRONMENT: $(VIRTUAL_ENV))
+  export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
+  endif
 
 # ------------------------------------------------------------------------------
 # HELP
@@ -72,28 +94,6 @@ HELPMSG=$(subst \#end::adocHelp[],,$(HELPMSG1))
 default:
 	$(info $(HELPMSG))
 
-# ------------------------------------------------------------------------------
-# check and set VENV
-VENV_NAME=.fwk
-VIRTUAL_ENV=$(PWD)/${VENV_NAME}
-PYTHON=${VENV_NAME}/bin/python
-
-define NOVIRT_ENV
-WARNING
-No virtual enviroment '$(VIRTUAL_ENV)' found.
-Trying to use globally installed tools.
-Please run 'make install' first to have all needed tools intalled locally.
-
-endef
-
-set_venv:
-  ifeq (,$(wildcard $(VIRTUAL_ENV)/bin/activate))
-	$(warning ${NOVIRT_ENV})
-  else
-  $(info VIRTUAL ENVIRONMENT: $(VIRTUAL_ENV))
-  export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
-  endif
-
 # ----------------------------------------------------------------------------
 # default variables
 cfg=default
@@ -121,6 +121,12 @@ else
 	FixPath=$1
 endif
 
+# ----------------------------------------------------------------------------
+# export all makefile variables to child processes
+export
+
+# ----------------------------------------------------------------------------
+# load config files
 config: $(ProjectFolder) set_venv
 
 ${ProjectFolder}:
@@ -299,7 +305,8 @@ vitis_build:
 	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t vitis --exit  --colorterm ${COLORTERM}
 
 vitis_gui:
-	vitis -workspace prj/${ProjectName}_${ProjectConf}
+	@cd prj/${ProjectName}_${ProjectConf} ; \
+	vitis -workspace .
 
 # ----------------------------------------------------------------------------
 # desyrdl

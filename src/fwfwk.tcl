@@ -34,6 +34,18 @@ namespace eval ::fwfwk {
   variable PrjBuildName
   variable PrjBuildPath
 
+  variable WorkspacePath
+  variable PlatformName
+  variable AppName
+  variable HwFile
+  variable IntHwFile
+  variable OsType
+  variable CpuType
+  variable Arch
+  
+  variable sw_src_dir {}
+  variable sw_src_name {}
+
   variable SrcPath
   #variable LibPath
 
@@ -114,6 +126,17 @@ namespace eval ::fwfwk {
   proc genPrjVerFile {{ns} fileType fileName} {}
   proc genModVerFile {{ns} fileType fileName} {}
   proc addAddressSpace {{ns} {_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
+
+  # ==============================================================================
+  ## setSwSources::
+  #   executes swAddSources procedure from all namespacess
+  #   recursively from last children to parent
+  # 
+  proc setSwSources {name ipDir} {
+    variable sw_src_name
+    source $ipDir
+    lappend sw_src_name $name
+  }
 }
 # ==============================================================================
 # ==============================================================================
@@ -129,6 +152,9 @@ namespace eval ::fwfwk {
   getVersion \
   genPrjVerFile \
   genModVerFile \
+  setSwSources \
+  sw_src_dir \
+  sw_src_name \
   listSubmodules \
   getSubmoduleVersion
 }
@@ -191,6 +217,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     variable Ucf {}
     variable Ngc {}
     variable Xdc {}
+    variable C {}
 
     #variable TclFile {}
 
@@ -260,7 +287,7 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   global executionFolder
 
   set configFile [file join $::fwfwk::ProjectPath cfg default.cfg]
-    ::fwfwk::printInfo "Getting default project configuration from: default.cfg"
+  ::fwfwk::printInfo "Getting default project configuration from: default.cfg"
 
   if {[file exists $configFile]} {
     set Cfg [open $configFile r]
@@ -308,6 +335,20 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   set ::fwfwk::PrjPath      [file join $::fwfwk::ProjectPath prj]
   set ::fwfwk::PrjBuildPath [file join $::fwfwk::PrjPath $::fwfwk::PrjBuildName]
 
+  set ::fwfwk::WorkspacePath $::fwfwk::PrjBuildPath
+  set ::fwfwk::PlatformName  ${::fwfwk::ProjectName}_platform
+
+  if { [info exists ::env(FWK_HW_FILE)] } {
+    if { [file exists [glob -nocomplain $::env(FWK_HW_FILE)]]} {  # absolute path
+      set ::fwfwk::HwFile [glob -nocomplain $::env(FWK_HW_FILE)]
+    } elseif { [file exists [glob -nocomplain $executionFolder/$::env(FWK_HW_FILE)]] } {
+      set ::fwfwk::HwFile [glob -nocomplain $executionFolder/$::env(FWK_HW_FILE)]
+    } else {
+      set ::fwfwk::HwFile $::env(FWK_HW_FILE)
+      ::fwfwk::printWarning "Cannot find HW File: $::env(FWK_HW_FILE)"
+    }
+  }
+
   set ::fwfwk::SrcPath ${::fwfwk::ProjectPath}/src
 
   # set library path
@@ -324,7 +365,6 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   }
 
 }
-
 
 
 # ==============================================================================
@@ -357,7 +397,19 @@ proc ::fwfwk::genSrcTree {} {
   }
   puts "----------------------------------------------------"
 }
-
+# ==============================================================================
+# #n
+# proc ::fwfwk::genSwSrcTree  {} {
+#   puts "----------------------------------------------------"
+#   puts "List of SW IPs:"
+#   foreach item $::fwfwk::sw_src_name {
+#     puts "  + $item"
+#   }
+#   puts " --------------------"
+#   puts $::fwfwk::sw_src_dir
+#   puts "----------------------------------------------------"
+# }
+# #n
 # ==============================================================================
 proc ::fwfwk::createProject {} {
   #check if project build folder exists, create prj and project build folder
@@ -371,7 +423,7 @@ proc ::fwfwk::createProject {} {
 
   puts ""
   ::fwfwk::printCBM "== CREATE =="
-    ::fwfwk::printInfo "Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ..."
+  ::fwfwk::printInfo "Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ..."
 
   # create new project
   ::fwfwk::tool::createProject
@@ -393,7 +445,7 @@ proc ::fwfwk::createProject {} {
   ::fwfwk::setSources
 
   # set properties
-  if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setProperties }
+  # if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setProperties }
 
 
   # execute doOnCreate
@@ -547,6 +599,7 @@ proc ::fwfwk::iterateSrcModules {ns script} {
     cd $curDir
   }
 }
+
 
 # ==============================================================================
 # executes setSources procedure from all namespacess
@@ -771,9 +824,13 @@ proc ::fwfwk::printProjectInfo {} {
   ::fwfwk::utils::cprint "ProjectConf : $::fwfwk::ProjectConf "  {"ProjectConf" -fg white -style none}
   ::fwfwk::utils::cprint "ProjectTcl  : $::fwfwk::ProjectTcl "   {"ProjectTcl"  -fg white -style none}
   ::fwfwk::utils::cprint "ToolType    : $::fwfwk::ToolType"      {"ToolType"    -fg white -style none}
+  if { [info exists ::env(FWK_HW_FILE)] } {
+  ::fwfwk::utils::cprint "HwFile      : $::fwfwk::HwFile"        {"HwFile" -fg white -style none}
+  }
   ::fwfwk::utils::cprint "....................................." {".*" -fg white -style none}
   ::fwfwk::utils::cprint "Project Version : $::fwfwk::VerString" {".*" -fg white -style bright }
   ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
+
 }
 
 # ==============================================================================
@@ -832,7 +889,7 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::listSubmodules {} {
 
-  ::fwfwk::utils::cprint "             Submodules" {".*" -fg cyan -style bright}
+  ::fwfwk::utils::cprint "         Git Submodules" {".*" -fg cyan -style bright}
   ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
   puts [format "%-*s %-*s %-*s" 30 "Module path" 24 "Version" 24 "on branch"]
   puts "..................................................................."

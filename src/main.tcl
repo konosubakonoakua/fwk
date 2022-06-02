@@ -19,6 +19,7 @@
 
 namespace eval ::fwfwk {}
 
+global executionFolder
 global colorTerminal
 global Exit
 set Exit 0
