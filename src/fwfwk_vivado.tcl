@@ -43,10 +43,17 @@ proc createProject {} {
 }
 
 proc openProject {} {
+  
+  set Prj ${::fwfwk::PrjBuildName}.xpr
+  if { ! [ file exists $Prj ] } {
+    ## project file isn't there, rebuild it.
+    puts "# ERROR: ! Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
+    exit -1
+  }
   open_project $::fwfwk::PrjBuildName
   update_compile_order -fileset [current_fileset]
+  
 }
-
 # ==============================================================================
 proc closeProject {} {
   close_project
