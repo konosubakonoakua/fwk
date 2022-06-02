@@ -204,7 +204,8 @@ proc addGenIPs { args ipsList } {
     set ipCoreFile  [lindex $item 0]
     set ipFileType  [lindex $item 1]
     set useIpCon    [lindex $item 2]
-    set genSimFiles [lindex $item 3]
+    ### set genSimFiles [lindex $item 3]
+    set targetType  [lindex $item 3]
 
     if { "xci" == [string tolower $ipFileType] } {
       ::fwfwk::printInfo "Adding XCI IP core from the list: $ipCoreFile"
@@ -218,19 +219,35 @@ proc addGenIPs { args ipsList } {
       import_ip -files $ipCoreFile
 
       if {[string compare -nocase $useIpCon "true"] == 0} {
-        ::fwfwk::printInfo "Will use the XDC(s) of the IP $ipRepoName"
+        ::fwfwk::printInfo "Will use the XDC(s) of the IP '$ipRepoName'"
       } else {
         set ipXdcFiles [get_files -of_objects [get_files "${ipRepoName}.xci"] -filter {FILE_TYPE == XDC}]
         set_property IS_ENABLED FALSE [get_files $ipXdcFiles]
-        ::fwfwk::printInfo "Disabled the XDC(s) of the IP $ipRepoName"
+        ::fwfwk::printInfo "Disabled the XDC(s) of the IP '$ipRepoName'"
       }
 
-      if {[string compare -nocase $genSimFiles "true"] == 0} {
-        ::fwfwk::printInfo "Will generate simulation files for the IP $ipRepoName."
-        generate_target simulation [get_ips $ipRepoName]
-      } else {
-        ::fwfwk::printInfo "No simulation file will be generated for the IP $ipRepoName."
-      }
+      # ### ========= PREVIOUS IMPLEMENTATION =========
+      # if {[string compare -nocase $genSimFiles "true"] == 0} {
+      #   ::fwfwk::printInfo "Will generate simulation files for the IP $ipRepoName."
+      #   generate_target simulation [get_ips $ipRepoName]
+      # } else {
+      #   ::fwfwk::printInfo "No simulation file will be generated for the IP $ipRepoName."
+      # }
+
+      ### ========= NEW IMPLEMENTATION =========
+      generate_target $targetType [get_ips $ipRepoName]
+      export_ip_user_files -of_objects [get_ips $ipRepoName] -no_script -sync -force -quiet
+
+      # # Enable this to print out the list of simulation files for the given IP
+      # if { ( [string compare -nocase $targetType "all"]        == 0 ) || 
+      #      ( [string compare -nocase $targetType "simulation"] == 0 ) } {
+      #   set simFiles [get_files -compile_order sources -used_in simulation -of_objects [get_ips $ipRepoName]]
+      #   foreach item $simFiles {
+      #     if {[string first $ipRepoName [file tail $item]] == 0} {
+      #        ::fwfwk::printInfo "IP Sim File : $item"
+      #     }
+      #   }
+      # }
 
     }
   }
