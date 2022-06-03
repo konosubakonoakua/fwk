@@ -58,7 +58,9 @@ proc compileSources {} {
     vmap work $lib
 
     foreach srcFile $sourcess {
-      if { $last_compile_time < [file mtime $srcFile] } {
+      if { [catch { set file_mod_time [file mtime $srcFile] } resulttext] } {
+        ::fwfwk::printError $resulttext; exit -code -2 }
+      if { $last_compile_time < $file_mod_time } {
         if [regexp {.vhd?$} $srcFile] {
           if { [catch { vcom -2008 -reportprogress 300 +acc $srcFile} resulttext] } { exit -code -2 }   ;# VHDL design source
         } else {
