@@ -103,17 +103,65 @@ proc addSources {args srcList} {
       "vhdl" {
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile] }
-        if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
+        ### ========= PREVIOUS IMPLEMENTATION =========
+        # if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
+        ### ========= REWORKED IMPLEMENTATION =========
+        if { $usedIn != "" } {
+          if {[string compare -nocase $usedIn "simulation"] == 0} {
+            # remove the sim file from 'sources_1' to place it in proper simulation fileset
+            remove_files $srcFile
+            # add file to sim fileset (if $srcLib is set, create corresponding fileset; otherwise use the default sim_1)
+            if { $srcLib != "" }    {
+              create_fileset -simset -quiet $srcLib
+              add_files -fileset $srcLib -norecurse $srcFile
+            } else {
+              add_files -fileset sim_1 -norecurse $srcFile
+            }
+          }
+          set_property USED_IN $usedIn [get_files $srcFile]
+        }
       }
       "vhdl 2008" {
         set_property FILE_TYPE "VHDL 2008" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile] }
-        if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
+        ### ========= PREVIOUS IMPLEMENTATION =========
+        # if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
+        ### ========= REWORKED IMPLEMENTATION =========
+        if { $usedIn != "" } {
+          if {[string compare -nocase $usedIn "simulation"] == 0} {
+            # remove the sim file from 'sources_1' to place it in proper simulation fileset
+            remove_files $srcFile
+            # add file to sim fileset (if $srcLib is set, create corresponding fileset; otherwise use the default sim_1)
+            if { $srcLib != "" }    {
+              create_fileset -simset -quiet $srcLib
+              add_files -fileset $srcLib -norecurse $srcFile
+            } else {
+              add_files -fileset sim_1 -norecurse $srcFile
+            }
+          }
+          set_property USED_IN $usedIn [get_files $srcFile]
+        }
       }
       "verilog" {
         set_property FILE_TYPE "Verilog" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile] }
-        if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
+        ### ========= PREVIOUS IMPLEMENTATION =========
+        # if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
+        ### ========= REWORKED IMPLEMENTATION =========
+        if { $usedIn != "" } {
+          if {[string compare -nocase $usedIn "simulation"] == 0} {
+            # remove the sim file from 'sources_1' to place it in proper simulation fileset
+            remove_files $srcFile
+            # add file to sim fileset (if $srcLib is set, create corresponding fileset; otherwise use the default sim_1)
+            if { $srcLib != "" }    {
+              create_fileset -simset -quiet $srcLib
+              add_files -fileset $srcLib -norecurse $srcFile
+            } else {
+              add_files -fileset sim_1 -norecurse $srcFile
+            }
+          }
+          set_property USED_IN $usedIn [get_files $srcFile]
+        }
       }
       "xdc" {
         ### ========= PREVIOUS IMPLEMENTATION =========
@@ -131,7 +179,7 @@ proc addSources {args srcList} {
         # if { $procOrder != "" } { set_property PROCESSING_ORDER $procOrder [get_files $srcFile] }
         # 
         ### ========= REWORKED IMPLEMENTATION =========
-        # first remove the xdc file from 'sources_1' to place it in proper constraints set
+        # first remove the xdc file from 'sources_1' to place it in proper constraints fileset
         remove_files $srcFile;
         # add file to constraints fileset (if $srcLib is set, create corresponding fileset; otherwise use the default constrs_1)
         if { $srcLib != "" }    {
