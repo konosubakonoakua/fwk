@@ -116,17 +116,32 @@ proc addSources {args srcList} {
         if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
       }
       "xdc" {
-        #remove_files $srcFile;  # remove xdc file first from global to place in proper constrain set
-        # set_property FILE_TYPE "XDC" [get_files $srcFile]
+        ### ========= PREVIOUS IMPLEMENTATION =========
+        # #remove_files $srcFile;  # remove xdc file first from global to place in proper constrain set
+        # # set_property FILE_TYPE "XDC" [get_files $srcFile]
+        # if { $srcLib != "" }    {
+        #   create_fileset -constrset -quiet $srcLib
+        #   # add_files -fileset $srcLib -norecurse [get_files $srcFile]
+        #   add_files -fileset $srcLib $srcFile
+        # } else {
+        #   # add_files -fileset constrs_1 -norecurse [get_files $srcFile]
+        #   add_files -fileset "constrs_1" -norecurse $srcFile
+        # } ; # add file to constrains fileset if provided or use default name constrs_1
+        # if { $usedIn != "" }    { set_property USED_IN          $usedIn    [get_files $srcFile] }
+        # if { $procOrder != "" } { set_property PROCESSING_ORDER $procOrder [get_files $srcFile] }
+        # 
+        ### ========= REWORKED IMPLEMENTATION =========
+        # first remove the xdc file from 'sources_1' to place it in proper constraints set
+        remove_files $srcFile;
+        # add file to constraints fileset (if $srcLib is set, create corresponding fileset; otherwise use the default constrs_1)
         if { $srcLib != "" }    {
           create_fileset -constrset -quiet $srcLib
-          # add_files -fileset $srcLib -norecurse [get_files $srcFile]
-          add_files -fileset $srcLib $srcFile
+          add_files -fileset $srcLib -norecurse $srcFile
         } else {
-          # add_files -fileset constrs_1 -norecurse [get_files $srcFile]
-          add_files -fileset "constrs_1" -norecurse $srcFile
-        } ; # add file to constrains fileset if provided or use default name constrs_1
-        if { $usedIn != "" }    { set_property USED_IN          $usedIn    [get_files $srcFile] }
+          add_files -fileset constrs_1 -norecurse $srcFile
+        }
+        set_property FILE_TYPE "XDC" [get_files $srcFile]
+        if { $usedIn    != "" } { set_property USED_IN          $usedIn    [get_files $srcFile] }
         if { $procOrder != "" } { set_property PROCESSING_ORDER $procOrder [get_files $srcFile] }
       }
       default {
