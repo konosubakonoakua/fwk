@@ -91,8 +91,8 @@ proc addSources {args srcList} {
 
   if { "" != $libraryArg } {
     if {[catch { lib_vhdl get $libraryArg name } resulttext ]} {
-      ::fwfwk::printInfo "Creating library: $library"
-      lib_vhdl new $library
+      ::fwfwk::printInfo "Creating library: $libraryArg"
+      lib_vhdl new $libraryArg
     }
   }
 
@@ -246,4 +246,3 @@ proc genReport {} {
 }
 
 # ==============================================================================
-
