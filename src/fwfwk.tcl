@@ -864,8 +864,9 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
             set Constants($name) $dec
           }
         }
-        set match [regexp {constant\s+(\w+).*:.*(integer|natural).*:=\s*([\d\(\)\+\-\*\/\.]+)\s*;(.*)} $line totalmatch name type value]
+        set match [regexp {constant\s+(\w+).*:.*(integer|natural|real).*:=\s*([_\d\(\)\+\-\*\/\.]+)\s*;(.*)} $line totalmatch name type value]
         if {1 == $match} {
+          regsub -all "_" $value "" value
           set Constants($name) [ expr $value ]
         }
         set match [regexp {constant\s+(\w+).*:.*(string).*:=.*\"(.*)\".*} $line totalmatch name type value]
