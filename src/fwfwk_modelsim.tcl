@@ -27,8 +27,7 @@ variable SetPrjProperties 0
 
 variable last_compile_time 0
 
-array set SourcesArray {}
-variable SourcesArray
+
 
 variable ColorScheme
 variable UseFwkColors  true
@@ -39,6 +38,9 @@ proc cleanProject {} {
 
 # ==============================================================================
 proc createProject {} {
+  variable SourcesArray
+  array set SourcesArray {}
+
   addToolLibraries
 }
 
@@ -50,8 +52,16 @@ proc buildProject {args} {
 proc compileSources {} {
   variable SourcesArray
   variable last_compile_time
-
-  foreach { lib sourcess } [ array get SourcesArray ] {
+  # foreach { sourcess lib} [ lreverse [ array get SourcesArray ] ] {
+  #   puts "$lib"
+  #   foreach srcFile $sourcess {
+  #     puts "+++ $srcFile"
+  #   }
+  # }
+  # exit
+  # reverse array entries to compile fist added items
+  foreach { sourcess lib} [ lreverse [ array get SourcesArray ] ] {
+    puts ""
     ::fwfwk::printInfo "Compiling Sources Into ${lib} library"
 
     vlib $lib
@@ -105,6 +115,13 @@ proc addToolLibraries {} {
 # ==============================================================================
 proc addSources {args srcList} {
   variable SourcesArray
+
+  # foreach { lib sourcess } [ array get SourcesArray ] {
+  #   puts "$lib"
+  #   # foreach srcFile $sourcess {
+  #   #   puts "+++ $srcFile"
+  #   # }
+  # }
 
   # default library work
   set defLibrary work
