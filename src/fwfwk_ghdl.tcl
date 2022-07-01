@@ -95,7 +95,7 @@ proc saveProject {} {
 
   puts $CMakeListFile "add_custom_target(${::fwfwk::src::Top}_synth COMMAND ghdl -m --std=08 -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top DEPENDS $depLibs)"
   puts $CMakeListFile "add_custom_target(synth COMMAND \
-                       ghdl --synth -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top > ${::fwfwk::src::Top}_synth.vhd \
+                       ghdl --synth --std=08 -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top > ${::fwfwk::src::Top}_synth.vhd \
                        DEPENDS ${::fwfwk::src::Top}_synth $depLibs)"
 
   close $CMakeListFile
@@ -114,9 +114,11 @@ proc addToolLibraries {} {
   if { [info exists ::env(XILINX)] } {
     set path "$::env(XILINX)/vhdl/src"
     if { [file exists $path]} {
-      lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
-      lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
-      lappend SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
+      set idx [findLibIndex unisim]
+      lappend SourcesArray($idx,unisim) $path/unisims/unisim_VCOMP.vhd
+      lappend SourcesArray($idx,unisim) $path/unisims/unisim_VPKG.vhd
+      set idx [findLibIndex unimacro]
+      lappend SourcesArray($idx,unimacro) $path/unimacro/unimacro_VCOMP.vhd
     }
   }
 
@@ -124,9 +126,11 @@ proc addToolLibraries {} {
   if { [info exists ::env(XILINX_VIVADO)] } {
     set path "$::env(XILINX_VIVADO)/data/vhdl/src"
     if { [file exists $path]} {
-      lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
-      lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
-      lappend SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
+      set idx [findLibIndex unisim]
+      lappend SourcesArray($idx,unisim) $path/unisims/unisim_VCOMP.vhd
+      lappend SourcesArray($idx,unisim) $path/unisims/unisim_VPKG.vhd
+      set idx [findLibIndex unimacro]
+      lappend SourcesArray($idx,unimacro) $path/unimacro/unimacro_VCOMP.vhd
     }
   }
 
