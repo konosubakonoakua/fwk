@@ -21,9 +21,9 @@
 # do not execute tool dependent stages (setPrjProperties setProperties)
 variable SetPrjProperties 0
 
-array set SourcesArray {}
-variable SourcesArray
-variable LibList {}
+# array set SourcesArray {}
+# variable SourcesArray
+# variable LibList {}
 
 # ==============================================================================
 proc cleanProject {} {
@@ -34,6 +34,12 @@ proc cleanProject {} {
 
 # ==============================================================================
 proc createProject {} {
+  variable SourcesArray
+  array set SourcesArray {}
+  set SourcesArray(0,LibIdx) 0
+
+  addToolLibraries
+
 }
 
 # ==============================================================================
@@ -48,7 +54,13 @@ proc saveProject {} {
 
   variable SourcesArray
 
-  addToolLibraries
+  # sort array and create sorted list
+  foreach {key value} [array get SourcesArray] {
+    set curId  [lindex [split $key ,] 0]
+    set curKey [lindex [split $key ,] 1]
+    lappend la [list $curId $curKey $value]
+  }
+  set las [lsort -integer -index 0 $la]
 
   set depLibs {}
 
@@ -59,7 +71,11 @@ proc saveProject {} {
   puts $CMakeListFile "project (${::fwfwk::PrjBuildName} NONE)"
   puts $CMakeListFile "enable_testing()"
 
-  foreach { lib sourcess } [ array get SourcesArray ] {
+  foreach element $las {
+    set curId    [lindex $element 0]
+    set lib      [lindex $element 1]
+    set sourcess [lindex $element 2]
+    if {$curId == 0} { continue }
     set varName "VHDL_SRC_[string toupper $lib]"
     foreach src $sourcess {
       puts $CMakeListFile "list (APPEND \"$varName\" \"$src\")"
@@ -144,17 +160,33 @@ proc addSources {args srcList} {
     set ext [file extension $srcFile]
     if { $ext == ".vhd" } {
       if { $library != ""} {    # -lib arg higher prio
-        lappend SourcesArray($library) $srcFile
+        set idx [findLibIndex $library]
+        lappend SourcesArray($idx,$library) $srcFile
       } elseif { $srcLib != ""} { # if no -lib use file library
-        lappend SourcesArray($srcLib) $srcFile
+        set idx [findLibIndex $srcLib]
+        lappend SourcesArray($idx,$srcLib) $srcFile
       } else { # use default tool library
-        lappend SourcesArray($defLibrary) $srcFile
+        set idx [findLibIndex $defLibrary]
+        lappend SourcesArray($idx,$defLibrary) $srcFile
       }
     }
   }
 
 }
 
+proc findLibIndex {library} {
+  variable SourcesArray
+  foreach {key value} [array get SourcesArray] {
+    set curId  [lindex [split $key ,] 0]
+    set curKey [lindex [split $key ,] 1]
+    if {$curKey == $library} {
+      return $curId
+    }
+  }
+  # if not found, add index based on current lib cnt
+  incr SourcesArray(0,LibIdx)
+  return $SourcesArray(0,LibIdx)
+}
 # ==============================================================================
 proc simProject {} {
 
