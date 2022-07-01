@@ -63,21 +63,21 @@ proc saveProject {} {
     set varName "VHDL_SRC_[string toupper $lib]"
     foreach src $sourcess {
       puts $CMakeListFile "list (APPEND \"$varName\" \"$src\")"
-      puts $CMakeListFile "message(\"-- Adding VHDL Source: $src\")"
+      puts $CMakeListFile "message(\"-- Adding VHDL Source @${lib}: $src\")"
     }
     puts $CMakeListFile "add_custom_target(library_$lib ALL)"
-    puts $CMakeListFile "add_custom_command(TARGET library_$lib COMMAND ghdl -i -fsynopsys --work=${lib} --workdir=${::fwfwk::PrjBuildPath} \$\{$varName\})"
+    puts $CMakeListFile "add_custom_command(TARGET library_$lib COMMAND ghdl -i --std=08 -fsynopsys --work=${lib} --workdir=${::fwfwk::PrjBuildPath} \$\{$varName\})"
     lappend depLibs "library_$lib"
   }
 
   foreach test $::fwfwk::src::SimTop {
-    puts $CMakeListFile "add_custom_target($test ALL COMMAND ghdl -m -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $test DEPENDS $depLibs)"
-    puts $CMakeListFile "add_test(NAME $test COMMAND ghdl -r -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $test --stop-time=$::fwfwk::src::SimTime --vcd=${test}.vcd )"
+    puts $CMakeListFile "add_custom_target($test ALL COMMAND ghdl -m --std=08 -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $test DEPENDS $depLibs)"
+    puts $CMakeListFile "add_test(NAME $test COMMAND ghdl -r --std=08 -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $test --stop-time=$::fwfwk::src::SimTime --vcd=${test}.vcd )"
   }
 
   puts $CMakeListFile "add_custom_target(elab DEPENDS $::fwfwk::src::SimTop)"
 
-  puts $CMakeListFile "add_custom_target(${::fwfwk::src::Top}_synth COMMAND ghdl -m -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top DEPENDS $depLibs)"
+  puts $CMakeListFile "add_custom_target(${::fwfwk::src::Top}_synth COMMAND ghdl -m --std=08 -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top DEPENDS $depLibs)"
   puts $CMakeListFile "add_custom_target(synth COMMAND \
                        ghdl --synth -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top > ${::fwfwk::src::Top}_synth.vhd \
                        DEPENDS ${::fwfwk::src::Top}_synth $depLibs)"
