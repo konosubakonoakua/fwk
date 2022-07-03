@@ -40,6 +40,7 @@ proc cleanProject {} {
 proc createProject {} {
   variable SourcesArray
   array set SourcesArray {}
+  set SourcesArray(0,LibIdx) 0
 
   addToolLibraries
 }
@@ -52,15 +53,20 @@ proc buildProject {args} {
 proc compileSources {} {
   variable SourcesArray
   variable last_compile_time
-  # foreach { sourcess lib} [ lreverse [ array get SourcesArray ] ] {
-  #   puts "$lib"
-  #   foreach srcFile $sourcess {
-  #     puts "+++ $srcFile"
-  #   }
-  # }
-  # exit
-  # reverse array entries to compile fist added items
-  foreach { sourcess lib} [ lreverse [ array get SourcesArray ] ] {
+
+  # sort array and create sorted list
+  foreach {key value} [array get SourcesArray] {
+    set curId  [lindex [split $key ,] 0]
+    set curKey [lindex [split $key ,] 1]
+    lappend la [list $curId $curKey $value]
+  }
+  set las [lsort -integer -index 0 $la]
+
+  foreach element $las {
+    set curId    [lindex $element 0]
+    set lib      [lindex $element 1]
+    set sourcess [lindex $element 2]
+    if {$curId == 0} { continue }
     puts ""
     ::fwfwk::printInfo "Compiling Sources Into ${lib} library"
 
@@ -107,7 +113,8 @@ proc addToolLibraries {} {
     # }
     set path "$::env(XILINX_VIVADO)/data/verilog/src/"
     if { [file exists $path]} {
-      lappend SourcesArray(work) $path/glbl.v
+      set idx [findLibIndex work]
+      lappend SourcesArray($idx,work) $path/glbl.v
     }
   }
 }
@@ -135,17 +142,33 @@ proc addSources {args srcList} {
     set srcLib  [lindex $src 2]
     set ext [file extension $srcFile]
     if { $ext == ".vhd" | $ext == ".v" | $ext == ".sv"} {
-      if { $library != ""} {                        ;# -lib arg higher prio
-        lappend SourcesArray($library) $srcFile
-      } elseif { $srcLib != ""} {                   ;# if no -lib use file library
-        lappend SourcesArray($srcLib) $srcFile
-      } else {                                      ;# use default tool library
-        lappend SourcesArray($defLibrary) $srcFile
+      if { $library != ""} {    # -lib arg higher prio
+        set idx [findLibIndex $library]
+        lappend SourcesArray($idx,$library) $srcFile
+      } elseif { $srcLib != ""} { # if no -lib use file library
+        set idx [findLibIndex $srcLib]
+        lappend SourcesArray($idx,$srcLib) $srcFile
+      } else { # use default tool library
+        set idx [findLibIndex $defLibrary]
+        lappend SourcesArray($idx,$defLibrary) $srcFile
       }
     }
   }
 }
 
+proc findLibIndex {library} {
+  variable SourcesArray
+  foreach {key value} [array get SourcesArray] {
+    set curId  [lindex [split $key ,] 0]
+    set curKey [lindex [split $key ,] 1]
+    if {$curKey == $library} {
+      return $curId
+    }
+  }
+  # if not found, add index based on current lib cnt
+  incr SourcesArray(0,LibIdx)
+  return $SourcesArray(0,LibIdx)
+}
 # ==============================================================================
 proc simProject {} {
   variable ColorScheme
