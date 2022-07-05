@@ -6,10 +6,10 @@
 #       /_____/_____//____/  /_/                   \_/ \_/ \_/                #
 #                                                                             #
 # --------------------------------------------------------------------------- #
-# @copyright Copyright 2021 DESY
+# @copyright Copyright 2021-2022 DESY
 # SPDX-License-Identifier: Apache-2.0
 # --------------------------------------------------------------------------- #
-# @date 
+# @date 2022-07-01
 # @author Lukasz Butkowski <lukasz.butkowski@desy.de>
 # @author Victor Andrei <victor.andrei@desy.de>
 # --------------------------------------------------------------------------- #
@@ -18,7 +18,6 @@
 # ModelSim tool common functions
 # --------------------------------------------------------------------------- #
 
-
 # do not execute tool dependent stages (setPrjProperties setProperties)
 variable SetPrjProperties 0
 
@@ -26,8 +25,6 @@ variable SetPrjProperties 0
 # variable MsimProjConfTcl    "modelsim_proj_config.tcl"
 
 variable last_compile_time 0
-
-
 
 variable ColorScheme
 variable UseFwkColors  true
@@ -38,9 +35,8 @@ proc cleanProject {} {
 
 # ==============================================================================
 proc createProject {} {
-  variable SourcesArray
-  array set SourcesArray {}
-  set SourcesArray(0,LibIdx) 0
+  variable SourcesList
+  set SourcessArray {}
 
   addToolLibraries
 }
@@ -51,37 +47,29 @@ proc buildProject {args} {
 
 # ==============================================================================
 proc compileSources {} {
-  variable SourcesArray
+  variable SourcesList
   variable last_compile_time
 
-  # sort array and create sorted list
-  foreach {key value} [array get SourcesArray] {
-    set curId  [lindex [split $key ,] 0]
-    set curKey [lindex [split $key ,] 1]
-    lappend la [list $curId $curKey $value]
-  }
-  set las [lsort -integer -index 0 $la]
+  foreach element $SourcesList {
+    # set curId    [lindex $element 0]
+    set srcFile  [lindex $element 0]
+    set srcType  [lindex $element 1]
+    set srcLib   [lindex $element 2]
 
-  foreach element $las {
-    set curId    [lindex $element 0]
-    set lib      [lindex $element 1]
-    set sourcess [lindex $element 2]
-    if {$curId == 0} { continue }
-    puts ""
-    ::fwfwk::printInfo "Compiling Sources Into ${lib} library"
+    ::fwfwk::printInfo "Compiling ${srcFile} Into ${srcLib} library"
 
-    vlib $lib
-    vmap work $lib
+    vlib $srcLib
+    vmap work $srcLib
 
-    foreach srcFile $sourcess {
-      if { [catch { set file_mod_time [file mtime $srcFile] } resulttext] } {
-        ::fwfwk::printError $resulttext; exit -code -2 }
-      if { $last_compile_time < $file_mod_time } {
-        if [regexp {.vhd?$} $srcFile] {
-          if { [catch { vcom -2008 -reportprogress 300 +acc $srcFile} resulttext] } { exit -code -2 }   ;# VHDL design source
-        } else {
-          if { [catch { vlog -reportprogress 300 +acc $srcFile } resulttext] } { exit -code -2 }        ;# Verilog design source
-        }
+    if { [catch { set file_mod_time [file mtime $srcFile] } resulttext] } {
+      ::fwfwk::printError $resulttext; exit -code -2 }
+    if { $last_compile_time < $file_mod_time } {
+      if { $srcType == "VHDL"} {
+        if { [catch { vcom -reportprogress 300 +acc $srcFile} resulttext] } { exit -code -2 } ; # VHDL design source
+      } elseif { $srcType == "VHDL 2008"} {
+        if { [catch { vcom -2008 -reportprogress 300 +acc $srcFile} resulttext] } { exit -code -2 } ; # VHDL 2008 design source
+      } else {
+        if { [catch { vlog -reportprogress 300 +acc $srcFile } resulttext] } { exit -code -2 } ; # Verilog/System Verilog design source
       }
     }
   }
@@ -103,32 +91,20 @@ proc saveProject {} {
 
 # ==============================================================================
 proc addToolLibraries {} {
-  variable SourcesArray
+  variable SourcesList
 
   # Xilinx Vivado
   if { [info exists ::env(XILINX_VIVADO)] } {
-    # set path "$::env(XILINX_VIVADO)/data/vhdl/src"
-    # if { [file exists $path]} {
-    #   lappend SourcesArray(glbl) $path/unisims/unisim_VCOMP.vhd
-    # }
-    set path "$::env(XILINX_VIVADO)/data/verilog/src/"
+    set path "$::env(XILINX_VIVADO)/data/verilog/src"
     if { [file exists $path]} {
-      set idx [findLibIndex work]
-      lappend SourcesArray($idx,work) $path/glbl.v
+      lappend SourcesList [list $path/glbl.v "Verilog" work]
     }
   }
 }
 
 # ==============================================================================
 proc addSources {args srcList} {
-  variable SourcesArray
-
-  # foreach { lib sourcess } [ array get SourcesArray ] {
-  #   puts "$lib"
-  #   # foreach srcFile $sourcess {
-  #   #   puts "+++ $srcFile"
-  #   # }
-  # }
+  variable SourcesList
 
   # default library work
   set defLibrary work
@@ -139,36 +115,28 @@ proc addSources {args srcList} {
 
   foreach src $srcList {
     set srcFile [lindex $src 0]
+    set srcType [lindex $src 1]
     set srcLib  [lindex $src 2]
     set ext [file extension $srcFile]
+    # assign type based on extention if missing
+    if {$srcType==""} {
+      if { $ext == ".vhd"} {set srcType "VHDL"}; # Default is VHDL - 93
+      if { $ext == ".v"}   {set srcType "Verilog"}
+      if { $ext == ".sv"}  {set srcType "System Verilog"}
+    }
+    # append source to the list
     if { $ext == ".vhd" | $ext == ".v" | $ext == ".sv"} {
       if { $library != ""} {    # -lib arg higher prio
-        set idx [findLibIndex $library]
-        lappend SourcesArray($idx,$library) $srcFile
+        lappend SourcesList [list $srcFile $srcType $library]
       } elseif { $srcLib != ""} { # if no -lib use file library
-        set idx [findLibIndex $srcLib]
-        lappend SourcesArray($idx,$srcLib) $srcFile
+        lappend SourcesList [list $srcFile $srcType $srcLib]
       } else { # use default tool library
-        set idx [findLibIndex $defLibrary]
-        lappend SourcesArray($idx,$defLibrary) $srcFile
+        lappend SourcesList [list $srcFile $srcType $defLibrary]
       }
     }
   }
 }
 
-proc findLibIndex {library} {
-  variable SourcesArray
-  foreach {key value} [array get SourcesArray] {
-    set curId  [lindex [split $key ,] 0]
-    set curKey [lindex [split $key ,] 1]
-    if {$curKey == $library} {
-      return $curId
-    }
-  }
-  # if not found, add index based on current lib cnt
-  incr SourcesArray(0,LibIdx)
-  return $SourcesArray(0,LibIdx)
-}
 # ==============================================================================
 proc simProject {} {
   variable ColorScheme
@@ -208,7 +176,6 @@ proc simProject {} {
     ::fwfwk::printWarning "Using default Wave loging: all recursive."
 
     log -r *
-
 
     ## Set color scheme.
     #  Use ModelSim's color scheme if ::fwfwk::src::SimColorsMsim is set to true
