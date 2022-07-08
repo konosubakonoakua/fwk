@@ -576,7 +576,18 @@ proc ::fwfwk::testProject {} {}
 
 # ==============================================================================
 # TODO: implement gui
-proc ::fwfwk::guiProject {} {}
+proc ::fwfwk::guiProject {} {
+  puts ""
+  ::fwfwk::printInfo "Running GUI ( $::fwfwk::PrjBuildName ) project ...\n"
+
+  # change directory to the current project build
+  cd $::fwfwk::PrjBuildPath
+
+  if { [info procs ::fwfwk::tool::startProjectGui] > 0 } {
+    ::fwfwk::tool::startProjectGui
+  }
+
+}
 
 # ==============================================================================
 # executes the code block $script in all defined module namespaces.

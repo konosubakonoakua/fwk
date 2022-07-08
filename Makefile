@@ -227,11 +227,10 @@ vivado_sim: config
 	-tclargs init simulate -c ${cfgFile} -t vivado --exit --colorterm ${COLORTERM}
 
 vivado_gui: config
-	@cd prj/${ProjectName}_${ProjectConf} ; \
-	vivado ${ProjectName}_${ProjectConf}.xpr \
-	-journal ${ProjectName}_${ProjectConf}.jou \
-	-log ${ProjectName}_${ProjectConf}.log \
-	-source ../../fwk/src/main.tcl -notrace -tclargs init gui -c ../../${cfgFile} -t vivado
+	vivado -mode tcl -source ./fwk/src/main.tcl \
+	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	-tclargs init gui -c ${cfgFile} -t vivado
 
 vivado_map: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
