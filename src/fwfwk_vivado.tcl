@@ -103,9 +103,6 @@ proc addSources {args srcList} {
       "vhdl" {
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile] }
-        ### ========= PREVIOUS IMPLEMENTATION =========
-        # if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
-        ### ========= REWORKED IMPLEMENTATION =========
         if { $usedIn != "" } {
           if {[string compare -nocase $usedIn "simulation"] == 0} {
             # remove the sim file from 'sources_1' to place it in proper simulation fileset
@@ -124,9 +121,6 @@ proc addSources {args srcList} {
       "vhdl 2008" {
         set_property FILE_TYPE "VHDL 2008" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile] }
-        ### ========= PREVIOUS IMPLEMENTATION =========
-        # if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
-        ### ========= REWORKED IMPLEMENTATION =========
         if { $usedIn != "" } {
           if {[string compare -nocase $usedIn "simulation"] == 0} {
             # remove the sim file from 'sources_1' to place it in proper simulation fileset
@@ -145,9 +139,6 @@ proc addSources {args srcList} {
       "verilog" {
         set_property FILE_TYPE "Verilog" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile] }
-        ### ========= PREVIOUS IMPLEMENTATION =========
-        # if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
-        ### ========= REWORKED IMPLEMENTATION =========
         if { $usedIn != "" } {
           if {[string compare -nocase $usedIn "simulation"] == 0} {
             # remove the sim file from 'sources_1' to place it in proper simulation fileset
@@ -164,22 +155,6 @@ proc addSources {args srcList} {
         }
       }
       "xdc" {
-        ### ========= PREVIOUS IMPLEMENTATION =========
-        # #remove_files $srcFile;  # remove xdc file first from global to place in proper constrain set
-        # # set_property FILE_TYPE "XDC" [get_files $srcFile]
-        # if { $srcLib != "" }    {
-        #   create_fileset -constrset -quiet $srcLib
-        #   # add_files -fileset $srcLib -norecurse [get_files $srcFile]
-        #   add_files -fileset $srcLib $srcFile
-        # } else {
-        #   # add_files -fileset constrs_1 -norecurse [get_files $srcFile]
-        #   add_files -fileset "constrs_1" -norecurse $srcFile
-        # } ; # add file to constrains fileset if provided or use default name constrs_1
-        # if { $usedIn != "" }    { set_property USED_IN          $usedIn    [get_files $srcFile] }
-        # if { $procOrder != "" } { set_property PROCESSING_ORDER $procOrder [get_files $srcFile] }
-        # 
-        ### ========= REWORKED IMPLEMENTATION =========
-        # first remove the xdc file from 'sources_1' to place it in proper constraints fileset
         remove_files $srcFile;
         # add file to constraints fileset (if $srcLib is set, create corresponding fileset; otherwise use the default constrs_1)
         if { $srcLib != "" }    {
@@ -200,23 +175,23 @@ proc addSources {args srcList} {
         set_property FILE_TYPE "TCL" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile] }
         # if it's a 'pre/post step' hook script, then set the corresponding run property
-        switch $usedIn {
-          "pre.synth"                 { set_property STEPS.SYNTH_DESIGN.TCL.PRE                 [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -synthesis]];      set_property USED_IN "synthesis"      [get_files $srcFile]  }
-          "post.synth"                { set_property STEPS.SYNTH_DESIGN.TCL.POST                [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -synthesis]];      set_property USED_IN "synthesis"      [get_files $srcFile]  }
-          "pre.opt"                   { set_property STEPS.OPT_DESIGN.TCL.PRE                   [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
-          "post.opt"                  { set_property STEPS.OPT_DESIGN.TCL.POST                  [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
-          "pre.power_opt"             { set_property STEPS.POWER_OPT_DESIGN.TCL.PRE             [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
-          "post.power_opt"            { set_property STEPS.POWER_OPT_DESIGN.TCL.POST            [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
-          "pre.place"                 { set_property STEPS.PLACE_DESIGN.TCL.PRE                 [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
-          "post.place"                { set_property STEPS.PLACE_DESIGN.TCL.POST                [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
-          "pre.post_place_power_opt"  { set_property STEPS.POST_PLACE_POWER_OPT_DESIGN.TCL.PRE  [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
-          "post.post_place_power_opt" { set_property STEPS.POST_PLACE_POWER_OPT_DESIGN.TCL.POST [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
-          "pre.phys_opt"              { set_property STEPS.PHYS_OPT_DESIGN.TCL.PRE              [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
-          "post.phys_opt"             { set_property STEPS.PHYS_OPT_DESIGN.TCL.POST             [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
-          "pre.route"                 { set_property STEPS.ROUTE_DESIGN.TCL.PRE                 [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
-          "post.route"                { set_property STEPS.ROUTE_DESIGN.TCL.POST                [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
-          "pre.write_bitstream"       { set_property STEPS.WRITE_BITSTREAM.TCL.PRE              [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "write_bitstream" [get_files $srcFile] }
-          "post.write_bitstream"      { set_property STEPS.WRITE_BITSTREAM.TCL.POST             [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "write_bitstream" [get_files $srcFile] }
+        switch [string tolower $usedIn] {
+          "synth.pre"                 { set_property STEPS.SYNTH_DESIGN.TCL.PRE                 [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -synthesis]];      set_property USED_IN "synthesis"      [get_files $srcFile]  }
+          "synth.post"                { set_property STEPS.SYNTH_DESIGN.TCL.POST                [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -synthesis]];      set_property USED_IN "synthesis"      [get_files $srcFile]  }
+          "opt.pre"                   { set_property STEPS.OPT_DESIGN.TCL.PRE                   [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
+          "opt.post"                  { set_property STEPS.OPT_DESIGN.TCL.POST                  [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
+          "power_opt.pre"             { set_property STEPS.POWER_OPT_DESIGN.TCL.PRE             [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
+          "power_opt.post"            { set_property STEPS.POWER_OPT_DESIGN.TCL.POST            [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
+          "place.pre"                 { set_property STEPS.PLACE_DESIGN.TCL.PRE                 [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
+          "place.post"                { set_property STEPS.PLACE_DESIGN.TCL.POST                [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
+          "post_place_power_opt.pre"  { set_property STEPS.POST_PLACE_POWER_OPT_DESIGN.TCL.PRE  [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
+          "post_place_power_opt.post" { set_property STEPS.POST_PLACE_POWER_OPT_DESIGN.TCL.POST [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
+          "phys_opt.pre"              { set_property STEPS.PHYS_OPT_DESIGN.TCL.PRE              [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
+          "phys_opt.post"             { set_property STEPS.PHYS_OPT_DESIGN.TCL.POST             [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
+          "route.pre"                 { set_property STEPS.ROUTE_DESIGN.TCL.PRE                 [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
+          "route.post"                { set_property STEPS.ROUTE_DESIGN.TCL.POST                [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "implementation" [get_files $srcFile]  }
+          "write_bitstream.pre"       { set_property STEPS.WRITE_BITSTREAM.TCL.PRE              [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "write_bitstream" [get_files $srcFile] }
+          "write_bitstream.post"      { set_property STEPS.WRITE_BITSTREAM.TCL.POST             [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "write_bitstream" [get_files $srcFile] }
           default                     { ::fwfwk::printWarning "Found unknown 'Tcl hook' type '$usedIn' for script $srcFile. Will keep the file in utils_1 fileset, but will not set any 'pre/post step' property." }
         }
       }
