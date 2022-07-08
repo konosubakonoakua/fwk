@@ -941,6 +941,9 @@ proc ::fwfwk::getSubmoduleVersion {modulePath} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::getVersion {{ns ::fwfwk}} {
 
+  set now [clock seconds]
+  set ${ns}::Timestamp $now
+
   # go to namespace tcl file location (sources have relative path to tcl)
   set curDir [pwd]
   if {[llength [namespace which -variable ${ns}::TclFile]]} {
@@ -977,23 +980,60 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
     set VerShasum [format %08x 0]
     ::fwfwk::printWarning "no Git repository nor commits available to generate version\n"
   }
-
+  set ::fwfwk::Hostname [info hostname]
+  set ::fwfwk::CI 0
+  if { [info exists ::env(CI)]} {
+    if { $::env(CI) == true } {
+      set ::fwfwk::CI 1
+      ::fwfwk::printInfo "Running in CI at $::fwfwk::Hostname"
+    }
+  }
+  # change shasum to inform about CI and not main/master branch
+  if { $::fwfwk::CI == 0} {
+    set VerShasum [expr 0x${VerShasum} + 0x80000000]
+    set VerShasum [format %08x $VerShasum]
+  }
+  set ::fwfwk::Branch ""
+  set rc [catch {set gitinfo [exec git branch --show-current ]} msg]
+  if { $rc == 0 } {
+    if { $msg != "main" && $msg != "master" } {
+      set VerShasum [expr 0x${VerShasum} + 0x40000000]
+      set VerShasum [format %08x $VerShasum]
+      set ::fwfwk::Branch $msg
+    }
+  }
   cd $curDir
 
   set ${ns}::VerMajor    $VerMajor
   set ${ns}::VerMinor    $VerMinor
   set ${ns}::VerPatch    $VerPatch
   set ${ns}::VerCommits  $VerCommits
-  set ${ns}::VerShasum   $VerShasum
+  set ${ns}::VerShasum   "0x${VerShasum}"
   set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
   set ${ns}::VerHex "[format %02x [subst $${ns}::VerMajor]][format %02x [subst $${ns}::VerMinor]][format %02x [subst $${ns}::VerPatch]][format %02x [subst $${ns}::VerCommits]]"
+  # add additiona information to version string
+  if {$::fwfwk::Branch != "" } {     # include host name if not CI
+    set ${ns}::VerString "[subst $${ns}::VerString]-${::fwfwk::Branch}"
+  }
+  if {$::fwfwk::CI == 0 } {     # include host name if not CI
+    set ${ns}::VerString "[subst $${ns}::VerString]-${::fwfwk::Hostname}"
+  }
   # We use Semantic Versioning 2.0
   if { $ns == "::fwfwk" } {
     set ::env(FWK_PRJ_VERSION) "$VerMajor.$VerMinor.$VerPatch"
-    set ::env(FWK_PRJ_SHASUM) "$VerMajor.$VerMinor.$VerPatch"
+    set ::env(FWK_PRJ_SHASUM) "0x${VerShasum}"
     set ::env(FWK_PRJ_VERSION_COMMITS) "$::fwfwk::VerCommits"
     set ::env(FWK_PRJ_VERSION_STRING) "$::fwfwk::VerString"
+    set year  [scan [clock format $::fwfwk::Timestamp -format "%y"] %d]
+    set month [scan [clock format $::fwfwk::Timestamp -format "%m"] %d]
+    set day   [scan [clock format $::fwfwk::Timestamp -format "%d"] %d]
+    set hour  [scan [clock format $::fwfwk::Timestamp -format "%H"] %d]
+    set min   [scan [clock format $::fwfwk::Timestamp -format "%M"] %d]
+    set sec   [scan [clock format $::fwfwk::Timestamp -format "%S"] %d]
+    set ::fwfwk::TimestampXilinx [expr $sec + $min * 2 ** 6 + $hour * 2 ** 12 + $year * 2 ** 17 + $month * 2 * 23 + $day * 2 ** 27 ]
+
   }
+
 
 }
 
@@ -1002,10 +1042,6 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
 proc ::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName} {
 
   ::fwfwk::getVersion ::fwfwk
-
-  set now [clock seconds]
-  set Timestamp $now
-  set now [format %08x $now]
 
   switch $fileType {
     VHDL {
@@ -1017,8 +1053,8 @@ proc ::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName} {
       close $templateFile
 
       regsub -all {{PKG_NAME}} $template $pkgName subbed
-      regsub -all {{PRJ_VERSION}} $subbed $::fwfwk::VerHex subbed
-      regsub -all {{PRJ_TIMESTAMP}} $subbed $now subbed
+      regsub -all {{PRJ_VERSION}} $subbed [format %08x $::fwfwk::VerHex] subbed
+      regsub -all {{PRJ_TIMESTAMP}} $subbed [format %08x $::fwfwk::Timestamp] subbed
       regsub -all {{PRJ_SHASUM}} $subbed $::fwfwk::VerShasum subbed
 
       set curDir [pwd]
@@ -1043,10 +1079,6 @@ proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
 
   ::fwfwk::getVersion ${ns}
 
-  set now [clock seconds]
-  set Timestamp $now
-  set now [format %08x $now]
-
   switch $fileType {
     VHDL {
 
@@ -1058,7 +1090,7 @@ proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
 
       regsub -all {{PKG_NAME}} $template $pkgName subbed
       regsub -all {{VERSION}} $subbed [subst $${ns}::VerHex] subbed
-      regsub -all {{TIMESTAMP}} $subbed $now subbed
+      regsub -all {{TIMESTAMP}} $subbed [format %08x [subst $${ns}::Timestamp]] subbed
 
       set curDir [pwd]
       cd [subst $${ns}::TclPath]
