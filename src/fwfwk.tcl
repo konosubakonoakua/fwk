@@ -1295,7 +1295,13 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
         set Arg [file normalize $Arg]
       }
       set AddressSpace($id,Arg) $Arg
-      set Conf(C_VERSION) 0x[subst $${ns}::VerHex]; # inject version to configuration
+      # inject version to configuration variable
+      set Conf(C_VERSION)   0x[subst $${ns}::VerHex]
+      set Conf(C_TIMESTAMP)     [subst $${ns}::Timestamp]
+      set Conf(C_PRJ_VERSION)   $::fwfwk::VerHex
+      set Conf(C_PRJ_SHASUM)    $::fwfwk::VerShasum
+      set Conf(C_PRJ_TIMESTAMP) $::fwfwk::Timestamp
+
       if { [info exists Conf] } {
         # "array get" doesn't preserve order, so apply new ordering
         set tmp [array get Conf]
