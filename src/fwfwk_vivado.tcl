@@ -227,9 +227,13 @@ proc buildProject {args} {
 
   if { [info exists ::env(FWK_VIVADO_JOBS)] } {
     set VivadoJobs $::env(FWK_VIVADO_JOBS)
+    ::fwfwk::printInfo "Running Viviado with $VivadoJobs jobs.\n"
+  } else {
+    ::fwfwk::printWarning "No FWK_VIVADO_JOBS env variable set. Running Vivado with 1 job.\n"
   }
   if { [info exists ::env(FWK_VIVADO_HOST)] } {
     set VivadoHost "-host \{$::env(FWK_VIVADO_HOST) $VivadoJobs\}"
+    ::fwfwk::printInfo "Running Viviado on host: $VivadoHost\n"
   } else {
     set VivadoHost "-jobs $VivadoJobs"
   }
