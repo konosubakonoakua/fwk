@@ -979,7 +979,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
     } else {set VerCommits 0}
   } else {
     set match 0
-    regexp {.*(\d+)\.(\d+)[.]*(\d*)[-]*(\d*).*} $msg match VerMajor VerMinor VerPatch VerCommits
+    regexp {(\d+)\.(\d+)[.]*(\d*)[-]*(\d*).*} $msg match VerMajor VerMinor VerPatch VerCommits
     if { $match == 0 } { ::fwfwk::printWarning "NO VERSION. Latest TAG has no minimal semantic versioning <Major.Minor> syntax. e.g. 1.2.0"}
     if { $VerPatch == "" } { set VerPatch 0;  ::fwfwk::printWarning "Version Tag has no Patch Level. Setting Patch = 0"}
   }
@@ -1022,6 +1022,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   set ${ns}::VerShasum   "0x${VerShasum}"
   set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
   set ${ns}::VerHex "[format %02x [subst $${ns}::VerMajor]][format %02x [subst $${ns}::VerMinor]][format %02x [subst $${ns}::VerPatch]][format %02x [subst $${ns}::VerCommits]]"
+  set ${ns}::Ver [expr 0x[subst $${ns}::VerHex]]
   # add additiona information to version string
   if {$::fwfwk::Branch != "" } {     # include host name if not CI
     set ${ns}::VerString "[subst $${ns}::VerString]-${::fwfwk::Branch}"
@@ -1032,7 +1033,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   # We use Semantic Versioning 2.0
   if { $ns == "::fwfwk" } {
     set ::env(FWK_PRJ_VERSION) "$VerMajor.$VerMinor.$VerPatch"
-    set ::env(FWK_PRJ_SHASUM) "0x${VerShasum}"
+    set ::env(FWK_PRJ_SHASUM) "[format 0x%08x $::fwfwk::VerShasum]"
     set ::env(FWK_PRJ_VERSION_COMMITS) "$::fwfwk::VerCommits"
     set ::env(FWK_PRJ_VERSION_STRING) "$::fwfwk::VerString"
     set year  [scan [clock format $::fwfwk::Timestamp -format "%y"] %d]
@@ -1042,10 +1043,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
     set min   [scan [clock format $::fwfwk::Timestamp -format "%M"] %d]
     set sec   [scan [clock format $::fwfwk::Timestamp -format "%S"] %d]
     set ::fwfwk::TimestampXilinx [expr $sec + $min * 2 ** 6 + $hour * 2 ** 12 + $year * 2 ** 17 + $month * 2 * 23 + $day * 2 ** 27 ]
-
   }
-
-
 }
 
 # ==============================================================================
@@ -1064,9 +1062,9 @@ proc ::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName} {
       close $templateFile
 
       regsub -all {{PKG_NAME}} $template $pkgName subbed
-      regsub -all {{PRJ_VERSION}} $subbed [format %08x $::fwfwk::VerHex] subbed
+      regsub -all {{PRJ_VERSION}} $subbed [format %08x $::fwfwk::Ver] subbed
       regsub -all {{PRJ_TIMESTAMP}} $subbed [format %08x $::fwfwk::Timestamp] subbed
-      regsub -all {{PRJ_SHASUM}} $subbed $::fwfwk::VerShasum subbed
+      regsub -all {{PRJ_SHASUM}} $subbed [format %08x $::fwfwk::VerShasum] subbed
 
       set curDir [pwd]
       cd [subst $${ns}::TclPath]
@@ -1100,7 +1098,7 @@ proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
       close $templateFile
 
       regsub -all {{PKG_NAME}} $template $pkgName subbed
-      regsub -all {{VERSION}} $subbed [subst $${ns}::VerHex] subbed
+      regsub -all {{VERSION}} $subbed [format %08x [subst $${ns}::Ver]] subbed
       regsub -all {{TIMESTAMP}} $subbed [format %08x [subst $${ns}::Timestamp]] subbed
 
       set curDir [pwd]
