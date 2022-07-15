@@ -56,7 +56,8 @@ proc openProject {} {
   set Prj ${::fwfwk::PrjBuildName}.xise
   if { ! [ file exists $Prj ] } {
     ## project file isn't there, rebuild it.
-    puts "# ERROR: ! Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
+    puts "\n--------------------------------"
+    ::fwfwk::printError "ERROR: ! Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
     exit -1
   }
   project open $Prj
@@ -109,9 +110,9 @@ proc addSources {args srcList} {
     }
 
     if {[set result [catch {eval xfile add $srcPath $largs} resulttext]]} {
-      puts $::errorInfo
-      puts "args: $args"
-      puts "src : $srcPath "
+      puts "\n--------------------------------"
+      ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
+      ::fwfwk::printError "xfile failed"
       exit -2
     }
 

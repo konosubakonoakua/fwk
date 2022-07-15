@@ -456,6 +456,9 @@ proc ::fwfwk::createProject {} {
   # save project and close
   ::fwfwk::tool::saveProject
   ::fwfwk::tool::closeProject
+  puts "-------------------------------------------------\n"
+  ::fwfwk::printSuccess "Project creation completed (successfully).\n"
+
 }
 
 # ==============================================================================
@@ -501,7 +504,7 @@ proc ::fwfwk::buildProject {} {
   ::fwfwk::doPostBuild
 
   puts "-------------------------------------------------\n"
-  ::fwfwk::printSuccess "Run completed (successfully).\n"
+  ::fwfwk::printSuccess "Build completed (successfully).\n"
 
 }
 
@@ -1042,7 +1045,13 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
     set hour  [scan [clock format $::fwfwk::Timestamp -format "%H"] %d]
     set min   [scan [clock format $::fwfwk::Timestamp -format "%M"] %d]
     set sec   [scan [clock format $::fwfwk::Timestamp -format "%S"] %d]
-    set ::fwfwk::TimestampXilinx [expr $sec + $min * 2 ** 6 + $hour * 2 ** 12 + $year * 2 ** 17 + $month * 2 * 23 + $day * 2 ** 27 ]
+    set ::fwfwk::TimestampXilinx [expr \
+                                    {$sec + $min * int(pow(2, 6)) + \
+                                       $hour * int(pow(2,12)) + \
+                                       $year * int(pow(2,17)) + \
+                                       $month * int(pow(2,23)) + \
+                                       $day * int(pow(2,27))}]
+
   }
 }
 

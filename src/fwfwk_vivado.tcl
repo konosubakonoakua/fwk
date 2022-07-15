@@ -47,7 +47,8 @@ proc openProject {} {
   set Prj ${::fwfwk::PrjBuildName}.xpr
   if { ! [ file exists $Prj ] } {
     ## project file isn't there, rebuild it.
-    puts "# ERROR: ! Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
+    puts "\n--------------------------------"
+    ::fwfwk::printError "Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
     exit -1
   }
   open_project $::fwfwk::PrjBuildName
@@ -87,14 +88,16 @@ proc addSources {args srcList} {
   # add files
   if { $args == "" } {
     if {[set result [catch {eval add_files $srcFiles} resulttext]]} {
-      puts $::errorInfo
-      puts "add_files $args $srcFiles"
+      puts "\n--------------------------------"
+      ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
+      ::fwfwk::printError "add_files failed"
       exit -2
     }
   } else {
     if {[set result [catch {eval add_files $args $srcFiles} resulttext]]} {
-      puts $::errorInfo
-      puts "add_files $args $srcFiles"
+      puts "\n--------------------------------"
+      ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
+      ::fwfwk::printError "add_files failed"
       exit -2
     }
   }
@@ -227,7 +230,7 @@ proc buildProject {args} {
 
   if { [info exists ::env(FWK_VIVADO_JOBS)] } {
     set VivadoJobs $::env(FWK_VIVADO_JOBS)
-    ::fwfwk::printInfo "Running Viviado with $VivadoJobs jobs.\n"
+    ::fwfwk::printInfo "Running Viviado with $VivadoJobs jobs. (env FWK_VIVADO_JOBS=$VivadoJobs)\n"
   } else {
     ::fwfwk::printWarning "No FWK_VIVADO_JOBS env variable set. Running Vivado with 1 job.\n"
   }
