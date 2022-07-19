@@ -982,7 +982,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
     } else {set VerCommits 0}
   } else {
     set match 0
-    regexp {(\d+)\.(\d+)[.]*(\d*)[-]*(\d*).*} $msg match VerMajor VerMinor VerPatch VerCommits
+    regexp {(\d+)\.(\d+)[.]*(\d*)[a-zA-Z0-9_-]*[-_]+(\d*)[-]+g\d+} $msg match VerMajor VerMinor VerPatch VerCommits
     if { $match == 0 } { ::fwfwk::printWarning "NO VERSION. Latest TAG has no minimal semantic versioning <Major.Minor> syntax. e.g. 1.2.0"}
     if { $VerPatch == "" } { set VerPatch 0;  ::fwfwk::printWarning "Version Tag has no Patch Level. Setting Patch = 0"}
   }
