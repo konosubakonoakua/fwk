@@ -93,7 +93,7 @@ It is a ROOT of the namespaces tree.
 All the project parameters and variables can be accessed from this namespace e.g. `::fwfwk::ToolType`.
 It provides all generic procedures which are described in <<ch_fwfwk_main_namespace>>.
 
-`**::fwfwk::tool*`::
+`**::fwfwk::tool**`::
 Namespace with the tool depended variables and procedures. E.g. Vivado or ISE procedures.
 It is the namespace where `fwfwk_<ToolType>.tcl` is loaded.
 
@@ -191,6 +191,14 @@ There is one automatically created ::fwfwk::AddressSpace variable that can be us
 ::fwfwk::addAddressSpace ::fwfwk::AddressSpace "BOARD" IBUS 0x00000000 ../hdl/pkg_address_space.vhd
 ----
 
+::fwfwk::releaseFile {path {suffix ""}}::
+copy a file in the artifact directory ($::fwfwk::ReleasePath). The file is renamed to the release name (::fwfwk::ReleaseName) +
+while keeping its extension. An additional suffix to the release file can be passed.
+[source,tcl]
+----
+::fwfwk::releaseFile generated_data.dat
+----
+
 === Variables
 
 There is a numer of variables available within fwfwk namespace.
@@ -204,11 +212,13 @@ All of them are accesible with namspace prefix. Variables names follows *UpperCa
 |==========================================
 |ProjectPath   | system path of the project
 |ProjectName   | project name
-|ProjectConf   | the current configuration of the project used 
+|ProjectConf   | the current configuration of the project used
 |ToolType      | type of tool used. e.g. vivado
 |PrjPath       | returns folder with project builds, by default full path of `./prj/`
 |PrjBuildName  | returns `ProjectName_ConfigName`
 |PrjBuildPath  | path of the current project build, `./prj/ProjectName_ConfigName/`
+|ReleasePath   | artifact directory, `/out/$::fwfwk::PrjBuildName/`
+|ReleaseName   | release name, alias for `${::fwfwk::PrjBuildName}_${::fwfwk::VerString}`
 |SrcPath       | path to the sources, by default full path of `./src/`
 |LibPath       | path to the library sources, by default full path of `./src/lib`
 |VerString     | sting with version of module
@@ -248,7 +258,6 @@ runs `+::fwfwk::genPrjVerFile ${CurrentNamespace} ...+`
 addAddressSpace {{&AddressSpace} Name Type BaseAddress Args}::
 runs `+::fwfwk::addAddressSpace ${CurrentNamespace} ...+`
 
-
 === Variables
 .Variables
 [cols="s,4d"]
@@ -257,3 +266,53 @@ runs `+::fwfwk::addAddressSpace ${CurrentNamespace} ...+`
 | TclFile   | tcl file name with path included
 |==========================================
 
+== ::fwfwk::utils::xps::* namespace
+
+Utilities to work with Xilinx XPS .xmp/.mhs/.xml files
+
+generateCpuHdl {XMPFile outDir partName instanceName}::
+* *XMPFile:* xps system file
+* *outDir:* directory where sources are generated
+* *partName* the FPGA identifier (e.g. xc6slx100-3csg484i-3 for a Xilinx Spartan 5)
+* *instanceName* the path of the CPU within the project (e.g. `inst_board/gen_ppc_cpu.inst_ppc/ins_ppc_generated`)
+generates the HDL and netlist files from an .xmp file. The function returns +
+a list that contains the path to files to be added to the project. The indices +
+of that list are `Ngc`, `Vhdl` and `Bmm`.
+[source,tcl]
+----
+array set params [::fwfwk::utils::xps::generateCpuHdl system.xmp $path $device $instance]
+
+# source files
+set Vhdl $params(Vhdl)
+
+# netlist files
+set Ngc $params(Ngc)
+
+# memory interface files
+set Bmm $params(Bmm)
+----
+IMPORTANT: `generateCpuHdl` does not work with Microblaze-based projects.
+Directly include the .xmp file as a source of your project instead
+
+generateHwFile {MHSFile HwFile}::
+* *MHSFile:* path to the input .mhs file
+* *HwFile:* path to the generated .xml hardware file
+generates an hardware file (.xml) from .mhs file. The hardware platform file is +
+required to produce the software platform of a CPU system.
+[source,tcl]
+----
+generateHwFile $MHSFile $HwFile
+----
+
+generateCpuSwBsp {HwFile outDir {appguruFlags ""}::
+* *HwFile:* input hardware .xml file
+* *outDir:* output directory
+* *appguruFlags:* optional flags to pass to appguru
+Generates a make project to compile a cpu payload for the hardware described in +
+$HwFile. The output is generated in `outDir`.
+[source,tcl]
+----
+generateCpuSwBsp system.xml $outDir
+----
+
+=== Procedures

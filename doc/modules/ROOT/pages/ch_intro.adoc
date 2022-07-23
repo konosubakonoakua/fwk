@@ -36,18 +36,19 @@ The list of the vendor tools supported by `fwk` is given in the <<fwk_vendor_too
 [%autowidth]
 .Tools support
 |===
-| Tool Name        | Support
+| Tool Name        | Support              | Type
 
-| Xilinx Vivado    | yes
-| Xilinx ISE       | yes
-| Xilinx PlanAhead | yes
-| Xilinx Vitis     | initial (in progress)
-| Xilinx XSDK      | initial (in progress)
-| GDHL             | yes
-| VHDL LS          | yes
-| VHDL Tool        | yes
-| MG ModelSim      | no (planned)
-| Intel Quartus    | no (planned)
+| Xilinx Vivado    | yes                   | Synthesis
+| Xilinx ISE       | yes                   | Synthesis
+| Xilinx PlanAhead | yes                   | Synthesis
+| Xilinx Vitis     | initial (in progress) | Processor support
+| Xilinx XSDK      | initial (in progress) | Processor support
+| Xilinx Appguru   | yes                   | Processor support
+| GDHL             | yes                   | Simulation
+| VHDL LS          | yes                   | Error check
+| VHDL Tool        | yes                   | Syntax check
+| MG ModelSim      | no (planned)          | Simulation
+| Intel Quartus    | no (planned)          | Synthesis
 |===
 
 [#ch_fwk_requirements]

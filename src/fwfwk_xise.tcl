@@ -165,9 +165,14 @@ proc buildProject {args} {
 # ==============================================================================
 proc exportOut {} {
   variable Top
-  file copy -force $::fwfwk::PrjBuildPath/${Top}.bit $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit
-  puts "\n-------------------------------------------------\n"
-  puts "BIT file: $Top.bit moved to $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit\n"
+
+  if {[info exists ::fwfwk::HwFile]} {
+    ::releaseFile $::fwfwk::HwFile
+  }
+
+  ::fwfwk::releaseFile $::fwfwk::PrjBuildPath/${Top}.bit
+  puts "-------------------------------------------------"
+  ::fwfwk::printInfo "BIT file: $Top.bit moved to $::fwfwk::ReleasePath/$::fwfwk::ReleaseName.bit\n"
 }
 
 

@@ -19,10 +19,10 @@
 # --------------------------------------------------------------------------- #
 
 namespace eval ::fwfwk::utils {
-  # -----------------------------------------------------------------------------  
+  # -----------------------------------------------------------------------------
   ## parseArgValue
   # check if $option is present in argsLine. If found, the successive element
-  # is set in a variable name $value  
+  # is set in a variable name $value
   # return $argsLine without $option
   proc parseArgValue { argsLine option value } {
     set optionIndex [lsearch $argsLine $option]
@@ -32,14 +32,14 @@ namespace eval ::fwfwk::utils {
         upvar $value valueBind
         set valueBind $tempName
         return [lreplace $argsLine $optionIndex [expr {$optionIndex + 1}]]
-      } else { 
+      } else {
         return [lreplace $argsLine $optionIndex $optionIndex ]
       }
     }
     return $argsLine
   }
 
-  # -----------------------------------------------------------------------------  
+  # -----------------------------------------------------------------------------
   ## parseArgFlag
   # check if $option is present in argsLine. If found, the $value is set to 1
   # 0 otherwise
