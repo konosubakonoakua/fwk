@@ -316,7 +316,7 @@ proc addGenIPs { args ipsList } {
       export_ip_user_files -of_objects [get_ips $ipRepoName] -no_script -sync -force -quiet
 
       # # Enable this to print out the list of simulation files for the given IP
-      # if { ( [string compare -nocase $targetType "all"]        == 0 ) || 
+      # if { ( [string compare -nocase $targetType "all"]        == 0 ) ||
       #      ( [string compare -nocase $targetType "simulation"] == 0 ) } {
       #   set simFiles [get_files -compile_order sources -used_in simulation -of_objects [get_ips $ipRepoName]]
       #   foreach item $simFiles {

@@ -78,10 +78,13 @@ proc ::fwfwk::main {args} {
   source fwfwk_utils.tcl
 
   # source fwfwk address library
-  source fwfwk_addr.tcl;
+  source fwfwk_addr.tcl
 
   # source fwfwk doc library
-  source fwfwk_doc.tcl;
+  source fwfwk_doc.tcl
+
+  # source xps specific utils library
+  source fwfwk_utils_xps.tcl
 
   # default variables settings
   set taskoption ""
@@ -175,6 +178,9 @@ proc ::fwfwk::run { args } {
   ::fwfwk::getVersion ::fwfwk
   ::fwfwk::printProjectInfo
   ::fwfwk::listSubmodules
+
+  set ::fwfwk::ReleasePath  [file join $::fwfwk::ProjectPath out $::fwfwk::PrjBuildName]
+  set ::fwfwk::ReleaseName  ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}
 
   foreach task $args {
     switch $task {

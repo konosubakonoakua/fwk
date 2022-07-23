@@ -33,6 +33,8 @@ namespace eval ::fwfwk {
   variable PrjPath
   variable PrjBuildName
   variable PrjBuildPath
+  variable ReleasePath
+  variable ReleaseName
 
   variable WorkspacePath
   variable PlatformName
@@ -42,7 +44,7 @@ namespace eval ::fwfwk {
   variable OsType
   variable CpuType
   variable Arch
-  
+
   variable sw_src_dir {}
   variable sw_src_name {}
 
@@ -131,7 +133,7 @@ namespace eval ::fwfwk {
   ## setSwSources::
   #   executes swAddSources procedure from all namespacess
   #   recursively from last children to parent
-  # 
+  #
   proc setSwSources {name ipDir} {
     variable sw_src_name
     source $ipDir
@@ -334,7 +336,6 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   set ::fwfwk::PrjBuildName ${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}
   set ::fwfwk::PrjPath      [file join $::fwfwk::ProjectPath prj]
   set ::fwfwk::PrjBuildPath [file join $::fwfwk::PrjPath $::fwfwk::PrjBuildName]
-
   set ::fwfwk::WorkspacePath $::fwfwk::PrjBuildPath
   set ::fwfwk::PlatformName  ${::fwfwk::ProjectName}_platform
 
@@ -412,6 +413,7 @@ proc ::fwfwk::genSrcTree {} {
 # #n
 # ==============================================================================
 proc ::fwfwk::createProject {} {
+
   #check if project build folder exists, create prj and project build folder
   ::fwfwk::createPrjDir
 
@@ -755,9 +757,11 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
       set srcVarName $arg
     }
   }
+
   # exit if variable does not exist
   if {![llength [namespace which -variable ${ns}::${srcVarName}]]} {
-    return -code error "# ERROR: ::fwfwk::addSourcess  $args variable does not exist in $ns" }
+    return -code error "# ERROR: ::fwfwk::addSourcess  $args variable does not exist in $ns" i
+  }
 
 
   # remove variable name and ns from additional args
@@ -790,6 +794,7 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
   ::fwfwk::printInfo "executing ::fwfwk::addSources in $::fwfwk::ToolType with ${ns}::${srcVarName}"
 
 }
+
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addSources {{ns ::} args} {
@@ -806,6 +811,7 @@ proc ::fwfwk::addSources {{ns ::} args} {
   cd $curDir
 
 }
+
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addGenIPSources {{ns ::} args} {
@@ -835,9 +841,11 @@ proc ::fwfwk::printProjectInfo {} {
   ::fwfwk::utils::cprint "ProjectConf : $::fwfwk::ProjectConf "  {"ProjectConf" -fg white -style none}
   ::fwfwk::utils::cprint "ProjectTcl  : $::fwfwk::ProjectTcl "   {"ProjectTcl"  -fg white -style none}
   ::fwfwk::utils::cprint "ToolType    : $::fwfwk::ToolType"      {"ToolType"    -fg white -style none}
+
   if { [info exists ::env(FWK_HW_FILE)] } {
-  ::fwfwk::utils::cprint "HwFile      : $::fwfwk::HwFile"        {"HwFile" -fg white -style none}
+    ::fwfwk::utils::cprint "HwFile      : $::fwfwk::HwFile"        {"HwFile" -fg white -style none}
   }
+
   ::fwfwk::utils::cprint "....................................." {".*" -fg white -style none}
   ::fwfwk::utils::cprint "Project Version : $::fwfwk::VerString" {".*" -fg white -style bright }
   ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
@@ -1404,4 +1412,18 @@ proc ::fwfwk::printc {argv message} {
   }
 }
 
+# This procedure copy a file in the release folder (out).
+# It changes the name to the standard one ${::fwfwk::Appname} keeping the same extension
+# An optional suffix can be given
+proc ::fwfwk::releaseFile {path {suffix ""}} {
 
+  if {$suffix != ""} {
+    set suffix "_$suffix"
+  }
+
+  set ext [file extension $path]
+  set releasePath [file join $::fwfwk::ReleasePath $::fwfwk::ReleaseName$suffix$ext]
+
+  ::fwfwk::printInfo "Releasing $::fwfwk::ReleaseName$suffix$ext"
+  file copy -force $path $releasePath
+}

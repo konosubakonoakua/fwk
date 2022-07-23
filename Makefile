@@ -308,10 +308,12 @@ vitis_gui:
 	vitis -workspace .
 
 # ----------------------------------------------------------------------------
-# desyrdl
-desyrdl: config
-	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile}  -t desyrdl  --colorterm ${COLORTERM}
+# appguru
+appguru: config
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t appguru --exit --colorterm ${COLORTERM}
 
+appguru_build: config
+	$(TCLSH) ./fwk/src/main.tcl init build -c ${cfgFile} -t appguru --exit --colorterm ${COLORTERM}
 
 # ----------------------------------------------------------------------------
 # documentation targets
