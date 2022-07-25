@@ -36,7 +36,14 @@ proc cleanProject {} {
 
 # ==============================================================================
 proc createProject {} {
-  project new $::fwfwk::PrjBuildName
+  set version [getToolVersion]
+  if {[set result [catch {eval project new $::fwfwk::PrjBuildName} resulttext]]} {
+    puts "\n--------------------------------"
+    ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
+    ::fwfwk::printError "Project creation failed with Xilinx ISE ver: $version."
+    puts "Probably no Xilinx ISE in the path or wrong xtclsh used (run: which xtclsh)."
+    exit -2
+  }
   openProject
 }
 
@@ -252,3 +259,10 @@ proc genReport {} {
 }
 
 # ==============================================================================
+
+proc getToolVersion {} {
+  set pathVar [file split $::env(PATH)]
+  set idx [lsearch $pathVar ISE]
+  set VersionFromPath [lindex $pathVar [expr $idx-2]]
+  return $VersionFromPath
+}
