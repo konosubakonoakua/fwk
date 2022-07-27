@@ -1,5 +1,5 @@
 [#ch_fwk_fwk]
-= Framework Tcl's
+= Framework Tcls
 ifndef::imagesdir[:imagesdir: ../images]
 
 The FPGA firmware framework (FWK) is based on the Tcl scripts.
@@ -9,7 +9,7 @@ This means that framework can be natively run within the tools as a part of the 
 
 == Tcl sources
 
-There three main groups of Tcl files: FWK tool Tcl's, project Tcl's and module Tcl's.
+There three main groups of Tcl files: FWK tool Tcls, project Tcls and module Tcls.
 
 === FWK tool Tcl
 
