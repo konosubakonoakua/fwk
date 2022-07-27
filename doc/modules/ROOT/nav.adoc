@@ -10,6 +10,7 @@
 ** xref:ch_prj.adoc[]
 ** xref:ch_src_modules.adoc[]
 ** xref:ch_fwk.adoc[]
+*** xref:ch_procedures.adoc[]
 *** xref:ch_prj_tcl.adoc[]
 *** xref:ch_mod_tcl.adoc[]
 ** xref:ch_doc.adoc[]
