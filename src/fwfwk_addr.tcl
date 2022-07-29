@@ -422,22 +422,19 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
       #   }
       #   set properties "#($properties)"
       # }
-      #if { $NodesUnderParent > 1 && $Idx == 1 } {
-        puts $RdlFile "  addrmap \{"
-        puts $RdlFile "    desyrdl_generate_hdl = $GenHdl ;"
-        puts $RdlFile "    desyrdl_access_channel = $AccessChannel ;"
-        puts $RdlFile "    desyrdl_interface = \"AXI4L\" ;"
-      #}
 
       set num [dict get $content Num]
       set identifier [dict get $content Id]
+
+      # Instances within the generated RDL must be relative to the parent.
+      set ParentAddress [dict get $::fwfwk::AddressSpaceChDict $AccessChannel $Idx BaseAddress]
+      set RelAddress [expr {[dict get $content BaseAddress] - $ParentAddress}]
+
       if { $num == "" } {
-        puts $RdlFile "    [dict get $content Name] $properties $identifier;"
-        puts $RdlFile "  \} ch${AccessChannel}_${identifier}  @[dict get $content BaseAddress];"
+        puts $RdlFile "  [dict get $content Name] $properties $identifier @$RelAddress;"
       } else {
         set stride [expr {[dict get $content AddressRange] + 1}]
-        puts $RdlFile "    [dict get $content Name] $properties $identifier;"
-        puts $RdlFile "  \} ch${AccessChannel}_${identifier} \[$num\] @[dict get $content BaseAddress] += $stride;"
+        puts $RdlFile "  [dict get $content Name] $properties $identifier \[$num\] @$RelAddress += $stride;"
       }
       #if { $NodesUnderParent > 1 && $Idx == 1 } {
 
