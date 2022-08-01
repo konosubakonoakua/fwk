@@ -272,6 +272,13 @@ proc printRunResults {} {
   }
   foreach mes $runMessage { puts $mes }
 
+  # check timing
+  foreach run [get_runs] {
+    set grepResult [::fwfwk::utils::grepFiles "Timing 38-282" [glob -nocomplain ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.runs/${run}/*.vdi]]
+    if { $grepResult != ""} {
+      puts [::fwfwk::utils::cgrep $grepResult "CRITICAL WARNING" -fg yellow -style bright]
+    }
+  }
 }
 
 
