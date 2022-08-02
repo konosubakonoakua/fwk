@@ -163,10 +163,10 @@ init: config
 	$(TCLSH) ./fwk/src/main.tcl init -c ${cfgFile} --colorterm ${COLORTERM}
 
 map: config
-	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a map --colorterm ${COLORTERM}
+	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a map -t shell --colorterm ${COLORTERM}
 
 rdl: config
-	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a rdl --colorterm ${COLORTERM}
+	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a rdl -t shell --colorterm ${COLORTERM}
 
 # ----------------------------------------------------------------------------
 # Xilinx ISE
