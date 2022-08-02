@@ -1043,8 +1043,8 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   }
   # We use Semantic Versioning 2.0
   if { $ns == "::fwfwk" } {
-    set ::env(FWK_PRJ_VERSION) "$VerMajor.$VerMinor.$VerPatch"
-    set ::env(FWK_PRJ_SHASUM) "[format 0x%08x $::fwfwk::VerShasum]"
+    set ::env(FWK_PRJ_VERSION) [format 0x%08x $::fwfwk::Ver]
+    set ::env(FWK_PRJ_SHASUM)  [format 0x%08x $::fwfwk::VerShasum]
     set ::env(FWK_PRJ_VERSION_COMMITS) "$::fwfwk::VerCommits"
     set ::env(FWK_PRJ_VERSION_STRING) "$::fwfwk::VerString"
     set year  [scan [clock format $::fwfwk::Timestamp -format "%y"] %d]
@@ -1290,7 +1290,13 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
 
         } elseif { $curKey == "Variables" } {
           if { [info exists Conf] } {
-            set AddressSpace($newId,Variables) [array get Conf]
+            foreach {key data} $ArrayToAdd($curId,Variables) {
+              set tmpVars($key) $data
+            }
+            foreach {key newData} [array get Conf] { # update variables with conf provided with array (parent)
+              set tmpVars($key) $newData
+            }
+            set AddressSpace($newId,Variables) [array get tmpVars]
           } else {
             set AddressSpace($newId,Variables) $ArrayToAdd($curId,Variables)
           }
@@ -1328,9 +1334,9 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
       }
       set AddressSpace($id,Arg) $Arg
       # inject version to configuration variable
-      set Conf(C_VERSION)   0x[subst $${ns}::VerHex]
+      set Conf(C_VERSION)       [format 0x%08x [subst $${ns}::Ver]]
       set Conf(C_TIMESTAMP)     [subst $${ns}::Timestamp]
-      set Conf(C_PRJ_VERSION)   $::fwfwk::VerHex
+      set Conf(C_PRJ_VERSION)   [format 0x%08x $::fwfwk::Ver]
       set Conf(C_PRJ_SHASUM)    $::fwfwk::VerShasum
       set Conf(C_PRJ_TIMESTAMP) $::fwfwk::Timestamp
 
