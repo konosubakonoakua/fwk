@@ -360,6 +360,16 @@ proc ::fwfwk::addr::genRdlFiles {} {
             false
           close $rdlFileHandle
         }
+        NODE {
+          set rdlFileHandle [open $fileNameRdl w]
+          ::fwfwk::addr::genRdlNode \
+            $accessChannel \
+            $nodes \
+            $nodeId \
+            $rdlFileHandle \
+            false
+          close $rdlFileHandle
+        }
         INTERCONNECT {
           set rdlFileHandle [open $fileNameRdl w]
           ::fwfwk::addr::genRdlFromParent \
@@ -370,7 +380,7 @@ proc ::fwfwk::addr::genRdlFiles {} {
             true
           close $rdlFileHandle
         }
-        default {puts "Node $nodeId not handled by DesyRDL"}
+        default {::fwfwk::printError "Node $nodeId not handled by DesyRDL"; exit -2;}
       }
 
       # add .rdl file to a dict, one dict per access channel.
@@ -390,6 +400,25 @@ proc ::fwfwk::addr::genRdlFiles {} {
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
+proc ::fwfwk::addr::genRdlNode {AccessChannel Nodes Idx RdlFile GenHdl} {
+  # generates empty node with just a memory entry
+  set ModuleName [dict get $Nodes $Idx Name]
+
+  set words [expr {([dict get $Nodes $Idx AddressRange] + 1) / 4}]
+  puts $RdlFile "\naddrmap $ModuleName \{"
+  puts $RdlFile "  desyrdl_generate_hdl = false ;"
+  puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
+
+  puts $RdlFile  "  external mem \{"
+  puts $RdlFile  "    mementries        = $words ;"
+  puts $RdlFile  "    memwidth          = 32 ;"
+  puts $RdlFile  "  \} $ModuleName;"
+
+  puts $RdlFile "\} ;"
+
+}
+# ==============================================================================
+# ------------------------------------------------------------------------------
 proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
 
   set ModuleName [dict get $Nodes $Idx Name]
@@ -401,6 +430,7 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
       set NodesUnderParent [expr {$NodesUnderParent+1}]
     }
   }
+
   puts $RdlFile "\naddrmap $ModuleName \{"
   puts $RdlFile "  desyrdl_generate_hdl = $GenHdl ;"
   puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
