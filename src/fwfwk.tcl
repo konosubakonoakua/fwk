@@ -1233,6 +1233,12 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
     set id $AddressSpace(0,ID)
   }
 
+  if {[expr ($ParentAddress + $BaseAddress) & $ParentRange & $Range ] > 0} {
+    ::fwfwk::printError "Address to small for a Range";
+    puts "= ${ns} : $AddressSpace(0,ID) : $Identifier $Type \{ $AddressInfo \} $Arg"
+    exit -2;
+  }
+
   switch -regexp $Type {
     TOP|INIT|INTERCONNECT|PROJECT {
       array unset AddressSpace
@@ -1308,12 +1314,12 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
      # puts "- ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg $AccessChannel"
     }
     default {
-      # puts "= ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg"
+      #puts "= ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg"
       set AddressSpace($id,Parent) $Parent
       set AddressSpace($id,Id)   $Identifier
       set AddressSpace($id,Name) $Identifier
       set AddressSpace($id,Type) $Type
-      set AddressSpace($id,BaseAddress)  [expr {($ParentAddress + $BaseAddress) & $ParentRange & $Range}]
+      set AddressSpace($id,BaseAddress) $BaseAddress
       set AddressSpace($id,AddressRange) $Range
       set AddressSpace($id,AccessChannel) $AccessChannel
       set AddressSpace($id,Num) $Num
