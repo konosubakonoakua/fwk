@@ -443,7 +443,7 @@ proc ::fwfwk::createProject {} {
 
   #set sources
   puts ""
-  ::fwfwk::printCBM "== SET SOURCESS =="
+  ::fwfwk::printCBM "== SET SOURCES =="
   ::fwfwk::setSources
 
   # set properties
