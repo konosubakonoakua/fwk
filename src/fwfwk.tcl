@@ -1162,7 +1162,6 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
 
   if { $addrInfoLen == 1 } {
     set match [regexp {([A-Z0-9]*)\@+([xXA-Fa-f0-9GMk]*)\&+([xXA-Fa-f0-9GMk]*)} $AddressInfo val AccessChannel BaseAddress Range]
-    # puts "$match : $acc $addr $range"
     if { $match == 0 } {
       set match [regexp {([xXA-Fa-f0-9GMk]*)\&+([xXA-Fa-f0-9GMk]*)} $AddressInfo val BaseAddress Range]
       if { $match == 0 } {
@@ -1170,6 +1169,8 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
         if { $match == 0 } {
           set match [regexp {([xXA-Fa-f0-9GMk]*)} $AddressInfo val BaseAddress ]
         }
+        # set Range automatically based on address
+        set Range [expr {$BaseAddress -1}]
       }
     }
   } elseif { $addrInfoLen == 3 } {
@@ -1181,6 +1182,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
     if { $match == "1" } {
       set AccessChannel   [lindex $AddressInfo 0]
       set BaseAddress     [lindex $AddressInfo 1]
+      set Range           [expr {$BaseAddress -1}]
     } else {
       set BaseAddress   [lindex $AddressInfo 0]
       set Range         [lindex $AddressInfo 1]
@@ -1234,7 +1236,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
   }
 
   if {[expr ($ParentAddress + $BaseAddress) & $ParentRange & $Range ] > 0} {
-    ::fwfwk::printError "Address to small for a Range";
+    ::fwfwk::printError "Address to small for a Range: $Range";
     puts "= ${ns} : $AddressSpace(0,ID) : $Identifier $Type \{ $AddressInfo \} $Arg"
     exit -2;
   }
