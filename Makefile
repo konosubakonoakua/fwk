@@ -152,8 +152,6 @@ install_dev: install
 	pip install numpy
 	pip install scipy
 	pip install matplotlib
-	pip install git+https://gitlab.msktools.desy.de/fpgafw/tools/style-checker.git
-	pip install git+https://gitlab.msktools.desy.de/fpgafw/tools/simple-documenter.git
 
 # ----------------------------------------------------------------------------
 # Tool independent generic commands
