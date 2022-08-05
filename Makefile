@@ -11,7 +11,7 @@
 
 SHELL = /bin/bash -c
 COLORTERM = 1
-.PHONY: config install
+.PHONY: config install install_dev
 
 # ----------------------------------------------------------------------------
 # check if there is xtclsh in path
@@ -141,6 +141,19 @@ $(VIRTUAL_ENV):
 install: $(VIRTUAL_ENV)
 	pip install pip --upgrade
 	pip install -e fwk/tls/desyrdl
+
+
+# ----------------------------------------------------------------------------
+# Install development tools. Not required to build firmware projects
+install_dev: install
+	pip install cocotb
+	pip install pyuvm
+	pip install pytest
+	pip install numpy
+	pip install scipy
+	pip install matplotlib
+	pip install git+https://gitlab.msktools.desy.de/fpgafw/tools/style-checker.git
+	pip install git+https://gitlab.msktools.desy.de/fpgafw/tools/simple-documenter.git
 
 # ----------------------------------------------------------------------------
 # Tool independent generic commands
@@ -294,6 +307,16 @@ modelsim_sim : config
 modelsim_clean:
 	$(TCLSH) ./fwk/src/main.tcl clean -c ${cfgFile} -t modelsim
 
+# ----------------------------------------------------------------------------
+# cocotb
+cocotb : config
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t cocotb --exit --colorterm ${COLORTERM}
+
+cocotb_sim : config
+	$(TCLSH) ./fwk/src/main.tcl init simulate -c ${cfgFile} -t cocotb --exit --colorterm ${COLORTERM}
+
+cocotb_gui : config
+	gtkwave prj/${ProjectName}_${ProjectConf}/dump.vcd
 
 # ----------------------------------------------------------------------------
 # vitis
