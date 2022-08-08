@@ -370,6 +370,16 @@ proc ::fwfwk::addr::genRdlFiles {} {
             false
           close $rdlFileHandle
         }
+        IPX {
+          set rdlFileHandle [open $fileNameRdl w]
+          ::fwfwk::addr::genRdlFromIPX \
+            $accessChannel \
+            $nodes \
+            $nodeId \
+            $rdlFileHandle \
+            false
+          close $rdlFileHandle
+        }
         INTERCONNECT {
           set rdlFileHandle [open $fileNameRdl w]
           ::fwfwk::addr::genRdlFromParent \
@@ -729,13 +739,102 @@ proc ::fwfwk::addr::parseIIFile {BaseAddress AddressFile Config AccessChannel} {
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress IPComponent Variables AccessChannel MapFile args} {
+proc ::fwfwk::addr::genRdlFromIPX {AccessChannel Nodes Idx RdlFile GenHdl} {
+    # generates empty node with just a memory entry
+    set ModuleName  [dict get $Nodes $Idx Name]
+    set BaseAddress [dict get $Nodes $Idx BaseAddress]
+    set IPComponent [dict get $Nodes $Idx Arg]
+    set Config   [dict get $Nodes $Idx Config]
+    set AddressRange [dict get $Nodes $Idx AddressRange]
+
+    puts $RdlFile "\naddrmap $ModuleName \{"
+    puts $RdlFile "  desyrdl_generate_hdl = false ;"
+    puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
+
+     if {![namespace exists ::ipx] } {
+       ::fwfwk::printWarning "Not in Vivado: cannot generate address space for $IPComponent. Placing generig MEM regin in $IPComponent."
+       puts $RdlFile  "  external mem \{"
+       puts $RdlFile  "    mementries        = [expr {($AddressRange + 1) / 4}] ;"
+       puts $RdlFile  "    memwidth          = 32 ;"
+       puts $RdlFile  "  \} MEM ;"
+       puts $RdlFile "\} ;"
+       return -1
+     }
+
+    if { [file exists $IPComponent] } {
+      puts "Found IP ${IPComponent} file, using as IPX file"
+      ipx::open_ipxact_file $IPComponent
+    } else {
+      set componentXml [::fwfwk::utils::findFiles $::fwfwk::PrjPath ${IPComponent}.xml]
+      if { [file exists $componentXml] } {
+        puts "Found IP ${IPComponent}.xml file, using as IPX file"
+        ipx::open_ipxact_file $componentXml
+      } else {
+        ::fwfwk::printWarning "Cannot find IP xml file: $IPComponent. Placing generig MEM regin in $IPComponent."
+        puts $RdlFile  "  external mem \{"
+        puts $RdlFile  "    mementries        = [expr {($AddressRange + 1) / 4}] ;"
+        puts $RdlFile  "    memwidth          = 32 ;"
+        puts $RdlFile  "  \} MEM ;"
+        puts $RdlFile "\} ;"
+        return
+      }
+    }
+
+    set regs [ipx::get_registers -of_object [ipx::get_address_blocks * -of_objects [ipx::get_memory_maps * -of_objects [ipx::current_core]]]]
+
+    foreach reg $regs {
+      #report_property -all $reg
+      set regName [get_property NAME $reg]
+      set regDesc [get_property DESCRIPTION $reg]
+      set regDispName [get_property DISPLAY_NAME $reg]
+      set regAddr [get_property ADDRESS_OFFSET $reg]
+      set regAcc  [get_property ACCESS $reg]
+      set regSize [get_property SIZE $reg]
+      set name [string toupper $regName]
+      # replace all strange chars to _
+      regsub -all {\s+|[-+,.;%$#@!()]+} $name "_" name
+
+      switch $regAcc {
+        "read-only" {
+          set rwAccess r
+        }
+        "read-write" {
+          set rwAccess rw
+        }
+        "write-only" {
+          set rwAccess w
+        }
+        default {
+          set rwAccess rw
+        }
+      }
+
+      puts $RdlFile  "  reg \{"
+      puts $RdlFile  "    name = \"$regDispName\" ;"
+      puts $RdlFile  "    desc = \"$regDesc\" ;"
+      puts $RdlFile  "    default sw = $rwAccess ;"
+      puts $RdlFile  "    default hw = r ;"
+      puts $RdlFile  "    field \{"
+      puts $RdlFile  "    \} data\[32\] ;"
+      puts $RdlFile  "  \} $name\[$regSize\] @$regAddr ;\n"
+  }
+
+  #  ipx::open_ipxact_file [get_property XML_FILE_NAME [get_ipdefs $ipDef]]
+  #  puts [ipx::get_registers -of_object [ipx::get_address_blocks * -of_objects [ipx::get_memory_maps * -of_objects [ipx::open_core $componentXml]]]]
+  ipx::unload_core
+  # pars line by line
+  puts $RdlFile "\} ;"
+
+}
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addr::genMapFromIPX {ParentName ModuleName BaseAddress IPComponent Config AccessChannel MapFile args} {
 
   set UseParent [lindex $args 0]
   set Separator [lindex $args 1]
 
   # variables passed as a list key value, convert to array for easier search
-  array set ConfVars $Variables
+  array set ConfVars $Config
 
   set fracbits 0
   set signed 0
