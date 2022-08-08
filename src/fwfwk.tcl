@@ -232,6 +232,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     variable VerShasum 0
     variable VerString ""
     variable VerHex 00000000
+    variable Ver 0
 
     array set AddressSpace {}
 
@@ -270,6 +271,13 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
     # get module version
     ::fwfwk::getVersion $CurrentNamespace
+
+    # inject versions to configuration variable
+    set Config(C_VERSION)       [format 0x%08x $Ver]
+    set Config(C_TIMESTAMP)     $Timestamp
+    set Config(C_PRJ_VERSION)   [format 0x%08x $::fwfwk::Ver]
+    set Config(C_PRJ_SHASUM)    $::fwfwk::VerShasum
+    set Config(C_PRJ_TIMESTAMP) $::fwfwk::Timestamp
 
     if { [llength [namespace which ${CurrentNamespace}::init]] } { puts "${CurrentNamespace}::init";
       ${CurrentNamespace}::init
@@ -1254,7 +1262,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
       set AddressSpace($id,BaseAddress)   $BaseAddress
       set AddressSpace($id,AddressRange)  $Range
       set AddressSpace($id,AccessChannel) $AccessChannel
-      set AddressSpace($id,Variables)     {}
+      set AddressSpace($id,Config)     {}
       set AddressSpace($id,Num)           $Num
       # puts "^ ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg $AccessChannel"
     }
@@ -1290,17 +1298,17 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
             set AddressSpace($newId,Id) $ArrayToAdd($curId,Id)
           }
 
-        } elseif { $curKey == "Variables" } {
-          if { [info exists Conf] } {
-            foreach {key data} $ArrayToAdd($curId,Variables) {
-              set tmpVars($key) $data
+        } elseif { $curKey == "Config" } {
+          if { [info exists conf] } {
+            foreach {key data} $arraytoadd($curid,Config) {
+              set tmpvars($key) $data
             }
-            foreach {key newData} [array get Conf] { # update variables with conf provided with array (parent)
-              set tmpVars($key) $newData
+            foreach {key newdata} [array get conf] { # update variables with conf provided with array (parent)
+              set tmpvars($key) $newdata
             }
-            set AddressSpace($newId,Variables) [array get tmpVars]
+            set addressspace($newid,Config) [array get tmpvars]
           } else {
-            set AddressSpace($newId,Variables) $ArrayToAdd($curId,Variables)
+            set AddressSpace($newId,Config) $ArrayToAdd($curId,Config)
           }
         } elseif { $curKey == "AddressRange" } {
           set AddressSpace($newId,AddressRange) [expr {$Range & $data}]
@@ -1335,22 +1343,14 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
         set Arg [file normalize $Arg]
       }
       set AddressSpace($id,Arg) $Arg
-      # inject version to configuration variable
-      set Conf(C_VERSION)       [format 0x%08x [subst $${ns}::Ver]]
-      set Conf(C_TIMESTAMP)     [subst $${ns}::Timestamp]
-      set Conf(C_PRJ_VERSION)   [format 0x%08x $::fwfwk::Ver]
-      set Conf(C_PRJ_SHASUM)    $::fwfwk::VerShasum
-      set Conf(C_PRJ_TIMESTAMP) $::fwfwk::Timestamp
 
-      if { [info exists Conf] } {
+      if { [info exists ${ns}::Config] } {
         # "array get" doesn't preserve order, so apply new ordering
-        set tmp [array get Conf]
+        set tmp [array get ${ns}::Config]
         foreach key [lsort [dict keys $tmp]] {
           dict set ConfVars $key [dict get $tmp $key]
         }
-        set AddressSpace($id,Variables) $ConfVars
-      } else {
-        set AddressSpace($id,Variables) {}
+        set AddressSpace($id,Config) $ConfVars
       }
 
     }

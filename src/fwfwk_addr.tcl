@@ -293,7 +293,7 @@ proc ::fwfwk::addr::genAddrDict {} {
     dict set AccessChannels $ch 1 Arg ""
     dict set AccessChannels $ch 1 Depth ""
     dict set AccessChannels $ch 1 Id ""
-    dict set AccessChannels $ch 1 Variables ""
+    dict set AccessChannels $ch 1 Config ""
   }
 
   # the top is at the end now, so sort each channel by ID again
@@ -329,7 +329,7 @@ proc ::fwfwk::addr::genRdlFiles {} {
       set fileNameVH  [file join $::fwfwk::PrjBuildPath ${::fwfwk::PrjBuildName}.desyrdl rdl \
                          [dict get $nodes $nodeId Name].vh]
 
-      set cfgVariables [dict get $nodes $nodeId Variables]
+      set cfgVariables [dict get $nodes $nodeId Config]
       if {[llength $cfgVariables] > 0} {
         genVHFromConfig $cfgVariables $fileNameVH
       } else { # create dummy file if no configuration provided
@@ -443,9 +443,9 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
   dict for {id content} $Nodes {
     if {[dict get $content Parent] == $Idx} {
       set properties ""
-      # set Variables [dict get $content Variables]
-      # if { $Variables != ""} {
-      #   foreach {prop val} $Variables {
+      # set Config [dict get $content Config]
+      # if { $Config != ""} {
+      #   foreach {prop val} $Config {
       #     if { ![string is double -strict $val]} { set val "\"$val\""}; # put non numbers in double quote
       #     if { $properties == ""} { set properties ".${prop}($val)"
       #     } else { set properties "$properties,.${prop}($val)" }
@@ -482,9 +482,9 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
   set ModuleName  [dict get $Nodes $Idx Name]
   set BaseAddress [dict get $Nodes $Idx BaseAddress]
   set AddressFile [dict get $Nodes $Idx Arg]
-  set Variables   [dict get $Nodes $Idx Variables]
+  set Config   [dict get $Nodes $Idx Config]
 
-  set regs [parseIIFile $BaseAddress $AddressFile $Variables $AccessChannel]
+  set regs [parseIIFile $BaseAddress $AddressFile $Config $AccessChannel]
 
   puts $RdlFile "addrmap $ModuleName \{"
   puts $RdlFile "  desyrdl_generate_hdl = false ;"
@@ -611,12 +611,12 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
 # ==============================================================================
 # ------------------------------------------------------------------------------
 # parses II  file, calculates items addresses and eval variables
-proc ::fwfwk::addr::parseIIFile {BaseAddress AddressFile Variables AccessChannel} {
+proc ::fwfwk::addr::parseIIFile {BaseAddress AddressFile Config AccessChannel} {
 
   set regs {}
 
   # variables passed as a list key value, convert to array for easier search
-  array set ConfVars $Variables
+  array set ConfVars $Config
 
   set addrFile [ open [file normalize $AddressFile] r]
 
