@@ -38,6 +38,21 @@ proc createProject {} {
   ::fwfwk::printInfo "Create Project from fwfwk_vitis.tcl, createProject proc"
   ::fwfwk::printInfo "Create Vitis Platform"
 
+  # check variables HW file
+  if { ![info exists ::fwfwk::HwFile] } {
+    ::fwfwk::printError "No ::fwfwk::HwFile defined. Please set env variable FWK_HW_FILE. e.g. export FWK_HW_FILE=top.xsa"; exit -2;}
+  if { ![info exists ::fwfwk::CpuType] } {
+    ::fwfwk::printError "No ::fwfwk::CpuType defined. Please set CpuType in cfg/config.cfg e.g. CpuType=psu_cortexa53_0";  exit -2; }
+  if { ![info exists ::fwfwk::Arch] } {
+    ::fwfwk::printError "No ::fwfwk::Arch defined. Please set Arch in cfg/config.cfg e.g. Arch=64-bit";  exit -2; }
+  if { ![info exists ::fwfwk::OsType] } {
+    ::fwfwk::printError "No ::fwfwk::OsType defined. Please set Arch in cfg/config.cfg e.g. OsType=standalone";  exit -2; }
+
+  if { ![info exists ::fwfwk::AppName] } {
+    ::fwfwk::printWarning "No ::fwfwk::AppName defined. Please set AppName in cfg/config.cfg e.g. AppName=AppName. Using project name"
+    set ::fwfwk::AppName $::fwfwk::ProjectName
+  }
+
   setws -switch ${::fwfwk::WorkspacePath}
   puts "----------------------------------------------------"
   ::fwfwk::printInfo "Workspace path : ${::fwfwk::WorkspacePath}"
@@ -49,9 +64,9 @@ proc createProject {} {
   set xsctVersion [lindex [version] 1]
 
   ::fwfwk::printInfo "Xilinx Vitis Version $xsctVersion is used"
-
   # --------------------------------------------------------
   # create platform
+  ::fwfwk::printInfo "Creating Plarform..."
   if {[set result [catch {eval \
                             platform create \
                             -name ${::fwfwk::PlatformName} \
@@ -67,6 +82,7 @@ proc createProject {} {
 
   platform write
 
+  ::fwfwk::printInfo "Creating Domain..."
   domain create -name {app_domain} -os ${::fwfwk::OsType} -proc ${::fwfwk::CpuType}
 
   platform generate -domains
@@ -81,7 +97,6 @@ proc createProject {} {
   ::fwfwk::printCBM "\nCreate Vitis Aapplication"
 
   set targetDir "${::fwfwk::WorkspacePath}/${::fwfwk::AppName}/src"
-
   file mkdir ${::fwfwk::WorkspacePath}/${::fwfwk::AppName}
 
   if { [ file exists $targetDir ] } {
@@ -113,6 +128,12 @@ proc openProject {} {
     ::fwfwk::printError "Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
     exit -1
   }
+
+  if { ![info exists ::fwfwk::AppName] } {
+    ::fwfwk::printWarning "No ::fwfwk::AppName defined. Please set AppName in cfg/config.cfg e.g. AppName=AppName. Using project name"
+    set ::fwfwk::AppName $::fwfwk::ProjectName
+  }
+
 }
 
 # ==============================================================================
@@ -138,6 +159,10 @@ proc addSources {args srcList} {
 proc buildProject {args} {
 
   setws -switch ${::fwfwk::WorkspacePath}
+
+  platform active ${::fwfwk::PlatformName}
+  domain active {app_domain}
+
   if {[set result [catch {eval \
                             app build -name ${::fwfwk::AppName}
   } resulttext]]} {
@@ -147,6 +172,7 @@ proc buildProject {args} {
   }
   puts ""
   ::fwfwk::printCBM "== Report Application and its Domain =="
+
   set app_report [app report -name ${::fwfwk::AppName}]
   set domain_report [domain report -name app_domain]
   puts $app_report
