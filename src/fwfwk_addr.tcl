@@ -104,6 +104,24 @@ proc ::fwfwk::addr::genAddrSrc {} {
       }
       h {
         ::fwfwk::addr::runDesyRdl h
+        # copy mapfiles per access channel
+        foreach accessChannel [dict keys $::fwfwk::RdlFiles] {
+          set tmpHPath [file join $ArtifactsPath h]
+          set fileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}_ch${accessChannel}.h]
+          set hfile [open $fileName w]
+          set infile [file join $tmpHPath desyrdl_ch${accessChannel}.h]
+          set inchannel [open $infile]
+          while {[gets $inchannel line] >= 0} {
+            puts $hfile $line
+            if { $line == "#define __desyrdl_ch${accessChannel}__H__" } {
+              puts $hfile "#define DESYRDL_CH${accessChannel}_VERSION_STRING \"${::fwfwk::VerString}\""
+              puts $hfile "#define DESYRDL_CH${accessChannel}_VERSION [format 0x%08x ${::fwfwk::Ver}]"
+              puts $hfile "#define DESYRDL_CH${accessChannel}_SHASUM  [format 0x%08x ${::fwfwk::VerShasum}]"
+            }
+          }
+          close $inchannel
+          close $hfile
+        }
       }
       adoc {
         ::fwfwk::addr::runDesyRdl adoc
