@@ -52,15 +52,6 @@ Trying to use globally installed tools.
 Please run 'make install' first to have all needed tools intalled locally.
 
 endef
-
-set_venv:
-  ifeq (,$(wildcard $(VIRTUAL_ENV)/bin/activate))
-	$(warning ${NOVIRT_ENV})
-  else
-  $(info VIRTUAL ENVIRONMENT: $(VIRTUAL_ENV))
-  export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
-  endif
-
 # ------------------------------------------------------------------------------
 # HELP
 define HELPMSG0
@@ -93,6 +84,16 @@ HELPMSG=$(subst \#end::adocHelp[],,$(HELPMSG1))
 # default message
 default:
 	$(info $(HELPMSG))
+
+
+set_venv:
+  ifeq (,$(wildcard $(VIRTUAL_ENV)/bin/activate))
+	$(warning ${NOVIRT_ENV})
+  else
+  $(info VIRTUAL ENVIRONMENT: $(VIRTUAL_ENV))
+  export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
+  endif
+
 
 # ----------------------------------------------------------------------------
 # default variables
