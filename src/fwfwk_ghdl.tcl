@@ -71,6 +71,19 @@ proc saveProject {} {
   puts $CMakeListFile "project (${::fwfwk::PrjBuildName} NONE)"
   puts $CMakeListFile "enable_testing()"
 
+  set ghdlLibDirOpt ""
+  if { [info exists ::env(FWK_GHDL_LIBS)] } {
+    set ghdlLibs [split $::env(FWK_GHDL_LIBS) ":"]
+    foreach lib $ghdlLibs {
+      set ghdlLibDirOpt "$ghdlLibDirOpt -P$lib"
+    }
+  }
+
+  set ghdlFlags ""
+  if { [info exists ::env(FWK_GHDL_FLAGS)] } {
+    set ghdlFlags $::env(FWK_GHDL_FLAGS)
+  }
+
   foreach element $las {
     set curId    [lindex $element 0]
     set lib      [lindex $element 1]
@@ -82,20 +95,20 @@ proc saveProject {} {
       puts $CMakeListFile "message(\"-- Adding VHDL Source @${lib}: $src\")"
     }
     puts $CMakeListFile "add_custom_target(library_$lib ALL)"
-    puts $CMakeListFile "add_custom_command(TARGET library_$lib COMMAND ghdl -i --std=08 -fsynopsys --work=${lib} --workdir=${::fwfwk::PrjBuildPath} \$\{$varName\})"
+    puts $CMakeListFile "add_custom_command(TARGET library_$lib COMMAND ghdl -i --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${lib} --workdir=${::fwfwk::PrjBuildPath} \$\{$varName\})"
     lappend depLibs "library_$lib"
   }
 
   foreach test $::fwfwk::src::SimTop {
-    puts $CMakeListFile "add_custom_target($test ALL COMMAND ghdl -m --std=08 -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $test DEPENDS $depLibs)"
-    puts $CMakeListFile "add_test(NAME $test COMMAND ghdl -r --std=08 -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $test --stop-time=$::fwfwk::src::SimTime --assert-level=error --vcd=${test}.vcd )"
+    puts $CMakeListFile "add_custom_target($test ALL COMMAND ghdl -m --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --workdir=${::fwfwk::PrjBuildPath} $test DEPENDS $depLibs)"
+    puts $CMakeListFile "add_test(NAME $test COMMAND ghdl -r --workdir=${::fwfwk::PrjBuildPath} $test --stop-time=$::fwfwk::src::SimTime --assert-level=error --vcd=${test}.vcd )"
   }
 
   puts $CMakeListFile "add_custom_target(elab DEPENDS $::fwfwk::src::SimTop)"
 
-  puts $CMakeListFile "add_custom_target(${::fwfwk::src::Top}_synth COMMAND ghdl -m --std=08 -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top DEPENDS $depLibs)"
+  puts $CMakeListFile "add_custom_target(${::fwfwk::src::Top}_synth COMMAND ghdl -m --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top DEPENDS $depLibs)"
   puts $CMakeListFile "add_custom_target(synth COMMAND \
-                       ghdl --synth --std=08 -fsynopsys --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top > ${::fwfwk::src::Top}_synth.vhd \
+                       ghdl --synth --std=08 -fsynopsys $ghdlLibDirOpt $ghdlFlags --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top > ${::fwfwk::src::Top}_synth.vhd \
                        DEPENDS ${::fwfwk::src::Top}_synth $depLibs)"
 
   close $CMakeListFile
@@ -111,28 +124,28 @@ proc addToolLibraries {} {
   set path ''
 
   # Xilinx ISE
-  if { [info exists ::env(XILINX)] } {
-    set path "$::env(XILINX)/vhdl/src"
-    if { [file exists $path]} {
-      set idx [findLibIndex unisim]
-      lappend SourcesArray($idx,unisim) $path/unisims/unisim_VCOMP.vhd
-      lappend SourcesArray($idx,unisim) $path/unisims/unisim_VPKG.vhd
-      set idx [findLibIndex unimacro]
-      lappend SourcesArray($idx,unimacro) $path/unimacro/unimacro_VCOMP.vhd
-    }
-  }
+  # if { [info exists ::env(XILINX)] } {
+  #   set path "$::env(XILINX)/vhdl/src"
+  #   if { [file exists $path]} {
+  #     set idx [findLibIndex unisim]
+  #     lappend SourcesArray($idx,unisim) $path/unisims/unisim_VCOMP.vhd
+  #     lappend SourcesArray($idx,unisim) $path/unisims/unisim_VPKG.vhd
+  #     set idx [findLibIndex unimacro]
+  #     lappend SourcesArray($idx,unimacro) $path/unimacro/unimacro_VCOMP.vhd
+  #   }
+  # }
 
-  # Xilinx Vivado
-  if { [info exists ::env(XILINX_VIVADO)] } {
-    set path "$::env(XILINX_VIVADO)/data/vhdl/src"
-    if { [file exists $path]} {
-      set idx [findLibIndex unisim]
-      lappend SourcesArray($idx,unisim) $path/unisims/unisim_VCOMP.vhd
-      lappend SourcesArray($idx,unisim) $path/unisims/unisim_VPKG.vhd
-      set idx [findLibIndex unimacro]
-      lappend SourcesArray($idx,unimacro) $path/unimacro/unimacro_VCOMP.vhd
-    }
-  }
+  # # Xilinx Vivado
+  # if { [info exists ::env(XILINX_VIVADO)] } {
+  #   set path "$::env(XILINX_VIVADO)/data/vhdl/src"
+  #   if { [file exists $path]} {
+  #     set idx [findLibIndex unisim]
+  #     lappend SourcesArray($idx,unisim) $path/unisims/unisim_VCOMP.vhd
+  #     lappend SourcesArray($idx,unisim) $path/unisims/unisim_VPKG.vhd
+  #     set idx [findLibIndex unimacro]
+  #     lappend SourcesArray($idx,unimacro) $path/unimacro/unimacro_VCOMP.vhd
+  #   }
+  # }
 
   # if { [file exists $path]} {
   #   puts "Found $path"
