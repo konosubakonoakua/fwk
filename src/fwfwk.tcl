@@ -924,7 +924,7 @@ proc ::fwfwk::listSubmodules {} {
   ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
   puts [format "%-*s %-*s %-*s" 30 "Module path" 24 "Version" 24 "on branch"]
   puts "..................................................................."
-  set gitInfo [exec git -C $::fwfwk::ProjectPath submodule status]
+  if {[catch {set gitInfo [exec git -C $::fwfwk::ProjectPath submodule status]} msg]} { return }
   foreach {sha modulePath version} $gitInfo {
     # puts "$module $version"
     set branch [exec git -C $::fwfwk::ProjectPath/$modulePath branch --show-current]
