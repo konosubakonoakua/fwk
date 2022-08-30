@@ -52,6 +52,20 @@ The list of the vendor tools supported by `fwk` is given in the <<fwk_vendor_too
 | Intel Quartus    | no (planned)          | Synthesis
 |===
 
+[#ch_fwk_lib_supp]
+== Supported libraries
+
+The list of the external libraries supported by `fwk` is given in the <<fwk_ext_lib_tab>>.
+
+[#fwk_ext_lib_tab]
+[%autowidth]
+.Libraries support
+|===
+| Library Name  | Support               | Type     | Reference
+
+| OSVVM         | yes                   | HDL, Tcl | xref:ext_lib_osvvm.adoc[]
+|===
+
 [#ch_fwk_requirements]
 == Requirements
 

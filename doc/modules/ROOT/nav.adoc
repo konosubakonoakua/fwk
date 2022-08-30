@@ -13,6 +13,8 @@
 *** xref:ch_prj_tcl.adoc[]
 *** xref:ch_mod_tcl.adoc[]
 ** xref:ch_doc.adoc[]
+** External Libraries
+*** xref:ext_lib_osvvm.adoc[]
 
 * Framework Tutorial
 ** TODO

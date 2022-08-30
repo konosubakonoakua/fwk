@@ -452,7 +452,8 @@ proc ::fwfwk::createProject {} {
   #set sources
   puts ""
   ::fwfwk::printCBM "== SET SOURCES =="
-  ::fwfwk::setSources
+  ::fwfwk::setSources ::fwfwk::lib
+  ::fwfwk::setSources ::fwfwk::src
 
   # set properties
   # if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setProperties }
@@ -461,7 +462,8 @@ proc ::fwfwk::createProject {} {
   # execute doOnCreate
   puts ""
   ::fwfwk::printCBM "== DO ON CREATE =="
-  ::fwfwk::doOnCreate
+  ::fwfwk::doOnCreate ::fwfwk::lib
+  ::fwfwk::doOnCreate ::fwfwk::src
 
   # save project and close
   ::fwfwk::tool::saveProject
@@ -494,7 +496,8 @@ proc ::fwfwk::buildProject {} {
   puts ""
   ::fwfwk::printCBM "== DO ON BUILD =="
   # execute doOnBuild
-  ::fwfwk::doOnBuild
+  ::fwfwk::doOnBuild ::fwfwk::lib
+  ::fwfwk::doOnBuild ::fwfwk::src
 
   puts ""
   ::fwfwk::printCBM "== BUILD =="
@@ -786,7 +789,7 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
   set nsq [namespace qualifiers ${ns}::${srcVarName}]
   set nst [namespace tail ${ns}::${srcVarName}]
 
-  cd [file dirname [file normalize [subst $${nsq}::TclFile]]]
+  cd [subst $${nsq}::TclPath]
 
   # normalize sources path
   foreach srcList [subst $${ns}::${srcVarName}] {
@@ -933,6 +936,16 @@ proc ::fwfwk::listSubmodules {} {
     puts [format "%-*s %-*s %-*s" 30 ${modulePath} 24 ${version} 24 ($branch)]
   }
   puts "-------------------------------------------------------------------"
+  # include external libs info
+  if {[info exists ::fwfwk::OsvvmPath] } {
+    if { [string first $::fwfwk::ProjectPath $::fwfwk::OsvvmPath ]} { # include only if not within the project path
+      puts "Include: $::fwfwk::OsvvmPath : "
+      if {[catch {set branch [exec git -C $::fwfwk::OsvvmPath branch --show-current]} msg]} { return }
+      if {[catch {set gitinfo [exec git -C $::fwfwk::OsvvmPath describe --long --tags --first-parent]} msg]} { return }
+      puts [format "%-*s %-*s %-*s" 30 "osvvm" 24 ${gitinfo} 24 ($branch)]
+    }
+  }
+  puts "-------------------------------------------------------------------"
 #  [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${bar} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
 }
 
@@ -976,8 +989,8 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
 
   # go to namespace tcl file location (sources have relative path to tcl)
   set curDir [pwd]
-  if {[llength [namespace which -variable ${ns}::TclFile]]} {
-    cd [file dirname [file normalize [subst $${ns}::TclFile]]]
+  if {[llength [namespace which -variable ${ns}::Path]]} {
+    cd [subst $${ns}::Path]
   } else {
     # if no Tcl in namespacess then main namespaces
     # give version of superproject
@@ -988,7 +1001,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   set VerMinor 0
   set VerPatch 0
   set VerCommits 0
-
+  set Semantic 1
   set rc [catch {set gitinfo [exec git describe --long --tags --first-parent]} msg]
   if { $rc != 0 } {
     # if no tags use commit count for HEAD
@@ -998,8 +1011,11 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
     } else {set VerCommits 0}
   } else {
     set match 0
-    regexp {(\d+)\.(\d+)[.]*(\d*)[a-zA-Z0-9_-]*[-_]+(\d*)[-]+g\d+} $msg match VerMajor VerMinor VerPatch VerCommits
-    if { $match == 0 } { ::fwfwk::printWarning "NO VERSION. Latest TAG has no minimal semantic versioning <Major.Minor> syntax. e.g. 1.2.0"}
+    regexp {(\d+)\.(\d*)[.]*(\d*)[a-zA-Z0-9_-]*[-_]+(\d*)[-]+g\d+} $msg match VerMajor VerMinor VerPatch VerCommits
+    if { $match == 0 } {
+      ::fwfwk::printWarning "NO VERSION. Latest TAG has no minimal semantic versioning <Major.Minor> syntax. e.g. 1.2.0, Only version string set to: $msg";
+      set NoSemVer $msg;
+      set Semantic 0}
     if { $VerPatch == "" } { set VerPatch 0;  ::fwfwk::printWarning "Version Tag has no Patch Level. Setting Patch = 0"}
   }
 
@@ -1039,14 +1055,16 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   set ${ns}::VerPatch    $VerPatch
   set ${ns}::VerCommits  $VerCommits
   set ${ns}::VerShasum   "0x${VerShasum}"
-  set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
+  if { 1 == $Semantic } {
+    set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
+  } else { set ${ns}::VerString $NoSemVer }
   set ${ns}::VerHex "[format %02x [subst $${ns}::VerMajor]][format %02x [subst $${ns}::VerMinor]][format %02x [subst $${ns}::VerPatch]][format %02x [subst $${ns}::VerCommits]]"
   set ${ns}::Ver [expr 0x[subst $${ns}::VerHex]]
   # add additiona information to version string
-  if {$::fwfwk::Branch != "" } {     # include host name if not CI
+  if {$::fwfwk::Branch != "" } { # include branch name if not CI
     set ${ns}::VerString "[subst $${ns}::VerString]-${::fwfwk::Branch}"
   }
-  if {$::fwfwk::CI == 0 } {     # include host name if not CI
+  if {$::fwfwk::CI == 0 && ${ns} == "::fwfwk" } {     # include host name if not CI
     set ${ns}::VerString "[subst $${ns}::VerString]-${::fwfwk::Hostname}"
   }
   # We use Semantic Versioning 2.0

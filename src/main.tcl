@@ -142,6 +142,20 @@ proc ::fwfwk::main {args} {
     ::fwfwk::printWarning "no tool fwfwk_${::fwfwk::ToolType}.tcl backend found.\n"
   }
 
+  # source optional libraries if proper variables set
+  # OSVVM
+  if { [info exists ::env(FWK_OSVVM_PATH)] } {
+    if { ! [file exists $::env(FWK_OSVVM_PATH)]} {
+      ::fwfwk::printWarning "FWK_OSVVM_PATH: $::env(FWK_OSVVM_PATH) path does not exists";
+    } else {
+      set ::fwfwk::OsvvmPath $::env(FWK_OSVVM_PATH)
+      ::fwfwk::printInfo "Sourcing OSVVM scripts from ::env(FWK_OSVVM_PATH): $::fwfwk::OsvvmPath"
+      namespace eval ::osvvmfwk {
+        source $::env(FWK_OSVVM_PATH)/Scripts/StartUp.tcl
+      }
+    }
+  }
+
   # create out folder if does not exist
   ::fwfwk::createOutDir
 
@@ -190,6 +204,9 @@ proc ::fwfwk::run { args } {
       "init" {
         if { [namespace exists ::fwfwk::src] } { namespace delete ::fwfwk::src }
         ::fwfwk::printCBM "\n== INIT =="
+        if { [info exists ::fwfwk::OsvvmPath]} {
+          ::fwfwk::addSrcModule ::fwfwk::lib osvvm ./lib_osvvm.tcl
+        }
         ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
         ::fwfwk::genSrcTree
       }

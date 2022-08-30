@@ -33,7 +33,14 @@ proc cleanProject {} {
 }
 
 # ==============================================================================
-proc createProject {} {}
+proc createProject {} {
+
+  # set to include all OSVVM libs
+  if {[info exists ::fwfwk::OsvvmPath] } {
+    set ::fwfwk::lib::osvvm::IncludeModule {osvvm Common DpRam UART Axi4 Axi4Lite Axi4Stream}
+  }
+
+}
 
 # ==============================================================================
 proc closeProject {} {}
@@ -85,16 +92,7 @@ proc addToolLibraries {} {
     }
   }
 
-  # if { [file exists $path]} {
-  #   puts "Found $path"
-  #   foreach library [glob -directory $path -tails -types d *] {
-  #     #puts $library
-  #     set files [concat [glob -directory ${path}/${library} -nocomplain -types f *.vhd]]
-  #     foreach libFile $files { 
-  #       lappend ::fwfwk::rust_hdl::SourcesArray($library) $libFile
-  #     }
-  #   }
-  # }
+
 }
 
 # ==============================================================================
