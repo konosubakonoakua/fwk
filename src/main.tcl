@@ -203,9 +203,12 @@ proc ::fwfwk::run { args } {
       }
       "init" {
         if { [namespace exists ::fwfwk::src] } { namespace delete ::fwfwk::src }
+        if { [namespace exists ::fwfwk::lib] } { namespace delete ::fwfwk::lib }
         ::fwfwk::printCBM "\n== INIT =="
         if { [info exists ::fwfwk::OsvvmPath]} {
           ::fwfwk::addSrcModule ::fwfwk::lib osvvm ./lib_osvvm.tcl
+        } else {                # evaluate and create empty namespace
+          namespace eval ::fwfwk::lib {}
         }
         ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
         ::fwfwk::genSrcTree
