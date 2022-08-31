@@ -107,7 +107,7 @@ proc ::fwfwk::doc::genPdf {args} {
   puts ">>> "
 
   set dockerImageName "fwfwk/doc-asciidoctor"
-  set dockerImageName "asciidoctor/docker-asciidoctor"
+
   set user [exec id -u]
   set cmdToRunDocker \
     [list \
