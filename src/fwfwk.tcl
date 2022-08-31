@@ -1284,7 +1284,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
       set AddressSpace($id,Num)           $Num
       # puts "^ ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg $AccessChannel"
     }
-    ARRAY { ; # array: append address space array to current address space
+    ARRAY|TREE|INST|INSTANCE { ; # array: append address space array/tree/instance to current address space
       upvar ${Arg} ArrayToAdd
       # decrease if empty array
       if {![info exists ArrayToAdd(1,Name)]} {
