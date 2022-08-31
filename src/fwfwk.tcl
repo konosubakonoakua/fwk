@@ -1280,7 +1280,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
       set AddressSpace($id,BaseAddress)   $BaseAddress
       set AddressSpace($id,AddressRange)  $Range
       set AddressSpace($id,AccessChannel) $AccessChannel
-      set AddressSpace($id,Config)     {}
+      set AddressSpace($id,Config)        {}
       set AddressSpace($id,Num)           $Num
       # puts "^ ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg $AccessChannel"
     }
@@ -1317,14 +1317,14 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
           }
 
         } elseif { $curKey == "Config" } {
-          if { [info exists conf] } {
-            foreach {key data} $arraytoadd($curid,Config) {
+          if { [info exists Conf] } {
+            foreach {key data} $ArrayToAdd($curId,Config) {
               set tmpvars($key) $data
             }
-            foreach {key newdata} [array get conf] { # update variables with conf provided with array (parent)
+            foreach {key newdata} [array get Conf] { # update variables with conf provided with array (parent)
               set tmpvars($key) $newdata
             }
-            set addressspace($newid,Config) [array get tmpvars]
+            set AddressSpace($newId,Config) [array get tmpvars]
           } else {
             set AddressSpace($newId,Config) $ArrayToAdd($curId,Config)
           }
@@ -1361,6 +1361,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
         set Arg [file normalize $Arg]
       }
       set AddressSpace($id,Arg) $Arg
+      set AddressSpace($id,Config) {}
 
       if { [info exists ${ns}::Config] } {
         # "array get" doesn't preserve order, so apply new ordering
