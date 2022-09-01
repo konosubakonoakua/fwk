@@ -802,7 +802,7 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
     lappend sources $src
   }
   if { ![llength $sources] } {
-    return -code error "#  ERROR: ::fwfwk::addSourcess ${ns}::${srcVarName} variable empty\n"
+    ::fwfwk::printWarning "::fwfwk::addSourcess ${ns}::${srcVarName} variable empty\n"
   }
 
   ::fwfwk::printInfo "executing ::fwfwk::addSources in $::fwfwk::ToolType with ${ns}::${srcVarName}"
