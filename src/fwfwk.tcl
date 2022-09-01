@@ -1011,7 +1011,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
     } else {set VerCommits 0}
   } else {
     set match 0
-    regexp {(\d+)\.(\d*)[.]*(\d*)[a-zA-Z0-9_]*[-_]+(\d*)[-]+g[0-9a-fA-F]+} $msg match VerMajor VerMinor VerPatch VerCommits
+    regexp {(\d+)\.(\d*)[.]*(\d*)[a-zA-Z0-9_]*[-]+(\d*)[-]+g[0-9a-fA-F]+} $msg match VerMajor VerMinor VerPatch VerCommits
     if { $match == 0 } {
       ::fwfwk::printWarning "NO VERSION. Latest TAG has no minimal semantic versioning <Major.Minor> syntax. e.g. 1.2.0, Only version string set to: $msg";
       set NoSemVer $msg;
@@ -1050,10 +1050,11 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   }
   cd $curDir
 
-  set ${ns}::VerMajor    $VerMajor
-  set ${ns}::VerMinor    $VerMinor
-  set ${ns}::VerPatch    $VerPatch
-  set ${ns}::VerCommits  $VerCommits
+  # We use Semantic Versioning 2.0
+  set ${ns}::VerMajor    [scan $VerMajor %d]
+  set ${ns}::VerMinor    [scan $VerMinor %d]
+  set ${ns}::VerPatch    [scan $VerPatch %d]
+  set ${ns}::VerCommits  [scan $VerCommits %d]
   set ${ns}::VerShasum   "0x${VerShasum}"
   if { 1 == $Semantic } {
     set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
@@ -1067,7 +1068,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   if {$::fwfwk::CI == 0 && ${ns} == "::fwfwk" } {     # include host name if not CI
     set ${ns}::VerString "[subst $${ns}::VerString]-${::fwfwk::Hostname}"
   }
-  # We use Semantic Versioning 2.0
+  # puts " DEBUG: [subst $${ns}::VerString] : [subst $${ns}::VerHex]"
   if { $ns == "::fwfwk" } {
     set ::env(FWK_PRJ_VERSION) [format 0x%08x $::fwfwk::Ver]
     set ::env(FWK_PRJ_SHASUM)  [format 0x%08x $::fwfwk::VerShasum]
