@@ -285,7 +285,8 @@ ghdl : config
 
 ghdl_sim : config
 	@echo -e "\n\033[1;36m== GHDL SIM ==\033[0m"
-	@env CTEST_OUTPUT_ON_FAILURE=TRUE $(MAKE) -C prj/${ProjectName}_${ProjectConf} -s elab test ARGS="-V"
+  # @env CTEST_OUTPUT_ON_FAILURE=TRUE # not needed when -V flag is active, will duplicate log
+	$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s elab test ARGS="-V"
 
 ghdl_build : config
 	@echo -e "\n\033[1;36m== GHDL SYNTH ==\033[0m"

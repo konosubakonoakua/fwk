@@ -98,10 +98,18 @@ proc saveProject {} {
     puts $CMakeListFile "add_custom_command(TARGET library_$lib COMMAND ghdl -i --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${lib} --workdir=${::fwfwk::PrjBuildPath} \$\{$varName\})"
     lappend depLibs "library_$lib"
   }
-
+  set idx 0
   foreach test $::fwfwk::src::SimTop {
-    puts $CMakeListFile "add_custom_target($test ALL COMMAND ghdl -m --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --workdir=${::fwfwk::PrjBuildPath} $test DEPENDS $depLibs)"
-    puts $CMakeListFile "add_test(NAME $test COMMAND ghdl -r --workdir=${::fwfwk::PrjBuildPath} $test --stop-time=$::fwfwk::src::SimTime --assert-level=error --vcd=${test}.vcd )"
+    if { [llength $::fwfwk::src::SimTime] == 1} {
+      set simStopTime "--stop-time=$::fwfwk::src::SimTime"
+    } elseif { [llength $::fwfwk::src::SimTime] >= 1} {
+      set simStopTime "--stop-time=[lindex $::fwfwk::src::SimTime $idx]"; incr idx
+    } else {
+      set simStopTime ""
+    }
+
+    puts $CMakeListFile "add_custom_target($test ALL COMMAND ghdl -m --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --workdir=${::fwfwk::PrjBuildPath} $test)"
+    puts $CMakeListFile "add_test(NAME $test COMMAND ghdl -r --workdir=${::fwfwk::PrjBuildPath} $test --assert-level=error --vcd=${test}.vcd)"
   }
 
   puts $CMakeListFile "add_custom_target(elab DEPENDS $::fwfwk::src::SimTop)"
