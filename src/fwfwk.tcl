@@ -803,10 +803,12 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
   }
   if { ![llength $sources] } {
     ::fwfwk::printWarning "::fwfwk::addSourcess ${ns}::${srcVarName} variable empty\n"
+    return 1
   }
 
   ::fwfwk::printInfo "executing ::fwfwk::addSources in $::fwfwk::ToolType with ${ns}::${srcVarName}"
 
+  return 0
 }
 
 # ==============================================================================
@@ -818,7 +820,7 @@ proc ::fwfwk::addSources {{ns ::} args} {
   # go to namespace tcl file location (sources have relative path to tcl)
   set curDir [pwd]
 
-  ::fwfwk::checkSources $ns args sources
+  if { [::fwfwk::checkSources $ns args sources] } { return }
 
   ::fwfwk::tool::addSources $args $sources
 
@@ -835,7 +837,7 @@ proc ::fwfwk::addGenIPSources {{ns ::} args} {
   # go to namespace tcl file location (sources have relative path to tcl)
   set curDir [pwd]
 
-  ::fwfwk::checkSources $ns args sources
+  if { [::fwfwk::checkSources $ns args sources] } { return }
 
   ::fwfwk::tool::addGenIPs $args $sources
 
