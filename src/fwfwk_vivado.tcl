@@ -358,8 +358,10 @@ proc exportOut {} {
 #! export HW and bit file to out folder
 proc simProject {} {
 
-
+  puts "# INFO run simulation: $::fwfwk::src::SimTop $::fwfwk::src::SimTime"
   update_compile_order -fileset sim_1
+  set_property top $::fwfwk::src::SimTop [get_filesets sim_1]
+  set_property -name {xsim.simulate.runtime} -value $::fwfwk::src::SimTime -objects [get_filesets sim_1]
   launch_simulation
 
   create_wave_config
