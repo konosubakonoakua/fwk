@@ -109,7 +109,7 @@ proc saveProject {} {
     }
 
     puts $CMakeListFile "add_custom_target($test ALL COMMAND ghdl -m --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --workdir=${::fwfwk::PrjBuildPath} $test DEPENDS $depLibs)"
-    puts $CMakeListFile "add_test(NAME $test COMMAND ghdl -r --workdir=${::fwfwk::PrjBuildPath} $test --assert-level=error --vcd=${test}.vcd)"
+    puts $CMakeListFile "add_test(NAME $test COMMAND ghdl -r --workdir=${::fwfwk::PrjBuildPath} $test --assert-level=error --wave=${test}.ghw --vcd=${test}.vcd)"
   }
 
   puts $CMakeListFile "add_custom_target(elab DEPENDS $::fwfwk::src::SimTop)"
