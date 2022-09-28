@@ -93,7 +93,12 @@ namespace eval ::fwfwk::utils::xps {
     ::fwfwk::printInfo "Executing psf2Edward to generate the HwFile $HwFile"
     puts "---------------------------------------------------------------------"
 
-    eval exec 2> $::fwfwk::PrjBuildPath/stderr_psf2Edward "psf2Edward $psf2EdwardCmd"
+    set fp [open "psf2EdwardCmd.tcl" w]
+    puts $fp "exec 2>stderr_psf2Edward psf2Edward $psf2EdwardCmd"
+    puts $fp "exit"
+    close $fp
+
+    eval exec "xps -nw -scr psf2EdwardCmd.tcl"
 
     cd $CurDir
   }
