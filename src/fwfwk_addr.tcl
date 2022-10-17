@@ -783,12 +783,16 @@ proc ::fwfwk::addr::genRdlFromIPX {AccessChannel Nodes Idx RdlFile GenHdl} {
       puts "Found IP ${IPComponent} file, using as IPX file"
       ipx::open_ipxact_file $IPComponent
     } else {
-      set componentXml [::fwfwk::utils::findFiles $::fwfwk::PrjPath ${IPComponent}.xml]
+      set componentXml [::fwfwk::utils::findFiles $::fwfwk::PrjBuildPath ${IPComponent}.xml]
+      if { [llength $componentXml] > 1 } { # pick fist on list if found multiple xmls
+        ::fwfwk::printWarning "Found multiple IP xml files. $componentXml. Using first from the list."
+        set componentXml [lindex $componentXml 0]
+      }
       if { [file exists $componentXml] } {
-        puts "Found IP ${IPComponent}.xml file, using as IPX file"
+        ::fwfwk::printInfo "IP: found ${IPComponent}.xml, using as IPX file"
         ipx::open_ipxact_file $componentXml
       } else {
-        ::fwfwk::printWarning "Cannot find IP xml file: $IPComponent. Placing generig MEM regin in $IPComponent."
+        ::fwfwk::printWarning "Cannot find IP xml file: $IPComponent. Placing generig MEM region in $IPComponent."
         puts $RdlFile  "  external mem \{"
         puts $RdlFile  "    mementries        = [expr {($AddressRange + 1) / 4}] ;"
         puts $RdlFile  "    memwidth          = 32 ;"
@@ -799,6 +803,18 @@ proc ::fwfwk::addr::genRdlFromIPX {AccessChannel Nodes Idx RdlFile GenHdl} {
     }
 
     set regs [ipx::get_registers -of_object [ipx::get_address_blocks * -of_objects [ipx::get_memory_maps * -of_objects [ipx::current_core]]]]
+    set regsNum [llength $regs]
+    if { $regsNum == 0 } {
+      ::fwfwk::printWarning "IP $IPComponent has no registers. Placing generig MEM region based on Tcl entry."
+      puts $RdlFile  "  external mem \{"
+      puts $RdlFile  "    mementries        = [expr {($AddressRange + 1) / 4}] ;"
+      puts $RdlFile  "    memwidth          = 32 ;"
+      puts $RdlFile  "  \} MEM ;"
+      puts $RdlFile "\} ;"
+      return
+    } else {
+      ::fwfwk::printInfo "Found $regsNum registers in ${IPComponent}.xml"
+    }
 
     foreach reg $regs {
       #report_property -all $reg
