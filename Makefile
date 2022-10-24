@@ -11,7 +11,7 @@
 
 SHELL = /bin/bash -c
 COLORTERM = 1
-.PHONY: config install install_dev
+.PHONY: config install install_dev env env_dev
 
 # ----------------------------------------------------------------------------
 # check if there is xtclsh in path
@@ -139,14 +139,17 @@ $(VIRTUAL_ENV):
 	python3 -m venv $(VIRTUAL_ENV)
   export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
 
-install: $(VIRTUAL_ENV)
+install: env
+install_dev: env_dev
+
+env: $(VIRTUAL_ENV)
 	pip install pip --upgrade
 	pip install -e fwk/tls/desyrdl
 
 
 # ----------------------------------------------------------------------------
 # Install development tools. Not required to build firmware projects
-install_dev: install
+env_dev: env
 	pip install cocotb
 	pip install pyuvm
 	pip install pytest
