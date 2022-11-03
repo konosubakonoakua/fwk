@@ -207,9 +207,9 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
   #set nl [::fwfwk::createNamespacesList ::fwfwk::src]
   set nl [::fwfwk::utils::listns ::fwfwk::src]
   set snl [lsort $nl]
-  puts "[llength snl]"
+
   foreach module $snl {
-    puts "$module"
+    puts "Adding repo of $module"
     set modPath [subst $${module}::Path ]
     # if { [catch { set repoPath [eval exec "git -C $modPath rev-parse --show-toplevel"] } resulttext] } { puts $resulttext}
     # set repoPathLen [string length $repoPath]

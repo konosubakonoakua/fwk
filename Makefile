@@ -344,16 +344,16 @@ appguru_build: config
 # ----------------------------------------------------------------------------
 # documentation targets
 doc: config
-	$(TCLSH) ./fwk/src/main.tcl init doc -dt "adoc pdf antora" -c ${cfgFile} --colorterm ${COLORTERM}
+	$(TCLSH) ./fwk/src/main.tcl init doc -dt "adoc pdf antora" -t doc -c ${cfgFile} --colorterm ${COLORTERM}
 
 doc_antora: config
-	$(TCLSH) ./fwk/src/main.tcl init doc -dt antora -c ${cfgFile} --colorterm ${COLORTERM}
+	$(TCLSH) ./fwk/src/main.tcl init doc -dt antora -t doc -c ${cfgFile} --colorterm ${COLORTERM}
 
 doc_pdf: config
-	$(TCLSH) ./fwk/src/main.tcl init doc -dt pdf -c ${cfgFile} --colorterm ${COLORTERM}
+	$(TCLSH) ./fwk/src/main.tcl init doc -dt pdf -t doc -c ${cfgFile} --colorterm ${COLORTERM}
 
 doc_adoc: config
-	$(TCLSH) ./fwk/src/main.tcl init doc -dt adoc -c ${cfgFile} --colorterm ${COLORTERM}
+	$(TCLSH) ./fwk/src/main.tcl init doc -dt adoc -t doc -c ${cfgFile} --colorterm ${COLORTERM}
 
 # asciidoctor-pdf -a ProjectConf=${ProjectConf} \
 # -o out/${ProjectName}_${ProjectConf}.pdf \
