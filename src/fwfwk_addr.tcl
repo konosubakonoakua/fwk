@@ -60,6 +60,8 @@ proc ::fwfwk::addr::main {args} {
   # generate RDL files - address space database
   ::fwfwk::addr::genRdlFiles
 
+  variable ::fwfwk::src::DesyRdlSrc {}
+
   # generate output if an argument provided
   if { $AddrType != "" } {
     set TypesToGen $AddrType
@@ -147,23 +149,10 @@ proc ::fwfwk::addr::addAddrSrc {} {
     puts "           please set ::fwfwk::addr::TypesToAdd in project.tcl init{}"
     return
   }
+
   puts "Adding address space $TypesToAdd files to project"
-  foreach type $TypesToAdd {
-    switch $type {
-      vhdl {
-        variable ::fwfwk::src::Vhdl_desyrdl {}
-        set fp [open $ArtifactsPath/$type/gen_files_$type.txt "r"]
-        set lines [read $fp]
-        close $fp
-        foreach srcFile $lines {
-          if {[string index $srcFile 0] ne "#"} {
-            lappend ::fwfwk::src::Vhdl_desyrdl $srcFile
-          }
-        }
-        ::fwfwk::addSources ::fwfwk::src "Vhdl_desyrdl" -lib desyrdl
-      }
-    }
-  }
+
+  ::fwfwk::addSources ::fwfwk::src "DesyRdlSrc" -lib desyrdl
 
 }
 
@@ -487,11 +476,13 @@ proc ::fwfwk::addr::genRdlFromParent {AccessChannel Nodes Idx RdlFile GenHdl} {
       # Instances within the generated RDL must be relative to the parent.
       set ParentAddress [dict get $::fwfwk::AddressSpaceChDict $AccessChannel $Idx BaseAddress]
       set RelAddress [expr {[dict get $content BaseAddress] - $ParentAddress}]
+      set stride [expr {[dict get $content AddressRange] + 1}]
 
       if { $num == "" } {
         puts $RdlFile "  [dict get $content Name] $properties $identifier @$RelAddress;"
+        # puts $RdlFile "  external mem {} channel_high_address @$stride;"
+
       } else {
-        set stride [expr {[dict get $content AddressRange] + 1}]
         puts $RdlFile "  [dict get $content Name] $properties $identifier \[$num\] @$RelAddress += $stride;"
       }
       #if { $NodesUnderParent > 1 && $Idx == 1 } {
@@ -591,6 +582,7 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::runDesyRdl {outType} {
   variable ArtifactsPath
+  variable TypesToAdd
 
   set outPath [file join $ArtifactsPath $outType]
   file mkdir $outPath
@@ -598,6 +590,8 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
   puts "----------------------------------------------------"
   puts "DesyRdl generating $outType files"
   puts "path: $outPath"
+
+  # variable ::fwfwk::src::DesyRdlSrc {}
 
   # run DesyRDL separately for each access channel
   dict for {accessChannel files} $::fwfwk::RdlFiles {
@@ -627,8 +621,30 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
       puts "\[CODE\]: $ecode"
       puts "\[ERROR\]:\n $einfo"
       exit -2
-    # } else {
-    #   puts $resulttext
+      # } else {
+      #   puts $resulttext
+    }
+
+    switch $outType {
+      vhdl {
+        ::fwfwk::printWarning "$accessChannel"
+        set fp [open $ArtifactsPath/vhdl/gen_files_vhdl.txt "r"]
+        set lines [read $fp]
+        close $fp
+        foreach srcFile $lines {
+          set exs 0
+          foreach fsrc $::fwfwk::src::DesyRdlSrc { # search on the list and add only if does not exists
+            if {[lindex $fsrc 0] == $srcFile} {set exs 1}
+          }
+          if {[string index $srcFile 0] ne "#"} {
+            puts "$exs $srcFile"
+            if { $exs == 0 } {
+              lappend ::fwfwk::src::DesyRdlSrc $srcFile
+              # lappend ::fwfwk::src::DesyRdlSrc [list $srcFile "VHDL"]
+            }
+          }
+        }
+      }
     }
 
     array set ::env [array get orig_env]
