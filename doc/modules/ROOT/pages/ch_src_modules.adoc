@@ -28,7 +28,7 @@ image::mod_folder_str.svg[]
 | **hdl** | contains all the module HDL sources: VHDL, Verilog, SV
 | **sim** | contains all files required for the module simulation: test benches, scripts, test data
 | **tcl** | location of the Tcl files required by the framework or by the module generation. More in <<ch_mod_tcl.adoc#,Module Tcl>>
-| **con** | Constraints Folder (Optional)
+| **cstr** | Constraints Folder (Optional)
 | **...** | additional folders, depending on the type of module
 |===
 
