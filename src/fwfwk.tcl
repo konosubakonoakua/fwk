@@ -997,7 +997,13 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
 
   # go to namespace tcl file location (sources have relative path to tcl)
   set curDir [pwd]
-  if {[llength [namespace which -variable ${ns}::Path]]} {
+  if {[llength [namespace which -variable ${ns}::ProjectPath]]} {
+    # fwfwk namespace is special, we want the version of the project here,
+    # not the fwk version. It is also the only namespace with a ProjectPath
+    # variable.
+    cd [subst $${ns}::ProjectPath]
+  } elseif {[llength [namespace which -variable ${ns}::Path]]} {
+    # regular source modules have the Path variable
     cd [subst $${ns}::Path]
   } else {
     # if no Tcl in namespacess then main namespaces
