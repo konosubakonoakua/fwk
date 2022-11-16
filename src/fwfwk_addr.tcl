@@ -627,7 +627,6 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
 
     switch $outType {
       vhdl {
-        ::fwfwk::printWarning "$accessChannel"
         set fp [open $ArtifactsPath/vhdl/gen_files_vhdl.txt "r"]
         set lines [read $fp]
         close $fp
@@ -637,7 +636,6 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
             if {[lindex $fsrc 0] == $srcFile} {set exs 1}
           }
           if {[string index $srcFile 0] ne "#"} {
-            puts "$exs $srcFile"
             if { $exs == 0 } {
               lappend ::fwfwk::src::DesyRdlSrc $srcFile
               # lappend ::fwfwk::src::DesyRdlSrc [list $srcFile "VHDL"]
