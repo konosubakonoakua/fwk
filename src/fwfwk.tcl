@@ -136,7 +136,7 @@ namespace eval ::fwfwk {
   #
   proc setSwSources {name ipDir} {
     variable sw_src_name
-    source $ipDir
+    sourceFwkFile $ipDir
     lappend sw_src_name $name
   }
 }
@@ -178,7 +178,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
   if { [namespace exists ${ns}::${ModuleName}] } {
     ::fwfwk::printError "namespace ${ns}::${ModuleName} already exists, please add Module: ${ModuleName} only one time "
-    exit -2
+    ::fwfwk::exit -2
   }
 
   # check if Tcl file exist before creating new namespace
@@ -199,7 +199,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
       set ::fwfwk::tmp [file normalize $TclFile ]
     } else {
       ::fwfwk::printError "${ns}::${ModuleName} cannot open Tcl file, namespace not created\n"
-      exit -2
+      ::fwfwk::exit -2
     }
     cd $curDir
   }
@@ -250,7 +250,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     interp alias {}  ${CurrentNamespace}::genPrjVerFile {} ::fwfwk::genPrjVerFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addAddressSpace {} ::fwfwk::addAddressSpace ${CurrentNamespace}
 
-    # framework source module procedure handles stubs
+    # framework sourceFwkFile module procedure handles stubs
     proc setSources {} {}
     proc setAddressSpace {} {}
     proc setProperties {} {}
@@ -258,12 +258,12 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     proc doOnCreate {} {}
     proc doOnBuild {} {}
 
-    # source module tcl file, check absolute and relative path
+    # sourceFwkFile module tcl file, check absolute and relative path
     set TclFile $::fwfwk::tmp
     set TclPath [file dirname [file normalize $TclFile]]
     set Path [file normalize $TclPath/.. ]
 
-    source $TclFile
+    sourceFwkFile $TclFile
 
     # run init procedure in namespace if exists
     set curDir [pwd]
@@ -311,7 +311,7 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
 
   } else  {
       ::fwfwk::printError "Cannot open default.cfg"
-    exit -7
+    ::fwfwk::exit -7
   }
 
   # check provided cfgFile
@@ -323,7 +323,7 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   } else {
     # file do not exist
       ::fwfwk::printError "$cfgFile does not exist"
-    exit -7
+    ::fwfwk::exit -7
   }
 
   # updating default configuration with changed config
@@ -778,7 +778,7 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
     }
   }
 
-  # exit if variable does not exist
+  # ::fwfwk::exit if variable does not exist
   if {![llength [namespace which -variable ${ns}::${srcVarName}]]} {
     return -code error "# ERROR: ::fwfwk::addSourcess  $args variable does not exist in $ns" i
   }
@@ -799,10 +799,10 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
 
   # normalize sources path
   foreach srcList [subst $${ns}::${srcVarName}] {
-    # set src [lindex $srcList 0];    # first item on list is the source file
+    # set src [lindex $srcList 0];    # first item on list is the sourceFwkFile file
     # lappend sources [file normalize "$src"]; # [lrange $srcList 1 end]
     set src {}
-    set srcPath [lindex $srcList 0];    # first item on list is the source file
+    set srcPath [lindex $srcList 0];    # first item on list is the sourceFwkFile file
     lappend src [file normalize "$srcPath"]
     foreach prop [lrange $srcList 1 end] { lappend src $prop}
     lappend sources $src
@@ -922,7 +922,7 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
     array set ${ns}::${varName} [array get Constants]
     return [array get Constants]
     close $Cfg
-  } else { ::fwfwk::printError "::fwfwk::parseVhdlConfigFile cannot open $vhdlFile" ; exit -7 }
+  } else { ::fwfwk::printError "::fwfwk::parseVhdlConfigFile cannot open $vhdlFile" ; ::fwfwk::exit -7 }
   return
 }
 
@@ -1279,7 +1279,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
   if {[expr ($ParentAddress + $BaseAddress) & $ParentRange & $Range ] > 0} {
     ::fwfwk::printError "Address to small for a Range: $Range";
     puts "= ${ns} : $AddressSpace(0,ID) : $Identifier $Type \{ $AddressInfo \} $Arg"
-    exit -2;
+    ::fwfwk::exit -2;
   }
 
   switch -regexp $Type {
@@ -1305,7 +1305,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
       if {![info exists ArrayToAdd(1,Name)]} {
         incr AddressSpace(0,ID) -1
         ::fwfwk::printError "Array empty or does not exists: ${ns} $Identifier $Type $BaseAddress $Arg"
-        exit -4
+        ::fwfwk::exit -4
       }
       foreach {key data} [array get ArrayToAdd] {
         set curId  [lindex [split $key ,] 0]

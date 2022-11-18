@@ -40,13 +40,13 @@ proc createProject {} {
 
   # check variables HW file
   if { ![info exists ::fwfwk::HwFile] } {
-    ::fwfwk::printError "No ::fwfwk::HwFile defined. Please set env variable FWK_HW_FILE. e.g. export FWK_HW_FILE=top.xsa"; exit -2;}
+    ::fwfwk::printError "No ::fwfwk::HwFile defined. Please set env variable FWK_HW_FILE. e.g. export FWK_HW_FILE=top.xsa"; ::fwfwk::exit -2;}
   if { ![info exists ::fwfwk::CpuType] } {
-    ::fwfwk::printError "No ::fwfwk::CpuType defined. Please set CpuType in cfg/config.cfg e.g. CpuType=psu_cortexa53_0";  exit -2; }
+    ::fwfwk::printError "No ::fwfwk::CpuType defined. Please set CpuType in cfg/config.cfg e.g. CpuType=psu_cortexa53_0";  ::fwfwk::exit -2; }
   if { ![info exists ::fwfwk::Arch] } {
-    ::fwfwk::printError "No ::fwfwk::Arch defined. Please set Arch in cfg/config.cfg e.g. Arch=64-bit";  exit -2; }
+    ::fwfwk::printError "No ::fwfwk::Arch defined. Please set Arch in cfg/config.cfg e.g. Arch=64-bit";  ::fwfwk::exit -2; }
   if { ![info exists ::fwfwk::OsType] } {
-    ::fwfwk::printError "No ::fwfwk::OsType defined. Please set Arch in cfg/config.cfg e.g. OsType=standalone";  exit -2; }
+    ::fwfwk::printError "No ::fwfwk::OsType defined. Please set Arch in cfg/config.cfg e.g. OsType=standalone";  ::fwfwk::exit -2; }
 
   if { ![info exists ::fwfwk::AppName] } {
     ::fwfwk::printWarning "No ::fwfwk::AppName defined. Please set AppName in cfg/config.cfg e.g. AppName=AppName. Using project name"
@@ -77,7 +77,7 @@ proc createProject {} {
   } resulttext]]} {
     puts ""
     ::fwfwk::printError "$resulttext"
-    exit -2
+    ::fwfwk::exit -2
   }
 
   platform write
@@ -126,7 +126,7 @@ proc openProject {} {
   if { ! [ file exists $::fwfwk::WorkspacePath ] } {
     ## project file isn't there, rebuild it.
     ::fwfwk::printError "Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
-    exit -1
+    ::fwfwk::exit -1
   }
 
   if { ![info exists ::fwfwk::AppName] } {
@@ -168,7 +168,7 @@ proc buildProject {args} {
   } resulttext]]} {
     puts ""
     ::fwfwk::printError "$resulttext"
-    exit -2
+    ::fwfwk::exit -2
   }
   puts ""
   ::fwfwk::printCBM "== Report Application and its Domain =="
@@ -192,6 +192,6 @@ proc exportOut {} {
     ::fwfwk::printError "$resulttext"
     ::fwfwk::printInfo "For more information check the project build log !"
 
-    exit -2
+    ::fwfwk::exit -2
   }
 }

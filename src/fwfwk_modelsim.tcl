@@ -62,14 +62,14 @@ proc compileSources {} {
     vmap work $srcLib
 
     if { [catch { set file_mod_time [file mtime $srcFile] } resulttext] } {
-      ::fwfwk::printError $resulttext; exit -code -2 }
+      ::fwfwk::printError $resulttext; ::fwfwk::exit -code -2 }
     if { $last_compile_time < $file_mod_time } {
       if { $srcType == "VHDL"} {
-        if { [catch { vcom -reportprogress 300 +acc $srcFile} resulttext] } { exit -code -2 } ; # VHDL design source
+        if { [catch { vcom -reportprogress 300 +acc $srcFile} resulttext] } { ::fwfwk::exit -code -2 } ; # VHDL design source
       } elseif { $srcType == "VHDL 2008"} {
-        if { [catch { vcom -2008 -reportprogress 300 +acc $srcFile} resulttext] } { exit -code -2 } ; # VHDL 2008 design source
+        if { [catch { vcom -2008 -reportprogress 300 +acc $srcFile} resulttext] } { ::fwfwk::exit -code -2 } ; # VHDL 2008 design source
       } else {
-        if { [catch { vlog -reportprogress 300 +acc $srcFile } resulttext] } { exit -code -2 } ; # Verilog/System Verilog design source
+        if { [catch { vlog -reportprogress 300 +acc $srcFile } resulttext] } { ::fwfwk::exit -code -2 } ; # Verilog/System Verilog design source
       }
     }
   }
@@ -124,7 +124,7 @@ proc addSources {args srcList} {
       if { $ext == ".v"}   {set srcType "Verilog"}
       if { $ext == ".sv"}  {set srcType "System Verilog"}
     }
-    # append source to the list
+    # append sourceFwkFile to the list
     if { $ext == ".vhd" | $ext == ".v" | $ext == ".sv"} {
       if { $library != ""} {    # -lib arg higher prio
         lappend SourcesList [list $srcFile $srcType $library]
@@ -167,7 +167,7 @@ proc simProject {} {
   if { [info exists ::fwfwk::src::SimWaveTcl]} {
     if { [file exists $::fwfwk::src::SimWaveTcl] } {
       set customWaveTcl 1
-      source $::fwfwk::src::SimWaveTcl
+      sourceFwkFile $::fwfwk::src::SimWaveTcl
     }
   }
 

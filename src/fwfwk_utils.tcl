@@ -143,7 +143,7 @@ proc ::fwfwk::utils::existsDockerName {dockerName} {
 
 # include color grep to print color regexp to console
 namespace eval ::fwfwk::utils::cgrep {
-  source ./cgrep.tcl
+  sourceFwkFile cgrep.tcl
 }
 
 proc ::fwfwk::utils::cgrep {lines args} {

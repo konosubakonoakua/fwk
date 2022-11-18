@@ -49,9 +49,11 @@ proc openProject {} {
     ## project file isn't there, rebuild it.
     puts "\n--------------------------------"
     ::fwfwk::printError "Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
-    exit -1
+    ::fwfwk::exit -1
   }
-  open_project $::fwfwk::PrjBuildName
+  if {[set result [catch {open_project $::fwfwk::PrjBuildName} resulttext]]} {
+    ::fwfwk::printWarning "Project already opened."
+  }
   update_compile_order -fileset [current_fileset]
 
 }
@@ -91,14 +93,14 @@ proc addSources {args srcList} {
       puts "\n--------------------------------"
       ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
       ::fwfwk::printError "add_files failed"
-      exit -2
+      ::fwfwk::exit -2
     }
   } else {
     if {[set result [catch {eval add_files $args $srcFiles} resulttext]]} {
       puts "\n--------------------------------"
       ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
       ::fwfwk::printError "add_files failed"
-      exit -2
+      ::fwfwk::exit -2
     }
   }
 
@@ -241,13 +243,13 @@ proc buildProject {args} {
     set VivadoHost "-jobs $VivadoJobs"
   }
 
-  if {[catch { eval launch_runs synth_1 $VivadoHost } resulttext ]} { puts $resulttext; printRunResults ; exit -1 }
-  if {[catch { wait_on_run synth_1 } resulttext ]} { exit -1 }
+  if {[catch { eval launch_runs synth_1 $VivadoHost } resulttext ]} { puts $resulttext; printRunResults ; ::fwfwk::exit -1 }
+  if {[catch { wait_on_run synth_1 } resulttext ]} { ::fwfwk::exit -1 }
 
-  if {[catch { eval launch_runs impl_1 $VivadoHost } resulttext ]} { puts $resulttext; printRunResults ;  exit -1 }
-  if {[catch { wait_on_run impl_1 } resulttext ]} { exit -1 }
+  if {[catch { eval launch_runs impl_1 $VivadoHost } resulttext ]} { puts $resulttext; printRunResults ;  ::fwfwk::exit -1 }
+  if {[catch { wait_on_run impl_1 } resulttext ]} { ::fwfwk::exit -1 }
 
-  if {[catch { eval launch_runs impl_1 -to_step write_bitstream $VivadoHost } resulttext ]} { puts $resulttext; printRunResults ;  exit -1 }
+  if {[catch { eval launch_runs impl_1 -to_step write_bitstream $VivadoHost } resulttext ]} { puts $resulttext; printRunResults ;  ::fwfwk::exit -1 }
   wait_on_run [current_run]
 
   printRunResults
@@ -267,7 +269,7 @@ proc printRunResults {} {
       puts [::fwfwk::utils::cgrep $runMessage "ERROR" -fg red -style bright]
       set grepResult [::fwfwk::utils::grepFiles "ERROR" [glob ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.runs/${run}/*.log]]
       puts [::fwfwk::utils::cgrep $grepResult "ERROR" -fg red -style bright]
-      exit -2
+      ::fwfwk::exit -2
     }
   }
   foreach mes $runMessage { puts $mes }

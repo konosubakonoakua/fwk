@@ -228,7 +228,7 @@ proc addSources {args srcList} {
       lappend Verilog [file normalize $filename]
     } else {
       ::fwfwk::printError "Not recognized file extension of [file normalize $filename]"
-      exit -1
+      ::fwfwk::exit -1
     }
   }
 }

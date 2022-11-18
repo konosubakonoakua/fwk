@@ -73,13 +73,13 @@ proc addSources {args srcList} {
     if {[set result [catch {eval add_files $srcFiles} resulttext]]} {
       puts $::errorInfo
       puts "add_files $args $srcFiles"
-      exit -2
+      ::fwfwk::exit -2
     }
   } else {
     if {[set result [catch {eval add_files $args $srcFiles} resulttext]]} {
       puts $::errorInfo
       puts "add_files $args $srcFiles"
-      exit -2
+      ::fwfwk::exit -2
     }
   }
 
@@ -133,7 +133,7 @@ proc buildProject {args} {
   reset_run "impl_1"
   reset_run "synth_1"
 
-  if {[catch { launch_runs synth_1 } resulttext ]} { puts $resulttext; exit -1 }
+  if {[catch { launch_runs synth_1 } resulttext ]} { puts $resulttext; ::fwfwk::exit -1 }
   wait_on_run synth_1
 
   if {[catch { launch_runs impl_1 } resulttext ]} {
@@ -141,8 +141,8 @@ proc buildProject {args} {
     set grepResult [::fwfwk::utils::grepFiles "ERROR" [glob ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.runs/synth_1/*.srp]]
     puts [::fwfwk::utils::cgrep $grepResult "ERROR" -fg red -style bright]
 
-    puts "$resulttext"; exit -1 }
-  if {[catch { wait_on_run impl_1 } resulttext ]} { exit -1 }
+    puts "$resulttext"; ::fwfwk::exit -1 }
+  if {[catch { wait_on_run impl_1 } resulttext ]} { ::fwfwk::exit -1 }
 
   catch { launch_runs impl_1 -to_step Bitgen }
   wait_on_run [current_run]

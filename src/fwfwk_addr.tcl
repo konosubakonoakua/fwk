@@ -131,7 +131,7 @@ proc ::fwfwk::addr::genAddrSrc {} {
       default {
         puts  "Generate only RDL files"
         # puts "# WARNING: Not supported option ::fwfwk::addr::main $args"
-        # exit -7
+        # ::fwfwk::exit -7
       }
     }
   }
@@ -397,7 +397,7 @@ proc ::fwfwk::addr::genRdlFiles {} {
             true
           close $rdlFileHandle
         }
-        default {::fwfwk::printError "Node $nodeId not handled by DesyRDL"; exit -2;}
+        default {::fwfwk::printError "Node $nodeId not handled by DesyRDL"; ::fwfwk::exit -2;}
       }
 
       # add .rdl file to a dict, one dict per access channel.
@@ -620,7 +620,7 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
       set ecode $::errorCode
       puts "\[CODE\]: $ecode"
       puts "\[ERROR\]:\n $einfo"
-      exit -2
+      ::fwfwk::exit -2
       # } else {
       #   puts $resulttext
     }
@@ -720,7 +720,7 @@ proc ::fwfwk::addr::parseIIFile {BaseAddress AddressFile Config AccessChannel} {
         set fraclist [split $fracbits "*/+"]
         foreach fracel $fraclist {
           if {0 == [regexp {^[-]*\d+$} $fracel]} {
-            if {![info exists ConfVars($fracel)]} { puts "\n#ERROR: Cannot find $fracbits fracbits: $fracel variable for $name. Check config provided." ; exit -2;}
+            if {![info exists ConfVars($fracel)]} { puts "\n#ERROR: Cannot find $fracbits fracbits: $fracel variable for $name. Check config provided." ; ::fwfwk::exit -2;}
             regsub $fracel $fracbits $ConfVars($fracel) fracbits
           }
         }
@@ -731,7 +731,7 @@ proc ::fwfwk::addr::parseIIFile {BaseAddress AddressFile Config AccessChannel} {
       set widthlist [split $width "*/+-"]
       foreach widthel $widthlist {
         if {0 == [regexp {^\d+$} $widthel]} {
-          if {![info exists ConfVars($widthel)]} { puts "\n#ERROR: Cannot find width: $widthel variable for $name. Check config provided." ; exit -2;}
+          if {![info exists ConfVars($widthel)]} { puts "\n#ERROR: Cannot find width: $widthel variable for $name. Check config provided." ; ::fwfwk::exit -2;}
           regsub $widthel $width $ConfVars($widthel) width
         }
       }
@@ -741,7 +741,7 @@ proc ::fwfwk::addr::parseIIFile {BaseAddress AddressFile Config AccessChannel} {
       set addlist [split $address "*/+-"]
       foreach addel $addlist {
         if {0 == [regexp {^\d+$} $addel]} {
-          if {![info exists ConfVars($addel)]} { puts "\n#ERROR: Cannot find address: $addel variable for $name. Check config provided." ; exit -2;}
+          if {![info exists ConfVars($addel)]} { puts "\n#ERROR: Cannot find address: $addel variable for $name. Check config provided." ; ::fwfwk::exit -2;}
           regsub $addel $address $ConfVars($addel) address
         }
       }
@@ -751,7 +751,7 @@ proc ::fwfwk::addr::parseIIFile {BaseAddress AddressFile Config AccessChannel} {
       set sizelist [split $size "*/+-"]
       foreach sizeel $sizelist {
         if {0 == [regexp {^\d+$} $sizeel]} {
-          if {![info exists ConfVars($sizeel)]} { puts "\n#ERROR: Cannot find $widthel variable for $name. Check config provided." ; exit -2;}
+          if {![info exists ConfVars($sizeel)]} { puts "\n#ERROR: Cannot find $widthel variable for $name. Check config provided." ; ::fwfwk::exit -2;}
           regsub $sizeel $size $ConfVars($sizeel) size
         }
       }

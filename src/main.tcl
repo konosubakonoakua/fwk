@@ -51,7 +51,7 @@ proc ::fwfwk::main {args} {
     # puts "root: [file tail $dispScriptFile]"
     if { [file tail $dispScriptFile] == "vsim"} {
       set args [lrange [lindex $args end] 2 end]
-      proc exit {{arg}} { if { $arg != "" } {quit -code $arg} else {quit}}
+      proc ::fwfwk::exit {{arg}} { if { $arg != "" } {quit -code $arg} else {quit}}
       cd fwk/src
     } else {
       cd $scriptFolder
@@ -61,6 +61,8 @@ proc ::fwfwk::main {args} {
     set ::fwfwk::ProjectPath [file normalize "../../"]
     set ::fwfwk::Path ${::fwfwk::ProjectPath}/fwk/src
   }
+  # create tool type variable if does not exist
+  if {![info exists ::fwfwk::ToolType] } {set ::fwfwk::ToolType "" }
 
   # -----------------------------------------------------------------------------
   # load libraries
@@ -68,23 +70,23 @@ proc ::fwfwk::main {args} {
   set TclVersion [info patchlevel]
   set match [regexp {(\d+)\.(\d+).(\d+)} $TclVersion totalmach TclMajor TclMinor TclPatch]
   if { "$TclMajor.$TclMinor" == "8.4" } {
-    source $::fwfwk::Path/dict.tcl
+    sourceFwkFile $::fwfwk::Path/dict.tcl
   }
 
-  # source main framework
-  source fwfwk.tcl
+  # sourceFwkFile main framework
+  sourceFwkFile fwfwk.tcl
 
-  # source fwfwk utils library
-  source fwfwk_utils.tcl
+  # sourceFwkFile fwfwk utils library
+  sourceFwkFile fwfwk_utils.tcl
 
-  # source fwfwk address library
-  source fwfwk_addr.tcl
+  # sourceFwkFile fwfwk address library
+  sourceFwkFile fwfwk_addr.tcl
 
-  # source fwfwk doc library
-  source fwfwk_doc.tcl
+  # sourceFwkFile fwfwk doc library
+  sourceFwkFile fwfwk_doc.tcl
 
-  # source xps specific utils library
-  source fwfwk_utils_xps.tcl
+  # sourceFwkFile xps specific utils library
+  sourceFwkFile fwfwk_utils_xps.tcl
 
   # default variables settings
   set taskoption ""
@@ -115,6 +117,7 @@ proc ::fwfwk::main {args} {
 
   # get noexit option arg
   set args [::fwfwk::utils::parseArgFlag $args "--exit" Exit]
+  set ::fwfwk::ExitMode $Exit
 
   # get project config file arg
   set args [::fwfwk::utils::parseArgValue $args "-c" configFile]
@@ -128,13 +131,13 @@ proc ::fwfwk::main {args} {
     ::fwfwk::printWarning "overwriting default tool type with $toolType\n"
     set ::fwfwk::ToolType $toolType }
 
-  # source the tool backend
+  # sourceFwkFile the tool backend
   ::fwfwk::printInfo "Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
   if { [file exists ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl] } {
     namespace eval ::fwfwk::tool {
       # indicates whether the tool has tool-specific procedures
       variable SetPrjProperties 1
-      source ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl
+      sourceFwkFile ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl
       namespace export createProject buildProject cleanProject
       namespace export genAddIP exportOut addSources
     }
@@ -142,7 +145,7 @@ proc ::fwfwk::main {args} {
     ::fwfwk::printWarning "no tool fwfwk_${::fwfwk::ToolType}.tcl backend found.\n"
   }
 
-  # source optional libraries if proper variables set
+  # sourceFwkFile optional libraries if proper variables set
   # OSVVM
   if { [info exists ::env(FWK_OSVVM_PATH)] } {
     if { ! [file exists $::env(FWK_OSVVM_PATH)]} {
@@ -151,7 +154,7 @@ proc ::fwfwk::main {args} {
       set ::fwfwk::OsvvmPath $::env(FWK_OSVVM_PATH)
       ::fwfwk::printInfo "Sourcing OSVVM scripts from ::env(FWK_OSVVM_PATH): $::fwfwk::OsvvmPath"
       namespace eval ::osvvmfwk {
-        source $::env(FWK_OSVVM_PATH)/Scripts/StartUp.tcl
+        sourceFwkFile $::env(FWK_OSVVM_PATH)/Scripts/StartUp.tcl
       }
     }
   }
@@ -236,6 +239,25 @@ proc ::fwfwk::run { args } {
   return 0
 }
 
+# wrap source procedure to add tool specific switches
+proc sourceFwkFile { sourceFile } {
+  if { $::fwfwk::ToolType == "vivado" } {
+    set script "source -notrace $sourceFile"
+    uplevel $script
+  } else {
+    set script "source $sourceFile"
+    uplevel $script
+  }
+}
+
+proc ::fwfwk::exit { exitCode } {
+  if { $::fwfwk::ExitMode == 1 } {
+    exit $exitCode
+  } else {
+    ::fwfwk::printError "Exit code $exitCode"
+  }
+}
+
 # -----------------------------------------------------------------------------
 if { [catch { eval ::fwfwk::main $::argv } resulttext] } {
   puts "\n !! Project script failed: \n"
@@ -246,6 +268,6 @@ if { [catch { eval ::fwfwk::main $::argv } resulttext] } {
   ::fwfwk::printError "Failed. Check ERROR INFO for details."
   if { $Exit == 1 } {
     puts "Exiting tool..."
-    exit -10
+    ::fwfwk::exit -10
   }
 }

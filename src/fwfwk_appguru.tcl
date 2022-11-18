@@ -118,7 +118,7 @@ proc addSources {args srcList} {
         ::fwfwk::printInfo "Source dir added: $path"
       } else {
         ::fwfwk::printError "type $type not recognized"
-        exit -1
+        ::fwfwk::exit -1
       }
     } else {
       lappend CSrcs $src

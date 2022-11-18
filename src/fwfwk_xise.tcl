@@ -42,7 +42,7 @@ proc createProject {} {
     ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
     ::fwfwk::printError "Project creation failed with Xilinx ISE ver: $version."
     puts "Probably no Xilinx ISE in the path or wrong xtclsh used (run: which xtclsh)."
-    exit -2
+    ::fwfwk::exit -2
   }
   openProject
 }
@@ -65,7 +65,7 @@ proc openProject {} {
     ## project file isn't there, rebuild it.
     puts "\n--------------------------------"
     ::fwfwk::printError "ERROR: ! Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
-    exit -1
+    ::fwfwk::exit -1
   }
   project open $Prj
 }
@@ -120,7 +120,7 @@ proc addSources {args srcList} {
       puts "\n--------------------------------"
       ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
       ::fwfwk::printError "xfile failed"
-      exit -2
+      ::fwfwk::exit -2
     }
 
   }
@@ -144,26 +144,26 @@ proc buildProject {args} {
       $tskstatus == "never_run" || \
       ! $result  } {
     puts "# ERROR: $::fwfwk::PrjBuildName $task run failed, check run output for details.\n"
-    exit -1
+    ::fwfwk::exit -1
   }
   # ERROR check. check if other process were successful in case generate is out of date ?
   if { $tskstatus == "out_of_date" } {
     set tskstatus [ process get "Synthesize" status ]
     if { $tskstatus == "errors" } {
       ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed because of XST process, check output for details. !\n"
-      exit -1 }
+      ::fwfwk::exit -1 }
     set tskstatus [ process get "Translate" status ]
     if { $tskstatus == "errors" } {
       ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed because of Translate process, check output for details. !\n"
-      exit -1 }
+      ::fwfwk::exit -1 }
     set tskstatus [ process get "Map" status ]
     if { $tskstatus == "errors" } {
       ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed because of Map process, check output for details. !\n"
-      exit -1 }
+      ::fwfwk::exit -1 }
     set tskstatus [ process get "Place & Route" status ]
     if { $tskstatus == "errors" } {
       ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed because of Place & Route process, check output for details. !\n"
-      exit -1 }
+      ::fwfwk::exit -1 }
   }
   # ------------------------------------------------------------------
   variable Top [ project get top ]
@@ -213,7 +213,7 @@ proc genAddIP { IpPath } {
     set speed [ project get speed ]
     set package [ project get package ]
     set lang [ project get "Preferred Language" ]
-    source [ findRtfPath "data/projnav/scripts/dpm_cgUtils.tcl" ]
+    sourceFwkFile [ findRtfPath "data/projnav/scripts/dpm_cgUtils.tcl" ]
     set result [ run_cg_regen ${ipCoreName} "${device}${speed}${package}" $lang CURRENT ]
     cd $CurrDir
 

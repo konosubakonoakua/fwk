@@ -1,7 +1,6 @@
 #!/usr/bin/env tclsh
 
 # code based on Tcler's Wiki.
-
 proc ESC {} {return \033}
 
 proc ANSI {args} {
@@ -40,52 +39,52 @@ proc ANSI {args} {
 fconfigure stdin  -buffering none
 fconfigure stdout -buffering none -translation binary
 
-if {$argv == ""} {
-set title "cgrep:"
-append title "[ANSI -fg green -bg black] C"
-append title "[ANSI -fg red]o"
-append title "[ANSI -fg yellow]l"
-append title "[ANSI -fg cyan]o"
-append title "[ANSI -fg white]r "
-append title "[ANSI -style none]your text!"
-puts $title
-puts {usage: cgrep regexp option option ...
+# if {$argv == ""} {
+# set title "cgrep:"
+# append title "[ANSI -fg green -bg black] C"
+# append title "[ANSI -fg red]o"
+# append title "[ANSI -fg yellow]l"
+# append title "[ANSI -fg cyan]o"
+# append title "[ANSI -fg white]r "
+# append title "[ANSI -style none]your text!"
+# puts $title
+# puts {usage: cgrep regexp option option ...
 
-Where regexp is a regular expression to match and option describes
-how to color the matched text. The options are one or more of:
-  -fg color    foreground color.
-  -bg color    background color.
-  -style effect  text style.
+# Where regexp is a regular expression to match and option describes
+# how to color the matched text. The options are one or more of:
+#   -fg color    foreground color.
+#   -bg color    background color.
+#   -style effect  text style.
   
-where "color" is one of:
-black, red, green, yellow, blue, magenta, cyan or white
+# where "color" is one of:
+# black, red, green, yellow, blue, magenta, cyan or white
 
-and "effect" is one of:
-none, bright, dim, underline, blink or reverse
+# and "effect" is one of:
+# none, bright, dim, underline, blink or reverse
 
-More than one match may be specified.
+# More than one match may be specified.
 
-Example, color the line containing "foo" red and underline the
-word "bar":
+# Example, color the line containing "foo" red and underline the
+# word "bar":
 
-  cgrep '^.*foo.*$' -fg red 'bar' -style underline
-}
-exit
-}
+#   cgrep '^.*foo.*$' -fg red 'bar' -style underline
+# }
+# exit
+# }
 
-# Support named patterns:
-if {([llength $argv] == 1) && [file exists ~/.cgrep]} {
-  set f [open ~/.cgrep]
-  set data [read $f]
-  close $f
+# # Support named patterns:
+# if {([llength $argv] == 1) && [file exists ~/.cgrep]} {
+#   set f [open ~/.cgrep]
+#   set data [read $f]
+#   close $f
   
-  foreach {name patterns} $data {
-    if {$name == [lindex $argv 0]} {
-      set argv $patterns
-      break
-    }
-  }
-}
+#   foreach {name patterns} $data {
+#     if {$name == [lindex $argv 0]} {
+#       set argv $patterns
+#       break
+#     }
+#   }
+# }
 
 proc shift {ls} {
   upvar 1 $ls LIST
