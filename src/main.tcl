@@ -260,7 +260,7 @@ proc sourceFwkFile { sourceFile } {
 
 proc ::fwfwk::exit { exitCode } {
   if { $::fwfwk::ExitMode == 1 } {
-    exit $exitCode
+    ::exit $exitCode
   } else {
     ::fwfwk::printError "Exit code $exitCode"
   }
