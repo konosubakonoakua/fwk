@@ -239,6 +239,14 @@ proc ::fwfwk::run { args } {
   return 0
 }
 
+# rerun main init with all
+proc ::fwfwk::reinit {} {
+  set currPath [pwd]
+  cd $::fwfwk::ProjectPath
+  if { [catch { eval ::fwfwk::main $::argv } resulttext] } {}
+  cd $currPath
+}
+
 # wrap source procedure to add tool specific switches
 proc sourceFwkFile { sourceFile } {
   if { $::fwfwk::ToolType == "vivado" } {

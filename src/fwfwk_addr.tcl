@@ -24,6 +24,17 @@ namespace eval ::fwfwk::addr {
   variable TypesToAdd {}
 }
 
+proc ::fwfwk::addr::generate { {types {} } } {
+  if { $types == {} } {
+    ::fwfwk::printInfo "::fwfwk::addr::generate No argument provided, using TypesToGen variable"
+    ::fwfwk::printInfo "TypesToGen: $::fwfwk::addr::TypesToGen"
+    ::fwfwk::addr::main $::fwfwk::addr::TypesToGen
+  } else {
+    ::fwfwk::printInfo "::fwfwk::addr::generate Generating: $types"
+    ::fwfwk::addr::main $types
+  }
+
+}
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::main {args} {
