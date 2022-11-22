@@ -619,10 +619,17 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
 
     if { $type == "mem" } {
       puts $RdlFile  "  external mem \{"
-      puts $RdlFile  "    mementries        = $size ;"
-      puts $RdlFile  "    memwidth          = $width ;"
-      puts $RdlFile  "    sw                = $swAccess ;"
-      puts $RdlFile  "    desyrdl_data_type = \"$data_type\" ;"
+      puts $RdlFile  "    mementries         = $size ;"
+      puts $RdlFile  "    memwidth           = 32 ;"
+      puts $RdlFile  "    sw                 = $swAccess ;"
+      puts $RdlFile  "    desyrdl_data_type  = \"$data_type\" ;"
+      puts $RdlFile  "    default desyrdl_data_type = \"$data_type\" ;"
+      puts $RdlFile  "    default regwidth   = 32 ;"
+      puts $RdlFile  "    default fieldwidth = $width ;"
+      puts $RdlFile  "    reg \{"
+      puts $RdlFile  "      desc = \"IBUS memory element\";"
+      puts $RdlFile  "      field \{\} data ;"
+      puts $RdlFile  "    \} VALUES\[$size\] ;"
       puts $RdlFile  "  \} $name @$address ;"
     } elseif { $type == "reg" } {
       puts $RdlFile  "  reg \{"
