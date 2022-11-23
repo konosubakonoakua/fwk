@@ -22,6 +22,8 @@ namespace eval ::fwfwk::addr {
   variable ArtifactsPath
   variable TypesToGen {vhdl map}; # by default generate all
   variable TypesToAdd {}
+  variable MapMergeThr 256
+  variable MapMergeChs {0 1 2 3 4 5 13 14 15 16}; # Default
 }
 
 proc ::fwfwk::addr::generate { {types {} } } {
@@ -86,17 +88,24 @@ proc ::fwfwk::addr::main {args} {
 proc ::fwfwk::addr::genAddrSrc {} {
   variable ArtifactsPath
   variable TypesToGen
+  variable MapMergeThr
+  variable MapMergeChs
+
   # select output file, next use in-out converter
   foreach type $TypesToGen {
     switch $type {
       map {
         ::fwfwk::addr::runDesyRdl map
-
-        # copy mapfiles per access channel
-        foreach accessChannel [dict keys $::fwfwk::RdlFiles] {
-          set tmpMapPath [file join $ArtifactsPath map]
-          puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
-          foreach maptype {mapp mapt} {
+        puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+        foreach maptype {mapp mapt} {
+          set mapList {}
+          set mergedFileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.$maptype]
+          set mergedMapfile  [open $mergedFileName w]
+          puts $mergedMapfile "@MAPFILE_REVISION ${::fwfwk::VerString}"
+          puts "Creating $maptype file: $mergedFileName"
+          # copy mapfiles per access channel
+          foreach accessChannel [dict keys $::fwfwk::RdlFiles] {
+            set tmpMapPath [file join $ArtifactsPath map]
             set fileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}_ch${accessChannel}.$maptype]
             puts "Creating $maptype file: $fileName"
             set mapfile [open $fileName w]
@@ -104,12 +113,52 @@ proc ::fwfwk::addr::genAddrSrc {} {
             set infile [file join $tmpMapPath mapfile_ch${accessChannel}.$maptype]
             set inchannel [open $infile]
             while {[gets $inchannel line] >= 0} {
-              puts $mapfile $line
+              if { $line != "" } {
+                puts $mapfile $line
+                if { [lsearch $MapMergeChs $accessChannel] >= 0 } { # add to merge map list if channel on the list
+                  lappend mapList $line
+                }
+              }
             };
             close $inchannel
             close $mapfile
           }
           puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+          # ----------------------------
+          # remove duplicates from common list with condition, remove from sorted list using indexes
+          set newMapList {}
+          set mapListSort [lsort $mapList]
+          set idx 0
+          while { $idx < [llength $mapListSort] } {
+            set currR     [lindex $mapListSort $idx]
+            set currRName [lindex $currR 0]
+            set currRSize [lindex $currR 3]
+            set currRCh   [lindex $currR 4]
+            set nextR     [lindex $mapListSort $idx+1]
+            set nextRName [lindex $nextR 0]
+            set nextRSize [lindex $nextR 3]
+            set nextRCh   [lindex $nextR 4]
+            set nextIdx   $idx+1
+
+            if { $currRName == $nextRName } { # duplicate
+              # higher channel has prio if size > 512 - arbitrary number - make configurable if needed
+              if { ($currRCh < $nextRCh && $currRSize > $MapMergeThr) || ($currRCh > $nextRCh && $currRSize < $MapMergeThr) } {
+                # remove current
+                set mapListSort [lreplace $mapListSort $idx $idx]
+              } else {
+                # remove next
+                set mapListSort [lreplace $mapListSort $nextIdx $nextIdx]
+              }
+            } else {            # no more duplicates
+              incr idx
+            }
+          }
+          # after duplicates removal sort back based on address
+          set mapListSort [lsort -index 2 -integer $mapListSort]
+          foreach line $mapListSort {
+            puts $mergedMapfile $line
+          }
+          close $mergedMapfile
         }
       }
       vhdl {
@@ -117,7 +166,7 @@ proc ::fwfwk::addr::genAddrSrc {} {
       }
       h {
         ::fwfwk::addr::runDesyRdl h
-        # copy mapfiles per access channel
+        # copy h per access channel
         foreach accessChannel [dict keys $::fwfwk::RdlFiles] {
           set tmpHPath [file join $ArtifactsPath h]
           set fileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}_ch${accessChannel}.h]
