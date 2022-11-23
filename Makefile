@@ -41,7 +41,7 @@ endif
 
 # ------------------------------------------------------------------------------
 # check and set VENV
-VENV_NAME=.fwk
+VENV_NAME=.venv
 VIRTUAL_ENV=$(PWD)/${VENV_NAME}
 PYTHON=${VENV_NAME}/bin/python
 
