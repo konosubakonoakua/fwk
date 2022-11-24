@@ -134,11 +134,11 @@ proc ::fwfwk::addr::genAddrSrc {} {
             set currRName [lindex $currR 0]
             set currRSize [lindex $currR 3]
             set currRCh   [lindex $currR 4]
-            set nextR     [lindex $mapListSort $idx+1]
+            set nextIdx   [expr $idx+1]
+            set nextR     [lindex $mapListSort $nextIdx]
             set nextRName [lindex $nextR 0]
             set nextRSize [lindex $nextR 3]
             set nextRCh   [lindex $nextR 4]
-            set nextIdx   $idx+1
 
             if { $currRName == $nextRName } { # duplicate
               # higher channel has prio if size > 512 - arbitrary number - make configurable if needed
@@ -154,7 +154,7 @@ proc ::fwfwk::addr::genAddrSrc {} {
             }
           }
           # after duplicates removal sort back based on address
-          set mapListSort [lsort -index 2 -integer $mapListSort]
+          set mapListSort [lsort -index 4 -integer [lsort -index 2 -integer $mapListSort]]
           foreach line $mapListSort {
             puts $mergedMapfile $line
           }
