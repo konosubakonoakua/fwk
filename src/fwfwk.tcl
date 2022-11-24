@@ -1210,8 +1210,13 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
         if { $match == 0 } {
           set match [regexp {([xXA-Fa-f0-9GMk]*)} $AddressInfo val BaseAddress ]
         }
-        # set Range automatically based on address
-        set Range [expr {$BaseAddress -1}]
+        # set Range automatically based on address- binary shift operation
+        set Range 0
+        for {set idx 0} { $idx < 32 } { incr idx } {
+          if { [expr {($BaseAddress>>$idx) & 1}] == 0 } {
+            set Range [expr {$Range + (2 ** $idx)}]
+          } else {break;}
+        }
       }
     }
   } elseif { $addrInfoLen == 3 } {
