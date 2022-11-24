@@ -1214,7 +1214,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
         set Range 0
         for {set idx 0} { $idx < 32 } { incr idx } {
           if { [expr {($BaseAddress>>$idx) & 1}] == 0 } {
-            set Range [expr {$Range + (2 ** $idx)}]
+            set Range [expr {$Range + int(pow(2,$idx))}]
           } else {break;}
         }
       }
