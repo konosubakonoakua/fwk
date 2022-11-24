@@ -209,19 +209,7 @@ proc addSources {args srcList} {
   foreach src $srcList  {
     set filename [lindex $src 0]
     if {[file extension $filename] == ".vhd"} {
-      if {[llength $src] == 1} {
-        lappend Vhdl_$libraryArg [file normalize $filename]
-      } else {
-        set library [lindex $src 2]
-
-        if {[lsearch -exact $Libraries $library] < 0} {
-          ::fwfwk::printInfo "Creating library: $library"
-          lappend Libraries $library
-        }
-
-        variable Vhdl_$library
-        lappend Vhdl_$library [file normalize $filename]
-      }
+      lappend Vhdl_$libraryArg [file normalize $filename]
     } elseif {[file extension $filename] == ".sv"} {
       lappend Verilog [file normalize $filename]
     } elseif {[file extension $filename] == ".v"} {
