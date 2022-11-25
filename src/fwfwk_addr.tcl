@@ -48,7 +48,11 @@ proc ::fwfwk::addr::main {args} {
   set AddrType  [lindex $args 0]
 
   # clear address space before recreating it
-  array unset ::fwfwk::AddressSpace
+  array unset ::fwfwk::AddressSpace *
+  set ::fwfwk::AddressSpaceDict   {}
+  set ::fwfwk::AddressSpaceChDict {}
+  set ::fwfwk::RdlFiles {}
+
 
   # set Artifacts Path
   set ArtifactsPath $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl

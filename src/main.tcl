@@ -249,7 +249,7 @@ proc ::fwfwk::reinit {} {
 
 # wrap source procedure to add tool specific switches
 proc sourceFwkFile { sourceFile } {
-  if { $::fwfwk::ToolType == "vivado" } {
+  if { $::fwfwk::ToolType == "vivado" || $::fwfwk::ToolType == "planahead" } {
     set script "source -notrace $sourceFile"
     uplevel $script
   } else {

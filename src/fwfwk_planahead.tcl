@@ -41,7 +41,17 @@ proc createProject {} {
 
 # ==============================================================================
 proc openProject {} {
-  open_project ${::fwfwk::PrjBuildName}.ppr
+
+  set Prj ${::fwfwk::PrjBuildName}.ppr
+  if { ! [ file exists $Prj ] } {
+    ## project file isn't there, rebuild it.
+    puts "\n--------------------------------"
+    ::fwfwk::printError "Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
+    ::fwfwk::exit -1
+  }
+  if {[set result [catch {open_project $Prj} resulttext]]} {
+    ::fwfwk::printInfo "Project already opened."
+  }
   update_compile_order -fileset [current_fileset]
 }
 
