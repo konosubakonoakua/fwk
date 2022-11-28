@@ -209,7 +209,7 @@ proc addSources {args srcList} {
   foreach src $srcList  {
     set filename [lindex $src 0]
     if {[file extension $filename] == ".vhd"} {
-      if {[llength $src] == 1} {
+      if {[llength $src] == 1 || [llength [lindex $src 2]] == 0} {
         lappend Vhdl_$libraryArg [file normalize $filename]
       } else {
         set library [lindex $src 2]
