@@ -473,7 +473,9 @@ proc ::fwfwk::createProject {} {
 
   # save project and close
   ::fwfwk::tool::saveProject
-  ::fwfwk::tool::closeProject
+  if {! $::fwfwk::GuiMode} {    # close project only in non GUI mode
+    ::fwfwk::tool::closeProject
+  }
   puts "-------------------------------------------------\n"
   ::fwfwk::printSuccess "Project creation completed (successfully).\n"
 
@@ -515,7 +517,9 @@ proc ::fwfwk::buildProject {} {
   # copy artifacts in the out directory
   ::fwfwk::tool::exportOut
 
-  ::fwfwk::tool::closeProject
+  if {! $::fwfwk::GuiMode} {    # close project only in non GUI mode
+    ::fwfwk::tool::closeProject
+  }
 
   puts ""
   ::fwfwk::printCBM "== DO POST BUILD =="
@@ -601,6 +605,7 @@ proc ::fwfwk::testProject {} {}
 proc ::fwfwk::guiProject {} {
   puts ""
   ::fwfwk::printInfo "Running GUI ( $::fwfwk::PrjBuildName ) project ...\n"
+  set ::fwfwk::GuiMode 1
 
   # change directory to the current project build
   cd $::fwfwk::PrjBuildPath

@@ -43,6 +43,8 @@ proc ::fwfwk::main {args} {
   set scriptFolder [file dirname $dispScriptFile]
   set executionFolder [pwd]
 
+  set ::fwfwk::GuiMode 0;       # default no gui
+
   # if rexecuting, Path already exist:
   if {[info exists ::fwfwk::ProjectPath] } {
     cd $::fwfwk::ProjectPath/fwk/src
@@ -249,7 +251,7 @@ proc ::fwfwk::reinit {} {
 
 # wrap source procedure to add tool specific switches
 proc sourceFwkFile { sourceFile } {
-  if { $::fwfwk::ToolType == "vivado" || $::fwfwk::ToolType == "planahead" } {
+  if { $::fwfwk::GuiMode && ($::fwfwk::ToolType == "vivado" || $::fwfwk::ToolType == "planahead" )} {
     set script "source -notrace $sourceFile"
     uplevel $script
   } else {
