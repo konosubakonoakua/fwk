@@ -323,7 +323,7 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   } else {
     # file do not exist
       ::fwfwk::printError "$cfgFile does not exist"
-    ::fwfwk::exit -7
+      ::fwfwk::exit -7
   }
 
   # updating default configuration with changed config
@@ -831,7 +831,7 @@ proc ::fwfwk::addSources {{ns ::} args} {
   # go to namespace tcl file location (sources have relative path to tcl)
   set curDir [pwd]
 
-  if { [::fwfwk::checkSources $ns args sources] } { return }
+  if { [::fwfwk::checkSources $ns args sources] } {cd $curDir; return }
 
   ::fwfwk::tool::addSources $args $sources
 
