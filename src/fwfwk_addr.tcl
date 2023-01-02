@@ -846,6 +846,7 @@ proc ::fwfwk::addr::genRdlFromIPX {AccessChannel Nodes Idx RdlFile GenHdl} {
     puts $RdlFile "\naddrmap $ModuleName \{"
     puts $RdlFile "  desyrdl_generate_hdl = false ;"
     puts $RdlFile "  desyrdl_access_channel = $AccessChannel ;"
+    puts $RdlFile "  desyrdl_interface = \"AXI4L\" ;"
 
      if {![namespace exists ::ipx] } {
        ::fwfwk::printWarning "Not in Vivado: cannot generate address space for $IPComponent. Placing generig MEM regin in $IPComponent."
@@ -867,7 +868,7 @@ proc ::fwfwk::addr::genRdlFromIPX {AccessChannel Nodes Idx RdlFile GenHdl} {
         set componentXml [lindex $componentXml 0]
       }
       if { [file exists $componentXml] } {
-        ::fwfwk::printInfo "IP: found ${IPComponent}.xml, using as IPX file"
+        ::fwfwk::printInfo "IP: found ${IPComponent}.xml, using as IPX file: ${componentXml}"
         ipx::open_ipxact_file $componentXml
       } else {
         ::fwfwk::printWarning "Cannot find IP xml file: $IPComponent. Placing generig MEM region in $IPComponent."
@@ -904,7 +905,7 @@ proc ::fwfwk::addr::genRdlFromIPX {AccessChannel Nodes Idx RdlFile GenHdl} {
       set regSize [get_property SIZE $reg]
       set name [string toupper $regName]
       # replace all strange chars to _
-      regsub -all {\s+|[-+,.;%$#@!()]+} $name "_" name
+      regsub -all {\s+|[-+,.;%$#@!()\[\]]+} $name "_" name
 
       switch $regAcc {
         "read-only" {
@@ -927,8 +928,8 @@ proc ::fwfwk::addr::genRdlFromIPX {AccessChannel Nodes Idx RdlFile GenHdl} {
       puts $RdlFile  "    default sw = $rwAccess ;"
       puts $RdlFile  "    default hw = r ;"
       puts $RdlFile  "    field \{"
-      puts $RdlFile  "    \} data\[32\] ;"
-      puts $RdlFile  "  \} $name\[$regSize\] @$regAddr ;\n"
+      puts $RdlFile  "    \} data\[$regSize\] ;"
+      puts $RdlFile  "  \} $name @$regAddr ;\n"
   }
 
   #  ipx::open_ipxact_file [get_property XML_FILE_NAME [get_ipdefs $ipDef]]
