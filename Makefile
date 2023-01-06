@@ -11,7 +11,11 @@
 
 SHELL = /bin/bash -c
 COLORTERM = 1
+FWK_TOPDIR := $(dir $(realpath $(firstword $(MAKEFILE_LIST))))
+
 .PHONY: config install install_dev env env_dev
+
+export FWK_TOPDIR
 
 # ----------------------------------------------------------------------------
 # check if there is xtclsh in path
@@ -88,7 +92,7 @@ default:
 
 set_venv:
   ifeq (,$(wildcard $(VIRTUAL_ENV)/bin/activate))
-	$(warning ${NOVIRT_ENV})
+  $(warning ${NOVIRT_ENV})
   else
   $(info VIRTUAL ENVIRONMENT: $(VIRTUAL_ENV))
   export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
@@ -121,6 +125,12 @@ else
 	MKDIR_P=mkdir -p
 	FixPath=$1
 endif
+
+# ----------------------------------------------------------------------------
+# YOCTO - include always to have auto completion in bash
+#ifeq ($(ToolType),yocto)
+include fwk/yocto.mk
+#endif
 
 # ----------------------------------------------------------------------------
 # export all makefile variables to child processes
