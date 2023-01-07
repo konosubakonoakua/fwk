@@ -33,6 +33,22 @@ DOCKER_YOCTO := docker run --rm \
 -w ${FWK_TOPDIR} \
 -e TEMPLATECONF=${FWK_YOCTO_TEMPLATECONF} \
 -e MACHINE=${FWK_YOCTO_MACHINE} \
+-i fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG) \
+--source $(FWK_YOCTO_DIR)/bitbake_env.sh \
+--create-user \
+--uid ${UID} \
+--user ${USERNAME} \
+--gid ${GID} \
+--group ${GROUPNAME}
+
+# docker command
+DOCKER_YOCTO_TTY := docker run --rm \
+-v ${FWK_TOPDIR}:${FWK_TOPDIR} \
+-v ${FWK_YOCTO_DL_DIR}:${FWK_YOCTO_DL_DIR} \
+-v ${FWK_YOCTO_SSTATE_DIR}:${FWK_YOCTO_SSTATE_DIR} \
+-w ${FWK_TOPDIR} \
+-e TEMPLATECONF=${FWK_YOCTO_TEMPLATECONF} \
+-e MACHINE=${FWK_YOCTO_MACHINE} \
 -it fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG) \
 --source $(FWK_YOCTO_DIR)/bitbake_env.sh \
 --create-user \
@@ -42,10 +58,13 @@ DOCKER_YOCTO := docker run --rm \
 --group ${GROUPNAME}
 
 # -------------------------------------------------
+.PHONY: yocto yocto_init yocto_bbapend yocto_build $(FWK_YOCTO_BBAPEND)
+
+# -------------------------------------------------
 # create bitbake function with config
 # create post config from ENV FWK variables
 yocto_init:
-  ifeq (, 	$(shell docker image inspect --format=" " fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG)))
+  ifeq (, $(shell docker image inspect --format=" " fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG)))
 	@exit 1
   endif
 
@@ -70,8 +89,6 @@ yocto_init:
 	@echo "export HISTFILE=$(FWK_YOCTO_BUILD_DIR).bash_history" >> $(FWK_YOCTO_DIR)bitbake_env.sh
 	@echo "source $(FWK_YOCTO_INIT_BUILD_ENV) $(FWK_YOCTO_BUILD_DIR)" >> $(FWK_YOCTO_DIR)bitbake_env.sh
 
-.PHONY: yocto yocto_bbapend yocto_build $(FWK_YOCTO_BBAPEND)
-
 yocto: yocto_init
 	@mkdir -p $(FWK_YOCTO_SRC)
 	@mkdir -p out/${ProjectConf}
@@ -89,7 +106,7 @@ yocto_build: yocto_init yocto_bbapend
 	$(DOCKER_YOCTO) bitbake package-index
 
 yocto_bash: yocto_init
-	$(DOCKER_YOCTO) bash
+	$(DOCKER_YOCTO_TTY) bash
 
 yocto_cleanall: yocto_init
 	$(DOCKER_YOCTO) bitbake $(FWK_YOCTO_IMAGE) -c cleanall
