@@ -25,6 +25,13 @@ GID=$(shell id -g)
 USERNAME=$(shell id -u -n)
 GROUPNAME=$(shell id -g -n)
 
+# set tty for docker if not CI
+ifeq (${CI},true)
+DOCKER_INT = ""
+else
+DOCKER_INT = "-it"
+endif
+
 # docker command
 DOCKER_YOCTO := docker run --rm \
 -v ${FWK_TOPDIR}:${FWK_TOPDIR} \
@@ -33,23 +40,7 @@ DOCKER_YOCTO := docker run --rm \
 -w ${FWK_TOPDIR} \
 -e TEMPLATECONF=${FWK_YOCTO_TEMPLATECONF} \
 -e MACHINE=${FWK_YOCTO_MACHINE} \
--i fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG) \
---source $(FWK_YOCTO_DIR)/bitbake_env.sh \
---create-user \
---uid ${UID} \
---user ${USERNAME} \
---gid ${GID} \
---group ${GROUPNAME}
-
-# docker command
-DOCKER_YOCTO_TTY := docker run --rm \
--v ${FWK_TOPDIR}:${FWK_TOPDIR} \
--v ${FWK_YOCTO_DL_DIR}:${FWK_YOCTO_DL_DIR} \
--v ${FWK_YOCTO_SSTATE_DIR}:${FWK_YOCTO_SSTATE_DIR} \
--w ${FWK_TOPDIR} \
--e TEMPLATECONF=${FWK_YOCTO_TEMPLATECONF} \
--e MACHINE=${FWK_YOCTO_MACHINE} \
--it fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG) \
+${DOCKER_INT} fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG) \
 --source $(FWK_YOCTO_DIR)/bitbake_env.sh \
 --create-user \
 --uid ${UID} \
@@ -106,7 +97,7 @@ yocto_build: yocto_init yocto_bbapend
 	$(DOCKER_YOCTO) bitbake package-index
 
 yocto_bash: yocto_init
-	$(DOCKER_YOCTO_TTY) bash
+	$(DOCKER_YOCTO) bash
 
 yocto_cleanall: yocto_init
 	$(DOCKER_YOCTO) bitbake $(FWK_YOCTO_IMAGE) -c cleanall
