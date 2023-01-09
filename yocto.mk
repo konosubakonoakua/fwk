@@ -26,10 +26,8 @@ USERNAME=$(shell id -u -n)
 GROUPNAME=$(shell id -g -n)
 
 # set tty for docker if not CI
-ifeq (${CI},true)
-DOCKER_INT = ""
-else
-DOCKER_INT = "-it"
+ifneq (${CI},true)
+DOCKER_INT="-it"
 endif
 
 # docker command
