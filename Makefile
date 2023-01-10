@@ -11,7 +11,9 @@
 
 SHELL = /bin/bash -c
 COLORTERM = 1
-FWK_TOPDIR := $(dir $(realpath $(firstword $(MAKEFILE_LIST))))
+
+# FWK_TOPDIR := $(dir $(realpath $(firstword $(MAKEFILE_LIST))))
+FWK_TOPDIR := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 
 .PHONY: config install install_dev env env_dev
 
