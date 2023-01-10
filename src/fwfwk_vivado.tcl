@@ -301,7 +301,7 @@ proc printRunResults {} {
     set match [regexp {ERROR} $result totalmatch]
     if {1 == $match} {
       puts [::fwfwk::utils::cgrep $runMessage "ERROR" -fg red -style bright]
-      set grepResult [::fwfwk::utils::grepFiles "ERROR" [glob ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.runs/${run}/*.log]]
+      set grepResult [::fwfwk::utils::grepFiles "ERROR:" [glob ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.runs/${run}/*.log]]
       puts [::fwfwk::utils::cgrep $grepResult "ERROR" -fg red -style bright]
       ::fwfwk::exit -2
     }
