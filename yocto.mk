@@ -14,6 +14,8 @@ FWK_YOCTO_DL_DIR?=${FWK_YOCTO_DIR}/downloads
 FWK_YOCTO_SSTATE_DIR?=${FWK_YOCTO_DIR}/sstate-cache
 
 FWK_YOCTO_PRSERV_HOST?="localhost:0"
+FWK_YOCTO_BB_NUMBER_THREADS?="12"
+
 # -------------------------------------------------
 
 # -------------------------------------------------
@@ -30,8 +32,11 @@ ifneq (${CI},true)
 DOCKER_INT="-it"
 endif
 
+ifeq (${FWK_YOCTO_DOCKER_USE},false)
+YOCTO_ENV:=source $(FWK_YOCTO_DIR)/bitbake_env.sh &&
+else
 # docker command
-DOCKER_YOCTO := docker run --rm \
+YOCTO_ENV := docker run --rm \
 -v ${FWK_TOPDIR}:${FWK_TOPDIR} \
 -v ${FWK_YOCTO_DL_DIR}:${FWK_YOCTO_DL_DIR} \
 -v ${FWK_YOCTO_SSTATE_DIR}:${FWK_YOCTO_SSTATE_DIR} \
@@ -43,9 +48,10 @@ ${DOCKER_INT} fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG) \
 --user ${USERNAME} \
 --gid ${GID} \
 --group ${GROUPNAME}
+endif
 
 # -------------------------------------------------
-.PHONY: yocto yocto_env yocto_bbapend yocto_build $(FWK_YOCTO_BBAPEND)
+.PHONY: yocto yocto_env yocto_bbappend yocto_build $(FWK_YOCTO_BBAPEND)
 
 # -------------------------------------------------
 # create bitbake function with config
@@ -58,9 +64,9 @@ yocto_env:
 	@$(MKDIR_P) -p $(FWK_YOCTO_DIR)
 	@$(MKDIR_P) -p $(FWK_YOCTO_DL_DIR)
 	@$(MKDIR_P) -p $(FWK_YOCTO_SSTATE_DIR)
-	@echo "# exported config from FWK makefile" > $(FWK_YOCTO_DIR)/local_pre.conf
+	@echo "# exported config from FWK makefile; !DO NOT EDIT!" > $(FWK_YOCTO_DIR)/local_pre.conf
 
-	@echo "# exported config from FWK makefile" > $(FWK_YOCTO_DIR)/local_post.conf
+	@echo "# exported config from FWK makefile; !DO NOT EDIT!" > $(FWK_YOCTO_DIR)/local_post.conf
 	@echo "DL_DIR=\"${FWK_YOCTO_DL_DIR}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
 	@echo "SSTATE_DIR=\"${FWK_YOCTO_SSTATE_DIR}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
 	@echo "PRSERV_HOST=\"${FWK_YOCTO_PRSERV_HOST}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
@@ -78,6 +84,8 @@ yocto_env:
 	@echo "--postread $(FWK_YOCTO_DIR)/local_post.conf  \$$@; };" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export -f bitbake" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export HISTFILE=$(FWK_YOCTO_BUILD_DIR)/.bash_history" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
+	@echo "export TEMPLATECONF=${FWK_YOCTO_TEMPLATECONF}" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
+	@echo "export MACHINE=${FWK_YOCTO_MACHINE}" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "source $(FWK_YOCTO_INIT_BUILD_ENV) $(FWK_YOCTO_BUILD_DIR)" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 
 yocto: yocto_env
@@ -90,24 +98,24 @@ yocto: yocto_env
 yocto_bbappend: $(FWK_YOCTO_BBAPPEND)
 
 $(FWK_YOCTO_BBAPPEND):
-	$(DOCKER_YOCTO) bitbake-layers add-layer $@
+	$(YOCTO_ENV) bitbake-layers add-layer $@
 
-yocto_build: yocto_env yocto_bbapend
-	$(DOCKER_YOCTO) bitbake $(FWK_YOCTO_IMAGE)
-	$(DOCKER_YOCTO) bitbake package-index
+yocto_build: yocto_env yocto_bbappend
+	$(YOCTO_ENV) bitbake $(FWK_YOCTO_IMAGE)
+	$(YOCTO_ENV) bitbake package-index
 
 yocto_bash: yocto_env
-	$(DOCKER_YOCTO) bash
+	$(YOCTO_ENV) bash
 
 yocto_cleanall: yocto_env
-	$(DOCKER_YOCTO) bitbake $(FWK_YOCTO_IMAGE) -c cleanall
+	$(YOCTO_ENV) bitbake $(FWK_YOCTO_IMAGE) -c cleanall
 
 yocto_clean:
 	rm -rf $(FWK_YOCTO_BUILD_DIR)
 
 yocto_sdk: yocto_env
-		$(DOCKER_YOCTO) bitbake $(FWK_YOCTO_IMAGE) -c populate_sdk
+	$(YOCTO_ENV) bitbake $(FWK_YOCTO_IMAGE) -c populate_sdk
 
 yocto_sdk_ext: yocto_env
-		$(DOCKER_YOCTO) bitbake $(FWK_YOCTO_IMAGE) -c populate_sdk_ext
+	$(YOCTO_ENV) bitbake $(FWK_YOCTO_IMAGE) -c populate_sdk_ext
 
