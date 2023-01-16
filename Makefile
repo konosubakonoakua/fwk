@@ -43,6 +43,13 @@ ifneq (,$(wildcard ./src/main.tcl))
 $(error $(WRONGPATH_MSG))
 endif
 
+# Check if Vitis_HLS root directory set
+ifdef XILINX_HLS
+$(info XILINX_HLS is defined as $(XILINX_HLS))
+else
+$(error XILINX_HLS is not defined! Please consider adding the path to "../Xilinx/Vitis_HLS/<version>/" to enviroment variables)
+endif
+
 # ------------------------------------------------------------------------------
 # check and set VENV
 VENV_NAME=.venv
@@ -342,6 +349,29 @@ vitis_build:
 vitis_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \
 	vitis -workspace .
+
+# ----------------------------------------------------------------------------
+# vitis hls
+
+# --------------------------------
+# Define flags for C++ compiler
+IFLAG += -I "${XILINX_HLS}/include"
+IFLAG += -D__SIM_FPO__ -D__SIM_OPENCV__ -D__SIM_DDS__ -D__SIM_FIR__ -D__DSP48E1__ -D__SIM_FFT__
+# IFLAG += -DDEBUG_FILE_PRINT=1
+IFLAG += -g 
+CFLAG += -fPIC -O3
+CFLAG += -lm
+CFLAG += -std=c++14 -Wno-unused-result
+
+# --------------------------------
+old_vitis_hls:
+	vitis_hls ./fwk/src/main.tcl init create -c ${cfgFile} -t vitis_hls --exit --colorterm ${COLORTERM}
+vitis_hls:
+	export COLORTERM \
+	export cfgFile=$(cfg); \
+	vitis_hls ./fwk/src/fwfwk_load_hls.tcl
+vitis_hls_sim: config
+	g++ *.cpp -o result $(CFLAG) $(IFLAG)
 
 # ----------------------------------------------------------------------------
 # appguru

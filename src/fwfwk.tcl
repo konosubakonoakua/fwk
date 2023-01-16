@@ -44,6 +44,15 @@ namespace eval ::fwfwk {
   variable OsType
   variable CpuType
   variable Arch
+  
+  variable HlsTop
+  variable HlsTopFunction
+  variable HlsTestbench
+  variable HlsSolution
+  variable HlsSol
+  variable HlsPart
+  variable HlsClock
+  variable HlsClockUncertainty
 
   variable sw_src_dir {}
   variable sw_src_name {}
