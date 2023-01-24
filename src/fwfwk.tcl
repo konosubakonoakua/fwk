@@ -33,6 +33,7 @@ namespace eval ::fwfwk {
   variable PrjPath
   variable PrjBuildName
   variable PrjBuildPath
+  variable PrjCmpPath
   variable ReleasePath
   variable ReleaseName
 
@@ -53,6 +54,7 @@ namespace eval ::fwfwk {
   variable HlsPart
   variable HlsClock
   variable HlsClockUncertainty
+  variable HlsSources
 
   variable sw_src_dir {}
   variable sw_src_name {}
@@ -353,6 +355,7 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   set ::fwfwk::PrjBuildName ${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}
   set ::fwfwk::PrjPath      [file join $::fwfwk::ProjectPath prj]
   set ::fwfwk::PrjBuildPath [file join $::fwfwk::PrjPath $::fwfwk::PrjBuildName]
+  set ::fwfwk::PrjCmpPath   [file join $::fwfwk::PrjBuildPath compiled_res]
   set ::fwfwk::WorkspacePath $::fwfwk::PrjBuildPath
   set ::fwfwk::PlatformName  ${::fwfwk::ProjectName}_platform
 
@@ -449,9 +452,10 @@ proc ::fwfwk::createProject {} {
   puts ""
   ::fwfwk::printCBM "== CREATE =="
   ::fwfwk::printInfo "Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ..."
-
-  # create new project
-  ::fwfwk::tool::createProject
+  
+  # create new project for anyother tool than vitis_hls
+  #::fwfwk::tool::createProject
+  if { $::fwfwk::ToolType != "vitis_hls" } { ::fwfwk::tool::createProject }
 
   # set project properties, FPGA type, etc..
   if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setPrjProperties }
@@ -480,11 +484,16 @@ proc ::fwfwk::createProject {} {
   ::fwfwk::doOnCreate ::fwfwk::lib
   ::fwfwk::doOnCreate ::fwfwk::src
 
+  # create new project for vitis_hls
+  #::fwfwk::tool::createProject
+  if { $::fwfwk::ToolType == "vitis_hls" } { ::fwfwk::tool::createProject }
+  
   # save project and close
   ::fwfwk::tool::saveProject
   if {! $::fwfwk::GuiMode} {    # close project only in non GUI mode
     ::fwfwk::tool::closeProject
   }
+  
   puts "-------------------------------------------------\n"
   ::fwfwk::printSuccess "Project creation completed (successfully).\n"
 
@@ -569,7 +578,52 @@ proc ::fwfwk::simulateProject {} {
   ::fwfwk::printSuccess "Sim Run completed (successfully).\n"
 }
 
-# ==============================================================================
+# ==============================================================================  // Mess here
+proc ::fwfwk::csimulateProject {} {
+  
+  file mkdir $::fwfwk::PrjCmpPath
+  
+  #set sources
+  # Fill $::fwfwk::HlsSources variable
+  puts ""
+  ::fwfwk::printCBM "== SET SOURCES =="
+  ::fwfwk::setSources ::fwfwk::src
+  ::fwfwk::printCBM "== DO ON CREATE =="
+  ::fwfwk::doOnCreate ::fwfwk::src
+
+  puts ""
+  ::fwfwk::printInfo "Running C Simulation of ( $::fwfwk::PrjBuildName ) project ...\n"
+
+  ::fwfwk::printCBM "== SIMULATE =="
+  ::fwfwk::tool::csimProject
+
+  puts "-------------------------------------------------\n"
+  ::fwfwk::printSuccess "Sim Run completed (successfully).\n"
+}
+
+# ==============================================================================  // Mess here
+proc ::fwfwk::synthesisProject {} {
+
+  puts ""
+  ::fwfwk::printInfo "Running C Synthesis of ( $::fwfwk::PrjBuildName ) project ...\n"
+
+  #set sources
+  # Fill $::fwfwk::HlsSources variable
+  puts ""
+  ::fwfwk::printCBM "== SET SOURCES =="
+  ::fwfwk::setSources ::fwfwk::src
+  ::fwfwk::printCBM "== DO ON CREATE =="
+  ::fwfwk::doOnCreate ::fwfwk::src
+
+
+  ::fwfwk::printCBM "== SYNTHESIS =="
+  ::fwfwk::tool::synthesisProject
+  
+  puts "-------------------------------------------------\n"
+  ::fwfwk::printSuccess "Synthesis completed (successfully).\n"
+}
+
+# ==============================================================================  // Mess Up to here
 # Clean project directory
 # ------------------------------------------------------------------------------
 proc ::fwfwk::cleanProject {} {
@@ -843,6 +897,10 @@ proc ::fwfwk::addSources {{ns ::} args} {
   if { [::fwfwk::checkSources $ns args sources] } {cd $curDir; return }
 
   ::fwfwk::tool::addSources $args $sources
+  
+  foreach src $sources {
+    lappend ::fwfwk::HlsSources $src
+  }
 
   cd $curDir
 

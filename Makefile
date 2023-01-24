@@ -77,8 +77,10 @@ Makefile for Firmware Framework projects.
     make project            - generate project based on the configuration
     make gui                - open generated project based on the configuration
     make build              - build generated project based on the configuration
-    make sim                - sun simlation of generated project based on the configuration
+    make sim                - run simlation of generated project based on the configuration
+    make csim               - run C simlation of generated project based on the configuration
     make clean              - cleans project build folder
+    make synth              - synthesizes Vitis HLS project then export and packages RTL code as IP
     make info               - prints configuration
     -- Tool Depended
     make <ToolType>         - generates Tool project
@@ -109,6 +111,7 @@ set_venv:
 # ----------------------------------------------------------------------------
 # default variables
 cfg=default
+hls_target=none
 
 ifeq (,$(wildcard cfg/$(cfg).cfg))
 $(error Configuration file: cfg/$(cfg).cfg :do not exist)
@@ -186,7 +189,11 @@ build: config $(ToolType)_build
 
 sim: config $(ToolType)_sim
 
+csim: config $(ToolType)_csim
+
 clean: config $(ToolType)_clean
+
+synth: config $(ToolType)_synth
 
 info: config
 	$(TCLSH) ./fwk/src/main.tcl info -c ${cfgFile} --colorterm ${COLORTERM}
@@ -352,27 +359,27 @@ vitis_gui:
 
 # ----------------------------------------------------------------------------
 # vitis hls
-
-# --------------------------------
-# Define flags for C++ compiler
-IFLAG += -I "${XILINX_HLS}/include"
-IFLAG += -D__SIM_FPO__ -D__SIM_OPENCV__ -D__SIM_DDS__ -D__SIM_FIR__ -D__DSP48E1__ -D__SIM_FFT__
-# IFLAG += -DDEBUG_FILE_PRINT=1
-IFLAG += -g 
-CFLAG += -fPIC -O3
-CFLAG += -lm
-CFLAG += -std=c++14 -Wno-unused-result
-
-# --------------------------------
-old_vitis_hls:
-	vitis_hls ./fwk/src/main.tcl init create -c ${cfgFile} -t vitis_hls --exit --colorterm ${COLORTERM}
 vitis_hls:
+	export hls_target=vitis_hls \
 	export COLORTERM \
 	export cfgFile=$(cfg); \
 	vitis_hls ./fwk/src/fwfwk_load_hls.tcl
-vitis_hls_sim: config
-	g++ *.cpp -o result $(CFLAG) $(IFLAG)
-
+vitis_hls_csim:
+	export hls_target=vitis_hls_csim \
+	export COLORTERM \
+	export XILINX_HLS \
+	export cfgFile=$(cfg); \
+	$(TCLSH) ./fwk/src/fwfwk_load_hls.tcl
+vitis_hls_synth:
+	export hls_target=vitis_hls_synth \
+	export COLORTERM \
+	export cfgFile=$(cfg); \
+	vitis_hls ./fwk/src/fwfwk_load_hls.tcl
+vitis_hls_gui:
+	export hls_target=vitis_hls_gui \
+	export COLORTERM \
+	export cfgFile=$(cfg); \
+	vitis_hls ./fwk/src/fwfwk_load_hls.tcl
 # ----------------------------------------------------------------------------
 # appguru
 appguru: config

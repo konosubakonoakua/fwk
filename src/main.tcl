@@ -21,6 +21,7 @@ namespace eval ::fwfwk {}
 
 global executionFolder
 global colorTerminal
+global hls_Headers
 global Exit
 set Exit 0
 set colorTerminal 0
@@ -30,6 +31,7 @@ set colorTerminal 0
 proc ::fwfwk::main {args} {
 
   global colorTerminal
+  global hls_Headers
   global scriptFolder
   global executionFolder
   global Exit
@@ -97,6 +99,9 @@ proc ::fwfwk::main {args} {
   set Exit 0
   set configFile "../../cfg/default.cfg"
 
+  # get noexit option arg  // Mess here
+  set args [::fwfwk::utils::parseArgValue $args "--hls_headers" hls_Headers]
+  
   # get noexit option arg
   set args [::fwfwk::utils::parseArgValue $args "--colorterm" colorTerminal]
 
@@ -226,12 +231,14 @@ proc ::fwfwk::run { args } {
         ::fwfwk::printCBM "\n== DOCUMENTATION =="
         ::fwfwk::doc::main $docType
       }
-      "create"   { ::fwfwk::createProject }
-      "build"    { ::fwfwk::buildProject }
-      "simulate" { ::fwfwk::simulateProject }
-      "clean"    { ::fwfwk::cleanProject }
-      "test"     { ::fwfwk::testProject }
-      "gui"      { ::fwfwk::guiProject }
+      "create"    { ::fwfwk::createProject }
+      "build"     { ::fwfwk::buildProject }
+      "simulate"  { ::fwfwk::simulateProject }
+      "csimulate" { ::fwfwk::csimulateProject }
+      "synthesis" { ::fwfwk::synthesisProject }
+      "clean"     { ::fwfwk::cleanProject }
+      "test"      { ::fwfwk::testProject }
+      "gui"       { ::fwfwk::guiProject }
       default  {
         ::fwfwk::printError "Unrecognized command: $task"
         return -1
