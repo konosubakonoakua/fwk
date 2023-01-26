@@ -9,7 +9,7 @@
 # @copyright Copyright 2023 DESY
 # SPDX-License-Identifier: Apache-2.0
 # --------------------------------------------------------------------------- #
-# @date 2023-01-10
+# @date 2023-01-26
 # @author Seyed Nima Omidsajedi <nima.sajedi@desy.de>
 # --------------------------------------------------------------------------- #
 # @brief#
@@ -19,7 +19,6 @@
 
 proc cleanProject {} {
 
-  puts "QEWQEQWEWQEQWEQEWQEWQEQWEWQEWQEWQQEWQEQWEWQEQWEQEWQEWQEQWEWQEWQEWQQEWQEQWEWQEQWEQEWQEWQEQWEWQEWQEWQQEWQEQWEWQEQWEQEWQEWQEQWEWQEWQEWQQEWQEQWEWQEQWEQEWQEWQEQWEWQEWQEWQ"
   ::fwfwk::printCBM "Clean project and exported RTL code for IP prior to Synthesis"
   # delete existing project files if existing
   set curFile "${::fwfwk::PrjBuildPath}"
@@ -69,11 +68,10 @@ proc createProject {} {
 proc openProject {} {
   if { ! [ file exists $::fwfwk::WorkspacePath ] } {
     ## project folder isn't there, recreate it.
-    ::fwfwk::printError "Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
+    ::fwfwk::printError "Project ${::fwfwk::PrjBuildName} not found. Try to create a project."
     ::fwfwk::exit -1
-  }
-  
-  open_project $::fwfwk::PrjBuildName
+  } 
+  exec vitis_hls -p $::fwfwk::PrjBuildPath
 }
 
 # ==============================================================================
@@ -161,7 +159,9 @@ proc synthesisProject {} {
 }
 
 # ==============================================================================
-proc startProjectGui {} {}
+proc startProjectGui {} {
+  openProject
+}
 # ==============================================================================
 proc buildProject {args} {}
 # ==============================================================================

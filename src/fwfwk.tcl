@@ -6,12 +6,13 @@
 #       /_____/_____//____/  /_/                   \_/ \_/ \_/                #
 #                                                                             #
 # --------------------------------------------------------------------------- #
-# @copyright Copyright 2019-2021 DESY
+# @copyright Copyright 2019-2023 DESY
 # SPDX-License-Identifier: Apache-2.0
 # --------------------------------------------------------------------------- #
-# @date 2019-12-22
+# @date 2023-01-26
 # @author Lukasz Butkowski  <lukasz.butkowski@desy.de>
 # @author Michael Buechler <michael.buechler@desy.de>
+# @author Seyed Nima Omidsajedi <nima.sajedi@desy.de>
 # --------------------------------------------------------------------------- #
 # @brief
 # Part of DESY FPGA Firmware Framework (fwk)
@@ -578,7 +579,6 @@ proc ::fwfwk::simulateProject {} {
   ::fwfwk::printSuccess "Sim Run completed (successfully).\n"
 }
 
-# ==============================================================================  // Mess here
 proc ::fwfwk::csimulateProject {} {
   
   file mkdir $::fwfwk::PrjCmpPath
@@ -601,7 +601,6 @@ proc ::fwfwk::csimulateProject {} {
   ::fwfwk::printSuccess "Sim Run completed (successfully).\n"
 }
 
-# ==============================================================================  // Mess here
 proc ::fwfwk::synthesisProject {} {
 
   puts ""
@@ -623,7 +622,6 @@ proc ::fwfwk::synthesisProject {} {
   ::fwfwk::printSuccess "Synthesis completed (successfully).\n"
 }
 
-# ==============================================================================  // Mess Up to here
 # Clean project directory
 # ------------------------------------------------------------------------------
 proc ::fwfwk::cleanProject {} {

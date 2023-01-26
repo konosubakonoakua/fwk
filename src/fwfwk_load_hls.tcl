@@ -9,12 +9,12 @@
 # @copyright Copyright 2019-2023 DESY
 # SPDX-License-Identifier: Apache-2.0
 # --------------------------------------------------------------------------- #
-# @date 2023-1-18
+# @date 2023-1-26
 # @author Seyed Nima Omidsajedi  <nima.sajedi@desy.de>
 # --------------------------------------------------------------------------- #
 # @brief
 # Part of DESY FPGA Firmware Framework (fwk)
-# Main Tcl script for the firmware framework. Starting point.
+# Supplementary Tcl script for laoding Vitis HLS tool in the firmware framework.
 # --------------------------------------------------------------------------- #
 #!/usr/bin/env tclsh
 
