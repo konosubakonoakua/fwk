@@ -55,7 +55,7 @@ define NOVIRT_ENV
 WARNING
 No virtual enviroment '$(VIRTUAL_ENV)' found.
 Trying to use globally installed tools.
-Please run 'make install' first to have all needed tools intalled locally.
+Please run 'make env' first to have all needed tools intalled locally in virtual env.
 
 endef
 # ------------------------------------------------------------------------------

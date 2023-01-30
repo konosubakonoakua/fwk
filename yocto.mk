@@ -5,6 +5,7 @@
 # default variable values
 FWK_YOCTO_SRC?=${FWK_TOPDIR}/src/yocto
 FWK_YOCTO_DIR?=${FWK_TOPDIR}/prj/yocto
+# FWK_YOCTO_DIR?=${ProjectFolder}
 FWK_YOCTO_BUILD_DIR?=${FWK_YOCTO_DIR}/build
 
 FWK_YOCTO_PRE_CFG?=${FWK_TOPDIR}/cfg/yocto_pre.conf
@@ -13,8 +14,9 @@ FWK_YOCTO_POST_CFG?=${FWK_TOPDIR}/cfg/yocto_post.conf
 FWK_YOCTO_DL_DIR?=${FWK_YOCTO_DIR}/downloads
 FWK_YOCTO_SSTATE_DIR?=${FWK_YOCTO_DIR}/sstate-cache
 
-FWK_YOCTO_PRSERV_HOST?="localhost:0"
-FWK_YOCTO_BB_NUMBER_THREADS?="12"
+#FWK_YOCTO_PRSERV_HOST?="localhost:0"
+#FWK_YOCTO_BB_HASHSERV?="localhost:2022"
+#FWK_YOCTO_BB_NUMBER_THREADS?="12"
 
 # -------------------------------------------------
 
@@ -57,10 +59,7 @@ endif
 # create bitbake function with config
 # create post config from ENV FWK variables
 yocto_env:
-  ifeq (, $(shell docker image inspect --format=" " fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG)))
-	@exit 1
-  endif
-
+  # create default dirs if does not exist
 	@$(MKDIR_P) -p $(FWK_YOCTO_DIR)
 	@$(MKDIR_P) -p $(FWK_YOCTO_DL_DIR)
 	@$(MKDIR_P) -p $(FWK_YOCTO_SSTATE_DIR)
@@ -69,12 +68,19 @@ yocto_env:
 	@echo "# exported config from FWK makefile; !DO NOT EDIT!" > $(FWK_YOCTO_DIR)/local_post.conf
 	@echo "DL_DIR=\"${FWK_YOCTO_DL_DIR}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
 	@echo "SSTATE_DIR=\"${FWK_YOCTO_SSTATE_DIR}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
+  ifdef FWK_YOCTO_PRSERV_HOST
 	@echo "PRSERV_HOST=\"${FWK_YOCTO_PRSERV_HOST}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
-
+  endif
+  ifdef FWK_YOCTO_BB_HASHSERV
+	@echo "BB_HASHSERV=\"${FWK_YOCTO_BB_HASHSERV}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
+  endif
+  ifdef FWK_YOCTO_BB_NUMBER_THREADS
 	@echo "BB_NUMBER_THREADS=\"${FWK_YOCTO_BB_NUMBER_THREADS}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
-
+  endif
+  ifdef FWK_HDF_PATH
 	@echo "HDF_BASE=\"${FWK_HDF_BASE}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
 	@echo "HDF_PATH=\"${FWK_HDF_PATH}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
+  endif
 
 	@echo "# bitbake enviroment" > $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "function bitbake() { command bitbake \\" > $(FWK_YOCTO_DIR)/bitbake_env.sh
