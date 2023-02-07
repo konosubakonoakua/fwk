@@ -24,7 +24,7 @@ proc cleanProject {} {
 
   ::fwfwk::printCBM "Clean project"
   # delete existing project files if existing
-  set curFile "${::fwfwk::PrjBuildPath}"
+  set curFile "${::fwfwk::PrjBuildPath}/$::fwfwk::ProjectName"
   if { [ file exists $curFile ] } {
     file delete -force $curFile
   }
