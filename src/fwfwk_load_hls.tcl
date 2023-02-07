@@ -22,7 +22,7 @@ set cfgFile [file join $::env(PWD) cfg/$::env(cfg).cfg]
 source ./fwk/src/main.tcl
 
 # main function
-set commonArgs "-c ${cfgFile} -t vitis_hls --colorterm $::env(COLORTERM)"
+set commonArgs "-c ${cfgFile} -t vitis_hls --colorterm $::env(COLORTERM) --exit"
 
 switch $env(hls_target) {
   "vitis_hls"   {

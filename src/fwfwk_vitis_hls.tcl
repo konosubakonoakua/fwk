@@ -147,7 +147,7 @@ proc simProject {} {
 proc synthProject {} {
 
   ::fwfwk::printInfo "Synthesizes Vitis HLS project for the active solution"
-  csynth_design
+  if { [catch { csynth_design } resulttext ] } { puts $resulttext; ::fwfwk::exit -1 }
 
 }
 
@@ -165,17 +165,19 @@ proc exportOut {} {
   set nsTop ::fwfwk::src::${::fwfwk::Top}
   set VerMajor [subst $${nsTop}::VerMajor]
   set VerMinor [subst $${nsTop}::VerMinor]
+  set VerPatch [subst $${nsTop}::VerPatch]
+
   set Vendor   [subst $${nsTop}::Vendor]
   set Name     [subst $${nsTop}::Name]
 
   ::fwfwk::printInfo "Export and packages the generated RTL code as a packaged IP"
   if {[catch \
          {export_design -format ip_catalog \
-             -ipname ${Name} \
-             -version "${VerMajor}.${VerMinor}" \
-             -vendor ${Vendor} \
-             -rtl VHDL \
-             -output $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName \
+            -ipname ${Name} \
+            -version "${VerMajor}.${VerMinor}.${VerPatch}" \
+            -vendor ${Vendor} \
+            -rtl VHDL \
+            -output $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName \
            } resulttext ] } { puts $resulttext; ::fwfwk::exit -1 }
 
   file copy -force $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName/export.zip \
