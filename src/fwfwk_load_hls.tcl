@@ -21,22 +21,24 @@
 set cfgFile [file join $::env(PWD) cfg/$::env(cfg).cfg]
 source ./fwk/src/main.tcl
 
+# main function
+set commonArgs "-c ${cfgFile} -t vitis_hls --colorterm $::env(COLORTERM)"
+
 switch $env(hls_target) {
   "vitis_hls"   {
-    ::fwfwk::main -c ${cfgFile} -t vitis_hls --colorterm $::env(COLORTERM)
-    ::fwfwk::run init create
+    eval ::fwfwk::main init create $commonArgs
   }
-  "vitis_hls_csim" {
-    ::fwfwk::main -c ${cfgFile} -t vitis_hls --colorterm $::env(COLORTERM)  --hls_headers $::env(XILINX_HLS)
-    ::fwfwk::run init csimulate
+  "vitis_hls_sim" {
+    eval ::fwfwk::main init simulate $commonArgs
+  }
+  "vitis_hls_build" {
+    eval ::fwfwk::main init build $commonArgs
   }
   "vitis_hls_synth" {
-    ::fwfwk::main -c ${cfgFile} -t vitis_hls --colorterm $::env(COLORTERM)  --hls_headers $::env(XILINX_HLS)
-    ::fwfwk::run clean init synthesis
+    eval ::fwfwk::main init synth $commonArgs
   }
   "vitis_hls_gui" {
-    ::fwfwk::main -c ${cfgFile} -t vitis_hls --colorterm $::env(COLORTERM)  --hls_headers $::env(XILINX_HLS)
-    ::fwfwk::run gui
+    eval ::fwfwk::main init gui $commonArgs
   }
   default  {
     puts "Unrecognized command"

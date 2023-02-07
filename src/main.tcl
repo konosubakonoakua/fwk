@@ -100,9 +100,6 @@ proc ::fwfwk::main {args} {
   set Exit 0
   set configFile "../../cfg/default.cfg"
 
-  # get noexit option arg  // Mess here
-  set args [::fwfwk::utils::parseArgValue $args "--hls_headers" hls_Headers]
-  
   # get noexit option arg
   set args [::fwfwk::utils::parseArgValue $args "--colorterm" colorTerminal]
 
@@ -235,8 +232,7 @@ proc ::fwfwk::run { args } {
       "create"    { ::fwfwk::createProject }
       "build"     { ::fwfwk::buildProject }
       "simulate"  { ::fwfwk::simulateProject }
-      "csimulate" { ::fwfwk::csimulateProject }
-      "synthesis" { ::fwfwk::synthesisProject }
+      "synth"     { ::fwfwk::synthProject }
       "clean"     { ::fwfwk::cleanProject }
       "test"      { ::fwfwk::testProject }
       "gui"       { ::fwfwk::guiProject }
@@ -276,16 +272,20 @@ proc ::fwfwk::exit { exitCode } {
   }
 }
 
-# -----------------------------------------------------------------------------
-if { [catch { eval ::fwfwk::main $::argv } resulttext] } {
-  puts "\n !! Project script failed: \n"
-  set einfo $::errorInfo
-  set ecode $::errorCode
-  puts "\[ERROR CODE\]: $ecode"
-  puts "\[ERROR INFO\]:\n $einfo"
-  ::fwfwk::printError "Failed. Check ERROR INFO for details."
-  if { $Exit == 1 } {
-    puts "Exiting tool..."
-    ::fwfwk::exit -10
+if { [info script] == $::argv0 } {
+  # -----------------------------------------------------------------------------
+  if { [catch { eval ::fwfwk::main $::argv } resulttext] } {
+    puts "\n !! Project script failed: \n"
+    set einfo $::errorInfo
+    set ecode $::errorCode
+    puts "\[ERROR CODE\]: $ecode"
+    puts "\[ERROR INFO\]:\n $einfo"
+    ::fwfwk::printError "Failed. Check ERROR INFO for details."
+    if { $Exit == 1 } {
+      puts "Exiting tool..."
+      ::fwfwk::exit -10
+    }
   }
+
 }
+
