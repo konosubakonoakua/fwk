@@ -3,16 +3,18 @@
 
 # -------------------------------------------------
 # default variable values
-FWK_YOCTO_SRC?=${FWK_TOPDIR}/src/yocto
-FWK_YOCTO_DIR?=${FWK_TOPDIR}/prj/yocto
+FWK_YOCTO_SRC?=${FWK_TOPDIR}/src/yocto/
+FWK_YOCTO_DIR?=${FWK_TOPDIR}/prj/yocto/
 # FWK_YOCTO_DIR?=${ProjectFolder}
-FWK_YOCTO_BUILD_DIR?=${FWK_YOCTO_DIR}/build
+FWK_YOCTO_BUILD_DIR?=${FWK_YOCTO_DIR}build/
 
-FWK_YOCTO_PRE_CFG?=${FWK_TOPDIR}/cfg/yocto_pre.conf
-FWK_YOCTO_POST_CFG?=${FWK_TOPDIR}/cfg/yocto_post.conf
+# FWK_YOCTO_PRE_CFG?=${FWK_TOPDIR}/cfg/yocto_pre.conf
+FWK_YOCTO_POST_CFG?=${FWK_TOPDIR}cfg/yocto_post.conf
 
-FWK_YOCTO_DL_DIR?=${FWK_YOCTO_DIR}/downloads
-FWK_YOCTO_SSTATE_DIR?=${FWK_YOCTO_DIR}/sstate-cache
+FWK_YOCTO_DL_DIR?=${FWK_YOCTO_DIR}downloads
+FWK_YOCTO_SSTATE_DIR?=${FWK_YOCTO_DIR}sstate-cache
+
+FWK_YOCTO_INIT_BUILD_ENV?=${FWK_YOCTO_SRC}core/oe-init-build-env
 
 #FWK_YOCTO_PRSERV_HOST?="localhost:0"
 #FWK_YOCTO_BB_HASHSERV?="localhost:2022"
@@ -63,7 +65,7 @@ yocto_env:
 	@$(MKDIR_P) -p $(FWK_YOCTO_DIR)
 	@$(MKDIR_P) -p $(FWK_YOCTO_DL_DIR)
 	@$(MKDIR_P) -p $(FWK_YOCTO_SSTATE_DIR)
-	@echo "# exported config from FWK makefile; !DO NOT EDIT!" > $(FWK_YOCTO_DIR)/local_pre.conf
+# @echo "# exported config from FWK makefile; !DO NOT EDIT!" > $(FWK_YOCTO_DIR)/local_pre.conf
 
 	@echo "# exported config from FWK makefile; !DO NOT EDIT!" > $(FWK_YOCTO_DIR)/local_post.conf
 	@echo "DL_DIR=\"${FWK_YOCTO_DL_DIR}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
@@ -84,9 +86,9 @@ yocto_env:
 
 	@echo "# bitbake enviroment" > $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "function bitbake() { command bitbake \\" > $(FWK_YOCTO_DIR)/bitbake_env.sh
-	@echo "--read ${FWK_YOCTO_PRE_CFG} \\" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
+# @echo "--read ${FWK_YOCTO_PRE_CFG} \\" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "--postread ${FWK_YOCTO_POST_CFG}  \\" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
-	@echo "--read $(FWK_YOCTO_DIR)/local_pre.conf \\" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
+# @echo "--read $(FWK_YOCTO_DIR)/local_pre.conf \\" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "--postread $(FWK_YOCTO_DIR)/local_post.conf  \$$@; };" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export -f bitbake" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export HISTFILE=$(FWK_YOCTO_BUILD_DIR)/.bash_history" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
