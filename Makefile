@@ -11,7 +11,9 @@
 
 SHELL = /bin/bash -c
 COLORTERM = 1
-FWK_TOPDIR := $(dir $(realpath $(firstword $(MAKEFILE_LIST))))
+
+# FWK_TOPDIR := $(dir $(realpath $(firstword $(MAKEFILE_LIST))))
+FWK_TOPDIR := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 
 .PHONY: config install install_dev env env_dev
 
@@ -53,7 +55,7 @@ define NOVIRT_ENV
 WARNING
 No virtual enviroment '$(VIRTUAL_ENV)' found.
 Trying to use globally installed tools.
-Please run 'make install' first to have all needed tools intalled locally.
+Please run 'make env' first to have all needed tools intalled locally in virtual env.
 
 endef
 # ------------------------------------------------------------------------------
