@@ -38,6 +38,19 @@ proc createProject {} {
   variable HeaderDirectories ""
   variable AppguruFlags
 
+  if {![info exists ::fwfwk::CFlags]} {
+    namespace eval ::fwfwk {
+      variable CFlags ""
+    }
+  }
+
+  if {![info exists ::fwfwk::AccessChannel]} {
+    namespace eval ::fwfwk {
+      variable AccessChannel "C8"
+    }
+  }
+
+
   if {[info exists ::fwfwk::AppguruFlags]} {
     set AppguruFlags $::fwfwk::AppguruFlags
   } else {
@@ -86,14 +99,20 @@ proc saveProject {} {
 
   ::fwfwk::printInfo "HeaderDirectories: $HeaderDirectories"
 
-  variable HeaderDirectories 
+  variable HeaderDirectories
   variable ElfName $::fwfwk::ReleaseName.elf
   variable ElfPath
   set ElfPath [file join $::fwfwk::WorkspacePath $ElfName]
 
+  if {![file exists $::fwfwk::addr::ArtifactsPath/h]} {
+    file mkdir $::fwfwk::addr::ArtifactsPath/h
+  }
+
+  lappend HeaderDirectories -I$::fwfwk::addr::ArtifactsPath/h
+
   set fp [open [file join $::fwfwk::WorkspacePath compile.sh] "w"]
   puts $fp "#!/usr/bin/env sh"
-  puts $fp "make EXEC=$::fwfwk::ReleaseName.elf CFLAGS=$HeaderDirectories"
+  puts $fp "make EXEC=$::fwfwk::ReleaseName.elf CFLAGS=\"$HeaderDirectories $::fwfwk::CFlags -DACCESS_CHANNEL_$::fwfwk::AccessChannel\""
   close $fp
 
 }
