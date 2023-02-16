@@ -156,6 +156,7 @@ install_dev: env_dev
 
 env: $(VIRTUAL_ENV)
 	pip install pip --upgrade
+	pip install jinja2-cli
 	pip install -e fwk/tls/desyrdl
 
 
