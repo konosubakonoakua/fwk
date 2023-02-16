@@ -692,9 +692,11 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
       puts "\[CODE\]: $ecode"
       puts "\[ERROR\]:\n $einfo"
       ::fwfwk::exit -2
-      # } else {
-      #   puts $resulttext
     }
+
+    set fp [open $ArtifactsPath/desyrdl.log "w"]
+    puts $fp $resulttext
+    close $fp
 
     switch $outType {
       vhdl {
