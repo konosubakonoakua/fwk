@@ -15,7 +15,7 @@ FWK_YOCTO_DL_DIR?=${FWK_YOCTO_DIR}/downloads
 FWK_YOCTO_SSTATE_DIR?=${FWK_YOCTO_DIR}/sstate-cache
 
 FWK_YOCTO_INIT_BUILD_ENV?=${FWK_YOCTO_SRC}/core/oe-init-build-env
-
+FWK_YOCTO_OE_TERMINAL?="tmux"
 #FWK_YOCTO_PRSERV_HOST?="localhost:0"
 #FWK_YOCTO_BB_HASHSERV?="localhost:2022"
 #FWK_YOCTO_BB_NUMBER_THREADS?="12"
@@ -44,6 +44,8 @@ YOCTO_ENV := docker run --rm \
 -v ${FWK_TOPDIR}:${FWK_TOPDIR} \
 -v ${FWK_YOCTO_DL_DIR}:${FWK_YOCTO_DL_DIR} \
 -v ${FWK_YOCTO_SSTATE_DIR}:${FWK_YOCTO_SSTATE_DIR} \
+-v /tmp/.X11-unix:/tmp/.X11-unix:rw \
+-e DISPLAY=$(DISPLAY) \
 -w ${FWK_TOPDIR} \
 ${DOCKER_INT} fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG) \
 --source $(FWK_YOCTO_DIR)/bitbake_env.sh \
@@ -70,6 +72,7 @@ yocto_env:
 	@echo "# exported config from FWK makefile; !DO NOT EDIT!" > $(FWK_YOCTO_DIR)/local_post.conf
 	@echo "DL_DIR=\"${FWK_YOCTO_DL_DIR}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
 	@echo "SSTATE_DIR=\"${FWK_YOCTO_SSTATE_DIR}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
+	@echo "OE_TERMINAL=\"${FWK_YOCTO_OE_TERMINAL}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
   ifdef FWK_YOCTO_PRSERV_HOST
 	@echo "PRSERV_HOST=\"${FWK_YOCTO_PRSERV_HOST}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
   endif
