@@ -1,5 +1,6 @@
 [#lib_osvvm]
 = OSVVM integration =
+:navtitle: OSVVM integration
 
 FWK supports OSVVM library integration. Integration is done over environment variable `FWK_OSVVM_PATH` setting.
 

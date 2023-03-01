@@ -23,7 +23,7 @@ executed as part of the `create` and `build` tasks.
 
 fwk relies on the Tcl scripts of the project and each module to build up a tree
 of address space nodes, stored in a Tcl array. The `addAddressSpace` procedure
-is used for this purpose.
+is used for this purpose. Check also xref:ch_addr_tree.adoc[].
 
 One typical example is creating an array with a single entry, describing the
 module's address space by a `.rdl` file:

@@ -19,13 +19,11 @@ Depends on the arguments there are correct Tcl files soruced.
 
 Main.tcl should be sources by the HDL tool directly from tool or as a tool argument.
 
- source main.tcl <list_of_commands> -c <configfile.cfg> -t <ToolType> -a <AddrType>
-
+  source main.tcl <list_of_commands> -c <configfile.cfg> -t <ToolType> -a <AddrType>
 
 Example execution as an argument with xtclsh:
 
- xtclsh main.tcl info create -c test.cfg -t xise
-
+  xtclsh main.tcl info create -c test.cfg -t xise
 
 [NOTE]
 Proper tool command syntax with all arguments is selected by the Makefile. +
