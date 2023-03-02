@@ -62,14 +62,14 @@ proc compileSources {} {
     vmap work $srcLib
 
     if { [catch { set file_mod_time [file mtime $srcFile] } resulttext] } {
-      ::fwfwk::printError $resulttext; ::fwfwk::exit -code -2 }
+      ::fwfwk::printError $resulttext; ::fwfwk::exit -2 }
     if { $last_compile_time < $file_mod_time } {
       if { $srcType == "VHDL"} {
-        if { [catch { vcom -reportprogress 300 +acc $srcFile} resulttext] } { ::fwfwk::exit -code -2 } ; # VHDL design source
+        if { [catch { vcom -reportprogress 300 +acc $srcFile} resulttext] } { ::fwfwk::exit -2 } ; # VHDL design source
       } elseif { $srcType == "VHDL 2008"} {
-        if { [catch { vcom -2008 -reportprogress 300 +acc $srcFile} resulttext] } { ::fwfwk::exit -code -2 } ; # VHDL 2008 design source
+        if { [catch { vcom -2008 -reportprogress 300 +acc $srcFile} resulttext] } { ::fwfwk::exit -2 } ; # VHDL 2008 design source
       } else {
-        if { [catch { vlog -reportprogress 300 +acc $srcFile } resulttext] } { ::fwfwk::exit -code -2 } ; # Verilog/System Verilog design source
+        if { [catch { vlog -reportprogress 300 +acc $srcFile } resulttext] } { ::fwfwk::exit -2 } ; # Verilog/System Verilog design source
       }
     }
   }
