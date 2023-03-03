@@ -42,6 +42,7 @@ else
 # docker command
 YOCTO_ENV := docker run --rm \
 -v ${FWK_TOPDIR}:${FWK_TOPDIR} \
+-v /home/${USERNAME}/.ssh:/home/${USERNAME}/.ssh \
 -v ${FWK_YOCTO_DL_DIR}:${FWK_YOCTO_DL_DIR} \
 -v ${FWK_YOCTO_SSTATE_DIR}:${FWK_YOCTO_SSTATE_DIR} \
 -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
