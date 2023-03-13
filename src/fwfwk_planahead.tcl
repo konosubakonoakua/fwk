@@ -103,17 +103,20 @@ proc addSources {args srcList} {
     switch [string tolower $srcType] { # support upper and lower case in the list or different format
       "vhdl" {
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
-        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile] }
+        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
+        } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
         #if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
       }
       "verilog" {
         set_property FILE_TYPE "Verilog" [get_files $srcFile]
-        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile] }
+        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
+        } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
         #if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
       }
       "vhdl 2008" {             # 2008 not supported - VHDL
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
-        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile] }
+        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
+        } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
         # if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
         puts "# WARNING: VHDL 2008 type not supported in PlanAhead"
       }

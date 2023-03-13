@@ -126,10 +126,10 @@ proc addSources {args srcList} {
     }
     # append sourceFwkFile to the list
     if { $ext == ".vhd" | $ext == ".v" | $ext == ".sv"} {
-      if { $library != ""} {    # -lib arg higher prio
-        lappend SourcesList [list $srcFile $srcType $library]
-      } elseif { $srcLib != ""} { # if no -lib use file library
+      if { $srcLib != ""} { #  use file library
         lappend SourcesList [list $srcFile $srcType $srcLib]
+      } elseif { $library != ""} {    # -lib if no file library
+        lappend SourcesList [list $srcFile $srcType $library]
       } else { # use default tool library
         lappend SourcesList [list $srcFile $srcType $defLibrary]
       }

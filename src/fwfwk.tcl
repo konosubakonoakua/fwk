@@ -52,6 +52,7 @@ namespace eval ::fwfwk {
   #variable LibPath
 
   variable NamespacesList {}
+  variable SrcNamespacesList {}
 
   variable VerMajor 0
   variable VerMinor 0
@@ -181,6 +182,8 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     ::fwfwk::exit -2
   }
 
+  lappend ::fwfwk::SrcNamespacesList ${ns}::${ModuleName}
+
   # check if Tcl file exist before creating new namespace
   # set tclfile to temp to be accessible for created namespace
   if { [ file isfile $TclFile ] }  {
@@ -237,7 +240,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     array set AddressSpace {}
 
     set CurrentNamespace [namespace current]
-
+    set ModuleName [namespace tail $CurrentNamespace]
     set NsLevel [expr {[llength [split $CurrentNamespace "::"]]/2 - 1}]
 
     # aliases to ::fwfwk function to be available in new namespace
@@ -458,7 +461,6 @@ proc ::fwfwk::createProject {} {
   #set sources
   puts ""
   ::fwfwk::printCBM "== SET SOURCES =="
-  ::fwfwk::setSources ::fwfwk::lib
   ::fwfwk::setSources ::fwfwk::src
 
   # set properties
@@ -468,7 +470,6 @@ proc ::fwfwk::createProject {} {
   # execute doOnCreate
   puts ""
   ::fwfwk::printCBM "== DO ON CREATE =="
-  ::fwfwk::doOnCreate ::fwfwk::lib
   ::fwfwk::doOnCreate ::fwfwk::src
 
   # save project and close
@@ -504,7 +505,6 @@ proc ::fwfwk::buildProject {} {
   puts ""
   ::fwfwk::printCBM "== DO ON BUILD =="
   # execute doOnBuild
-  ::fwfwk::doOnBuild ::fwfwk::lib
   ::fwfwk::doOnBuild ::fwfwk::src
 
   puts ""
@@ -620,21 +620,23 @@ proc ::fwfwk::guiProject {} {
 # executes the code block $script in all defined module namespaces.
 # recursively from last children to parent. The root namespace is $namespace.
 # ------------------------------------------------------------------------------
-proc ::fwfwk::iterateSrcModules {ns script} {
+proc ::fwfwk::iterateSrcModules {ins script} {
 
-  foreach ins [namespace children $ns] {
-    ::fwfwk::iterateSrcModules $ins $script
-  }
+  # foreach ins [namespace children $ns] {
+  #   ::fwfwk::iterateSrcModules $ins $script
+  # }
+  for {set i [expr {[llength $::fwfwk::SrcNamespacesList]-1}]} {$i>=0} {incr i -1} {
+    set ns [lindex $::fwfwk::SrcNamespacesList $i]
+    if { [info exists ${ns}::IsSrcModule] } {
+      set curDir [pwd]
+      if { [info exists ${ns}::TclPath] } {
+        cd [subst $${ns}::TclPath]
+      }
 
-  if { [info exists ${ns}::IsSrcModule] } {
-    set curDir [pwd]
-    if { [info exists ${ns}::TclPath] } {
-      cd [subst $${ns}::TclPath]
+      namespace eval $ns $script
+
+      cd $curDir
     }
-
-    namespace eval $ns $script
-
-    cd $curDir
   }
 }
 
@@ -845,6 +847,10 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
       foreach prop [lrange $srcList 1 end] { lappend src $prop}
     }
     lappend sources $src
+  }
+
+  if { $::fwfwk::ModuleOwnLib } {
+    set args "$args -lib [subst $${ns}::ModuleName]"
   }
 
   if { ![llength $sources] } {

@@ -204,19 +204,19 @@ proc ::fwfwk::addr::genAddrSrc {} {
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::addAddrSrc {} {
-  variable ArtifactsPath
-  variable TypesToAdd
+#   variable ArtifactsPath
+#   variable TypesToAdd
 
-  if { ![info exists TypesToAdd] } {
-    ::fwfwk::printWarning "variable ::fwfwk::addr::TypesToAdd not set"
-    puts "           address space variable not added"
-    puts "           please set ::fwfwk::addr::TypesToAdd in project.tcl init{}"
-    return
-  }
+#   if { ![info exists TypesToAdd] } {
+#     ::fwfwk::printWarning "variable ::fwfwk::addr::TypesToAdd not set"
+#     puts "           address space variable not added"
+#     puts "           please set ::fwfwk::addr::TypesToAdd in project.tcl init{}"
+#     return
+#   }
 
-  puts "Adding address space $TypesToAdd files to project"
+#   puts "Adding address space $TypesToAdd files to project"
 
-  ::fwfwk::addSources ::fwfwk::src "DesyRdlSrc" -lib desyrdl
+#   ::fwfwk::addSources ::fwfwk::src "DesyRdlSrc" -lib desyrdl
 
 }
 
@@ -655,13 +655,12 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
   variable ArtifactsPath
   variable TypesToAdd
 
-  set outPath [file join $ArtifactsPath $outType]
+  set outPath [file join $ArtifactsPath]
   file mkdir $outPath
-  ::fwfwk::utils::cleanDir $outPath; # clean out type
+  ::fwfwk::utils::cleanDir $outPath/$outType; # clean out type
   puts "----------------------------------------------------"
-  puts "DesyRdl generating $outType files"
-  puts "path: $outPath"
-
+  ::fwfwk::printInfo "DesyRdl generating $outType files in out path: "
+  puts "$outPath\n--DesyRdl-->"
   # variable ::fwfwk::src::DesyRdlSrc {}
 
   # run DesyRDL separately for each access channel
@@ -682,15 +681,11 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
     array set orig_env [array get ::env "PYTHON*"]
     array unset ::env "PYTHON*"
 
-    set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f $outType"
+    set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f $outType tcl"
     # puts [exec bash -c $cmdToRun]
     # -----------------------------------------------------------------------------
-    if { [catch { exec sh -c "$cmdToRun" } resulttext] } {
-      puts "\n !! DesyRdl failed: \n"
-      set einfo $::errorInfo
-      set ecode $::errorCode
-      puts "\[CODE\]: $ecode"
-      puts "\[ERROR\]:\n $einfo"
+    if { [catch { eval exec >&@stdout "$cmdToRun" } resulttext] } {
+      ::fwfwk::printError "DesyRdl failed:"
       ::fwfwk::exit -2
     }
 
@@ -700,20 +695,10 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
 
     switch $outType {
       vhdl {
-        set fp [open $ArtifactsPath/vhdl/gen_files_vhdl.txt "r"]
-        set lines [read $fp]
-        close $fp
-        foreach srcFile $lines {
-          set exs 0
-          foreach fsrc $::fwfwk::src::DesyRdlSrc { # search on the list and add only if does not exists
-            if {[lindex $fsrc 0] == $srcFile} {set exs 1}
-          }
-          if {[string index $srcFile 0] ne "#"} {
-            if { $exs == 0 } {
-              lappend ::fwfwk::src::DesyRdlSrc $srcFile
-              # lappend ::fwfwk::src::DesyRdlSrc [list $srcFile "VHDL"]
-            }
-          }
+        if { $::fwfwk::ModuleOwnLib == 1 } {
+          ::fwfwk::addSrcModule ::fwfwk::src desyrdl $outPath/tcl/fwk_desyrdl_multi_lib.tcl
+        } else {
+          ::fwfwk::addSrcModule ::fwfwk::src desyrdl $outPath/tcl/fwk_desyrdl_one_lib.tcl
         }
       }
     }

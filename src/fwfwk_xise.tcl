@@ -107,15 +107,17 @@ proc addSources {args srcList} {
   foreach srcItem $srcList {
     set srcPath [lindex $srcItem 0]
     set srcLib  [lindex $srcItem 2]
-    set largs $args;            # reset args
-    if { $libraryArg != "" } {
-      lappend largs -lib_vhdl
-      lappend largs $libraryArg
-    } elseif { $srcLib != "" } {
-      lappend largs -lib_vhdl
-      lappend largs $srcLib
+    set largs {} ; #            # reset args
+    set ext [file extension $srcPath]
+    if { $ext == ".vhd" } {
+      if { $srcLib != "" } {
+        lappend largs -lib_vhdl
+        lappend largs $srcLib
+      } elseif { $libraryArg != "" } {
+        lappend largs -lib_vhdl
+        lappend largs $libraryArg
+      }
     }
-
     if {[set result [catch {eval xfile add $srcPath $largs} resulttext]]} {
       puts "\n--------------------------------"
       ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
