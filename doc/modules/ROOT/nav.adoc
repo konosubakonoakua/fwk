@@ -21,7 +21,7 @@
 *** xref:ext_lib_osvvm.adoc[]
 
 * Framework Tutorial
-** TODO
+** xref:tutorials:basic_project_creation.adoc[]
 
 * Firmware Structure
 ** TODO
