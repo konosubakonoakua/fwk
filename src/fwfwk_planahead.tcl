@@ -151,7 +151,7 @@ proc buildProject {args} {
 
   if {[catch { launch_runs impl_1 } resulttext ]} {
     puts "Synth report:"
-    set grepResult [::fwfwk::utils::grepFiles "ERROR" [glob ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.runs/synth_1/*.srp]]
+    set grepResult [::fwfwk::utils::grepFiles "ERROR:" [glob ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.runs/synth_1/*.srp]]
     puts [::fwfwk::utils::cgrep $grepResult "ERROR" -fg red -style bright]
 
     puts "$resulttext"; ::fwfwk::exit -1 }
@@ -169,7 +169,11 @@ proc exportOut {} {
 
   set top [get_property TOP [current_fileset]]
   set dir [get_property DIRECTORY [current_run]]
-  file copy -force ${dir}/${top}.bit $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit
+  puts "Copy bit file to: $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit"
+  if {[catch { file copy -force ${dir}/${top}.bit $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit } resulttext ]} {
+    puts "$resulttext";
+    ::fwfwk::exit -1
+  }
 }
 
 # ==============================================================================
