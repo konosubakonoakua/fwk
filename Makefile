@@ -73,7 +73,6 @@ Makefile for Firmware Framework projects.
     make sim                - run simlation of generated project based on the configuration
     make csim               - run C simlation of generated project based on the configuration
     make clean              - cleans project build folder
-    make synth              - synthesizes Vitis HLS project then export and packages RTL code as IP
     make info               - prints configuration
     -- Tool Depended
     make <ToolType>         - generates Tool project
@@ -394,8 +393,6 @@ vitis_hls_build:
 vitis_hls_gui:
 	@cd prj ; \
 	vitis_hls -p ${ProjectName}_${ProjectConf}
-	# export hls_target=vitis_hls_gui; \
-	# vitis_hls ./fwk/src/fwfwk_load_hls.tcl
 
 # ----------------------------------------------------------------------------
 # appguru
