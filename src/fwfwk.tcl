@@ -829,18 +829,52 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
     # set src [lindex $srcList 0];    # first item on list is the sourceFwkFile file
     # lappend sources [file normalize "$src"]; # [lrange $srcList 1 end]
     set src {}
-    set srcPath [lindex $srcList 0];    # first item on list is the sourceFwkFile file
-    lappend src [file normalize "$srcPath"]
-    foreach prop [lrange $srcList 1 end] { lappend src $prop}
+    set srcPath [file normalize [lindex $srcList 0]];    # first item on the list is the sourceFwkFile file
+    set srcType [lindex $srcList 1];    # second item on the list is the sourceFwkFile Type
+    # check if template type
+    set match [regexp {(?i)(.*)_TPL} $srcType totalmatch type]
+    # Template processing
+    if {1 == $match} {
+      set tplOutFile "[string range [file normalize $srcPath] [string length $::fwfwk::ProjectPath] end]"
+      set tplOutFilePath "${::fwfwk::PrjBuildPath}${tplOutFile}"
+      file mkdir [file dirname $tplOutFilePath]
+      set context {}
+      foreach {key value} [array get ${ns}::Config] {
+        lappend context "-D $key=$value"
+      }
+      set jinjaArgs [join $context]
+      array set orig_env [array get ::env "PYTHON*"]
+      array unset ::env "PYTHON*"
+      # -----------------------------------------------------------------------------
+      if { [catch { eval exec jinja2 $jinjaArgs $srcPath >${tplOutFilePath} } resulttext] } {
+        ::fwfwk::printError "Jinja2 template engine failed:"
+        puts "jinja2 $jinjaArgs $srcPath\n"
+        set einfo $::errorInfo
+        set ecode $::errorCode
+        ::fwfwk::printError "\n $einfo"
+        ::fwfwk::exit -2
+      } else {
+        ::fwfwk::printInfo "Rendered template to $tplOutFilePath"
+      }
+      array set ::env [array get orig_env]
+      lappend src $tplOutFilePath
+      lappend src $type
+      foreach prop [lrange $srcList 2 end] { lappend src $prop}
+
+    # no template processing
+    } else {
+      lappend src $srcPath
+      foreach prop [lrange $srcList 1 end] { lappend src $prop}
+    }
     lappend sources $src
   }
+
   if { ![llength $sources] } {
     ::fwfwk::printWarning "::fwfwk::addSourcess ${ns}::${srcVarName} variable empty\n"
     return 1
   }
 
   ::fwfwk::printInfo "executing ::fwfwk::addSources in $::fwfwk::ToolType with ${ns}::${srcVarName}"
-
   return 0
 }
 
