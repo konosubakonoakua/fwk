@@ -6,11 +6,12 @@
 #       /_____/_____//____/  /_/                   \_/ \_/ \_/                #
 #                                                                             #
 # --------------------------------------------------------------------------- #
-# @copyright Copyright 2019-2021 DESY
+# @copyright Copyright 2019-2023 DESY
 # SPDX-License-Identifier: Apache-2.0
 # --------------------------------------------------------------------------- #
-# @date 2019-12-22
+# @date 2023-01-26
 # @author Lukasz Butkowski  <lukasz.butkowski@desy.de>
+# @author Seyed Nima Omidsajedi <nima.sajedi@desy.de>
 # --------------------------------------------------------------------------- #
 # @brief
 # Part of DESY FPGA Firmware Framework (fwk)
@@ -21,6 +22,7 @@ namespace eval ::fwfwk {}
 
 global executionFolder
 global colorTerminal
+global hls_Headers
 global Exit
 set Exit 0
 set colorTerminal 0
@@ -30,6 +32,7 @@ set colorTerminal 0
 proc ::fwfwk::main {args} {
 
   global colorTerminal
+  global hls_Headers
   global scriptFolder
   global executionFolder
   global Exit
@@ -226,12 +229,13 @@ proc ::fwfwk::run { args } {
         ::fwfwk::printCBM "\n== DOCUMENTATION =="
         ::fwfwk::doc::main $docType
       }
-      "create"   { ::fwfwk::createProject }
-      "build"    { ::fwfwk::buildProject }
-      "simulate" { ::fwfwk::simulateProject }
-      "clean"    { ::fwfwk::cleanProject }
-      "test"     { ::fwfwk::testProject }
-      "gui"      { ::fwfwk::guiProject }
+      "create"    { ::fwfwk::createProject }
+      "build"     { ::fwfwk::buildProject }
+      "simulate"  { ::fwfwk::simulateProject }
+      "synth"     { ::fwfwk::synthProject }
+      "clean"     { ::fwfwk::cleanProject }
+      "test"      { ::fwfwk::testProject }
+      "gui"       { ::fwfwk::guiProject }
       default  {
         ::fwfwk::printError "Unrecognized command: $task"
         return -1
@@ -268,16 +272,20 @@ proc ::fwfwk::exit { exitCode } {
   }
 }
 
-# -----------------------------------------------------------------------------
-if { [catch { eval ::fwfwk::main $::argv } resulttext] } {
-  puts "\n !! Project script failed: \n"
-  set einfo $::errorInfo
-  set ecode $::errorCode
-  puts "\[ERROR CODE\]: $ecode"
-  puts "\[ERROR INFO\]:\n $einfo"
-  ::fwfwk::printError "Failed. Check ERROR INFO for details."
-  if { $Exit == 1 } {
-    puts "Exiting tool..."
-    ::fwfwk::exit -10
+if { [info script] == $::argv0 } {
+  # -----------------------------------------------------------------------------
+  if { [catch { eval ::fwfwk::main $::argv } resulttext] } {
+    puts "\n !! Project script failed: \n"
+    set einfo $::errorInfo
+    set ecode $::errorCode
+    puts "\[ERROR CODE\]: $ecode"
+    puts "\[ERROR INFO\]:\n $einfo"
+    ::fwfwk::printError "Failed. Check ERROR INFO for details."
+    if { $Exit == 1 } {
+      puts "Exiting tool..."
+      ::fwfwk::exit -10
+    }
   }
+
 }
+

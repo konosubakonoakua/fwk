@@ -72,7 +72,8 @@ Makefile for Firmware Framework projects.
     make project            - generate project based on the configuration
     make gui                - open generated project based on the configuration
     make build              - build generated project based on the configuration
-    make sim                - sun simlation of generated project based on the configuration
+    make sim                - run simlation of generated project based on the configuration
+    make csim               - run C simlation of generated project based on the configuration
     make clean              - cleans project build folder
     make info               - prints configuration
     -- Tool Depended
@@ -134,10 +135,24 @@ endif
 include fwk/yocto.mk
 #endif
 
+ifeq ($(ToolType),vitis_hls)
+hls_target=none
+# Check if Vitis_HLS root directory set
+ifdef XILINX_HLS
+$(info XILINX_HLS is defined as $(XILINX_HLS))
+else
+$(error XILINX_HLS is not defined! Please consider adding the path to "../Xilinx/Vitis_HLS/<version>/" to enviroment variables)
+endif
+endif
+
+
+
 # ----------------------------------------------------------------------------
 # export all makefile variables to child processes
 export
 
+# ----------------------------------------------------------------------------
+# TARGETS
 # ----------------------------------------------------------------------------
 # load config files
 config: $(ProjectFolder) set_venv
@@ -182,7 +197,11 @@ build: config $(ToolType)_build
 
 sim: config $(ToolType)_sim
 
+csim: config $(ToolType)_csim
+
 clean: config $(ToolType)_clean
+
+synth: config $(ToolType)_synth
 
 info: config
 	$(TCLSH) ./fwk/src/main.tcl info -c ${cfgFile} --colorterm ${COLORTERM}
@@ -345,6 +364,38 @@ vitis_build:
 vitis_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \
 	vitis -workspace .
+
+# ----------------------------------------------------------------------------
+# vitis hls
+vitis_hls:
+	$(MKDIR_P) prj/${ProjectName}_${ProjectConf}/csim
+	export hls_target=vitis_hls; \
+	vitis_hls ./fwk/src/fwfwk_load_hls.tcl
+	@echo -e "\n\033[1;36m== cmake (csim) project ==\033[0m"
+	@cd prj/${ProjectName}_${ProjectConf}/csim && cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON ../
+	@ln -fs prj/${ProjectName}_${ProjectConf}/csim/compile_commands.json .
+
+vitis_hls_sim:
+	export hls_target=vitis_hls_sim; \
+	$(TCLSH) ./fwk/src/fwfwk_load_hls.tcl
+
+vitis_hls_csim:
+	@echo -e "\n\033[1;36m== Compile ==\033[0m"
+	$(MAKE) -C prj/${ProjectName}_${ProjectConf}/csim -s
+	@echo -e "\n\033[1;36m== CTest ==\033[0m"
+	$(MAKE) -C prj/${ProjectName}_${ProjectConf}/csim -s test ARGS="-V"
+
+vitis_hls_synth:
+	export hls_target=vitis_hls_synth; \
+	vitis_hls ./fwk/src/fwfwk_load_hls.tcl
+
+vitis_hls_build:
+	export hls_target=vitis_hls_build; \
+	vitis_hls ./fwk/src/fwfwk_load_hls.tcl
+
+vitis_hls_gui:
+	@cd prj ; \
+	vitis_hls -p ${ProjectName}_${ProjectConf}
 
 # ----------------------------------------------------------------------------
 # appguru

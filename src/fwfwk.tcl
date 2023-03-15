@@ -6,12 +6,13 @@
 #       /_____/_____//____/  /_/                   \_/ \_/ \_/                #
 #                                                                             #
 # --------------------------------------------------------------------------- #
-# @copyright Copyright 2019-2021 DESY
+# @copyright Copyright 2019-2023 DESY
 # SPDX-License-Identifier: Apache-2.0
 # --------------------------------------------------------------------------- #
-# @date 2019-12-22
+# @date 2023-01-26
 # @author Lukasz Butkowski  <lukasz.butkowski@desy.de>
 # @author Michael Buechler <michael.buechler@desy.de>
+# @author Seyed Nima Omidsajedi <nima.sajedi@desy.de>
 # --------------------------------------------------------------------------- #
 # @brief
 # Part of DESY FPGA Firmware Framework (fwk)
@@ -33,6 +34,7 @@ namespace eval ::fwfwk {
   variable PrjPath
   variable PrjBuildName
   variable PrjBuildPath
+  variable PrjCmpPath
   variable ReleasePath
   variable ReleaseName
 
@@ -44,6 +46,10 @@ namespace eval ::fwfwk {
   variable OsType
   variable CpuType
   variable Arch
+
+  variable Top
+  variable Clock 10ns
+  variable ClockUncertainty 0
 
   variable sw_src_dir {}
   variable sw_src_name {}
@@ -208,6 +214,9 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
   namespace eval ${ns}::${ModuleName} {
     variable IsSrcModule 1
 
+    variable Name "null"
+    variable Vendor "null"
+
     variable Path
 
     variable Config
@@ -344,6 +353,7 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   set ::fwfwk::PrjBuildName ${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}
   set ::fwfwk::PrjPath      [file join $::fwfwk::ProjectPath prj]
   set ::fwfwk::PrjBuildPath [file join $::fwfwk::PrjPath $::fwfwk::PrjBuildName]
+  set ::fwfwk::PrjCmpPath   [file join $::fwfwk::PrjBuildPath compiled_res]
   set ::fwfwk::WorkspacePath $::fwfwk::PrjBuildPath
   set ::fwfwk::PlatformName  ${::fwfwk::ProjectName}_platform
 
@@ -440,8 +450,8 @@ proc ::fwfwk::createProject {} {
   puts ""
   ::fwfwk::printCBM "== CREATE =="
   ::fwfwk::printInfo "Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ..."
+  ::fwfwk::printInfo "in $::fwfwk::PrjBuildPath"
 
-  # create new project
   ::fwfwk::tool::createProject
 
   # set project properties, FPGA type, etc..
@@ -476,6 +486,7 @@ proc ::fwfwk::createProject {} {
   if {! $::fwfwk::GuiMode} {    # close project only in non GUI mode
     ::fwfwk::tool::closeProject
   }
+
   puts "-------------------------------------------------\n"
   ::fwfwk::printSuccess "Project creation completed (successfully).\n"
 
@@ -560,7 +571,18 @@ proc ::fwfwk::simulateProject {} {
   ::fwfwk::printSuccess "Sim Run completed (successfully).\n"
 }
 
-# ==============================================================================
+proc ::fwfwk::synthProject {} {
+
+  puts ""
+  ::fwfwk::printInfo "Running Synthesis of ( $::fwfwk::PrjBuildName ) project ...\n"
+
+  ::fwfwk::printCBM "== SYNTHESIS =="
+  ::fwfwk::tool::synthProject
+
+  puts "-------------------------------------------------\n"
+  ::fwfwk::printSuccess "Synthesis completed (successfully).\n"
+}
+
 # Clean project directory
 # ------------------------------------------------------------------------------
 proc ::fwfwk::cleanProject {} {
