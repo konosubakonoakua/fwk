@@ -811,6 +811,7 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
     set src {}
     set srcPath [file normalize [lindex $srcList 0]];    # first item on the list is the sourceFwkFile file
     set srcType [lindex $srcList 1];    # second item on the list is the sourceFwkFile Type
+    if { $srcType == "" } { set srcType [::fwfwk::utils::getSrcType $srcPath]}
     # check if template type
     set match [regexp {(?i)(.*)_TPL} $srcType totalmatch type]
     # Template processing
@@ -844,7 +845,8 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
     # no template processing
     } else {
       lappend src $srcPath
-      foreach prop [lrange $srcList 1 end] { lappend src $prop}
+      lappend src $srcType
+      foreach prop [lrange $srcList 2 end] { lappend src $prop}
     }
     lappend sources $src
   }

@@ -100,14 +100,15 @@ proc addSources {args srcList} {
     set srcLib    [lindex $srcItem 2]
     set usedIn    [lindex $srcItem 3]
     set procOrder [lindex $srcItem 4]
-    switch [string tolower $srcType] { # support upper and lower case in the list or different format
-      "vhdl" {
+    # support upper and lower case in the list or different format
+    switch -regexp [string tolower $srcType] {
+      "vhdl|vhd" {
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
         #if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
       }
-      "verilog" {
+      "verilog|v" {
         set_property FILE_TYPE "Verilog" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }

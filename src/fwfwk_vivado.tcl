@@ -114,8 +114,8 @@ proc addSources {args srcList} {
     set usedIn    [lindex $srcItem 3]
     set procOrder [lindex $srcItem 4]
     # support upper and lower case in the list or different format
-    switch [string tolower $srcType] {
-      "vhdl" {
+    switch -regexp [string tolower $srcType] {
+      "vhdl|vhd" {
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
 
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
@@ -138,7 +138,7 @@ proc addSources {args srcList} {
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
-      "vhdl 2008" {
+      "vhdl 2008|vhd08" {
         set_property FILE_TYPE "VHDL 2008" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
@@ -160,8 +160,30 @@ proc addSources {args srcList} {
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
-      "verilog" {
+      "verilog|v" {
         set_property FILE_TYPE "Verilog" [get_files $srcFile]
+        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
+        } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
+        if { $usedIn != "" } {
+          if {[string compare -nocase $usedIn "simulation"] == 0} {
+            # remove the sim file from 'sources_1' to place it in proper simulation fileset
+            remove_files $srcFile
+            # add file to sim fileset (if $srcLib is set, create corresponding fileset; otherwise use the default sim_1)
+            if { $srcLib != "" }    {
+              create_fileset -simset -quiet $srcLib
+              add_files -fileset $srcLib -norecurse $srcFile
+            } elseif { $library != "" } {
+              create_fileset -simset -quiet $library
+              add_files -fileset $library -norecurse $srcFile
+            } else {
+              add_files -fileset sim_1 -norecurse $srcFile
+            }
+          }
+          set_property USED_IN $usedIn [get_files $srcFile]
+        }
+      }
+      "systemverilog|sv" {
+        set_property FILE_TYPE "SystemVerilog" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
         if { $usedIn != "" } {
