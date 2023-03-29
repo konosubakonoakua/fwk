@@ -576,14 +576,18 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
 
   # find nodes with this node as parent, instantiate them
   dict for {id content} $Nodes {
+    # Instances within the generated RDL must be relative to the parent.
+    set ParentAddress [dict get $::fwfwk::AddressSpaceChDict $AccessChannel $Idx BaseAddress]
+    set RelAddress [expr {[dict get $content BaseAddress] - $ParentAddress}]
+
     if {[dict get $content Parent] == $Idx} {
       set num [dict get $content Num]
       set identifier [dict get $content Id]
       if { $num == "" } {
-        puts $RdlFile "  [dict get $content Name] $identifier @[dict get $content BaseAddress];"
+        puts $RdlFile "  [dict get $content Name] $identifier @${RelAddress};"
       } else {
         set stride [expr {[dict get $content AddressRange] + 1}]
-        puts $RdlFile "  [dict get $content Name] $identifier \[$num\] @[dict get $content BaseAddress] += $stride;"
+        puts $RdlFile "  [dict get $content Name] $identifier \[$num\] @${RelAddress} += $stride;"
       }
     }
   }
