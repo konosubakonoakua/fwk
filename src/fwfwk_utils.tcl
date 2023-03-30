@@ -162,3 +162,8 @@ proc ::fwfwk::utils::cprint {message argv} {
   }
 }
 
+# gues source type based on source file extention
+proc ::fwfwk::utils::getSrcType {filePath} {
+  set ext [file extension $filePath]
+  return [string range $ext 1 end]
+}

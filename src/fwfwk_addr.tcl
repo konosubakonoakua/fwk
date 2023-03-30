@@ -95,11 +95,13 @@ proc ::fwfwk::addr::genAddrSrc {} {
   variable MapMergeThr
   variable MapMergeChs
 
+  ::fwfwk::addr::runDesyRdl $TypesToGen
+
   # select output file, next use in-out converter
   foreach type $TypesToGen {
     switch $type {
       map {
-        ::fwfwk::addr::runDesyRdl map
+        # ::fwfwk::addr::runDesyRdl map
         puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
         foreach maptype {mapp mapt} {
           set mapList {}
@@ -114,7 +116,7 @@ proc ::fwfwk::addr::genAddrSrc {} {
             puts "Creating $maptype file: $fileName"
             set mapfile [open $fileName w]
             puts $mapfile "@MAPFILE_REVISION ${::fwfwk::VerString}"
-            set infile [file join $tmpMapPath mapfile_ch${accessChannel}.$maptype]
+            set infile [file join $tmpMapPath ch${accessChannel}.$maptype]
             set inchannel [open $infile]
             while {[gets $inchannel line] >= 0} {
               if { $line != "" } {
@@ -166,10 +168,10 @@ proc ::fwfwk::addr::genAddrSrc {} {
         }
       }
       vhdl {
-        ::fwfwk::addr::runDesyRdl vhdl
+        # ::fwfwk::addr::runDesyRdl vhdl
       }
       h {
-        ::fwfwk::addr::runDesyRdl h
+        # ::fwfwk::addr::runDesyRdl h
         # copy h per access channel
         foreach accessChannel [dict keys $::fwfwk::RdlFiles] {
           set tmpHPath [file join $ArtifactsPath h]
@@ -190,7 +192,7 @@ proc ::fwfwk::addr::genAddrSrc {} {
         }
       }
       adoc {
-        ::fwfwk::addr::runDesyRdl adoc
+        # ::fwfwk::addr::runDesyRdl adoc
       }
       default {
         puts  "Generate only RDL files"
@@ -207,16 +209,18 @@ proc ::fwfwk::addr::addAddrSrc {} {
   variable ArtifactsPath
   variable TypesToAdd
 
-  if { ![info exists TypesToAdd] } {
-    ::fwfwk::printWarning "variable ::fwfwk::addr::TypesToAdd not set"
-    puts "           address space variable not added"
-    puts "           please set ::fwfwk::addr::TypesToAdd in project.tcl init{}"
-    return
+  dict for {accessChannel nodes} $::fwfwk::AddressSpaceChDict {
+    switch $TypesToAdd {
+      vhdl {
+        puts "Adding address space $TypesToAdd files to project"
+        if { $::fwfwk::ModuleOwnLib == 1 } {
+          ::fwfwk::addSrcModule ::fwfwk::src desyrdlch${accessChannel} $ArtifactsPath/tcl/fwk_desyrdl_multi_lib_ch${accessChannel}.tcl
+        } else {
+          ::fwfwk::addSrcModule ::fwfwk::src desyrdlch${accessChannel} $ArtifactsPath/tcl/fwk_desyrdl_one_lib_ch${accessChannel}.tcl
+        }
+      }
+    }
   }
-
-  puts "Adding address space $TypesToAdd files to project"
-
-  ::fwfwk::addSources ::fwfwk::src "DesyRdlSrc" -lib desyrdl
 
 }
 
@@ -610,6 +614,9 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
     if { $hwAccess == "ro" } { set hwAccess "r"}
     if { $hwAccess == "wo" } { set hwAccess "w"}
 
+    if { ($hwAccess == "w" || $hwAccess == "rw") && ($swAccess == "w" || $swAccess == "rw")} {
+      set we "true"
+    } else { set we "false" }
     # decode data type to [u]<int|(fixed<N>)>
     # not covered by II files: char, float, double, half
     if { $fracbits > 0 } {
@@ -639,6 +646,7 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
       puts $RdlFile  "  reg \{"
       puts $RdlFile  "    default sw        = $swAccess ;"
       puts $RdlFile  "    default hw        = $hwAccess ;"
+      puts $RdlFile  "    default we        = $we ;"
       puts $RdlFile  "    desyrdl_data_type = \"$data_type\" ;"
       puts $RdlFile  "    field \{"
       puts $RdlFile  "    \} data\[$width\] ;"
@@ -659,17 +667,17 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
   variable ArtifactsPath
   variable TypesToAdd
 
-  set outPath [file join $ArtifactsPath $outType]
+  set outPath [file join $ArtifactsPath]
   file mkdir $outPath
-  ::fwfwk::utils::cleanDir $outPath; # clean out type
+  ::fwfwk::utils::cleanDir $outPath/$outType; # clean out type
   puts "----------------------------------------------------"
-  puts "DesyRdl generating $outType files"
-  puts "path: $outPath"
-
+  ::fwfwk::printInfo "DesyRdl generating $outType files in out path: "
   # variable ::fwfwk::src::DesyRdlSrc {}
 
   # run DesyRDL separately for each access channel
   dict for {accessChannel files} $::fwfwk::RdlFiles {
+    puts "$outPath\n--DesyRdl--ch${accessChannel}>"
+
     set RdlFilenamesPerCh {}
     foreach nodeId [lsort -integer -decreasing [dict keys $files]] {
       set rdlFile [dict get $files $nodeId]
@@ -686,41 +694,17 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
     array set orig_env [array get ::env "PYTHON*"]
     array unset ::env "PYTHON*"
 
-    set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f $outType"
+    set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f $outType tcl"
     # puts [exec bash -c $cmdToRun]
     # -----------------------------------------------------------------------------
-    if { [catch { exec sh -c "$cmdToRun" } resulttext] } {
-      puts "\n !! DesyRdl failed: \n"
-      set einfo $::errorInfo
-      set ecode $::errorCode
-      puts "\[CODE\]: $ecode"
-      puts "\[ERROR\]:\n $einfo"
+    if { [catch { eval exec >&@stdout "$cmdToRun" } resulttext] } {
+      ::fwfwk::printError "DesyRdl failed:"
       ::fwfwk::exit -2
     }
 
     set fp [open $ArtifactsPath/desyrdl.log "w"]
     puts $fp $resulttext
     close $fp
-
-    switch $outType {
-      vhdl {
-        set fp [open $ArtifactsPath/vhdl/gen_files_vhdl.txt "r"]
-        set lines [read $fp]
-        close $fp
-        foreach srcFile $lines {
-          set exs 0
-          foreach fsrc $::fwfwk::src::DesyRdlSrc { # search on the list and add only if does not exists
-            if {[lindex $fsrc 0] == $srcFile} {set exs 1}
-          }
-          if {[string index $srcFile 0] ne "#"} {
-            if { $exs == 0 } {
-              lappend ::fwfwk::src::DesyRdlSrc $srcFile
-              # lappend ::fwfwk::src::DesyRdlSrc [list $srcFile "VHDL"]
-            }
-          }
-        }
-      }
-    }
 
     array set ::env [array get orig_env]
   }

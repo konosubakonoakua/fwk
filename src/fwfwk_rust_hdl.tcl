@@ -112,10 +112,10 @@ proc addSources {args srcList} {
     set srcLib  [lindex $src 2]
     set ext [file extension $srcFile]
     if { $ext == ".vhd" } {
-      if { $library != ""} {    # -lib arg higher prio
-        lappend SourcesArray($library) $srcFile
-      } elseif { $srcLib != ""} { # if no -lib use file library
+      if { $srcLib != ""} {   # use file library
         lappend SourcesArray($srcLib) $srcFile
+      } elseif { $library != ""} { # -lib if no file provided
+        lappend SourcesArray($library) $srcFile
       } else { # use default tool library
         lappend SourcesArray($defLibrary) $srcFile
       }

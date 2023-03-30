@@ -47,6 +47,7 @@ proc ::fwfwk::main {args} {
   set executionFolder [pwd]
 
   set ::fwfwk::GuiMode 0;       # default no gui
+  set ::fwfwk::ModuleOwnLib 0;  # default Modules in common default libraries
 
   # if rexecuting, Path already exist:
   if {[info exists ::fwfwk::ProjectPath] } {

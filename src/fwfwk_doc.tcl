@@ -220,7 +220,7 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
     #   set start_path "[string range $modPath $repoPathLen+1 end]/doc"
     # }
     set repoPathLen [string length ${::fwfwk::ProjectPath}]
-    set start_path "[string range $modPath $repoPathLen+1 end]/doc"
+    set start_path "[string range $modPath [expr {$repoPathLen+1}] end]/doc"
     if {[file exists $modPath/doc/antora.yml]} {
       puts $antoraPlaybook "    - url: ${::fwfwk::ProjectPath}"
       puts $antoraPlaybook "      start_path: $start_path"
@@ -284,7 +284,7 @@ proc ::fwfwk::doc::genAdocReg {} {
       # set depth [dict get $nodes $nodeId Depth]
       # if virtual top do not palce in doc
       if { $instanceName != "" } {
-        puts $chFile "include::registers_${instanceName}.adoc\[leveloffset=\+$depth]\n"
+        puts $chFile "include::addrmap_${instanceName}.adoc\[leveloffset=\+$depth]\n"
       }
 
     }
