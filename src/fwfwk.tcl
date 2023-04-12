@@ -264,12 +264,14 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     interp alias {}  ${CurrentNamespace}::addAddressSpace {} ::fwfwk::addAddressSpace ${CurrentNamespace}
 
     # framework sourceFwkFile module procedure handles stubs
-    proc setSources {} {}
-    proc setAddressSpace {} {}
-    proc setProperties {} {}
-    proc setPrjProperties {} {}
-    proc doOnCreate {} {}
-    proc doOnBuild {} {}
+    # commented - we check if exists before calling, no more stubs execution
+    # proc setSources {} {}
+    # proc setAddressSpace {} {}
+    # proc setProperties {} {}
+    # proc setPrjProperties {} {}
+    # proc doOnCreate {} {}
+    # proc doOnBuild {} {}
+    # proc doPostBuild {} {}
 
     # sourceFwkFile module tcl file, check absolute and relative path
     set TclFile $::fwfwk::tmp
@@ -676,8 +678,7 @@ proc ::fwfwk::iterateSrcModulesProc { ins procedureName } {
         if { [info exists ${ns}::TclPath] } {
           cd [subst $${ns}::TclPath]
         }
-
-        if { [info procs ${ns}::setSources] > 0 } {
+        if { [info procs ${ns}::${procedureName}] > 0 } {
           ::fwfwk::printInfo "executing ${ns}::${procedureName}"
           set addmsg "{in [subst $${ns}::TclFile]}"
           set script "::fwfwk::catchHdl ${ns}::${procedureName} ${addmsg}"
