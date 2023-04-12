@@ -273,20 +273,60 @@ proc ::fwfwk::exit { exitCode } {
   }
 }
 
-if { [info script] == $::argv0 } {
-  # -----------------------------------------------------------------------------
-  if { [catch { eval ::fwfwk::main $::argv } resulttext] } {
-    puts "\n !! Project script failed: \n"
+proc ::fwfwk::procErrorInfo {errInfo} {
+  set nameSpace ""
+  set line 0
+  set nsMatch [regexp {in namespace eval\s+"([a-zA-Z0-9_:]+)"\s+} $errInfo totalmach nameSpace]
+  set match [regexp {procedure\s+"([a-zA-Z0-9_:]+)"\s+line\s*(\d+)} $errInfo totalmach procName line]
+  if { $match == 1 } {
+    # puts ""
+    if { $nsMatch == 1 } {set procName ${nameSpace}::${procName}}
+    puts "in procedure $procName at line $line"
+    set lines [split [info body $procName] "\n"]
+    set endLine [llength $lines]
+    set startLine 0
+    if { $line-4 >= 0 } { set startLine [expr {$line-4}] }
+    if { $line+4 < $endLine } { set endLine [expr {$line+4}] }
+
+    puts "..."
+    for {set var $startLine} { $var < $endLine } { incr var } {
+      set curLine [lindex $lines [expr {$var-1}]]
+      if { $var == $line } {
+        ::fwfwk::printc {-fg red -style bright} "> $curLine "
+        #puts "> $curLine "
+      } else { puts $curLine }
+    }
+    puts "..."
+  }
+}
+
+proc ::fwfwk::catchHdl { command {message ""} } {
+  if { [catch { uplevel $command } errmsg ] } {
+    puts "\n"
+    if {$message != "" } { ::fwfwk::printError $message }
     set einfo $::errorInfo
     set ecode $::errorCode
-    puts "\[ERROR CODE\]: $ecode"
-    puts "\[ERROR INFO\]:\n $einfo"
-    ::fwfwk::printError "Failed. Check ERROR INFO for details."
-    if { $Exit == 1 } {
-      puts "Exiting tool..."
-      ::fwfwk::exit -10
-    }
+    # puts $einfo
+    ::fwfwk::printError $errmsg
+    ::fwfwk::procErrorInfo $einfo
+    ::fwfwk::printError "Project script failed with error code: $ecode"
+    puts ""
+    ::fwfwk::exit -2
   }
+}
 
+# -----------------------------------------------------------------------------
+# main run if not sourced
+if { [info script] == $::argv0 } {
+  if { [catch { eval ::fwfwk::main $::argv } errmsg] } {
+    set einfo $::errorInfo
+    set ecode $::errorCode
+    puts "\n"
+    ::fwfwk::printError $errmsg
+    ::fwfwk::procErrorInfo $einfo
+    ::fwfwk::printError "Project script failed with error code: $ecode"
+    puts ""
+    ::fwfwk::exit -10
+  }
 }
 

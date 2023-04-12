@@ -244,7 +244,8 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     variable VerShasum 0
     variable VerString ""
     variable VerHex 00000000
-    variable Ver 0
+    variable Ver
+    variable Timestamp
 
     array set AddressSpace {}
 
@@ -281,6 +282,8 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     set curDir [pwd]
     cd [subst $${CurrentNamespace}::TclPath]
 
+    set Ver 0
+    set Timestamp 0
     # get module version
     ::fwfwk::getVersion $CurrentNamespace
 
@@ -292,7 +295,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     set Config(C_PRJ_TIMESTAMP) $::fwfwk::Timestamp
 
     if { [llength [namespace which ${CurrentNamespace}::init]] } { puts "${CurrentNamespace}::init";
-      ${CurrentNamespace}::init
+      ::fwfwk::catchHdl ${CurrentNamespace}::init "in $TclFile"
     }
     cd $curDir
 
@@ -662,18 +665,37 @@ proc ::fwfwk::iterateSrcModules {ins script} {
   }
 }
 
+proc ::fwfwk::iterateSrcModulesProc { ins procedureName } {
+
+  for {set i [expr {[llength $::fwfwk::SrcNamespacesList]-1}]} {$i>=0} {incr i -1} {
+    set ns [lindex $::fwfwk::SrcNamespacesList $i]
+    if { [string match ${ins}* $ns] } {
+
+      if { [info exists ${ns}::IsSrcModule] } {
+        set curDir [pwd]
+        if { [info exists ${ns}::TclPath] } {
+          cd [subst $${ns}::TclPath]
+        }
+
+        if { [info procs ${ns}::setSources] > 0 } {
+          ::fwfwk::printInfo "executing ${ns}::${procedureName}"
+          set addmsg "{in [subst $${ns}::TclFile]}"
+          set script "::fwfwk::catchHdl ${ns}::${procedureName} ${addmsg}"
+          namespace eval $ns $script
+        }
+        cd $curDir
+      }; # filter namespace list with input namespace
+    }
+  }
+}
+
 
 # ==============================================================================
 # executes setSources procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setSources {{ns ::fwfwk::src}} {
-
-  ::fwfwk::iterateSrcModules $ns {
-    if { [info procs setSources] > 0 } {
-        ::fwfwk::printInfo "executing [namespace current]::setSources"
-      setSources }
-  }
+  ::fwfwk::iterateSrcModulesProc $ns "setSources"
 }
 
 # ==============================================================================
@@ -681,12 +703,7 @@ proc ::fwfwk::setSources {{ns ::fwfwk::src}} {
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setAddressSpace {{ns ::fwfwk::src}} {
-
-  ::fwfwk::iterateSrcModules $ns {
-    if { [info procs setAddressSpace] > 0 } {
-        ::fwfwk::printInfo "executing [namespace current]::setAddressSpace"
-      setAddressSpace }
-  }
+  ::fwfwk::iterateSrcModulesProc $ns "setAddressSpace"
 }
 
 # ==============================================================================
@@ -694,12 +711,7 @@ proc ::fwfwk::setAddressSpace {{ns ::fwfwk::src}} {
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setProperties {{ns ::fwfwk::src}} {
-
-  ::fwfwk::iterateSrcModules $ns {
-    if { [info procs setProperties] > 0 } {
-        ::fwfwk::printInfo "executing [namespace current]::setProperties"
-      setProperties }
-  }
+  ::fwfwk::iterateSrcModulesProc $ns "setProperties"
 }
 
 # ==============================================================================
@@ -707,12 +719,7 @@ proc ::fwfwk::setProperties {{ns ::fwfwk::src}} {
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setPrjProperties {{ns ::fwfwk::src}} {
-
-  ::fwfwk::iterateSrcModules $ns {
-    if { [info procs setPrjProperties] > 0 } {
-        ::fwfwk::printInfo "executing [namespace current]::setPrjProperties"
-      setPrjProperties }
-  }
+  ::fwfwk::iterateSrcModulesProc $ns "setPrjProperties"
 }
 
 # ==============================================================================
@@ -720,13 +727,7 @@ proc ::fwfwk::setPrjProperties {{ns ::fwfwk::src}} {
 # recursively from last children to parent, run on project create
 # ------------------------------------------------------------------------------
 proc ::fwfwk::doOnCreate {{ns ::fwfwk::src}} {
-
-  ::fwfwk::iterateSrcModules $ns {
-    if { [info procs doOnCreate] > 0 } {
-        ::fwfwk::printInfo "executing [namespace current]::doOnCreate"
-      doOnCreate }
-
-  }
+  ::fwfwk::iterateSrcModulesProc $ns "doOnCreate"
 }
 
 # ==============================================================================
@@ -734,24 +735,14 @@ proc ::fwfwk::doOnCreate {{ns ::fwfwk::src}} {
 # recursively from last children to parent before tool build starts
 # ------------------------------------------------------------------------------
 proc ::fwfwk::doOnBuild {{ns ::fwfwk::src}} {
-
-  ::fwfwk::iterateSrcModules $ns {
-    if { [info procs doOnBuild] > 0 } {
-        ::fwfwk::printInfo "executing [namespace current]::doOnBuild"
-      doOnBuild }
-  }
+  ::fwfwk::iterateSrcModulesProc $ns "doOnBuild"
 }
 # ==============================================================================
 ## @brief executes doPostBuild procedure from all namespacess
 # recursively from last children to parent after build
 # ------------------------------------------------------------------------------
 proc ::fwfwk::doPostBuild {{ns ::fwfwk::src}} {
-
-  ::fwfwk::iterateSrcModules $ns {
-    if { [info procs doPostBuild] > 0 } {
-        ::fwfwk::printInfo "executing [namespace current]::doPostBuild"
-      doPostBuild }
-  }
+  ::fwfwk::iterateSrcModulesProc $ns "doPostBuild"
 }
 
 # ==============================================================================
@@ -759,26 +750,15 @@ proc ::fwfwk::doPostBuild {{ns ::fwfwk::src}} {
 # recursively from last children to parent before tool build starts
 # ------------------------------------------------------------------------------
 proc ::fwfwk::doOnSim {{ns ::fwfwk::src}} {
-
-  ::fwfwk::iterateSrcModules $ns {
-    if { [info procs doOnSim] > 0 } {
-        ::fwfwk::printInfo "executing [namespace current]::doOnSim"
-      doOnSim }
-  }
+  ::fwfwk::iterateSrcModulesProc $ns "doOnSim"
 }
 # ==============================================================================
 ## @brief executes setSim procedure from all namespacess
 # recursively from last children to parent before tool build starts
 # ------------------------------------------------------------------------------
 proc ::fwfwk::setSim {{ns ::fwfwk::src}} {
-
-  ::fwfwk::iterateSrcModules $ns {
-    if { [info procs setSim] > 0 } {
-        ::fwfwk::printInfo "executing [namespace current]::setSim"
-      setSim }
-  }
+  ::fwfwk::iterateSrcModulesProc $ns "setSim"
 }
-
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
@@ -1246,7 +1226,6 @@ proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo Arg {Config {}}} {
-  # TODO add address space and ranges veryfication
 
   upvar ${_AddressSpace} AddressSpace
   upvar ${Config} Conf
@@ -1338,6 +1317,8 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
     set AddressSpace(0,ID) 1
     set ParentAddress 0
     set ParentRange 0xFFFFFFFFFFFFFFFF
+    set ParentAccCH  0
+    set ParentNum    0
   } else {
     set Parent 1
     # set ParentId      $AddressSpace(1,Id)
@@ -1378,8 +1359,18 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
       # decrease if empty array
       if {![info exists ArrayToAdd(1,Name)]} {
         incr AddressSpace(0,ID) -1
-        ::fwfwk::printError "Array empty or does not exists: ${ns} $Identifier $Type $BaseAddress $Arg"
-        ::fwfwk::exit -4
+        set procName [info level -1]
+        set body [info body $procName]
+        set lineNr 0
+        foreach line [split [info body $procName] "\n"] {
+          incr lineNr
+          if {[regexp "$Identifier.*$Type.*$Arg" $line] } {
+            break
+          }
+        }
+        puts "in [subst $${ns}::TclFile]"
+        set errInfo "in procedure \"[info level -1]\" line $lineNr"
+        error "Array ${Arg} empty or does not exists.\nin [subst $${ns}::TclFile]" $errInfo "FWK ADDR EMPTY"
       }
       foreach {key data} [array get ArrayToAdd] {
         set curId  [lindex [split $key ,] 0]
