@@ -177,7 +177,7 @@ proc ::fwfwk::addr::genAddrSrc {} {
           set tmpHPath [file join $ArtifactsPath h]
           set fileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}_ch${accessChannel}.h]
           set hfile [open $fileName w]
-          set infile [file join $tmpHPath desyrdl_ch${accessChannel}.h]
+          set infile [file join $tmpHPath ch${accessChannel}.h]
           set inchannel [open $infile]
           while {[gets $inchannel line] >= 0} {
             puts $hfile $line
