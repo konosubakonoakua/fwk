@@ -270,6 +270,7 @@ proc ::fwfwk::exit { exitCode } {
     ::exit $exitCode
   } else {
     ::fwfwk::printError "Exit code $exitCode"
+    return -code error "Process Failed"
   }
 }
 
