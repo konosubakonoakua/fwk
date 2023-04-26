@@ -1127,7 +1127,8 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   set ${ns}::Ver [expr 0x[subst $${ns}::VerHex]]
   # add additiona information to version string
   if {$::fwfwk::Branch != "" } { # include branch name if not CI
-    set ${ns}::VerString "[subst $${ns}::VerString]-${::fwfwk::Branch}"
+    regsub -all {/} ${::fwfwk::Branch} {-} subbed
+    set ${ns}::VerString "[subst $${ns}::VerString]-$subbed"
   }
   if {$::fwfwk::CI == 0 && ${ns} == "::fwfwk" } {     # include host name if not CI
     set ${ns}::VerString "[subst $${ns}::VerString]-${::fwfwk::Hostname}"
