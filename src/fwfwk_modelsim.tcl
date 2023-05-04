@@ -58,15 +58,16 @@ proc compileSources {} {
 
     ::fwfwk::printInfo "Compiling ${srcFile} Into ${srcLib} library"
 
+    set srcLib [string tolower $srcLib]
     vlib $srcLib
     vmap work $srcLib
 
     if { [catch { set file_mod_time [file mtime $srcFile] } resulttext] } {
       ::fwfwk::printError $resulttext; ::fwfwk::exit -2 }
     if { $last_compile_time < $file_mod_time } {
-      if { $srcType == "VHDL"} {
+      if { $srcType == "VHDL" || $srcType == "vhd" } {
         if { [catch { vcom -reportprogress 300 +acc $srcFile} resulttext] } { ::fwfwk::exit -2 } ; # VHDL design source
-      } elseif { $srcType == "VHDL 2008"} {
+      } elseif { $srcType == "VHDL 2008" || $srcType == "vhd08"} {
         if { [catch { vcom -2008 -reportprogress 300 +acc $srcFile} resulttext] } { ::fwfwk::exit -2 } ; # VHDL 2008 design source
       } else {
         if { [catch { vlog -reportprogress 300 +acc $srcFile } resulttext] } { ::fwfwk::exit -2 } ; # Verilog/System Verilog design source
@@ -118,6 +119,7 @@ proc addSources {args srcList} {
     set srcType [lindex $src 1]
     set srcLib  [lindex $src 2]
     set ext [file extension $srcFile]
+
     # assign type based on extention if missing
     if {$srcType==""} {
       if { $ext == ".vhd"} {set srcType "VHDL"}; # Default is VHDL - 93
@@ -252,8 +254,10 @@ proc addWaveGroupRecursive { top_instance_path } {
   # Get the list of all instances at the current hierarchical design level.
   # Each item of the list is in the format "/top/instance (entity)".
   # E.g. "tb_01_fpga_top/UUT/ins_SYS_MGMT (sys_mgmt)".
-  set child_instances [find instances -recursive ${top_instance_path}/*]
-  set child_blocks  [find blocks -recursive ${top_instance_path}/*]
+  set child_instances [find instances -recursive "[lindex [find instances ${top_instance_path}] 0 0]/*"]
+  set child_blocks    [find blocks -recursive "[lindex [find instances ${top_instance_path}] 0 0]/*"]
+  # set child_instances [find instances -recursive ${top_instance_path}/*]
+  # set child_blocks  [find blocks -recursive ${top_instance_path}/*]
 
   # Initialise list
   set instances {}
