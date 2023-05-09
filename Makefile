@@ -71,6 +71,7 @@ Makefile for Firmware Framework projects.
     -- generic
     make project            - generate project based on the configuration
     make gui                - open generated project based on the configuration
+    make sdk                - open SDK based on the configuration
     make build              - build generated project based on the configuration
     make sim                - run simlation of generated project based on the configuration
     make csim               - run C simlation of generated project based on the configuration
@@ -79,6 +80,7 @@ Makefile for Firmware Framework projects.
     -- Tool Depended
     make <ToolType>         - generates Tool project
     make <ToolType>_gui     - open generated project with Tool GUI
+    make <ToolType>_sdk     - open SDK with Tool GUI
     make <ToolType>_build   - build tool project (implementation + bit)
 #end::adocHelp[]
 endef
@@ -193,6 +195,9 @@ project: config $(ToolType)
 # open project GUI with the tool based on configuration
 gui: config $(ToolType)_gui
 
+# open SDK with the tool based on configuration
+sdk: config $(ToolType)_sdk
+
 build: config $(ToolType)_build
 
 sim: config $(ToolType)_sim
@@ -278,6 +283,12 @@ vivado_gui: config
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs init gui -c ${cfgFile} -t vivado
+
+vivado_sdk: config
+	vivado -mode tcl -source ./fwk/src/main.tcl \
+	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	-tclargs init sdk -c ${cfgFile} -t vivado --exit  --colorterm ${COLORTERM}
 
 vivado_map: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \

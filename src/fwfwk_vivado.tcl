@@ -390,6 +390,13 @@ proc exportOut {} {
   write_hw_platform -fixed -force  -include_bit -file $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.xsa
 }
 
+#! open SDK
+proc openSdk {} {
+  update_compile_order -fileset [current_fileset]
+  set top [get_property TOP [current_fileset]]
+  launch_sdk -workspace $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}.sdk -hwspec $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}.sdk/$top.hdf
+}
+
 # ==============================================================================
 #! export HW and bit file to out folder
 proc simProject {} {

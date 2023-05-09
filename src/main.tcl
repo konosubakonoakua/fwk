@@ -237,6 +237,7 @@ proc ::fwfwk::run { args } {
       "clean"     { ::fwfwk::cleanProject }
       "test"      { ::fwfwk::testProject }
       "gui"       { ::fwfwk::guiProject }
+      "sdk"       { ::fwfwk::openSdk }
       default  {
         ::fwfwk::printError "Unrecognized command: $task"
         return -1

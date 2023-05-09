@@ -643,6 +643,19 @@ proc ::fwfwk::guiProject {} {
 
 }
 
+proc ::fwfwk::openSdk {} {
+  puts ""
+  ::fwfwk::printInfo "Opening SDK ( $::fwfwk::PrjBuildName ) ...\n"
+
+  # change directory to the current project build
+  cd $::fwfwk::PrjBuildPath
+
+  if { [info procs ::fwfwk::tool::openSdk] > 0 } {
+    ::fwfwk::tool::openSdk
+  }
+
+}
+
 # ==============================================================================
 # executes the code block $script in all defined module namespaces.
 # recursively from last children to parent. The root namespace is $namespace.
