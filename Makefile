@@ -406,6 +406,12 @@ appguru_build: config
 	$(TCLSH) ./fwk/src/main.tcl init build -c ${cfgFile} -t appguru --exit --colorterm ${COLORTERM}
 
 # ----------------------------------------------------------------------------
+# desyrdl
+
+desyrdl_vhdl: config map
+	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile}  -t desyrdl -a vhdl  --colorterm ${COLORTERM}
+
+# ----------------------------------------------------------------------------
 # documentation targets
 doc: config
 	$(TCLSH) ./fwk/src/main.tcl init doc -dt "adoc pdf antora" -t doc -c ${cfgFile} --exit --colorterm ${COLORTERM}

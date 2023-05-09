@@ -301,7 +301,7 @@ proc printRunResults {} {
     set match [regexp {ERROR} $result totalmatch]
     if {1 == $match} {
       puts [::fwfwk::utils::cgrep $runMessage "ERROR" -fg red -style bright]
-      set grepResult [::fwfwk::utils::grepFiles "ERROR" [glob ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.runs/${run}/*.log]]
+      set grepResult [::fwfwk::utils::grepFiles "ERROR:" [glob ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.runs/${run}/*.log]]
       puts [::fwfwk::utils::cgrep $grepResult "ERROR" -fg red -style bright]
       ::fwfwk::exit -2
     }
@@ -385,7 +385,13 @@ proc exportOut {} {
   set top [get_property TOP [current_fileset]]
   set dir [get_property DIRECTORY [get_runs -filter {CURRENT_STEP==write_bitstream}]]
 
+  # we assume that bit file is always after finished build, if not somethings went wrong
   file copy -force ${dir}/${top}.bit $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit
+
+  # Also export .ltx file (probe file) if exists
+  if { [file exists ${dir}/${top}.ltx ]} {
+    ::fwfwk::catchHdl "file copy -force ${dir}/${top}.ltx $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.ltx"
+  }
 
   write_hw_platform -fixed -force  -include_bit -file $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.xsa
 }
