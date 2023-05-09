@@ -417,6 +417,34 @@ appguru_build: config
 	$(TCLSH) ./fwk/src/main.tcl init build -c ${cfgFile} -t appguru --exit --colorterm ${COLORTERM}
 
 # ----------------------------------------------------------------------------
+# Libero by Microchip (fka Microsemi)
+libero: config
+	libero SCRIPT:./fwk/src/main.tcl \
+	"SCRIPT_ARGS:init create -c ${cfgFile} -t libero --exit --colorterm ${COLORTERM}" \
+	LOGFILE:prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log
+
+libero_build: config
+	libero SCRIPT:./fwk/src/main.tcl \
+	"SCRIPT_ARGS:init build -c ${cfgFile} -t libero --exit --colorterm ${COLORTERM}" \
+	LOGFILE:prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log
+
+libero_sim: config
+	libero SCRIPT:./fwk/src/main.tcl \
+	"SCRIPT_ARGS:init simulate -c ${cfgFile} -t libero --exit --colorterm ${COLORTERM}" \
+	LOGFILE:prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log
+
+libero_gui: config
+	libero $(ProjectFolder)/${ProjectName}_${ProjectConf}.prjx
+
+libero_map: config
+	libero SCRIPT:./fwk/src/main.tcl \
+	"SCRIPT_ARGS:init addr -c ${cfgFile} -t libero -a $(AddrType) --exit --colorterm ${COLORTERM}" \
+	LOGFILE:prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log
+
+libero_clean:
+	$(TCLSH) SCRIPT:./fwk/src/main.tcl "SCRIPT_ARGS:clean -c ${cfgFile} -t libero --exit --colorterm ${COLORTERM}"
+
+# ----------------------------------------------------------------------------
 # documentation targets
 doc: config
 	$(TCLSH) ./fwk/src/main.tcl init doc -dt "adoc pdf antora" -t doc -c ${cfgFile} --exit --colorterm ${COLORTERM}
