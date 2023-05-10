@@ -22,7 +22,7 @@ proc testProject {} {
 }
 
 # ==============================================================================
-proc cleanProject {} {
+proc cleanProject {PrjBuildName} {
   # delete existing project files if existing
   set ProjExt [ list ise xise gise ]
   foreach ext $ProjExt {

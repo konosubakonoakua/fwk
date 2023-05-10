@@ -22,11 +22,11 @@ proc testProject {} {
 }
 
 # ==============================================================================
-proc cleanProject {} {
+proc cleanProject {PrjBuildName} {
   # delete existing project files if existing
   set ProjExt [ list xpr data gen]
   foreach ext $ProjExt {
-    set curFile "${::fwfwk::PrjBuildName}.$ext"
+    set curFile "${PrjBuildName}.$ext"
     if { [ file exists $curFile ] } {
       file delete -force $curFile
     }
@@ -41,20 +41,37 @@ proc createProject {PrjBuildName} {
   # project.tcl in case of issues.
   set_property steps.synth_design.args.assert true [get_runs synth_1]
 
-  set_property IP_REPO_PATHS "[get_property IP_REPO_PATHS [current_project]] ${::fwfwk::IpRepoPath}" [current_project]
+  ::fwfwk::catchHdl setIpRepos
+
+}
+
+proc setIpRepos {} {
+
+  foreach ipRepo $::fwfwk::IpRepoPath {
+    if {[file exists $ipRepo]} {
+      ::fwfwk::printInfo "Adding IpRepoPath: $::fwfwk::IpRepoPath to repo."
+      set_property ip_repo_paths "[get_property IP_REPO_PATHS [current_project]] $ipRepo" [current_project]
+    }
+  }
+  foreach ipRepo $::fwfwk::HlsIpRepoPath {
+    if {[file exists $ipRepo]} {
+      ::fwfwk::printInfo "Adding HlsIpRepoPath: $::fwfwk::HlsIpRepoPath to repo."
+      set_property ip_repo_paths "[get_property IP_REPO_PATHS [current_project]] $ipRepo" [current_project]
+    }
+  }
   update_ip_catalog -rebuild
 }
 
-proc openProject {} {
+proc openProject {PrjBuildName} {
 
-  set Prj ${::fwfwk::PrjBuildName}.xpr
+  set Prj ${PrjBuildName}.xpr
   if { ! [ file exists $Prj ] } {
     ## project file isn't there, rebuild it.
     puts "\n--------------------------------"
     ::fwfwk::printError "Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
     ::fwfwk::exit -1
   }
-  if {[set result [catch {open_project $::fwfwk::PrjBuildName} resulttext]]} {
+  if {[set result [catch {open_project $PrjBuildName} resulttext]]} {
     ::fwfwk::printWarning "Project already opened."
   }
   if {! $::fwfwk::GuiMode} {    # update compile order only in non GUI mode
@@ -63,10 +80,10 @@ proc openProject {} {
 
 }
 
-proc startProjectGui {} {
+proc startProjectGui {PrjBuildName} {
   start_gui
   # open project
-  openProject
+  openProject $PrjBuildName
 }
 
 # ==============================================================================

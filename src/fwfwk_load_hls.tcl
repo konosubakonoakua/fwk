@@ -11,6 +11,7 @@
 # --------------------------------------------------------------------------- #
 # @date 2023-1-26
 # @author Seyed Nima Omidsajedi  <nima.sajedi@desy.de>
+# @author Lukasz Butkowski <lukasz.butkowski@desy.de>
 # --------------------------------------------------------------------------- #
 # @brief
 # Part of DESY FPGA Firmware Framework (fwk)
@@ -18,27 +19,26 @@
 # --------------------------------------------------------------------------- #
 #!/usr/bin/env tclsh
 
-set cfgFile [file join $::env(PWD) cfg/$::env(cfg).cfg]
 source ./fwk/src/main.tcl
 
 # main function
-set commonArgs "-c ${cfgFile} -t vitis_hls --colorterm $::env(COLORTERM) --exit"
+set commonArgs "-c $::env(cfgFile) -t vitis_hls --colorterm $::env(COLORTERM) --exit"
 
 switch $env(hls_target) {
   "vitis_hls"   {
-    eval ::fwfwk::main init create $commonArgs
+    ::fwfwk::catchHdl "::fwfwk::main init create $commonArgs"
   }
   "vitis_hls_sim" {
-    eval ::fwfwk::main init simulate $commonArgs
+    ::fwfwk::catchHdl "::fwfwk::main init simulate $commonArgs"
   }
   "vitis_hls_build" {
-    eval ::fwfwk::main init build $commonArgs
+    ::fwfwk::catchHdl "::fwfwk::main init build $commonArgs"
   }
   "vitis_hls_synth" {
-    eval ::fwfwk::main init synth $commonArgs
+    ::fwfwk::catchHdl "::fwfwk::main init synth $commonArgs"
   }
   "vitis_hls_gui" {
-    eval ::fwfwk::main init gui $commonArgs
+    ::fwfwk::catchHdl "::fwfwk::main init gui $commonArgs"
   }
   default  {
     puts "Unrecognized command"

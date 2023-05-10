@@ -23,7 +23,7 @@ proc testProject {} {
 }
 
 # ==============================================================================
-proc cleanProject {} {
+proc cleanProject {PrjBuildName} {
   # delete existing project files if existing
   set curFile "${::fwfwk::PrjBuildPath}"
   if { [ file exists $curFile ] } {

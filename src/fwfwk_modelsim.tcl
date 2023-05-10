@@ -30,7 +30,7 @@ variable ColorScheme
 variable UseFwkColors  true
 
 # ==============================================================================
-proc cleanProject {} {
+proc cleanProject {PrjBuildName} {
 }
 
 # ==============================================================================

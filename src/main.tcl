@@ -234,7 +234,7 @@ proc ::fwfwk::run { args } {
       "build"     { ::fwfwk::buildProject }
       "simulate"  { ::fwfwk::simulateProject }
       "synth"     { ::fwfwk::synthProject }
-      "clean"     { ::fwfwk::cleanProject }
+      "clean"     { ::fwfwk::cleanProject $::fwfwk::PrjBuildName }
       "test"      { ::fwfwk::testProject }
       "gui"       { ::fwfwk::guiProject }
       default  {
