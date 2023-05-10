@@ -32,7 +32,7 @@ proc cleanProject {} {
 }
 
 # ==============================================================================
-proc createProject {} {
+proc createProject {PrjBuildName} {
   variable ::fwfwk::HwFile
   #variable AppName
   ::fwfwk::printInfo "Create Project from fwfwk_vitis.tcl, createProject proc"

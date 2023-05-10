@@ -43,9 +43,16 @@ proc ::fwfwk::addr::main {args} {
   variable ArtifactsPath
   variable TypesToGen
   variable TypesToAdd
+  variable AddressSpace
 
+  variable NameSpace
   # decode argument list
-  set AddrType  [lindex $args 0]
+  set AddrType      [lindex $args 0]
+  set AddressSpace  [lindex $args 1]
+  set ProjectName   [lindex $args 2]
+  if {$AddressSpace==""} {set AddressSpace ::fwfwk::AddressSpace}
+  if {![info exists $AddressSpace]} { ::fwfwk::printError "Variable does not exists: $AddressSpace"; ::fwfwk::exit -1}
+  if {$ProjectName==""} {set ProjectName $::fwfwk::PrjBuildName}
 
   # clear address space before recreating it
   array unset ::fwfwk::AddressSpace *
@@ -55,13 +62,23 @@ proc ::fwfwk::addr::main {args} {
 
 
   # set Artifacts Path
-  set ArtifactsPath $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl
+  set ArtifactsPath $::fwfwk::PrjPath/${ProjectName}/${ProjectName}.desyrdl
   # initialize ::fwfwk::AddressSpace by adding PROJECT node
   ::fwfwk::addAddressSpace ::fwfwk ::fwfwk::AddressSpace $::fwfwk::ProjectName PROJECT 0 ""
 
-  # iterate over tree
-  ::fwfwk::setAddressSpace
+  set NameSpace     [namespace qualifiers ${AddressSpace}]
+  set NameSpaceTail [namespace tail ${NameSpace}]
 
+  # iterate over tree
+  ::fwfwk::setAddressSpace ${NameSpace}
+
+  if {"::fwfwk::AddressSpace" != ${AddressSpace}} {
+    if {[info exists ${AddressSpace}] && [llength [array get ${AddressSpace}]] > 0} {
+      ::fwfwk::addAddressSpace ::fwfwk ::fwfwk::AddressSpace $NameSpaceTail ARRAY {} ${AddressSpace}
+    } else {
+      ::fwfwk::printWarning "AddressSpace array empty or does not exists: ${AddressSpace}"
+    }
+  }
   # foreach {key value} [array get ::fwfwk::AddressSpace] {
   #   puts "$key:$value"
   # }
@@ -208,15 +225,17 @@ proc ::fwfwk::addr::genAddrSrc {} {
 proc ::fwfwk::addr::addAddrSrc {} {
   variable ArtifactsPath
   variable TypesToAdd
+  variable NameSpace
 
   dict for {accessChannel nodes} $::fwfwk::AddressSpaceChDict {
+    # if {[namespace exists ::fwfwk::src::desyrdlch${accessChannel}]} { namespace delete ::fwfwk::src::desyrdlch${accessChannel}}
     switch $TypesToAdd {
       vhdl {
         puts "Adding address space $TypesToAdd files to project"
         if { $::fwfwk::ModuleOwnLib == 1 } {
-          ::fwfwk::addSrcModule ::fwfwk::src desyrdlch${accessChannel} $ArtifactsPath/tcl/fwk_desyrdl_multi_lib_ch${accessChannel}.tcl
+          ::fwfwk::addSrcModule ${NameSpace}::src desyrdlch${accessChannel} $ArtifactsPath/tcl/fwk_desyrdl_multi_lib_ch${accessChannel}.tcl
         } else {
-          ::fwfwk::addSrcModule ::fwfwk::src desyrdlch${accessChannel} $ArtifactsPath/tcl/fwk_desyrdl_one_lib_ch${accessChannel}.tcl
+          ::fwfwk::addSrcModule ${NameSpace}::src desyrdlch${accessChannel} $ArtifactsPath/tcl/fwk_desyrdl_one_lib_ch${accessChannel}.tcl
         }
       }
     }

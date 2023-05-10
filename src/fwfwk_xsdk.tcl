@@ -22,7 +22,7 @@ proc cleanProject {} {
 }
 
 # ==============================================================================
-proc createProject {} {
+proc createProject {PrjBuildName} {
 }
 
 proc openProject {} {

@@ -67,6 +67,8 @@ namespace eval ::fwfwk {
   variable VerShasum 0
   variable VerString ""
 
+  variable IpFlow 0
+
   array set AddressSpace {}
   set AddressSpaceDict   {}
   set AddressSpaceChDict {}
@@ -83,6 +85,17 @@ namespace eval ::fwfwk {
   # @param  TclFile      module Tcl file to be sourced under module namespace
   #
   proc addSrcModule {ns ModuleName TclFile} {}
+
+  # ==============================================================================
+  ## @brief
+  # addSrcModuleAsIp {ns ModuleName TclFile}
+  #   Creates packaged IP from a firmware module and adds it to the tool's IP repo
+  #   creates a new namespace under ::fwfwk::src::{ModuleName} with dedicated procedures
+  # @param  ns   name of the namespace where mosule shoudl be included
+  # @param  ModuleName   name of the module, this wil give name to new namespace
+  # @param  TclFile      module Tcl file to be sourced under module namespace
+  #
+  proc addSrcModuleAsIp {ns ModuleName TclFile} {}
 
   # ==============================================================================
   ##   create a list of available namespaces under ::fwfwk::NamespacesList
@@ -154,6 +167,7 @@ namespace eval ::fwfwk {
   namespace export doOnCreate \
   setSources \
   addSrcModule \
+  addSrcModuleAsIp \
   printProjectInfo \
   parseVhdlConfigFile \
   setProperties \
@@ -169,6 +183,7 @@ namespace eval ::fwfwk {
 }
 # globally visible procedures which are under each namespace
 proc addSrcModule {ModuleName TclFile} {}
+proc addSrcModuleAsIp {ModuleName TclFile} {}
 proc addSources {args} {}
 proc parseVhdlConfigFile {varName vhdlFile} {}
 proc getVersion {} {}
@@ -217,8 +232,8 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
   namespace eval ${ns}::${ModuleName} {
     variable IsSrcModule 1
 
-    variable Name "null"
-    variable Vendor "null"
+    variable Name ""
+    variable Vendor ""
 
     variable Path
 
@@ -255,7 +270,9 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
     # aliases to ::fwfwk function to be available in new namespace
     interp alias {}  ${CurrentNamespace}::addSrcModule {} ::fwfwk::addSrcModule ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addSrcModuleAsIp {} ::fwfwk::addSrcModuleAsIp ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addSources {} ::fwfwk::addSources ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addFwkIp {} ::fwfwk::addFwkIp
     interp alias {}  ${CurrentNamespace}::addGenIPSources {} ::fwfwk::addGenIPSources ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::parseVhdlConfigFile {} ::fwfwk::parseVhdlConfigFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::getVersion {} ::fwfwk::getVersion ${CurrentNamespace}
@@ -307,6 +324,65 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
 
 }
 
+# ==============================================================================
+proc ::fwfwk::addSrcModuleAsIp {ns ModuleName TclFile} {
+  # the namespace is created as for a normal module
+  ::fwfwk::addSrcModule ::fwfwk::ip $ModuleName $TclFile
+
+  # check variables
+  # set modNs ::fwfwk::ip::${ModuleName}
+  # set Name  [subst $${modNs}::Name]
+  # if { $Name == ""} { ::fwfwk::printError "No `Name` variable defined in module $ModuleName init."; ::fwfwk::exit -1 }
+  # set Vendor  [subst $${modNs}::Vendor]
+  # if { $Vendor == ""} { ::fwfwk::printError "No `Vendor` variable defined in module $ModuleName init."; ::fwfwk::exit -1 }
+
+}
+
+# ==============================================================================
+# generate module in namespace as an IP using tool dependent functions
+proc ::fwfwk::packageIp {ns} {
+  set ModuleName [subst $${ns}::ModuleName]
+
+  set ::fwfwk::IpFlow 1
+
+  ::fwfwk::printCBM "\n== CREATE/PACKAGE IP  $ModuleName =="
+
+  set curDir [pwd]
+  file mkdir ${::fwfwk::PrjPath}/ip_${ModuleName}
+  cd $::fwfwk::PrjPath/ip_${ModuleName}
+
+  ::fwfwk::tool::createProject ip_$ModuleName
+
+  #
+  # follow a similar flow to ::fwfwk::createProject
+  #
+  if { $::fwfwk::addr::TypesToGen != {} } {
+    ::fwfwk::addr::main $::fwfwk::addr::TypesToGen ::fwfwk::ip::${ModuleName}::AddressSpace ip_${ModuleName}
+    ::fwfwk::addr::addAddrSrc
+  } else { ::fwfwk::printInfo "No address space outputs to generate set in ::fwfwk::addr::TypesToGen" }
+
+  ::fwfwk::setSources ::fwfwk::ip::$ModuleName
+  # extra steps, e.g. generate address space sources and mapfile
+
+  ::fwfwk::doOnCreate ::fwfwk::ip::$ModuleName
+
+  # call tool-specific IP packaging procedure
+  ::fwfwk::tool::packageIp $::fwfwk::IpRepoPath ::fwfwk::ip::$ModuleName
+
+  ::fwfwk::tool::closeProject
+
+  # # don't repeat these as part of the main project flow
+  # rename ${ns}::${ModuleName}::setSources ""
+  # proc ${ns}::${ModuleName}::setSources {} {puts "empty setSources"}
+  # rename ${ns}::${ModuleName}::doOnCreate ""
+  # proc ${ns}::${ModuleName}::doOnCreate {} {puts "empty doOnCreate"}
+  ::fwfwk::printSuccess "IP $ModuleName Sucessfully created\n"
+
+  set ::fwfwk::IpFlow 0
+
+  cd $curDir
+
+}
 
 # ==============================================================================
 proc ::fwfwk::loadProjectInfo {cfgFile} {
@@ -364,6 +440,7 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   set ::fwfwk::PrjCmpPath   [file join $::fwfwk::PrjBuildPath compiled_res]
   set ::fwfwk::WorkspacePath $::fwfwk::PrjBuildPath
   set ::fwfwk::PlatformName  ${::fwfwk::ProjectName}_platform
+  set ::fwfwk::IpRepoPath    ${::fwfwk::PrjBuildPath}/ip_repo
 
   if { [info exists ::env(FWK_HW_FILE)] } {
 
@@ -455,12 +532,15 @@ proc ::fwfwk::createProject {} {
   # deletes existing project files if existing and recreates it
   ::fwfwk::tool::cleanProject
 
+  # package IPS
+  ::fwfwk::iterateSrcModules ::fwfwk::ip {::fwfwk::packageIp [namespace current]}
+
   puts ""
   ::fwfwk::printCBM "== CREATE =="
   ::fwfwk::printInfo "Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ..."
   ::fwfwk::printInfo "in $::fwfwk::PrjBuildPath"
 
-  ::fwfwk::tool::createProject
+  ::fwfwk::tool::createProject $::fwfwk::PrjBuildName
 
   # set project properties, FPGA type, etc..
   if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setPrjProperties }
@@ -480,7 +560,6 @@ proc ::fwfwk::createProject {} {
 
   # set properties
   # if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setProperties }
-
 
   # execute doOnCreate
   puts ""
@@ -654,15 +733,42 @@ proc ::fwfwk::iterateSrcModules {ins script} {
   # }
   for {set i [expr {[llength $::fwfwk::SrcNamespacesList]-1}]} {$i>=0} {incr i -1} {
     set ns [lindex $::fwfwk::SrcNamespacesList $i]
-    if { [info exists ${ns}::IsSrcModule] } {
-      set curDir [pwd]
-      if { [info exists ${ns}::TclPath] } {
-        cd [subst $${ns}::TclPath]
+    if { [string match ${ins}* $ns] } {
+
+      if { [info exists ${ns}::IsSrcModule] } {
+        set curDir [pwd]
+        if { [info exists ${ns}::TclPath] } {
+          cd [subst $${ns}::TclPath]
+        }
+
+        namespace eval $ns $script
+
+        cd $curDir
       }
+    }; # filter namespace list with input namespace
+  }
+}
 
-      namespace eval $ns $script
+proc ::fwfwk::iterateSrcModulesProc { ins procedureName } {
 
-      cd $curDir
+  for {set i [expr {[llength $::fwfwk::SrcNamespacesList]-1}]} {$i>=0} {incr i -1} {
+    set ns [lindex $::fwfwk::SrcNamespacesList $i]
+    if { [string match ${ins}* $ns] } {
+
+      if { [info exists ${ns}::IsSrcModule] } {
+        set curDir [pwd]
+        if { [info exists ${ns}::TclPath] } {
+          cd [subst $${ns}::TclPath]
+        }
+
+        if { [info procs ${ns}::setSources] > 0 } {
+          ::fwfwk::printInfo "executing ${ns}::${procedureName}"
+          set addmsg "{in [subst $${ns}::TclFile]}"
+          set script "::fwfwk::catchHdl ${ns}::${procedureName} ${addmsg}"
+          namespace eval $ns $script
+        }
+        cd $curDir
+      }; # filter namespace list with input namespace
     }
   }
 }
@@ -881,6 +987,23 @@ proc ::fwfwk::addSources {{ns ::} args} {
   ::fwfwk::tool::addSources $args $sources
 
   cd $curDir
+
+}
+
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwfwk::addFwkIp {ModuleName} {
+
+  ::fwfwk::printInfo "executing ::fwfwk::addFwkIp in $::fwfwk::ToolType with ::fwfwk::ip::$ModuleName"
+
+  set ipNs ::fwfwk::ip::$ModuleName
+  set IpName  [subst $${ipNs}::ModuleName]
+  set IpVendor  [subst $${ipNs}::Vendor]
+  set IpLibrary "fwk"
+  set InsName $IpName
+  set IpConfig {}
+
+  ::fwfwk::tool::addIp $IpVendor $IpLibrary $IpName $InsName $IpConfig
 
 }
 
@@ -1229,8 +1352,8 @@ proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo Arg {Config {}}} {
 
-  upvar ${_AddressSpace} AddressSpace
-  upvar ${Config} Conf
+  if {[catch {upvar ${_AddressSpace} AddressSpace} msg]} {  ::fwfwk::printError $msg; ::fwfwk::exit -1 }
+  if {[catch {upvar ${Config} Conf} msg]} { exit }
 
   set curDir [pwd]
   if {[info exists ${ns}::TclPath]} { cd [subst $${ns}::TclPath] }
@@ -1357,7 +1480,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
       # puts "^ ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg $AccessChannel"
     }
     ARRAY|TREE|INST|INSTANCE { ; # array: append address space array/tree/instance to current address space
-      upvar ${Arg} ArrayToAdd
+      if {[catch {upvar ${Arg} ArrayToAdd} msg]} { ::fwfwk::printError "in ::fwfwk::addAddressSpace ${ns} :\n$msg"; ::fwfwk::exit -1;}
       # decrease if empty array
       if {![info exists ArrayToAdd(1,Name)]} {
         incr AddressSpace(0,ID) -1

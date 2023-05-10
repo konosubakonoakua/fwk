@@ -35,8 +35,8 @@ proc cleanProject {} {
 }
 
 # ==============================================================================
-proc createProject {} {
-  create_project -force $::fwfwk::PrjBuildName
+proc createProject {PrjBuildName} {
+  create_project -force $PrjBuildName
 }
 
 # ==============================================================================
@@ -186,4 +186,6 @@ proc genAddIP { IpPath } {
 # ==============================================================================
 # dummy
 proc addGenIPs { args sources} {}
+proc packageIp {args} {}
+proc addIp {args} {}
 
