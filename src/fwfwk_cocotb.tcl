@@ -272,4 +272,4 @@ proc simProject {} {
 }
 
 # ==============================================================================
-proc cleanProject {} {}
+proc cleanProject {PrjBuildName} {}

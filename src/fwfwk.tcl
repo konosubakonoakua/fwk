@@ -403,7 +403,7 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
     }
 
   } else  {
-      ::fwfwk::printError "Cannot open default.cfg"
+    ::fwfwk::printError "Cannot open default.cfg"
     ::fwfwk::exit -7
   }
 
@@ -441,6 +441,7 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
   set ::fwfwk::WorkspacePath $::fwfwk::PrjBuildPath
   set ::fwfwk::PlatformName  ${::fwfwk::ProjectName}_platform
   set ::fwfwk::IpRepoPath    ${::fwfwk::PrjBuildPath}/ip_repo
+  set ::fwfwk::HlsIpRepoPath ${::fwfwk::PrjPath}/hls_ip_repo
 
   if { [info exists ::env(FWK_HW_FILE)] } {
 
@@ -530,7 +531,13 @@ proc ::fwfwk::createProject {} {
   cd $::fwfwk::PrjBuildPath
 
   # deletes existing project files if existing and recreates it
-  ::fwfwk::tool::cleanProject
+  ::fwfwk::tool::cleanProject $::fwfwk::PrjBuildName
+
+  # package IPS
+  ::fwfwk::iterateSrcModules ::fwfwk::ip {::fwfwk::packageIp [namespace current]}
+
+  # package IPS
+  ::fwfwk::iterateSrcModules ::fwfwk::ip {::fwfwk::packageIp [namespace current]}
 
   # package IPS
   ::fwfwk::iterateSrcModules ::fwfwk::ip {::fwfwk::packageIp [namespace current]}
@@ -587,7 +594,7 @@ proc ::fwfwk::buildProject {} {
   cd $::fwfwk::PrjBuildPath
 
   # open project
-  ::fwfwk::tool::openProject
+  ::fwfwk::tool::openProject $::fwfwk::PrjBuildName
 
   # create output folder
   ::fwfwk::createOutDir
@@ -669,7 +676,7 @@ proc ::fwfwk::synthProject {} {
 
 # Clean project directory
 # ------------------------------------------------------------------------------
-proc ::fwfwk::cleanProject {} {
+proc ::fwfwk::cleanProject {PrjBuildName} {
   ::fwfwk::cleanPrj
   ::fwfwk::cleanOut
 }
@@ -717,7 +724,7 @@ proc ::fwfwk::guiProject {} {
   cd $::fwfwk::PrjBuildPath
 
   if { [info procs ::fwfwk::tool::startProjectGui] > 0 } {
-    ::fwfwk::tool::startProjectGui
+    ::fwfwk::tool::startProjectGui $::fwfwk::PrjBuildName
   }
 
 }

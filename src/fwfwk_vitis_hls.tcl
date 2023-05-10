@@ -20,11 +20,11 @@
 # no address to be generated, disable globally
 set ::fwfwk::addr::TypesToGen {}
 
-proc cleanProject {} {
+proc cleanProject {PrjBuildName} {
 
   ::fwfwk::printCBM "Clean project"
   # delete existing project files if existing
-  set curFile "${::fwfwk::PrjBuildPath}/$::fwfwk::ProjectName"
+  set curFile "${::fwfwk::PrjBuildPath}/$PrjBuildName"
   if { [ file exists $curFile ] } {
     file delete -force $curFile
   }
@@ -32,37 +32,40 @@ proc cleanProject {} {
 }
 
 # ==============================================================================
-proc createProject {} {
+proc createProject {PrjBuildName} {
   variable SourcesList
-#  cd $::fwfwk::PrjPath
+  #cd $::fwfwk::PrjPath
   # open or craete project
   # Open an existing project, or create one if project does not exist.
   ::fwfwk::printInfo "Create Project from fwfwk_vitis_hls.tcl, createProject proc"
-  open_project $::fwfwk::ProjectName
-
-  ::fwfwk::printInfo "Set Top Function"
-  set_top $::fwfwk::Top
-
+  open_project $PrjBuildName
+  foreach nsTop [namespace children ::fwfwk::src ] {
+    set top [subst $${nsTop}::Top]
+    set solution [subst $${nsTop}::ModuleName]
   ::fwfwk::printInfo "Create Solution"
-  open_solution $::fwfwk::ProjectConf
+  open_solution $solution
+  # open_solution $::fwfwk::ProjectConf
 
-  ::fwfwk::printInfo "Set FPGA Part"
+  ::fwfwk::printInfo "Set FPGA Part: $::fwfwk::Part"
   set_part $::fwfwk::Part
+
+  ::fwfwk::printInfo "Set Top: $::fwfwk::Top"
+  set_top $top
 
   ::fwfwk::printInfo "Set Clock period (ns)"
   create_clock -period $::fwfwk::ClockPeriod -name default
 
   ::fwfwk::printInfo "Set Clock uncertainty"
   set_clock_uncertainty $::fwfwk::ClockUncertainty
-
+  }
 }
 
 
 # ==============================================================================
-proc openProject {} {
+proc openProject {PrjBuildName} {
 
   ::fwfwk::printInfo "Openning HLS Project $::fwfwk::PrjBuildName ..."
-  open_project $::fwfwk::ProjectName
+  open_project $PrjBuildName
 
   ::fwfwk::printInfo "Openning HLS Solution $::fwfwk::PrjBuildName ..."
   open_solution $::fwfwk::ProjectConf
@@ -92,9 +95,14 @@ proc saveProject {} {
   foreach src $SourcesList {
     set path [lindex $src 0]
     set type [lindex $src 1]
+    set cFlags    [lindex $src 2]
+    set cSimFlags [lindex $src 3]
     if { $type == "source"} {
       puts $CMakeListFile "list (APPEND SRC_LIST \"$path\")"
       puts $CMakeListFile "message(\"-- Adding Source $path\")"
+      if { $cFlags != "" || $cSimFlags != "" } {
+        puts $CMakeListFile "set_source_files_properties(\"$path\" PROPERTIES COMPILE_FLAGS \"$cFlags $cSimFlags\")"
+      }
     }
   }
   puts $CMakeListFile "add_library(hlsip STATIC \$\{SRC_LIST\})"
@@ -103,11 +111,16 @@ proc saveProject {} {
   foreach src $SourcesList {
     set path [lindex $src 0]
     set type [lindex $src 1]
+    set cFlags    [lindex $src 2]
+    set cSimFlags [lindex $src 3]
     set name  [file rootname [file tail $path]]
     if { $type == "testbench"} {
       puts $CMakeListFile "add_executable(${name} ${path})"
       puts $CMakeListFile "target_link_libraries(${name} PRIVATE hlsip)"
       puts $CMakeListFile "add_test(NAME ${name} COMMAND \$<TARGET_FILE:${name}>)"
+      if { $cFlags != "" || $cSimFlags != "" } {
+        puts $CMakeListFile "set_source_files_properties(\"$path\" PROPERTIES COMPILE_FLAGS \"$cFlags $cSimFlags\")"
+      }
     }
   }
 
@@ -119,18 +132,41 @@ proc saveProject {} {
 # ==============================================================================
 proc addSources {args srcList} {
   variable SourcesList
+  # parse the library argument
+  set cGlobalFlags ""
+  set args [::fwfwk::utils::parseArgValue $args "-cflags" cGlobalFlags]
 
   foreach src $srcList {
-    set path [lindex $src 0]
-    set type [lindex $src 1]
-    if { $type == "source"} {
-      ::fwfwk::printInfo "Add Top Module (HLS code for IP)"
-      add_files $path
+    set path      [lindex $src 0]
+    set type      [lindex $src 1]
+    set cFlags    [lindex $src 2]
+    set cSimFlags [lindex $src 3]
+    set tbArg ""
+    set cFlagsArg ""
+    set cSimFlagsArg ""
+
+    if { $cGlobalFlags != "" } {
+      lappend cFlags $cGlobalFlags
+      lappend cSimFlags $cGlobalFlags
     }
+
     if { $type == "testbench"} {
       ::fwfwk::printInfo "Add related Testbench"
-      add_files -tb $path
+      set tbArg "-tb"
+    } else {
+      ::fwfwk::printInfo "Add Top Module (HLS code for IP)"
     }
+    if { $cFlags != "" } {
+      set cFlagsArg [concat "-cflags \"$cFlags\""]
+    }
+    if { $cSimFlags != "" } {
+      set cSimFlagsArg [concat "-csimflags \"$cSimFlags\""]
+    }
+    # puts  "add_files $tbArg $cFlagsArg $cSimFlagsArg $path"
+    if { [catch { eval add_files $tbArg $cFlagsArg $cSimFlagsArg $path } resulttext ] } {
+      ::fwfwk::printError $resulttext; ::fwfwk::exit -1
+    }
+
     # append to general sources list to be used later e.g. in csim
     lappend SourcesList $src
   }
@@ -147,8 +183,18 @@ proc simProject {} {
 proc synthProject {} {
 
   ::fwfwk::printInfo "Synthesizes Vitis HLS project for the active solution"
-  if { [catch { csynth_design } resulttext ] } { puts $resulttext; ::fwfwk::exit -1 }
+  # synth design
+  # ::fwfwk::printInfo "Set Top: $::fwfwk::Top"
+  # set_top $::fwfwk::Top
+  foreach nsTop [namespace children ::fwfwk::src ] {
+    set top [subst $${nsTop}::Top]
+    set solution [subst $${nsTop}::ModuleName]
+    ::fwfwk::printInfo "Create Solution"
+    open_solution $solution
+    set_top $top
 
+    if { [catch { csynth_design } resulttext ] } { ::fwfwk::printError $resulttext; ::fwfwk::exit -1 }
+  }
 }
 
 # ==============================================================================
@@ -162,26 +208,39 @@ proc buildProject {args} {
 # ==============================================================================
 proc exportOut {} {
 
-  set nsTop ::fwfwk::src::${::fwfwk::Top}
-  set VerMajor [subst $${nsTop}::VerMajor]
-  set VerMinor [subst $${nsTop}::VerMinor]
-  set VerPatch [subst $${nsTop}::VerPatch]
+  # set nsTop ::fwfwk::src::${::fwfwk::Top}
+  foreach nsTop [namespace children ::fwfwk::src ] {
+    set VerMajor [subst $${nsTop}::VerMajor]
+    set VerMinor [subst $${nsTop}::VerMinor]
+    set VerPatch [subst $${nsTop}::VerPatch]
 
-  set Vendor   [subst $${nsTop}::Vendor]
-  set Name     [subst $${nsTop}::Name]
+    set Vendor   [subst $${nsTop}::Vendor]
+    set Name     [subst $${nsTop}::ModuleName]
 
-  ::fwfwk::printInfo "Export and packages the generated RTL code as a packaged IP"
-  if {[catch \
-         {export_design -format ip_catalog \
+    ::fwfwk::printInfo "Export and package the generated RTL code as a Xilinx IP"
+    set command "export_design -format ip_catalog \
             -ipname ${Name} \
-            -version "${VerMajor}.${VerMinor}.${VerPatch}" \
+            -version \"${VerMajor}.${VerMinor}.${VerPatch}\" \
             -vendor ${Vendor} \
+            -taxonomy /fwkHls \
             -rtl VHDL \
-            -output $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName \
-           } resulttext ] } { puts $resulttext; ::fwfwk::exit -1 }
+            -output $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName"
 
-  file copy -force $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName/export.zip \
-    $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName/${Name}_v${VerMajor}.${VerMinor}.zip
+    ::fwfwk::catchHdl $command
 
-  ::fwfwk::printCBM "Exported HLS IP located at: $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName"
+    file mkdir $::fwfwk::HlsIpRepoPath
+
+    if { [file exists $::fwfwk::HlsIpRepoPath/${Name}_v${VerMajor}.${VerMinor}] } {
+      file delete -force -- $::fwfwk::HlsIpRepoPath/${Name}_v${VerMajor}.${VerMinor}
+    }
+
+    file copy -force $::fwfwk::PrjBuildPath/$::fwfwk::PrjBuildName/$Name/impl/ip/ \
+      $::fwfwk::HlsIpRepoPath/${Name}_v${VerMajor}.${VerMinor}
+
+    file rename -force $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName/export.zip \
+      $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName/${Name}_v${VerMajor}.${VerMinor}.zip
+
+    ::fwfwk::printCBM "Exported HLS IP at: $::fwfwk::ProjectPath/out/hls_ips/${Name}_v${VerMajor}.${VerMinor}.zip"
+    ::fwfwk::printCBM "Placed HLS IP at: $::fwfwk::HlsIpRepoPath/${Name}_v${VerMajor}.${VerMinor}"
+  }
 }

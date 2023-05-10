@@ -26,7 +26,7 @@ variable SetPrjProperties 0
 # variable LibList {}
 
 # ==============================================================================
-proc cleanProject {} {
+proc cleanProject {PrjBuildName} {
   # if { [file exists ${::fwfwk::ProjectPath}/vhdl_ls.toml] } {
   #   file delete -force ${::fwfwk::ProjectPath}/vhdl_ls.toml
   # }

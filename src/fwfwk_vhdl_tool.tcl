@@ -25,7 +25,7 @@ variable SourcesArray
 variable LibList {}
 
 # ==============================================================================
-proc cleanProject {} {
+proc cleanProject {PrjBuildName} {
   if { [file exists ${::fwfwk::ProjectPath}/vhdltool-config.yaml] } {
     file delete -force ${::fwfwk::ProjectPath}/vhdltool-config.yaml
   }
