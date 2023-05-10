@@ -31,7 +31,7 @@ proc cleanProject {} {
 }
 
 # ==============================================================================
-proc createProject {} {
+proc createProject {PrjBuildName} {
   variable HwFile
   variable MemFile
   variable BitFile

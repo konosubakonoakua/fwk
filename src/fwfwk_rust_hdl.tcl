@@ -33,7 +33,7 @@ proc cleanProject {} {
 }
 
 # ==============================================================================
-proc createProject {} {
+proc createProject {PrjBuildName} {
 
   # set to include all OSVVM libs
   if {[info exists ::fwfwk::OsvvmPath] } {
@@ -42,14 +42,12 @@ proc createProject {} {
 
 }
 
-# ==============================================================================
-proc closeProject {} {}
 
 # ==============================================================================
 proc saveProject {} {
   variable SourcesArray
   set rustTomlFile [open ${::fwfwk::ProjectPath}/vhdl_ls.toml w]
-  
+
   puts $rustTomlFile "\[libraries\]"
 
   addToolLibraries
@@ -126,4 +124,12 @@ proc addSources {args srcList} {
 
 # ==============================================================================
 # dummy
+# ==============================================================================
 proc addGenIPs { args sources} {}
+
+# ==============================================================================
+proc closeProject {} {}
+
+# ==============================================================================
+proc packageIp {args} {}
+proc addIp {args} {}

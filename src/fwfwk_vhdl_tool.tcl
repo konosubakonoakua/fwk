@@ -32,7 +32,7 @@ proc cleanProject {} {
 }
 
 # ==============================================================================
-proc createProject {} {
+proc createProject {PrjBuildName} {
 
   # set to include all OSVVM libs
   if {[info exists ::fwfwk::OsvvmPath] } {
@@ -162,3 +162,6 @@ proc addSources {args srcList} {
 # ==============================================================================
 # dummy
 proc addGenIPs { args sources} {}
+proc packageIp {args} {}
+proc addIp {args} {}
+

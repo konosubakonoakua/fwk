@@ -35,9 +35,9 @@ proc cleanProject {} {
 }
 
 # ==============================================================================
-proc createProject {} {
+proc createProject {PrjBuildName} {
   set version [getToolVersion]
-  if {[set result [catch {eval project new $::fwfwk::PrjBuildName} resulttext]]} {
+  if {[set result [catch {eval project new $PrjBuildName} resulttext]]} {
     puts "\n--------------------------------"
     ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
     ::fwfwk::printError "Project creation failed with Xilinx ISE ver: $version."
@@ -261,10 +261,14 @@ proc genReport {} {
 }
 
 # ==============================================================================
-
 proc getToolVersion {} {
   set pathVar [file split $::env(PATH)]
   set idx [lsearch $pathVar ISE]
   set VersionFromPath [lindex $pathVar [expr $idx-2]]
   return $VersionFromPath
 }
+
+# ==============================================================================
+proc packageIp {args} {}
+proc addIp {args} {}
+

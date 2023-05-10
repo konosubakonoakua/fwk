@@ -33,7 +33,7 @@ proc cleanProject {} {
 }
 
 # ==============================================================================
-proc createProject {} {
+proc createProject {PrjBuildName} {
   variable SourcesArray
   array set SourcesArray {}
   set SourcesArray(0,LibIdx) 0

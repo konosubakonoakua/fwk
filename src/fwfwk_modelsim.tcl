@@ -34,7 +34,7 @@ proc cleanProject {} {
 }
 
 # ==============================================================================
-proc createProject {} {
+proc createProject {PrjBuildName} {
   variable SourcesList
   set SourcessArray {}
 
@@ -502,3 +502,6 @@ proc getColor { signalType isWaveColor } {
     return [lindex [dict get $ColorScheme $signalType] $idx]
   }
 }
+# ==============================================================================
+proc packageIp {args} {}
+proc addIp {args} {}

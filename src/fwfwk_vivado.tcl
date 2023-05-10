@@ -35,11 +35,14 @@ proc cleanProject {} {
 }
 
 # ==============================================================================
-proc createProject {} {
-  create_project -force $::fwfwk::PrjBuildName
+proc createProject {PrjBuildName} {
+  create_project -force $PrjBuildName
   # Enable -assert flag for the default synth run. Can be disabled in
   # project.tcl in case of issues.
   set_property steps.synth_design.args.assert true [get_runs synth_1]
+
+  set_property IP_REPO_PATHS "[get_property IP_REPO_PATHS [current_project]] ${::fwfwk::IpRepoPath}" [current_project]
+  update_ip_catalog -rebuild
 }
 
 proc openProject {} {
@@ -117,7 +120,6 @@ proc addSources {args srcList} {
     switch -regexp [string tolower $srcType] {
       "vhdl|vhd" {
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
-
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
         if { $usedIn != "" } {
@@ -317,7 +319,67 @@ proc printRunResults {} {
   }
 }
 
+# ==============================================================================
+proc packageIp { ip_folder nsTop } {
+  set ipPath [file join $ip_folder [subst $${nsTop}::ModuleName]]
 
+  puts "----------------------------------------------------"
+  ::fwfwk::printInfo "Creating IP in $ipPath"
+
+  if {[catch {ipx::package_project -import_files -taxonomy /fwkModuleIP -root_dir $ipPath} msg]} {
+    ::fwfwk::printError "$msg"
+    ::fwfwk::exit -1
+  }
+
+  set core [ipx::current_core]
+
+  # set nsTop ::fwfwk::src::${::fwfwk::Top}
+  set VerMajor [subst $${nsTop}::VerMajor]
+  set VerMinor [subst $${nsTop}::VerMinor]
+  set VerPatch [subst $${nsTop}::VerPatch]
+
+  set Vendor   [subst $${nsTop}::Vendor]
+  set Name     [subst $${nsTop}::Name]
+  set ModuleName  [subst $${nsTop}::ModuleName]
+
+  set_property VERSION "${VerMajor}.${VerMinor}.${VerPatch}" $core
+  set_property NAME ${ModuleName} $core
+  set_property LIBRARY {fwk} $core
+  set_property VENDOR $Vendor $core
+  set_property SUPPORTED_FAMILIES { \
+    spartan7    Production \
+    artix7      Production \
+    artix7l     Production \
+    kintex7     Production \
+    kintexuplus Production \
+    virtex7     Production \
+    virtexu     Production \
+    virtexuplus Production \
+    zynq        Production \
+    zynquplus   Production \
+    aspartan7   Production \
+    aartix7     Production \
+    azynq       Production \
+    qartix7     Production \
+    qkintex7    Production \
+    qkintex7l   Production \
+    qvirtex7    Production \
+    qzynq       Production \
+  } $core
+
+  ipx::create_xgui_files $core
+  ipx::update_checksums $core
+  ipx::save_core $core
+
+}
+
+# ==============================================================================
+#! add from repository
+proc addIp { IpVendor IpLibrary IpName InsName IpConfig } {
+
+  create_ip -name ${IpName} -vendor ${IpVendor} -library ${IpLibrary} -module_name ${InsName}
+
+}
 
 # ==============================================================================
 #! add and generate tool IPs using definition list
