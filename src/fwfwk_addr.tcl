@@ -659,7 +659,7 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
       puts $RdlFile  "    reg \{"
       puts $RdlFile  "      desc = \"IBUS memory element\";"
       puts $RdlFile  "      field \{\} data ;"
-      puts $RdlFile  "    \} VALUES\[$size\] ;"
+      puts $RdlFile  "    \} DATATYPE\[$size\] ;"
       puts $RdlFile  "  \} $name @$address ;"
     } elseif { $type == "reg" } {
       puts $RdlFile  "  reg \{"
