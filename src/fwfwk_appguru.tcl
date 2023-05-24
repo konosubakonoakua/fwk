@@ -83,7 +83,7 @@ proc createProject {PrjBuildName} {
 
 
 # ==============================================================================
-proc openProject {} {}
+proc openProject {PrjBuildName} {}
 
 # ==============================================================================
 proc closeProject {} {}

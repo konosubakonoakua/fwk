@@ -18,7 +18,7 @@
 # --------------------------------------------------------------------------- #
 
 # ==============================================================================
-proc createProject {} {
+proc createProject {PrjBuildName} {
 
   ::fwfwk::printInfo "Creating library: work"
   variable Libraries
@@ -32,7 +32,7 @@ proc buildProject {args} {
 }
 
 # ==============================================================================
-proc openProject {} {}
+proc openProject {PrjBuildName} {}
 
 # ==============================================================================
 proc closeProject {} {}

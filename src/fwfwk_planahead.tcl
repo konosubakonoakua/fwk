@@ -26,7 +26,7 @@ proc cleanProject {PrjBuildName} {
   # delete existing project files if existing
   set ProjExt [ list ppr data gen]
   foreach ext $ProjExt {
-    set curFile "${::fwfwk::PrjBuildName}.$ext"
+    set curFile "${PrjBuildName}.$ext"
     if { [ file exists $curFile ] } {
       file delete -force $curFile
     }
@@ -40,9 +40,9 @@ proc createProject {PrjBuildName} {
 }
 
 # ==============================================================================
-proc openProject {} {
+proc openProject {PrjBuildName} {
 
-  set Prj ${::fwfwk::PrjBuildName}.ppr
+  set Prj ${PrjBuildName}.ppr
   if { ! [ file exists $Prj ] } {
     ## project file isn't there, rebuild it.
     puts "\n--------------------------------"

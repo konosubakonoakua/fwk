@@ -26,7 +26,7 @@ proc cleanProject {PrjBuildName} {
   # delete existing project files if existing
   set ProjExt [ list ise xise gise ]
   foreach ext $ProjExt {
-    set curFile "${::fwfwk::PrjBuildName}.$ext"
+    set curFile "${PrjBuildName}.$ext"
     if { [ file exists $curFile ] } {
       file delete -force $curFile
     }
@@ -44,7 +44,7 @@ proc createProject {PrjBuildName} {
     puts "Probably no Xilinx ISE in the path or wrong xtclsh used (run: which xtclsh)."
     ::fwfwk::exit -2
   }
-  openProject
+  openProject $PrjBuildName
 }
 
 # ==============================================================================
@@ -58,9 +58,9 @@ proc closeProject {} {
 }
 
 # ==============================================================================
-proc openProject {} {
+proc openProject {PrjBuildName} {
 
-  set Prj ${::fwfwk::PrjBuildName}.xise
+  set Prj ${PrjBuildName}.xise
   if { ! [ file exists $Prj ] } {
     ## project file isn't there, rebuild it.
     puts "\n--------------------------------"
@@ -246,12 +246,12 @@ proc findRtfPath { relativePath } {
 }
 
 # ==============================================================================
-proc genReport {} {
+proc genReport {PrjBuildName} {
 
   # change directory to the current project build
   cd $::fwfwk::PrjBuildPath
 
-  openProject
+  openProject $PrjBuildName
   variable Top [ project get top ]
   regsub -all {/} $Top "" Top
   project close

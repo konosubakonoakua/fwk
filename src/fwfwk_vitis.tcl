@@ -120,7 +120,7 @@ proc createProject {PrjBuildName} {
 
 
 # ==============================================================================
-proc openProject {} {
+proc openProject {PrjBuildName} {
   setws -switch $::fwfwk::WorkspacePath
 
   if { ! [ file exists $::fwfwk::WorkspacePath ] } {
