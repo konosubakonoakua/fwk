@@ -643,7 +643,7 @@ proc ::fwfwk::simulateProject {} {
   cd $::fwfwk::PrjBuildPath
 
   # open project
-  ::fwfwk::tool::openProject
+  ::fwfwk::tool::openProject $::fwfwk::PrjBuildName
 
   ::fwfwk::printCBM "== SET SIM =="
   ::fwfwk::setSim
