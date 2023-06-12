@@ -937,13 +937,17 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
       file mkdir [file dirname $tplOutFilePath]
       set context {}
       foreach {key value} [array get ${ns}::Config] {
-        lappend context "-D $key=$value"
+        if {[llength $value] == 1} {
+          lappend context "\"$key\": \"$value\""
+        } else {
+          lappend context "\"$key\": \[\"[join $value "\", \""]\"\]"
+        }
       }
-      set jinjaArgs [join $context]
+      set jinjaArgs "{[join $context ", "]}"
       array set orig_env [array get ::env "PYTHON*"]
       array unset ::env "PYTHON*"
       # -----------------------------------------------------------------------------
-      if { [catch { eval exec jinja2 $jinjaArgs $srcPath >${tplOutFilePath} } resulttext] } {
+      if { [catch { eval exec [list python fwfwk_jinja2.py $jinjaArgs $srcPath ${tplOutFilePath}] } resulttext] } {
         ::fwfwk::printError "Jinja2 template engine failed:"
         puts "jinja2 $jinjaArgs $srcPath\n"
         set einfo $::errorInfo
