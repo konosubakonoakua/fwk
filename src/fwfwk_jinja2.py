@@ -21,7 +21,7 @@ import jinja2
 
 context = json.loads(sys.argv[1])
 
-templateLoader = jinja2.FileSystemLoader(searchpath="./")
+templateLoader = jinja2.FileSystemLoader(searchpath="/")
 templateEnv = jinja2.Environment(loader=templateLoader)
 template = templateEnv.get_template(sys.argv[2])
 generate = template.render(context)

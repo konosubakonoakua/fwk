@@ -94,8 +94,8 @@ proc ::fwfwk::main {args} {
   # sourceFwkFile xps specific utils library
   sourceFwkFile fwfwk_utils_xps.tcl
 
-  # sourceFwkFile instantiation template based wrapper generator
-  sourceFwkFile fwfwk_wrapper.tcl
+  # sourceFwkFile Vivado IP specific utils library
+  sourceFwkFile fwfwk_utils_ip.tcl
 
   # default variables settings
   set taskoption ""

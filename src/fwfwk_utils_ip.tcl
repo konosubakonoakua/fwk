@@ -12,15 +12,27 @@
 # --! @date 2023-02-22
 # --! @author Burak Dursun <burak.dursun@desy.de>
 # ------------------------------------------------------------------------------
-# --! @brief VHDL instantiation template based wrapper generation
+# --! @brief utilities for Vivado IP generation
 # ------------------------------------------------------------------------------
 
-proc generate_wrapper {template_path ip_name} {
+proc ip_generate {inst ip config} {
 
-  puts "INFO: Generating wrapper for '${ip_name}' IP..."
+  create_ip -name $ip -vendor xilinx.com -library ip -module_name $inst
+  set_property -dict $config [get_ips $inst]
+  generate_target all [get_files ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.srcs/sources_1/ip/${inst}/${inst}.xci]
+  create_ip_run [get_files ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.srcs/sources_1/ip/${inst}/${inst}.xci]
+
+  ::fwfwk::ip_wrapper ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.gen/sources_1/ip/${inst} ${inst}
+  return ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.gen/sources_1/ip/${inst}/${inst}_wrapper.vhd
+
+}
+
+proc ip_wrapper {template_path inst} {
+
+  puts "INFO: Generating wrapper for '${inst}' IP..."
 
   # capture ports and mapping from the template
-  set vho [open "${template_path}/${ip_name}.vho" r]
+  set vho [open "${template_path}/${inst}.vho" r]
   set port {}
   set map {}
   set state 0
@@ -36,7 +48,7 @@ proc generate_wrapper {template_path ip_name} {
   close $vho
 
   # generate the wrapper
-  set vhd [open "${template_path}/${ip_name}_wrapper.vhd" w]
+  set vhd [open "${template_path}/${inst}_wrapper.vhd" w]
 
   puts $vhd \
 {--------------------------------------------------------------------------------
@@ -55,7 +67,7 @@ proc generate_wrapper {template_path ip_name} {
 "--! @date 2023-02-22
 --! @author Burak Dursun <burak.dursun@desy.de>
 --------------------------------------------------------------------------------
---! @brief generated wrapper for ${ip_name} instance
+--! @brief generated wrapper for ${inst} instance
 --!
 --! this file is generated using the VHDL instantiation template of generated IP
 --------------------------------------------------------------------------------
@@ -63,27 +75,27 @@ proc generate_wrapper {template_path ip_name} {
 library ieee;
 use ieee.std_logic_1164.all;
 
-entity ${ip_name}_wrapper is
+entity ${inst}_wrapper is
   port ("
 
   foreach line $port {puts $vhd $line}
 
   puts $vhd \
-"end entity ${ip_name}_wrapper;
+"end entity ${inst}_wrapper;
 
-architecture generated of ${ip_name}_wrapper is
+architecture generated of ${inst}_wrapper is
 
-  component ${ip_name} is
+  component ${inst} is
     port ("
 
   foreach line $port {puts $vhd "  $line"}
 
   puts $vhd \
-"  end component ${ip_name};
+"  end component ${inst};
 
 begin
 
-  ins_mgt: ${ip_name}
+  ins_mgt: ${inst}
     port map ("
 
   foreach line $map {puts $vhd "  $line"}
