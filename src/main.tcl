@@ -94,9 +94,6 @@ proc ::fwfwk::main {args} {
   # sourceFwkFile xps specific utils library
   sourceFwkFile fwfwk_utils_xps.tcl
 
-  # sourceFwkFile Vivado IP specific utils library
-  sourceFwkFile fwfwk_utils_ip.tcl
-
   # default variables settings
   set taskoption ""
   set addressType ""
