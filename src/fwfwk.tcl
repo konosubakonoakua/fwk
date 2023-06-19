@@ -903,9 +903,8 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
 
   # ::fwfwk::exit if variable does not exist
   if {![llength [namespace which -variable ${ns}::${srcVarName}]]} {
-    return -code error "# ERROR: ::fwfwk::addSourcess  $args variable does not exist in $ns" i
+    return -code error "# ERROR: ::fwfwk::addSourcess $args variable does not exist in $ns"
   }
-
 
   # remove variable name and ns from additional args
   set varIndex [lsearch $args $srcVarName]
