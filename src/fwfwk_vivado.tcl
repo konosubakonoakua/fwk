@@ -533,7 +533,7 @@ architecture generated of ${insName}_wrapper is
 
 begin
 
-  ins_mgt: ${insName}
+  ins_${insName}: ${insName}
     port map ("
 
   foreach line $map {puts $vhd "  $line"}

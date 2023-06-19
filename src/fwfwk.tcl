@@ -940,12 +940,17 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
         if {[llength $value] == 1} {
           lappend context "\"$key\": \"$value\""
         } else {
-          lappend context "\"$key\": \[\"[join $value "\", \""]\"\]"
+          set tmpList [list "\"$key\": " "\[\"" [join $value "\", \""] "\"\]" ]
+          lappend context [join $tmpList ""]
         }
       }
-      set jinjaArgs "{[join $context ", "]}"
+      set jinjaArgs [list [join $context ", "]]
+      # unset python environment var temporary to be able to run in Vivado
+      # Vivado has bundled python which might be in different version then venv
+      array set orig_env [array get ::env "PYTHON*"]
+      array unset ::env "PYTHON*"
       # -----------------------------------------------------------------------------
-      if { [catch { eval exec [list $::fwfwk::Path/../../.venv/bin/python $::fwfwk::Path/fwfwk_jinja2.py $jinjaArgs $srcPath ${tplOutFilePath}] } resulttext] } {
+      if { [catch { eval exec [list python $::fwfwk::Path/fwfwk_jinja2.py $jinjaArgs $srcPath ${tplOutFilePath}] } resulttext] } {
         ::fwfwk::printError "Jinja2 template engine failed:"
         puts "jinja2 $jinjaArgs $srcPath\n"
         set einfo $::errorInfo
@@ -955,6 +960,7 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
       } else {
         ::fwfwk::printInfo "Rendered template to $tplOutFilePath"
       }
+      array set ::env [array get orig_env]
       lappend src $tplOutFilePath
       lappend src $type
       foreach prop [lrange $srcList 2 end] { lappend src $prop}

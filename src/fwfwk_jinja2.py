@@ -26,6 +26,5 @@ templateEnv = jinja2.Environment(loader=templateLoader)
 template = templateEnv.get_template(sys.argv[2])
 generate = template.render(context)
 
-with open(sys.argv[3], "w") as fh:
+with open(sys.argv[3], "w", encoding="utf-8") as fh:
   fh.write(generate)
-
