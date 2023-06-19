@@ -903,9 +903,8 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
 
   # ::fwfwk::exit if variable does not exist
   if {![llength [namespace which -variable ${ns}::${srcVarName}]]} {
-    return -code error "# ERROR: ::fwfwk::addSourcess  $args variable does not exist in $ns" i
+    return -code error "# ERROR: ::fwfwk::addSourcess $args variable does not exist in $ns"
   }
-
 
   # remove variable name and ns from additional args
   set varIndex [lsearch $args $srcVarName]
@@ -937,13 +936,20 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
       file mkdir [file dirname $tplOutFilePath]
       set context {}
       foreach {key value} [array get ${ns}::Config] {
-        lappend context "-D $key=$value"
+        if {[llength $value] == 1} {
+          lappend context "\"$key\": \"$value\""
+        } else {
+          set tmpList [list "\"$key\": " "\[\"" [join $value "\", \""] "\"\]" ]
+          lappend context [join $tmpList ""]
+        }
       }
-      set jinjaArgs [join $context]
+      set jinjaArgs [list [join $context ", "]]
+      # unset python environment var temporary to be able to run in Vivado
+      # Vivado has bundled python which might be in different version then venv
       array set orig_env [array get ::env "PYTHON*"]
       array unset ::env "PYTHON*"
       # -----------------------------------------------------------------------------
-      if { [catch { eval exec jinja2 $jinjaArgs $srcPath >${tplOutFilePath} } resulttext] } {
+      if { [catch { eval exec [list python $::fwfwk::Path/fwfwk_jinja2.py $jinjaArgs $srcPath ${tplOutFilePath}] } resulttext] } {
         ::fwfwk::printError "Jinja2 template engine failed:"
         puts "jinja2 $jinjaArgs $srcPath\n"
         set einfo $::errorInfo
