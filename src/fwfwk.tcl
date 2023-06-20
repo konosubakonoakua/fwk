@@ -1236,14 +1236,14 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   }
   # change shasum to inform about CI and not main/master branch
   if { $::fwfwk::CI == 0} {
-    set VerShasum [expr 0x${VerShasum} + 0x80000000]
+    set VerShasum [expr 0x${VerShasum} + 0x20000000]
     set VerShasum [format %08x $VerShasum]
   }
   set ::fwfwk::Branch ""
   set rc [catch {set gitinfo [exec git branch --show-current ]} msg]
   if { $rc == 0 } {
     if { $msg != "main" && $msg != "master" } {
-      set VerShasum [expr 0x${VerShasum} + 0x40000000]
+      set VerShasum [expr 0x${VerShasum} + 0x10000000]
       set VerShasum [format %08x $VerShasum]
       set ::fwfwk::Branch $msg
     }
