@@ -19,6 +19,8 @@ FWK_TOPDIR := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 
 export FWK_TOPDIR
 
+# include local environment variables if exists
+-include .local.env
 # ----------------------------------------------------------------------------
 # check if there is xtclsh in path
 define NOXTCLSH_MSG
@@ -41,13 +43,13 @@ TCLSH := $(shell which tclsh)
 endif
 $(info TCL shell: $(TCLSH))
 
-ifneq (,$(wildcard ./src/main.tcl))
+ifneq (,$(wildcard ./src/fwfwk.tcl))
 $(error $(WRONGPATH_MSG))
 endif
 
 # ------------------------------------------------------------------------------
 # check and set VENV
-VENV_NAME=.venv
+VENV_NAME?=.venv
 VIRTUAL_ENV=$(PWD)/${VENV_NAME}
 PYTHON=${VENV_NAME}/bin/python
 
@@ -104,12 +106,12 @@ set_venv:
 
 # ----------------------------------------------------------------------------
 # default variables
-cfg=default
+cfg?=default
 
 ifeq (,$(wildcard cfg/$(cfg).cfg))
 $(error Configuration file: cfg/$(cfg).cfg :do not exist)
 else
-cfgFile=cfg/$(cfg).cfg
+cfgFile?=cfg/$(cfg).cfg
 endif
 
 # ----------------------------------------------------------------------------
