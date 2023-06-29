@@ -536,12 +536,6 @@ proc ::fwfwk::createProject {} {
   # package IPS
   ::fwfwk::iterateSrcModules ::fwfwk::ip {::fwfwk::packageIp [namespace current]}
 
-  # package IPS
-  ::fwfwk::iterateSrcModules ::fwfwk::ip {::fwfwk::packageIp [namespace current]}
-
-  # package IPS
-  ::fwfwk::iterateSrcModules ::fwfwk::ip {::fwfwk::packageIp [namespace current]}
-
   puts ""
   ::fwfwk::printCBM "== CREATE =="
   ::fwfwk::printInfo "Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ..."
@@ -919,6 +913,8 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
 
   cd [subst $${nsq}::TclPath]
 
+  array set orig_env [array get ::env "PYTHON*"]
+  array unset ::env "PYTHON*"
   # normalize sources path
   foreach srcList [subst $${ns}::${srcVarName}] {
     # set src [lindex $srcList 0];    # first item on list is the sourceFwkFile file
@@ -946,10 +942,9 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
       set jinjaArgs [list [join $context ", "]]
       # unset python environment var temporary to be able to run in Vivado
       # Vivado has bundled python which might be in different version then venv
-      array set orig_env [array get ::env "PYTHON*"]
-      array unset ::env "PYTHON*"
-      # -----------------------------------------------------------------------------
-      if { [catch { eval exec [list python $::fwfwk::Path/fwfwk_jinja2.py $jinjaArgs $srcPath ${tplOutFilePath}] } resulttext] } {
+      # pick shell python to run python scripts
+      set PYTHON [exec bash -c "which python"]
+      if { [catch {eval exec >&@stdout [list $PYTHON $::fwfwk::Path/fwfwk_jinja2.py $jinjaArgs $srcPath $tplOutFilePath] } resulttext] } {
         ::fwfwk::printError "Jinja2 template engine failed:"
         puts "jinja2 $jinjaArgs $srcPath\n"
         set einfo $::errorInfo
@@ -959,7 +954,6 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
       } else {
         ::fwfwk::printInfo "Rendered template to $tplOutFilePath"
       }
-      array set ::env [array get orig_env]
       lappend src $tplOutFilePath
       lappend src $type
       foreach prop [lrange $srcList 2 end] { lappend src $prop}
@@ -972,10 +966,11 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
     }
     lappend sources $src
   }
-
   if { $::fwfwk::ModuleOwnLib } {
     set args "$args -lib [subst $${ns}::ModuleName]"
   }
+
+  array set ::env [array get orig_env]
 
   if { ![llength $sources] } {
     ::fwfwk::printWarning "::fwfwk::addSourcess ${ns}::${srcVarName} variable empty\n"
