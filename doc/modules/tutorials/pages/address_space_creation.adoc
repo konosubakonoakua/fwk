@@ -21,6 +21,14 @@ Next step is to clone the `example_desyrdl` into the project sources folder (`./
 git submodule add -b main git@gitlab.desy.de:fpgafw/mod/test/example_desyrdl.git src/example_desyrdl
 ----
 
+Change the directory to `./fwk` and recursively update the submodule. This step is necessary to get other dependent tools (eg. DesyRDL)
+
+[source,shell]
+----
+cd fwk 
+git submodule update --init --recursive
+----
+
 Just like in the basic tutorial, add the `example_desyrdl` `main.tcl` file into the `project.tcl`
 
 * open project.tcl
