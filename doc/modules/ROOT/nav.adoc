@@ -22,6 +22,7 @@
 
 * Framework Tutorial
 ** xref:tutorials:basic_project_creation.adoc[]
+** xref:tutorials:address_space_generation.adoc[]
 
 * Firmware Structure
 ** TODO
