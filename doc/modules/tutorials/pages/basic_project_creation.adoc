@@ -11,7 +11,6 @@ Start by creating a folder called `demo`. First thing to do is to add the FWK . 
 mkdir demo
 cd demo
 git clone https://gitlab.desy.de/fpgafw/fwk.git
-git submodule update --init --recursive
 ----
 
 FWK comes with helper shell scripts to let users create a basic folder structure and prepared common files for a FPGA project. +
