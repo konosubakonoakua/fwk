@@ -521,6 +521,18 @@ proc ::fwfwk::genSrcTree {} {
 #   puts "----------------------------------------------------"
 # }
 # #n
+
+# ==============================================================================
+# open project
+proc ::fwfwk::openProject {} {
+  ::fwfwk::printInfo "Openning $::fwfwk::PrjBuildName project ...\n"
+
+  # change directory to the current project build
+  cd $::fwfwk::PrjBuildPath
+
+  ::fwfwk::tool::openProject $::fwfwk::PrjBuildName
+}
+
 # ==============================================================================
 proc ::fwfwk::createProject {} {
 
@@ -613,7 +625,7 @@ proc ::fwfwk::buildProject {} {
   # copy artifacts in the out directory
   ::fwfwk::tool::exportOut
 
-  if {! $::fwfwk::GuiMode} {    # close project only in non GUI mode
+  if {! $::fwfwk::GuiMode || ! $::fwfwk::ShellMode } {    # close project only in non GUI mode
     ::fwfwk::tool::closeProject
   }
 

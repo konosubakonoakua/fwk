@@ -47,6 +47,7 @@ proc ::fwfwk::main {args} {
   set executionFolder [pwd]
 
   set ::fwfwk::GuiMode 0;       # default no gui
+  set ::fwfwk::ShellMode 0;     # default no shell
   set ::fwfwk::ModuleOwnLib 0;  # default Modules in common default libraries
 
   # if rexecuting, Path already exist:
@@ -230,6 +231,7 @@ proc ::fwfwk::run { args } {
         ::fwfwk::printCBM "\n== DOCUMENTATION =="
         ::fwfwk::doc::main $docType
       }
+      "shell"     { ::fwfwk::openProject ;  set ::fwfwk::ShellMode 1 }
       "create"    { ::fwfwk::createProject }
       "build"     { ::fwfwk::buildProject }
       "simulate"  { ::fwfwk::simulateProject }

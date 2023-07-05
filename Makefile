@@ -281,6 +281,12 @@ vivado_gui: config
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs init gui -c ${cfgFile} -t vivado
 
+vivado_shell: config
+	vivado -mode tcl -source ./fwk/src/main.tcl \
+	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	-tclargs init shell -c ${cfgFile} -t vivado --colorterm ${COLORTERM}
+
 vivado_map: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
