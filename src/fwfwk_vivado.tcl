@@ -564,7 +564,26 @@ proc exportOut {} {
     ::fwfwk::catchHdl "file copy -force ${dir}/${top}.ltx $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.ltx"
   }
 
-  write_hw_platform -fixed -force  -include_bit -file $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.xsa
+  if {[lsearch [info commands] write_hw_platform] < 0} {
+    ::fwfwk::printWarning "Will not export .xsa file: Only supported by Vivado 2019.2 or later"
+
+    ::fwfwk::printInfo "Exporting .hdf for SDK to $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}.sdk"
+    file mkdir $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}.sdk
+    file copy -force $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}.runs/impl_1/$top.sysdef $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}.sdk/$top.hdf
+  } else {
+    write_hw_platform -fixed -force -include_bit -file $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.xsa
+
+    ::fwfwk::printInfo "Exporting .hdf for SDK to $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}.sdk"
+    file mkdir $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}.sdk
+    file copy -force $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.xsa $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}.sdk/$top.hdf
+  }
+}
+
+#! open SDK
+proc openSdk {} {
+  update_compile_order -fileset [current_fileset]
+  set top [get_property TOP [current_fileset]]
+  launch_sdk -workspace $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}.sdk -hwspec $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}.sdk/$top.hdf
 }
 
 # ==============================================================================
