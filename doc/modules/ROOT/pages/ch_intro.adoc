@@ -50,6 +50,7 @@ The list of the vendor tools supported by `fwk` is given in the <<fwk_vendor_too
 | VHDL Tool        | yes                   | Syntax check
 | MG ModelSim      | no (planned)          | Simulation
 | Intel Quartus    | no (planned)          | Synthesis
+| Microchip Libero | yes                   | Synthesis
 |===
 
 [#ch_fwk_lib_supp]

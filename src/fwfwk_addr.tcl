@@ -22,6 +22,7 @@ namespace eval ::fwfwk::addr {
   variable ArtifactsPath
   variable TypesToGen {vhdl map}; # by default generate all
   variable TypesToAdd {}
+  variable UserLibraryDirs
   variable MapMergeThr 256
   variable MapMergeChs {0 1 2 3 4 5 13 14 15 16}; # Default
 }
@@ -714,6 +715,13 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
     array unset ::env "PYTHON*"
 
     set cmdToRun "desyrdl -o $outPath -i $RdlFilenamesPerCh -f $outType tcl"
+    if [llength ${::fwfwk::addr::UserLibraryDirs}] {
+      set cmdToRun "$cmdToRun -l"
+      foreach userLibDir ${::fwfwk::addr::UserLibraryDirs} {
+        set cmdToRun "$cmdToRun $userLibDir"
+      }
+    }
+
     # puts [exec bash -c $cmdToRun]
     # -----------------------------------------------------------------------------
     if { [catch { eval exec >&@stdout "$cmdToRun" } resulttext] } {
