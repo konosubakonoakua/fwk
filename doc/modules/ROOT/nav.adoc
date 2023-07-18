@@ -1,4 +1,4 @@
-* image:fwk_logo.svg[width=60%]
+* image:ROOT:fwk_logo.svg[width=60%]
 
 * xref:index.adoc[Start Page]
 
@@ -31,3 +31,5 @@
 ** TODO
 
 * xref::license.adoc[License and Copyrights]
+
+* xref::CHANGELOG.adoc[]
