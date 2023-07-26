@@ -22,7 +22,7 @@ namespace eval ::fwfwk::addr {
   variable ArtifactsPath
   variable TypesToGen {vhdl map}; # by default generate all
   variable TypesToAdd {}
-  variable UserLibraryDirs
+  variable UserLibraryDirs {}
   variable MapMergeThr 256
   variable MapMergeChs {0 1 2 3 4 5 13 14 15 16}; # Default
 }
@@ -686,6 +686,7 @@ proc ::fwfwk::addr::genRdlFromIIFile {AccessChannel Nodes Idx RdlFile} {
 proc ::fwfwk::addr::runDesyRdl {outType} {
   variable ArtifactsPath
   variable TypesToAdd
+  variable UserLibraryDirs
 
   set outPath [file join $ArtifactsPath]
   file mkdir $outPath
