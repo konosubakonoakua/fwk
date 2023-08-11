@@ -58,9 +58,9 @@ proc saveProject {} {
   foreach {key value} [array get SourcesArray] {
     set curId  [lindex [split $key ,] 0]
     set curKey [lindex [split $key ,] 1]
-    lappend la [list $curId $curKey $value]
+    lappend libList [list $curId $curKey $value]
   }
-  set las [lsort -integer -index 0 $la]
+  set libListSorted [lsort -integer -index 0 $libList]
 
   set depLibs {}
 
@@ -84,19 +84,28 @@ proc saveProject {} {
     set ghdlFlags $::env(FWK_GHDL_FLAGS)
   }
 
-  foreach element $las {
+  foreach element $libListSorted {
     set curId    [lindex $element 0]
     set lib      [lindex $element 1]
     set sourcess [lindex $element 2]
     if {$curId == 0} { continue }
     set varName "VHDL_SRC_[string toupper $lib]"
+    file mkdir ${::fwfwk::PrjBuildPath}/${lib}
+    puts $CMakeListFile "add_subdirectory(${lib} ${::fwfwk::PrjBuildPath}/${lib})"
+    set CMakeLibListFile [open ${::fwfwk::PrjBuildPath}/${lib}/CMakeLists.txt w]
+    puts $CMakeLibListFile "cmake_minimum_required(VERSION 3.3)"
+    # Set the project name
+
     foreach src $sourcess {
-      puts $CMakeListFile "list (APPEND \"$varName\" \"$src\")"
-      puts $CMakeListFile "message(\"-- Adding VHDL Source @${lib}: $src\")"
+      puts $CMakeLibListFile "list (APPEND \"$varName\" \"$src\")"
+      puts $CMakeLibListFile "message(\"-- Adding VHDL Source @${lib}: $src\")"
     }
-    puts $CMakeListFile "add_custom_target(library_$lib ALL)"
-    puts $CMakeListFile "add_custom_command(TARGET library_$lib COMMAND ghdl -i --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${lib} --workdir=${::fwfwk::PrjBuildPath} \$\{$varName\})"
+    puts $CMakeLibListFile "add_custom_target(library_$lib ALL)"
+    puts $CMakeLibListFile "add_custom_command(TARGET library_$lib COMMAND ghdl -i --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${lib} --workdir=${::fwfwk::PrjBuildPath}/${lib} \$\{$varName\})"
     lappend depLibs "library_$lib"
+    set ghdlLibDirOpt "$ghdlLibDirOpt -P${::fwfwk::PrjBuildPath}/${lib}"
+    close $CMakeLibListFile
+    puts "-- created CMakeList.txt file in project build $::fwfwk::PrjBuildPath/${lib}"
   }
   set idx 0
   foreach test $::fwfwk::src::SimTop {
@@ -107,8 +116,12 @@ proc saveProject {} {
     } else {
       set simStopTime ""
     }
+    set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $test totalmatch testLib top]
+    if { $match == 0 } {
+      set testLib "work"
+    }
 
-    puts $CMakeListFile "add_custom_target($test ALL COMMAND ghdl -m --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --workdir=${::fwfwk::PrjBuildPath} $test DEPENDS $depLibs)"
+    puts $CMakeListFile "add_custom_target($test ALL COMMAND ghdl -m --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --workdir=${::fwfwk::PrjBuildPath}/${testLib} $test DEPENDS $depLibs)"
     puts $CMakeListFile "add_test(NAME $test COMMAND ghdl -r --workdir=${::fwfwk::PrjBuildPath} $test $simStopTime --assert-level=error --wave=${test}.ghw --vcd=${test}.vcd)"
   }
 
