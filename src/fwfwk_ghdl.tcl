@@ -61,7 +61,6 @@ proc saveProject {} {
     lappend libList [list $curId $curKey $value]
   }
   set libListSorted [lsort -integer -index 0 $libList]
-
   set depLibs {}
 
   set CMakeListFile [open ${::fwfwk::PrjBuildPath}/CMakeLists.txt w]
@@ -84,28 +83,50 @@ proc saveProject {} {
     set ghdlFlags $::env(FWK_GHDL_FLAGS)
   }
 
+  set outFileList  ""
+  set prevOutFileList  ""
+
   foreach element $libListSorted {
     set curId    [lindex $element 0]
     set lib      [lindex $element 1]
     set sourcess [lindex $element 2]
     if {$curId == 0} { continue }
     set varName "VHDL_SRC_[string toupper $lib]"
-    file mkdir ${::fwfwk::PrjBuildPath}/${lib}
-    puts $CMakeListFile "add_subdirectory(${lib} ${::fwfwk::PrjBuildPath}/${lib})"
-    set CMakeLibListFile [open ${::fwfwk::PrjBuildPath}/${lib}/CMakeLists.txt w]
+    set outVarName "VHDL_[string toupper $lib]_OUT"
+    set outFileList  ""
+    set workDir ${::fwfwk::PrjBuildPath}/${lib}
+    file mkdir $workDir
+    puts $CMakeListFile "add_subdirectory(${lib} ${workDir})"
+    if { [llength $depLibs] > 0 } {
+      puts "$depLibs : [llength $depLibs]"
+      puts $CMakeListFile "add_dependencies(library_${lib} ${depLibs})"
+    }
+    set CMakeLibListFile [open ${workDir}/CMakeLists.txt w]
     puts $CMakeLibListFile "cmake_minimum_required(VERSION 3.3)"
     # Set the project name
 
     foreach src $sourcess {
-      puts $CMakeLibListFile "list (APPEND \"$varName\" \"$src\")"
-      puts $CMakeLibListFile "message(\"-- Adding VHDL Source @${lib}: $src\")"
+      set srcPath  [lindex $src 0]
+      set srcStd   [lindex $src 1]
+      set fileName [file rootname [file tail $srcPath]]
+      set outFile "${workDir}/$fileName.o"
+      lappend outFileList $outFile
+      puts $CMakeLibListFile "list (APPEND \"$outVarName\" \"$outFile\" )"
+      puts $CMakeLibListFile "add_custom_command("
+      puts $CMakeLibListFile "    OUTPUT  $outFile"
+      puts $CMakeLibListFile "    COMMAND ghdl -a --std=$srcStd -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${lib} --workdir=${workDir} ${srcPath}"
+      puts $CMakeLibListFile "    DEPENDS $srcPath"
+      puts $CMakeLibListFile "    DEPENDS $prevOutFileList"
+      puts $CMakeLibListFile "    COMMENT \"Compiling file $srcPath\""
+      puts $CMakeLibListFile "    VERBATIM"
+      puts $CMakeLibListFile ")"
     }
-    puts $CMakeLibListFile "add_custom_target(library_$lib ALL)"
-    puts $CMakeLibListFile "add_custom_command(TARGET library_$lib COMMAND ghdl -i --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${lib} --workdir=${::fwfwk::PrjBuildPath}/${lib} \$\{$varName\})"
+    puts $CMakeLibListFile "add_custom_target(library_$lib DEPENDS \$\{$outVarName\} )"
     lappend depLibs "library_$lib"
-    set ghdlLibDirOpt "$ghdlLibDirOpt -P${::fwfwk::PrjBuildPath}/${lib}"
+    set prevOutFileList $outFileList
+    set ghdlLibDirOpt "$ghdlLibDirOpt -P${workDir}"
     close $CMakeLibListFile
-    puts "-- created CMakeList.txt file in project build $::fwfwk::PrjBuildPath/${lib}"
+    puts "-- created CMakeList.txt file in project build $workDir"
   }
   set idx 0
   foreach test $::fwfwk::src::SimTop {
@@ -120,8 +141,7 @@ proc saveProject {} {
     if { $match == 0 } {
       set testLib "work"
     }
-
-    puts $CMakeListFile "add_custom_target($test ALL COMMAND ghdl -m --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --workdir=${::fwfwk::PrjBuildPath}/${testLib} $test DEPENDS $depLibs)"
+    puts $CMakeListFile "add_custom_target($test COMMAND ghdl -e -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${testLib} --workdir=${::fwfwk::PrjBuildPath}/${testLib} $test DEPENDS $depLibs)"
     puts $CMakeListFile "add_test(NAME $test COMMAND ghdl -r --workdir=${::fwfwk::PrjBuildPath} $test $simStopTime --assert-level=error --wave=${test}.ghw --vcd=${test}.vcd)"
   }
 
@@ -192,20 +212,35 @@ proc addSources {args srcList} {
   set args [::fwfwk::utils::parseArgValue $args "-lib" library]
 
   foreach src $srcList {
-    # Currently Rust HDL supports VHDL only
+    # Currently GHDL HDL supports VHDL only
     set srcFile [lindex $src 0]
+    set srcType [lindex $src 1]
     set srcLib  [lindex $src 2]
+    switch srcType {
+      "VHDL" {
+        set std "93c"
+      }
+      "VHDL 2008" {
+        set std "08"
+      }
+      "VHDL 2019" {
+        set std "19"
+      }
+      default {
+        set std "93c"
+      }
+    }
     set ext [file extension $srcFile]
     if { $ext == ".vhd" } {
       if { $srcLib != ""} { # use file library
         set idx [findLibIndex $srcLib]
-        lappend SourcesArray($idx,$srcLib) $srcFile
+        lappend SourcesArray($idx,$srcLib) [list $srcFile $std]
       } elseif { $library != ""} { # -lib arg default library
-          set idx [findLibIndex $library]
-          lappend SourcesArray($idx,$library) $srcFile
+        set idx [findLibIndex $library]
+        lappend SourcesArray($idx,$library) [list $srcFile $std]
       } else { # use default tool library
         set idx [findLibIndex $defLibrary]
-        lappend SourcesArray($idx,$defLibrary) $srcFile
+        lappend SourcesArray($idx,$defLibrary) [list $srcFile $std]
       }
     }
   }
