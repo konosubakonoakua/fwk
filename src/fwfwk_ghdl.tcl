@@ -69,6 +69,7 @@ proc saveProject {} {
   # Set the project name
   puts $CMakeListFile "project (${::fwfwk::PrjBuildName} NONE)"
   puts $CMakeListFile "enable_testing()"
+  puts $CMakeListFile "string(ASCII 27 Esc)"
 
   set ghdlLibDirOpt ""
   if { [info exists ::env(FWK_GHDL_LIBS)] } {
@@ -83,9 +84,58 @@ proc saveProject {} {
     set ghdlFlags $::env(FWK_GHDL_FLAGS)
   }
 
-  set outFileList  ""
-  set prevOutFileList  ""
+  #-- generate deps tree
+  foreach element $libListSorted {
+    set curId    [lindex $element 0]
+    set lib      [lindex $element 1]
+    set sourcess [lindex $element 2]
+    if {$curId == 0} { continue }
+    set workDir ${::fwfwk::PrjBuildPath}/${lib}
+    file mkdir $workDir
+    foreach src $sourcess {
+      set srcPath  [lindex $src 0]
+      set srcStd   [lindex $src 1]
+      set fileName [file rootname [file tail $srcPath]]
+      set cmdToRun "ghdl -i --std=$srcStd -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${lib} --workdir=${workDir} ${srcPath}"
+      if { [catch { eval exec >&@stdout "$cmdToRun" } resulttext] } {
+        ::fwfwk::printError "ghdl failed."
+        ::fwfwk::exit -2
+      }
+    }
+    set ghdlLibDirOpt "$ghdlLibDirOpt -P${workDir}"
+  }
 
+  foreach test $::fwfwk::src::SimTop {
+    set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $test totalmatch testLib top]
+    if { $match == 0 } {
+      set testLib "work"
+    }
+    set cmdToRun "ghdl --gen-depends -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${testLib} --workdir=${::fwfwk::PrjBuildPath}/${testLib} $test > gen_deps.mk"
+    ::fwfwk::printInfo "ghdl generate depedencies file"
+    puts $cmdToRun
+    if { [catch { eval exec >&@stderr "$cmdToRun" } resulttext] } {
+      ::fwfwk::printError "ghdl failed. $resulttext"
+      ::fwfwk::exit -2
+    }
+  }
+  set depsFile [open gen_deps.mk]
+  set depsContent [read $depsFile]
+  close $depsFile
+
+  set depsList ""
+  set match [regexp  {Files dependences(.*)} $depsContent totalmatch depsList]
+  set depsList [split $depsList "\n"]
+  set target ""
+  set tdep ""
+  set dependences {}
+  foreach dep $depsList {
+    regexp  {(.*): (.*)} $dep totalmatch target tdep
+    if { $target != ""} {
+      lappend dependences [list $target $tdep]
+    }
+  }
+
+  set outFiles {}
   foreach element $libListSorted {
     set curId    [lindex $element 0]
     set lib      [lindex $element 1]
@@ -93,16 +143,16 @@ proc saveProject {} {
     if {$curId == 0} { continue }
     set varName "VHDL_SRC_[string toupper $lib]"
     set outVarName "VHDL_[string toupper $lib]_OUT"
-    set outFileList  ""
     set workDir ${::fwfwk::PrjBuildPath}/${lib}
+    file delete -force $workDir
     file mkdir $workDir
-    puts $CMakeListFile "add_subdirectory(${lib} ${workDir})"
-    if { [llength $depLibs] > 0 } {
-      puts "$depLibs : [llength $depLibs]"
-      puts $CMakeListFile "add_dependencies(library_${lib} ${depLibs})"
-    }
-    set CMakeLibListFile [open ${workDir}/CMakeLists.txt w]
-    puts $CMakeLibListFile "cmake_minimum_required(VERSION 3.3)"
+    # puts $CMakeListFile "add_subdirectory(${lib} ${workDir})"
+    # if { [llength $depLibs] > 0 } {
+    #   puts "$depLibs : [llength $depLibs]"
+    #   puts $CMakeListFile "add_dependencies(library_${lib} ${depLibs})"
+    # }
+    # set CMakeLibListFile [open ${workDir}/CMakeLists.txt w]
+    # puts $CMakeLibListFile "cmake_minimum_required(VERSION 3.3)"
     # Set the project name
 
     foreach src $sourcess {
@@ -110,24 +160,26 @@ proc saveProject {} {
       set srcStd   [lindex $src 1]
       set fileName [file rootname [file tail $srcPath]]
       set outFile "${workDir}/$fileName.o"
+      lappend outFiles $outFile
+      set deps [lindex [lsearch -index 0 -inline $dependences $outFile] 1]
       lappend outFileList $outFile
-      puts $CMakeLibListFile "list (APPEND \"$outVarName\" \"$outFile\" )"
-      puts $CMakeLibListFile "add_custom_command("
-      puts $CMakeLibListFile "    OUTPUT  $outFile"
-      puts $CMakeLibListFile "    COMMAND ghdl -a --std=$srcStd -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${lib} --workdir=${workDir} ${srcPath}"
-      puts $CMakeLibListFile "    DEPENDS $srcPath"
-      puts $CMakeLibListFile "    DEPENDS $prevOutFileList"
-      puts $CMakeLibListFile "    COMMENT \"Compiling file $srcPath\""
-      puts $CMakeLibListFile "    VERBATIM"
-      puts $CMakeLibListFile ")"
+      puts $CMakeListFile "list (APPEND \"$outVarName\" \"$outFile\" )"
+      puts $CMakeListFile "list (APPEND \"OUT_FILES\" \"$outFile\" )"
+      puts $CMakeListFile "add_custom_command("
+      puts $CMakeListFile "    OUTPUT  $outFile"
+      puts $CMakeListFile "    COMMAND ghdl -a --std=$srcStd -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${lib} --workdir=${workDir} ${srcPath}"
+      puts $CMakeListFile "    DEPENDS $deps"
+      puts $CMakeListFile "    DEPENDS $srcPath"
+      puts $CMakeListFile "    COMMENT \"Analyze\$\{Esc\}\[33m ${lib} \$\{Esc\}\[m$srcPath\""
+      puts $CMakeListFile "    VERBATIM"
+      puts $CMakeListFile ")"
     }
-    puts $CMakeLibListFile "add_custom_target(library_$lib DEPENDS \$\{$outVarName\} )"
+    puts $CMakeListFile "add_custom_target(library_$lib DEPENDS \$\{$outVarName\} )"
+    # close $CMakeLibListFile
+    # puts "-- created CMakeList.txt file in project build $workDir"
     lappend depLibs "library_$lib"
-    set prevOutFileList $outFileList
-    set ghdlLibDirOpt "$ghdlLibDirOpt -P${workDir}"
-    close $CMakeLibListFile
-    puts "-- created CMakeList.txt file in project build $workDir"
   }
+
   set idx 0
   foreach test $::fwfwk::src::SimTop {
     if { [llength $::fwfwk::src::SimTime] == 1} {
@@ -141,16 +193,28 @@ proc saveProject {} {
     if { $match == 0 } {
       set testLib "work"
     }
-    puts $CMakeListFile "add_custom_target($test COMMAND ghdl -e -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${testLib} --workdir=${::fwfwk::PrjBuildPath}/${testLib} $test DEPENDS $depLibs)"
+    puts $CMakeListFile "list (APPEND TEST_EX \"$test\" )"
+    puts $CMakeListFile "add_custom_command("
+    puts $CMakeListFile "    OUTPUT  $test"
+    puts $CMakeListFile "    COMMAND ghdl -e -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${testLib} --workdir=${::fwfwk::PrjBuildPath}/${testLib} $test"
+    puts $CMakeListFile "    DEPENDS \$\{OUT_FILES\}"
+    puts $CMakeListFile "    COMMENT \"\${Esc}\[32mElaboarate $test\""
+    puts $CMakeListFile "    VERBATIM"
+    puts $CMakeListFile ")"
+
     puts $CMakeListFile "add_test(NAME $test COMMAND ghdl -r --workdir=${::fwfwk::PrjBuildPath} $test $simStopTime --assert-level=error --wave=${test}.ghw --vcd=${test}.vcd)"
   }
 
-  puts $CMakeListFile "add_custom_target(elab DEPENDS $::fwfwk::src::SimTop)"
+  puts $CMakeListFile "add_custom_target(elab DEPENDS \$\{TEST_EX\})"
 
-  puts $CMakeListFile "add_custom_target(${::fwfwk::src::Top}_synth COMMAND ghdl -m --std=08 -fsynopsys $ghdlFlags $ghdlLibDirOpt --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top DEPENDS $depLibs)"
+  set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $test totalmatch synthLib top]
+  if { $match == 0 } {
+    set synthLib "work"
+  }
+  # puts $CMakeListFile "add_custom_target(${::fwfwk::src::Top}_synth COMMAND ghdl -e -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${synthLib} --workdir=${::fwfwk::PrjBuildPath}/${synthLib} $::fwfwk::src::Top DEPENDS $depLibs)"
   puts $CMakeListFile "add_custom_target(synth COMMAND \
-                       ghdl --synth --std=08 -fsynopsys $ghdlLibDirOpt $ghdlFlags --workdir=${::fwfwk::PrjBuildPath} $::fwfwk::src::Top > ${::fwfwk::src::Top}_synth.vhd \
-                       DEPENDS ${::fwfwk::src::Top}_synth $depLibs)"
+                       ghdl --synth -fsynopsys $ghdlLibDirOpt $ghdlFlags --work=${synthLib} --workdir=${::fwfwk::PrjBuildPath}/${synthLib} $::fwfwk::src::Top > ${::fwfwk::src::Top}_synth.vhd \
+                       DEPENDS \$\{OUT_FILES\})"
 
   close $CMakeListFile
   puts "-- created CMakeList.txt file in project build $::fwfwk::PrjBuildPath"
