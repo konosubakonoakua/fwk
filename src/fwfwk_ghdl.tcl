@@ -21,6 +21,11 @@
 # do not execute tool dependent stages (setPrjProperties setProperties)
 variable SetPrjProperties 0
 
+namespace eval ::fwfwk::tool {
+  # default tool flags
+  variable Flags {-fsynopsys -fexplicit}
+}
+
 # array set SourcesArray {}
 # variable SourcesArray
 # variable LibList {}
@@ -53,6 +58,11 @@ proc saveProject {} {
   ::fwfwk::setSim
 
   variable SourcesArray
+  variable Flags
+
+  if {[info exists ::fwfwk::TopLanguage] == 0} {
+    set ::fwfwk::TopLanguage vhdl
+  }
 
   # sort array and create sorted list
   foreach {key value} [array get SourcesArray] {
@@ -65,25 +75,36 @@ proc saveProject {} {
 
   set CMakeListFile [open ${::fwfwk::PrjBuildPath}/CMakeLists.txt w]
 
-  puts $CMakeListFile "cmake_minimum_required(VERSION 3.3)"
+  puts $CMakeListFile "cmake_minimum_required(VERSION 3.21)"
   # Set the project name
   puts $CMakeListFile "project (${::fwfwk::PrjBuildName} NONE)"
   puts $CMakeListFile "enable_testing()"
   puts $CMakeListFile "string(ASCII 27 Esc)"
 
-  set ghdlLibDirOpt ""
+  # get flags and tool options
+  # set ghdlFlags ""
+  if { [info exists ::env(FWK_GHDL_FLAGS)] } {
+    lappend Flags [split $::env(FWK_GHDL_FLAGS) " "]
+  }
+  # set ghdlLibDirOpt ""
   if { [info exists ::env(FWK_GHDL_LIBS)] } {
     set ghdlLibs [split $::env(FWK_GHDL_LIBS) ":"]
     foreach lib $ghdlLibs {
-      set ghdlLibDirOpt "$ghdlLibDirOpt -P$lib"
+      lappend Flags "-P$lib"
     }
   }
 
-  set ghdlFlags ""
-  if { [info exists ::env(FWK_GHDL_FLAGS)] } {
-    set ghdlFlags $::env(FWK_GHDL_FLAGS)
+  switch [string tolower $::fwfwk::TopLanguage] {
+    "vhdl" {
+      lappend Flags "--std=93c"
+    }
+    "vhdl 2008" {
+      lappend Flags "--std=08"
+    }
+    default {
+      lappend Flags "--std=93c"
+    }
   }
-
   #-- generate deps tree
   foreach element $libListSorted {
     set curId    [lindex $element 0]
@@ -96,13 +117,14 @@ proc saveProject {} {
       set srcPath  [lindex $src 0]
       set srcStd   [lindex $src 1]
       set fileName [file rootname [file tail $srcPath]]
-      set cmdToRun "ghdl -i --std=$srcStd -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${lib} --workdir=${workDir} ${srcPath}"
+      set ghdlFlags [join $Flags " "]
+      set cmdToRun "ghdl -i $ghdlFlags --work=${lib} --workdir=${workDir} ${srcPath}"
       if { [catch { eval exec >&@stdout "$cmdToRun" } resulttext] } {
         ::fwfwk::printError "ghdl failed."
         ::fwfwk::exit -2
       }
     }
-    set ghdlLibDirOpt "$ghdlLibDirOpt -P${workDir}"
+    lappend Flags "-P${workDir}"
   }
 
   foreach test $::fwfwk::src::SimTop {
@@ -110,9 +132,12 @@ proc saveProject {} {
     if { $match == 0 } {
       set testLib "work"
     }
-    set cmdToRun "ghdl --gen-depends -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${testLib} --workdir=${::fwfwk::PrjBuildPath}/${testLib} $test > gen_deps.mk"
+    puts "........................................"
     ::fwfwk::printInfo "ghdl generate depedencies file"
+    set ghdlFlags [join $Flags " "]
+    set cmdToRun "ghdl --gen-depends $ghdlFlags --work=${testLib} --workdir=${::fwfwk::PrjBuildPath}/${testLib} $test > gen_deps.mk"
     puts $cmdToRun
+    puts "-------------------------------------------------"
     if { [catch { eval exec >&@stderr "$cmdToRun" } resulttext] } {
       ::fwfwk::printError "ghdl failed. $resulttext"
       ::fwfwk::exit -2
@@ -157,7 +182,6 @@ proc saveProject {} {
 
     foreach src $sourcess {
       set srcPath  [lindex $src 0]
-      set srcStd   [lindex $src 1]
       set fileName [file rootname [file tail $srcPath]]
       set outFile "${workDir}/$fileName.o"
       lappend outFiles $outFile
@@ -167,7 +191,7 @@ proc saveProject {} {
       puts $CMakeListFile "list (APPEND \"OUT_FILES\" \"$outFile\" )"
       puts $CMakeListFile "add_custom_command("
       puts $CMakeListFile "    OUTPUT  $outFile"
-      puts $CMakeListFile "    COMMAND ghdl -a --std=$srcStd -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${lib} --workdir=${workDir} ${srcPath}"
+      puts $CMakeListFile "    COMMAND ghdl -a $ghdlFlags --work=${lib} --workdir=${workDir} ${srcPath}"
       puts $CMakeListFile "    DEPENDS $deps"
       puts $CMakeListFile "    DEPENDS $srcPath"
       puts $CMakeListFile "    COMMENT \"Analyze\$\{Esc\}\[33m ${lib} \$\{Esc\}\[m$srcPath\""
@@ -193,27 +217,56 @@ proc saveProject {} {
     if { $match == 0 } {
       set testLib "work"
     }
+    puts $CMakeListFile "message(STATUS \"Elaborate: $test in ${testLib}\")"
     puts $CMakeListFile "list (APPEND TEST_EX \"$test\" )"
     puts $CMakeListFile "add_custom_command("
     puts $CMakeListFile "    OUTPUT  $test"
-    puts $CMakeListFile "    COMMAND ghdl -e -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${testLib} --workdir=${::fwfwk::PrjBuildPath}/${testLib} $test"
+    puts $CMakeListFile "    COMMAND ghdl -e $ghdlFlags --work=${testLib} --workdir=${::fwfwk::PrjBuildPath}/${testLib} $test"
     puts $CMakeListFile "    DEPENDS \$\{OUT_FILES\}"
-    puts $CMakeListFile "    COMMENT \"\${Esc}\[32mElaboarate $test\""
     puts $CMakeListFile "    VERBATIM"
+    puts $CMakeListFile "    COMMENT \"\${Esc}\[32mElaboarate $test\""
     puts $CMakeListFile ")"
 
-    puts $CMakeListFile "add_test(NAME $test COMMAND ghdl -r --workdir=${::fwfwk::PrjBuildPath} $test $simStopTime --assert-level=error --wave=${test}.ghw --vcd=${test}.vcd)"
+    if { $::fwfwk::CoSimTool == "cocotb" } {
+
+      foreach cotest $::fwfwk::src::CoSimTop {
+        set module [lindex $cotest 0]
+        set generics [lrange $cotest 1 end]
+        set test_name "${module}__${test}"
+        set ghdlGenerics ""
+        foreach {generic value} $generics {
+          set test_name "${test_name}__${generic}_${value}"
+          set ghdlGenerics "${ghdlGenerics} -g${generic}=${value}"
+        }
+        set cmdToRun "cocotb-config --lib-name-path vpi ghdl"
+        if { [catch { eval exec "$cmdToRun" } cocotblibPath] } {::fwfwk::printError "cocotb failed: ${cocotblibPath}."; ::fwfwk::exit -2}
+        set cmdToRun "cocotb-config --libpython"
+        if { [catch { eval exec "$cmdToRun" } cocotblibPy] } {::fwfwk::printError "cocotb failed: ${cocotblibPy}."; ::fwfwk::exit -2}
+        puts $CMakeListFile "message(STATUS \"Test case: ${module} ${generics}\")"
+        puts $CMakeListFile "add_test(NAME $test_name"
+        puts $CMakeListFile "  COMMAND ghdl -r ${ghdlGenerics} --workdir=${::fwfwk::PrjBuildPath} ${test} --assert-level=error --wave=${test}.ghw --vcd=${test}.vcd --vpi=$cocotblibPath"
+        puts $CMakeListFile ")"
+        puts $CMakeListFile "set_tests_properties($test_name PROPERTIES ENVIRONMENT \"MODULE=$module;TOPLEVEL=$test;TOPLEVEL_LANG=vhdl;LIBPYTHON_LOC=$cocotblibPy;PYTHONPATH=$::env(PYTHONPATH);COCOTB_ANSI_OUTPUT=1\")"
+        puts $CMakeListFile "set_tests_properties($test_name PROPERTIES FAIL_REGULAR_EXPRESSION \"ERROR    gpi\")"
+        puts $CMakeListFile "set_tests_properties($test_name PROPERTIES FAIL_REGULAR_EXPRESSION \"FAIL=\[1-9\]+\")"
+        puts $CMakeListFile "set_tests_properties($test_name PROPERTIES ATTACHED_FILES result.xml)"
+      }
+    } else {
+      puts $CMakeListFile "add_test(NAME $test"
+      puts $CMakeListFile "  COMMAND ghdl -r --workdir=${::fwfwk::PrjBuildPath} $test $simStopTime --assert-level=error --wave=${test}.ghw --vcd=${test}.vcd"
+      puts $CMakeListFile ")"
+    }
   }
 
-  puts $CMakeListFile "add_custom_target(elab DEPENDS \$\{TEST_EX\})"
+  puts $CMakeListFile "add_custom_target(${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}_elab DEPENDS \$\{TEST_EX\})"
 
   set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $test totalmatch synthLib top]
   if { $match == 0 } {
     set synthLib "work"
   }
   # puts $CMakeListFile "add_custom_target(${::fwfwk::src::Top}_synth COMMAND ghdl -e -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${synthLib} --workdir=${::fwfwk::PrjBuildPath}/${synthLib} $::fwfwk::src::Top DEPENDS $depLibs)"
-  puts $CMakeListFile "add_custom_target(synth COMMAND \
-                       ghdl --synth -fsynopsys $ghdlLibDirOpt $ghdlFlags --work=${synthLib} --workdir=${::fwfwk::PrjBuildPath}/${synthLib} $::fwfwk::src::Top > ${::fwfwk::src::Top}_synth.vhd \
+  puts $CMakeListFile "add_custom_target(${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}_synth COMMAND \
+                       ghdl --synth $ghdlFlags --work=${synthLib} --workdir=${::fwfwk::PrjBuildPath}/${synthLib} $::fwfwk::src::Top > ${::fwfwk::src::Top}_synth.vhd \
                        DEPENDS \$\{OUT_FILES\})"
 
   close $CMakeListFile
@@ -280,37 +333,30 @@ proc addSources {args srcList} {
     set srcFile [lindex $src 0]
     set srcType [lindex $src 1]
     set srcLib  [lindex $src 2]
-    switch srcType {
-      "VHDL" {
-        set std "93c"
-      }
-      "VHDL 2008" {
-        set std "08"
-      }
-      "VHDL 2019" {
-        set std "19"
-      }
-      default {
-        set std "93c"
+    if {$srcType == "PYTHONPATH" && $::fwfwk::CoSimTool == "cocotb" } {
+      if { [info exists ::env(PYTHONPATH)] } {
+        set ::env(PYTHONPATH) "${srcFile}:$::env(PYTHONPATH)"
+      } else {
+        set ::env(PYTHONPATH) ${srcFile}
       }
     }
     set ext [file extension $srcFile]
     if { $ext == ".vhd" } {
       if { $srcLib != ""} { # use file library
         set idx [findLibIndex $srcLib]
-        lappend SourcesArray($idx,$srcLib) [list $srcFile $std]
+        lappend SourcesArray($idx,$srcLib) $srcFile
       } elseif { $library != ""} { # -lib arg default library
         set idx [findLibIndex $library]
-        lappend SourcesArray($idx,$library) [list $srcFile $std]
+        lappend SourcesArray($idx,$library) $srcFile
       } else { # use default tool library
         set idx [findLibIndex $defLibrary]
-        lappend SourcesArray($idx,$defLibrary) [list $srcFile $std]
+        lappend SourcesArray($idx,$defLibrary) $srcFile
       }
     }
   }
-
 }
 
+# ==============================================================================
 proc findLibIndex {library} {
   variable SourcesArray
   foreach {key value} [array get SourcesArray] {
