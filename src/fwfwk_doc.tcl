@@ -206,11 +206,15 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
 
   #set nl [::fwfwk::createNamespacesList ::fwfwk::src]
   set nl [::fwfwk::utils::listns ::fwfwk::src]
-  set snl [lsort $nl]
 
-  foreach module $snl {
+  set modPaths {}
+  foreach module $nl {
+    lappend modPaths [subst $${module}::Path ]
+  }
+  set smodPaths [lsort -unique $modPaths]
+
+  foreach modPath $smodPaths {
     puts "Adding repo of $module"
-    set modPath [subst $${module}::Path ]
     # if { [catch { set repoPath [eval exec "git -C $modPath rev-parse --show-toplevel"] } resulttext] } { puts $resulttext}
     # set repoPathLen [string length $repoPath]
     # set modPathLen [string length $modPath]
@@ -224,6 +228,7 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
     if {[file exists $modPath/doc/antora.yml]} {
       puts $antoraPlaybook "    - url: ${::fwfwk::ProjectPath}"
       puts $antoraPlaybook "      start_path: $start_path"
+      puts $antoraPlaybook "      branches: HEAD"
     }
 
   }
