@@ -251,7 +251,7 @@ proc saveProject {} {
         if { [catch { eval exec "$cmdToRun" } cocotblibPy] } {::fwfwk::printError "cocotb failed: ${cocotblibPy}."; ::fwfwk::exit -2}
         puts $CMakeListFile "message(STATUS \"Test case: ${module} ${generics}\")"
         puts $CMakeListFile "add_test(NAME $test_name"
-        puts $CMakeListFile "  COMMAND ${GHDL} -r ${ghdlGenerics} --workdir=${::fwfwk::PrjBuildPath} ${test} --assert-level=error --wave=${test}.ghw --vcd=${test}.vcd --vpi=$cocotblibPath"
+        puts $CMakeListFile "  COMMAND ${GHDL} -r --workdir=${::fwfwk::PrjBuildPath} ${test} ${ghdlGenerics} --assert-level=error --wave=${test}.ghw --vcd=${test}.vcd --vpi=$cocotblibPath"
         puts $CMakeListFile ")"
         puts $CMakeListFile "set_tests_properties($test_name PROPERTIES ENVIRONMENT \"MODULE=$module;TOPLEVEL=$test;TOPLEVEL_LANG=vhdl;LIBPYTHON_LOC=$cocotblibPy;PYTHONPATH=$::env(PYTHONPATH);COCOTB_ANSI_OUTPUT=1\")"
         puts $CMakeListFile "set_tests_properties($test_name PROPERTIES FAIL_REGULAR_EXPRESSION \"ERROR    gpi\")"

@@ -561,10 +561,10 @@ proc ::fwfwk::createProject {} {
   #set sources
   puts ""
   ::fwfwk::printCBM "== GEN/ADD ADDRESS SPACE =="
-  if { $::fwfwk::addr::TypesToGen != {} } {
+  # if { $::fwfwk::addr::TypesToGen != {} } {
     ::fwfwk::addr::main $::fwfwk::addr::TypesToGen
     ::fwfwk::addr::addAddrSrc
-  } else { puts "Noting to generate set in ::fwfwk::addr::TypesToGen" }
+  # } else { puts "Noting to generate set in ::fwfwk::addr::TypesToGen" }
 
   #set sources
   puts ""

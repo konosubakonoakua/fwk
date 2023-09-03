@@ -230,18 +230,25 @@ proc ::fwfwk::addr::addAddrSrc {} {
 
   dict for {accessChannel nodes} $::fwfwk::AddressSpaceChDict {
     # if {[namespace exists ::fwfwk::src::desyrdlch${accessChannel}]} { namespace delete ::fwfwk::src::desyrdlch${accessChannel}}
-    switch $TypesToAdd {
-      vhdl {
-        puts "Adding address space $TypesToAdd files to project"
-        if { $::fwfwk::ModuleOwnLib == 1 } {
-          ::fwfwk::addSrcModule ${NameSpace}::src desyrdlch${accessChannel} $ArtifactsPath/tcl/fwk_desyrdl_multi_lib_ch${accessChannel}.tcl
-        } else {
-          ::fwfwk::addSrcModule ${NameSpace}::src desyrdlch${accessChannel} $ArtifactsPath/tcl/fwk_desyrdl_one_lib_ch${accessChannel}.tcl
+    foreach typeToAdd $TypesToAdd {
+      switch $typeToAdd {
+        vhdl {
+          puts "Adding address space $TypesToAdd files to project"
+          if { $::fwfwk::ModuleOwnLib == 1 } {
+            ::fwfwk::addSrcModule ${NameSpace}::src desyrdlch${accessChannel} $ArtifactsPath/tcl/fwk_desyrdl_multi_lib_ch${accessChannel}.tcl
+          } else {
+            ::fwfwk::addSrcModule ${NameSpace}::src desyrdlch${accessChannel} $ArtifactsPath/tcl/fwk_desyrdl_one_lib_ch${accessChannel}.tcl
+          }
+        }
+        cocotb {
+          puts "Adding cocotb address space modules to pypath"
+          variable ${NameSpace}::src::AddrmapPyPath
+          lappend ${NameSpace}::src::AddrmapPyPath [list $ArtifactsPath/cocotb/ "PYTHONPATH" "" "cosimulation"]
+          ::fwfwk::addSources ${NameSpace}::src "AddrmapPyPath"
         }
       }
     }
   }
-
 }
 
 # ==============================================================================
