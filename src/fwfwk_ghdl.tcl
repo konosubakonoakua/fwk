@@ -82,11 +82,12 @@ proc saveProject {} {
 
   set CMakeListFile [open ${::fwfwk::PrjBuildPath}/CMakeLists.txt w]
 
-  puts $CMakeListFile "cmake_minimum_required(VERSION 3.21)"
+  puts $CMakeListFile "cmake_minimum_required(VERSION 3.3)"
+  # puts $CMakeListFile "cmake_minimum_required(VERSION 3.21)"
   # Set the project name
   puts $CMakeListFile "project (${::fwfwk::PrjBuildName} NONE)"
   puts $CMakeListFile "enable_testing()"
-  puts $CMakeListFile "string(ASCII 27 Esc)"
+  puts $CMakeListFile "string(ASCII 27 Esc)"; # set to get colors
 
   # get flags and tool options
   # set ghdlFlags ""
