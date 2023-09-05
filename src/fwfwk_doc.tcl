@@ -18,6 +18,8 @@
 # --------------------------------------------------------------------------- #
 
 namespace eval ::fwfwk::doc {
+  variable pdfThemeDir ${::fwfwk::ProjectPath}/fwk/tpl/doc
+  variable pdfTheme "fwk"
 }
 
 # ==============================================================================
@@ -129,7 +131,7 @@ proc ::fwfwk::doc::genPdf {args} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::doc::genAntora {args} {
   puts "\n----------------------------------------"
-  ::fwfwk::printInfo "Generating static HTML using Antora:"
+  ::fwfwk::printInfo "Generating static HTML and PDF using Antora:"
   puts ">>> "
   set AntoraPlaybookFile ${::fwfwk::PrjBuildPath}/antora_playbook.yml
 
@@ -153,7 +155,10 @@ proc ::fwfwk::doc::genAntora {args} {
   } else {
     if { [catch { eval exec $cmdToRun >@stdout } resulttext] } { puts $resulttext }
   }
-
+  puts ">>>"
+  puts "Genrated Anrtora PDF file."
+  puts "file://${::fwfwk::ProjectPath}/out/${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}/doc/pdf/"
+  puts ">>>"
 }
 
 
@@ -178,7 +183,7 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
   puts $antoraPlaybook "    page-toclevels: 3@"
   puts $antoraPlaybook "    source-highlighter: ~" ;# enabled with supplemental UI, default has no VHDL, Tcl, etc.
   puts $antoraPlaybook "    kroki-fetch-diagram: true"
-  puts $antoraPlaybook "    steam: '@'"
+  puts $antoraPlaybook "    stem: '@'"
   puts $antoraPlaybook "    page-pagination: ''"
   puts $antoraPlaybook "    hide-uri-scheme: '@'"
   puts $antoraPlaybook "    icons: font"
@@ -192,6 +197,8 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
   puts $antoraPlaybook "antora:"
   puts $antoraPlaybook "  extensions:"
   puts $antoraPlaybook "    - '@antora/lunr-extension'"
+  puts $antoraPlaybook "    - '@antora/collector-extension'"
+  puts $antoraPlaybook "    - '@antora/pdf-extension'"
   puts $antoraPlaybook "ui:"
   puts $antoraPlaybook "  bundle:"
   puts $antoraPlaybook "    url: https://gitlab.com/antora/antora-ui-default/-/jobs/artifacts/HEAD/raw/build/ui-bundle.zip?job=bundle-stable"
@@ -202,11 +209,13 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
   puts $antoraPlaybook "content:"
   puts $antoraPlaybook "  sources:"
   puts $antoraPlaybook "    - url: ${::fwfwk::ProjectPath}"
-  puts $antoraPlaybook "      start_path: doc"
+  puts $antoraPlaybook "      branches: HEAD"
+  # puts $antoraPlaybook "      start_path: doc"
+  puts $antoraPlaybook "      start_paths:"
+  puts $antoraPlaybook "      - doc"
 
   #set nl [::fwfwk::createNamespacesList ::fwfwk::src]
   set nl [::fwfwk::utils::listns ::fwfwk::src]
-
   set modPaths {}
   foreach module $nl {
     lappend modPaths [subst $${module}::Path ]
@@ -215,26 +224,46 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
 
   foreach modPath $smodPaths {
     puts "Adding repo of $module"
-    # if { [catch { set repoPath [eval exec "git -C $modPath rev-parse --show-toplevel"] } resulttext] } { puts $resulttext}
-    # set repoPathLen [string length $repoPath]
-    # set modPathLen [string length $modPath]
-    # if { $modPathLen == $repoPathLen } { # module is a separate repo
-    #   set start_path "doc"
-    # } else {
-    #   set start_path "[string range $modPath $repoPathLen+1 end]/doc"
-    # }
     set repoPathLen [string length ${::fwfwk::ProjectPath}]
     set start_path "[string range $modPath [expr {$repoPathLen+1}] end]/doc"
     if {[file exists $modPath/doc/antora.yml]} {
-      puts $antoraPlaybook "    - url: ${::fwfwk::ProjectPath}"
-      puts $antoraPlaybook "      start_path: $start_path"
-      puts $antoraPlaybook "      branches: HEAD"
+      puts $antoraPlaybook "      - $start_path"
     }
 
   }
 
   close $antoraPlaybook
 
+  set AntoraPlaybookFile ${::fwfwk::PrjBuildPath}/antora-assembler.yml
+  set antoraPlaybook [open $AntoraPlaybookFile w]
+  puts $antoraPlaybook "root_level: 0"
+  puts $antoraPlaybook "component_versions: '*'"
+  puts $antoraPlaybook "asciidoc:"
+  puts $antoraPlaybook "  attributes:"
+  puts $antoraPlaybook "    allow-uri-read: ''"
+  puts $antoraPlaybook "    kroki-fetch-diagram: ~"
+  puts $antoraPlaybook "    stem: ''"
+  puts $antoraPlaybook "    icons: font"
+  puts $antoraPlaybook "    idprefix: ''"
+  puts $antoraPlaybook "    idseparator: '-'"
+  puts $antoraPlaybook "    linkattrs: ''"
+  puts $antoraPlaybook "    toc: ''"
+  puts $antoraPlaybook "    toclevels: 4"
+  puts $antoraPlaybook "    sectnums: ''"
+  puts $antoraPlaybook "    text-align: justify"
+  puts $antoraPlaybook "    source-highlighter: rouge"
+  puts $antoraPlaybook "    rouge-style: base26.dark"
+  puts $antoraPlaybook "    ProjectName: ${::fwfwk::ProjectName}"
+  puts $antoraPlaybook "    ProjectConf: ${::fwfwk::ProjectConf}"
+  puts $antoraPlaybook "    ProjectVersion: ${::fwfwk::VerString}"
+  puts $antoraPlaybook "    pdf-themesdir: ${::fwfwk::doc::pdfThemeDir}"
+  puts $antoraPlaybook "    pdf-theme: ${::fwfwk::doc::pdfTheme}"
+  puts $antoraPlaybook "    mathematical-format: svg"
+  puts $antoraPlaybook "build:"
+  puts $antoraPlaybook "  command: asciidoctor-pdf -r asciidoctor-mathematical -r asciidoctor-kroki"
+  puts $antoraPlaybook "  dir: ${::fwfwk::ProjectPath}/out/${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}/doc/pdf"
+
+  close $antoraPlaybook
 }
 
 
