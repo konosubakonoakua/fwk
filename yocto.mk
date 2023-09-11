@@ -87,6 +87,9 @@ yocto_env:
 	@echo "HDF_BASE=\"${FWK_HDF_BASE}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
 	@echo "HDF_PATH=\"${FWK_HDF_PATH}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
   endif
+  ifdef FWK_HDF_AUX
+	@echo "HDF_AUX=\"${FWK_HDF_AUX}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
+  endif
 
 	@echo "# bitbake enviroment" > $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "function bitbake() { command bitbake \\" > $(FWK_YOCTO_DIR)/bitbake_env.sh
