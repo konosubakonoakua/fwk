@@ -47,37 +47,38 @@ proc createProject {PrjBuildName} {
 proc saveProject {} {
   variable SourcesArray
   set terosYmlFile [open ${::fwfwk::ProjectPath}/teros_proj.yml w]
-
-  puts $terosYmlFile "toplevel: \"dummyTopModule\""  
-  puts $terosYmlFile "name: dummyProjName"
+  
+  puts $terosYmlFile "name: ${::fwfwk::ProjectName}"
   puts $terosYmlFile "files:"
 
   foreach { lib sourcess } [ array get SourcesArray ] {
 
     foreach src $sourcess {
       puts $terosYmlFile "  - name: \"$src\""
-      puts $terosYmlFile "    file_type: \"vhdlSource-2008\""
+      # file type is resolved automatically by Teros HDL
+      # puts $terosYmlFile "    file_type: \"vhdlSource-2008\""
       puts $terosYmlFile "    is_include_file: false"
       puts $terosYmlFile "    include_path: \"\""
       puts $terosYmlFile "    logical_name: ${lib}"
+
+      # look for topmodule if it was specified
+      if {[info exists ::fwfwk::src::Top]} {
+        if {[string first ${::fwfwk::src::Top} $src] != -1} {
+          set toplevel $src
+        }
+      }
     }
   }
 
-  puts $terosYmlFile "tool_options:"
-  puts $terosYmlFile "  vivado:"
-  puts $terosYmlFile "    installation_path: \"\""
-  puts $terosYmlFile "    part: \"\""
-  puts $terosYmlFile "    synth: \"\""
-  puts $terosYmlFile "    pnr: vivado"
-  puts $terosYmlFile "    jtag_freq: \"\""
-  puts $terosYmlFile "    hw_target: \"\""
-  puts $terosYmlFile "    linter_options_xvlog:" 
-  puts $terosYmlFile "      - \"\""
-  puts $terosYmlFile "    linter_options_xvhdl:" 
-  puts $terosYmlFile "      - \"\""
+  # add toplevel if it was found
+  if {[info exists toplevel]} {
+    puts $terosYmlFile "toplevel: \"$toplevel\""
+  } else {
+    puts "-- Warning: Top module not found for Teros HDL"
+  }
 
   close $terosYmlFile
-  puts "-- created teros_proj.yml file in project root"
+  puts "-- Created teros_proj.yml file in project root"
 }
 
 # ==============================================================================
@@ -85,25 +86,22 @@ proc addSources {args srcList} {
   variable SourcesArray
 
   # default library work
-  set defLibrary work
+  set defLibrary work1
 
   # parse the library argument
   set library ""
   set args [::fwfwk::utils::parseArgValue $args "-lib" library]
 
   foreach src $srcList {
-    # Currently Rust HDL supports VHDL only
     set srcFile [lindex $src 0]
     set srcLib  [lindex $src 2]
-    set ext [file extension $srcFile]
-    if { $ext == ".vhd" } {
-      if { $srcLib != ""} {   # use file library
-        lappend SourcesArray($srcLib) $srcFile
-      } elseif { $library != ""} { # -lib if no file provided
-        lappend SourcesArray($library) $srcFile
-      } else { # use default tool library
-        lappend SourcesArray($defLibrary) $srcFile
-      }
+
+    if { $srcLib != ""} {   # use file library
+      lappend SourcesArray($srcLib) $srcFile
+    } elseif { $library != ""} { # -lib if no file provided
+      lappend SourcesArray($library) $srcFile
+    } else { # use default tool library
+      lappend SourcesArray($defLibrary) $srcFile
     }
   }
 
