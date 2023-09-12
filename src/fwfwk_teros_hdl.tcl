@@ -6,15 +6,16 @@
 #       /_____/_____//____/  /_/                   \_/ \_/ \_/                #
 #                                                                             #
 # --------------------------------------------------------------------------- #
-# @copyright Copyright 2021 DESY
+# @copyright Copyright 2023 DESY
 # SPDX-License-Identifier: Apache-2.0
 # --------------------------------------------------------------------------- #
-# @date 2021-03-17
+# @date 2023-09-12
 # @author Lukasz Butkowski  <lukasz.butkowski@desy.de>
+# @author Imre Pechan       <Imre.Pechan@extern.sckcen.be>
 # --------------------------------------------------------------------------- #
 # @brief
 # Part of DESY FPGA Firmware Framework (fwk)
-# Contains procedures for rust_hdl tool
+# Contains procedures for teros_hdl tool
 # --------------------------------------------------------------------------- #
 
 
