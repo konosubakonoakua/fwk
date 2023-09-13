@@ -49,6 +49,8 @@ proc saveProject {} {
   variable SourcesArray
   set terosYmlFile [open ${::fwfwk::ProjectPath}/teros_proj.yml w]
   
+  addToolLibraries
+
   puts $terosYmlFile "name: ${::fwfwk::ProjectName}"
   puts $terosYmlFile "files:"
 
@@ -80,6 +82,33 @@ proc saveProject {} {
 
   close $terosYmlFile
   puts "-- Created teros_proj.yml file in project root"
+}
+
+# ==============================================================================
+# add tool libraries based on availability in the environment paths
+proc addToolLibraries {} {
+  variable SourcesArray
+  set path ''
+
+  # Xilinx ISE
+  if { [info exists ::env(XILINX)] } {
+    set path "$::env(XILINX)/vhdl/src"
+    if { [file exists $path]} {
+      lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
+      lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
+      lappend SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
+    }
+  }
+
+  # Xilinx Vivado
+  if { [info exists ::env(XILINX_VIVADO)] } {
+    set path "$::env(XILINX_VIVADO)/data/vhdl/src"
+    if { [file exists $path]} {
+      lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
+      lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
+      lappend SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
+    }
+  }
 }
 
 # ==============================================================================
