@@ -22,13 +22,11 @@
 variable SetPrjProperties 0
 
 namespace eval ::fwfwk::tool {
+  # default library name - if not specified
+  variable defLibrary "defaultlib"
   # default tool flags
   variable Flags {-fsynopsys -fexplicit}
 }
-
-# array set SourcesArray {}
-# variable SourcesArray
-# variable LibList {}
 
 # ==============================================================================
 proc cleanProject {PrjBuildName} {
@@ -52,6 +50,7 @@ proc closeProject {} {}
 
 # ==============================================================================
 proc saveProject {} {
+  variable defLibrary
 
   # ghdl uses Tcl just to crate cmake file sim is run using make
   # no tcl in sum process, all set sim commands should be here
@@ -146,7 +145,7 @@ proc saveProject {} {
     }
     set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $test totalmatch testLib top]
     if { $match == 0 } {
-      set testLib "work"
+      set testLib $defLibrary
     }
     puts "........................................"
     ::fwfwk::printInfo "ghdl generate depedencies file"
@@ -231,7 +230,7 @@ proc saveProject {} {
     }
     set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $test totalmatch testLib top]
     if { $match == 0 } {
-      set testLib "work"
+      set testLib $defLibrary
     }
     puts $CMakeListFile "message(STATUS \"Elaborate: $test in ${testLib}\")"
     puts $CMakeListFile "list (APPEND TEST_EX \"$test\" )"
@@ -278,7 +277,7 @@ proc saveProject {} {
 
   set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $test totalmatch synthLib top]
   if { $match == 0 } {
-    set synthLib "work"
+    set synthLib $defLibrary
   }
   # puts $CMakeListFile "add_custom_target(${::fwfwk::src::Top}_synth COMMAND ghdl -e -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${synthLib} --workdir=${::fwfwk::PrjBuildPath}/${synthLib} $::fwfwk::src::Top DEPENDS $depLibs)"
   puts $CMakeListFile "add_custom_target(${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}_synth"
@@ -337,9 +336,7 @@ proc addToolLibraries {} {
 # ==============================================================================
 proc addSources {args srcList} {
   variable SourcesArray
-
-  # default library work
-  set defLibrary work
+  variable defLibrary
 
   # parse the library argument
   set library ""
