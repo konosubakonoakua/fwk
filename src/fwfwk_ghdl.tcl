@@ -136,6 +136,14 @@ proc saveProject {} {
   }
 
   foreach test $::fwfwk::src::SimTop {
+    if { [catch { eval exec "${GHDL} --version" } resulttext] } {
+      ::fwfwk::printError "ghdl failed. $resulttext"
+      ::fwfwk::exit -2
+    }
+    if {![regexp {.*llvm.*} $resulttext totalmatch]} {
+      ::fwfwk::printWarning "Using GHDL non LLVM version. Use LLVM version for depedency feature."
+      break
+    }
     set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $test totalmatch testLib top]
     if { $match == 0 } {
       set testLib "work"
