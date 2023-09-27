@@ -20,6 +20,9 @@ FWK_YOCTO_OE_TERMINAL?="tmux"
 #FWK_YOCTO_BB_HASHSERV?="localhost:2022"
 #FWK_YOCTO_BB_NUMBER_THREADS?="12"
 
+# Options for SD card image generation
+FWK_YOCTO_WIC_XZ_OPT?="--threads=0 -6"
+FWK_YOCTO_WKS_FILE?="sdimage-bootpart.wks"
 # -------------------------------------------------
 
 # -------------------------------------------------
@@ -90,6 +93,7 @@ yocto_env:
   ifdef FWK_HDF_AUX
 	@echo "HDF_AUX=\"${FWK_HDF_AUX}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
   endif
+	@echo "WKS_FILE=\"${FWK_YOCTO_WKS_FILE}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
 
 	@echo "# bitbake enviroment" > $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "function bitbake() { command bitbake \\" > $(FWK_YOCTO_DIR)/bitbake_env.sh
@@ -101,6 +105,8 @@ yocto_env:
 	@echo "export HISTFILE=$(FWK_YOCTO_BUILD_DIR)/.bash_history" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export TEMPLATECONF=${FWK_YOCTO_TEMPLATECONF}" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export MACHINE=${FWK_YOCTO_MACHINE}" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
+	@echo "export XZ_DEFAULTS=\"${FWK_YOCTO_WIC_XZ_OPT}\"" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
+	@echo "export BB_ENV_EXTRAWHITE='IMAGE_FSTYPES'" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "source $(FWK_YOCTO_INIT_BUILD_ENV) $(FWK_YOCTO_BUILD_DIR)" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 
 yocto: yocto_env
@@ -134,3 +140,5 @@ yocto_sdk: yocto_env
 yocto_sdk_ext: yocto_env
 	$(YOCTO_ENV) bitbake $(FWK_YOCTO_IMAGE) -c populate_sdk_ext
 
+yocto_sdcard: yocto_env
+	$(YOCTO_ENV) IMAGE_FSTYPES="wic.xz" bitbake $(FWK_YOCTO_IMAGE)
