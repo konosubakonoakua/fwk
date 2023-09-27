@@ -335,16 +335,24 @@ vhdl_tool: config
 ghdl : config
 	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t ghdl --exit --colorterm ${COLORTERM}
 	@echo -e "\033[1;36m== CMAKE ==\033[0m"
-	@cd prj/${ProjectName}_${ProjectConf}/ && cmake ./
+	@cmake -S  prj/${ProjectName}_${ProjectConf}/ -B  prj/${ProjectName}_${ProjectConf}/
+# @cd prj/${ProjectName}_${ProjectConf}/ && cmake  ./
 
 ghdl_sim : config
 	@echo -e "\n\033[1;36m== GHDL SIM ==\033[0m"
-  # @env CTEST_OUTPUT_ON_FAILURE=TRUE # not needed when -V flag is active, will duplicate log
-	$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s elab test ARGS="-V"
+	@echo -e "Run simulation of project in: prj/${ProjectName}_${ProjectConf}"
+	@echo -e "\n\033[1;36m== GHDL ELABORATE ==\033[0m"
+	@$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s ${ProjectName}_${ProjectConf}_elab
+	@echo -e "\n\033[1;36m== GHDL RUN ==\033[0m"
+  # @env CTEST_OUTPUT_ON_FAILURE=TRUE # not needed when --verbose flag is active, will duplicate log
+	@$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s test ARGS="--verbose"
+
+# @cmake --build prj/${ProjectName}_${ProjectConf}/ -t ${ProjectName}_${ProjectConf}_elab
+# @ctest --test-dir prj/${ProjectName}_${ProjectConf}/ --verbose
 
 ghdl_build : config
 	@echo -e "\n\033[1;36m== GHDL SYNTH ==\033[0m"
-	$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s synth
+	@$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s ${ProjectName}_${ProjectConf}_synth
 
 # ----------------------------------------------------------------------------
 # modelsim
