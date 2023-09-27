@@ -48,7 +48,7 @@ proc createProject {PrjBuildName} {
 proc saveProject {} {
   variable SourcesArray
   set terosYmlFile [open ${::fwfwk::ProjectPath}/teros_proj.yml w]
-  
+
   addToolLibraries
 
   puts $terosYmlFile "name: ${::fwfwk::ProjectName}"
@@ -116,7 +116,7 @@ proc addSources {args srcList} {
   variable SourcesArray
 
   # default library work
-  set defLibrary work1
+  set defLibrary defaultlib
 
   # parse the library argument
   set library ""
@@ -140,7 +140,7 @@ proc addSources {args srcList} {
 # ==============================================================================
 # dummy
 # ==============================================================================
-proc addGenIPs { args sources} {}
+proc addGenIPs {args sources} {}
 
 # ==============================================================================
 proc closeProject {} {}
