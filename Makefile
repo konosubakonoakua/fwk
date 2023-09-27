@@ -325,6 +325,12 @@ xsdk_gui:
 # rust_hdl
 rust_hdl: config
 	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl --exit --colorterm ${COLORTERM}
+
+# ----------------------------------------------------------------------------
+# teros_hdl
+teros_hdl: config
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t teros_hdl --exit --colorterm ${COLORTERM}
+
 # ----------------------------------------------------------------------------
 # vhd tool
 vhdl_tool: config
