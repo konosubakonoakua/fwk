@@ -236,6 +236,19 @@ proc addSources {args srcList} {
         if { $usedIn    != "" } { set_property USED_IN          $usedIn    [get_files $srcFile] }
         if { $procOrder != "" } { set_property PROCESSING_ORDER $procOrder [get_files $srcFile] }
       }
+      "tcl_cstr$" {
+        remove_files $srcFile;
+        # add file to constraints fileset (if $srcLib is set, create corresponding fileset; otherwise use the default constrs_1)
+        if { $srcLib != "" }    {
+          create_fileset -constrset -quiet $srcLib
+          add_files -fileset $srcLib -norecurse $srcFile
+        } else {
+          add_files -fileset constrs_1 -norecurse $srcFile
+        }
+        set_property FILE_TYPE "TCL" [get_files $srcFile]
+        if { $usedIn    != "" } { set_property USED_IN          $usedIn    [get_files $srcFile] }
+        if { $procOrder != "" } { set_property PROCESSING_ORDER $procOrder [get_files $srcFile] }
+      }
       "tcl$" {
         # first remove the Tcl script from 'sources_1' to place it in proper utils fileset
         remove_files $srcFile
