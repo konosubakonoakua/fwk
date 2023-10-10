@@ -43,6 +43,8 @@ proc createProject {PrjBuildName} {
 
   ::fwfwk::catchHdl setIpRepos
 
+  set_property -name {STEPS.WRITE_BITSTREAM.ARGS.BIN_FILE} -value {true} -objects [get_runs impl_1]
+
 }
 
 proc setIpRepos {} {
@@ -571,6 +573,7 @@ proc exportOut {} {
 
   # we assume that bit file is always after finished build, if not somethings went wrong
   file copy -force ${dir}/${top}.bit $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit
+  file copy -force ${dir}/${top}.bin $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bin
 
   # Also export .ltx file (probe file) if exists
   if { [file exists ${dir}/${top}.ltx ]} {
