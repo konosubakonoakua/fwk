@@ -403,6 +403,10 @@ proc packageIp { ip_folder nsTop } {
     qzynq       Production \
   } $core
 
+  if { [info procs ${nsTop}::doOnMakeIp] > 0 } {
+    ${nsTop}::doOnMakeIp
+  }
+
   ipx::create_xgui_files $core
   ipx::update_checksums $core
   ipx::save_core $core
