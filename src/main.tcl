@@ -213,6 +213,7 @@ proc ::fwfwk::run { args } {
       }
       "init" {
         if { [namespace exists ::fwfwk::src] } { namespace delete ::fwfwk::src }
+        if { [namespace exists ::fwfwk::ip] } { namespace delete ::fwfwk::ip }
         if { [namespace exists ::fwfwk::lib] } { namespace delete ::fwfwk::lib }
         ::fwfwk::printCBM "\n== INIT =="
         if { [info exists ::fwfwk::OsvvmPath]} {
