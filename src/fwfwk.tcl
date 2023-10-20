@@ -193,7 +193,7 @@ proc addAddressSpace {{_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 
 # ==============================================================================
 # ==============================================================================
-proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
+proc ::fwfwk::addSrcModule {ns ModuleName TclFile {ConfigVars {}} } {
 
   puts "----------------------------------------"
   ::fwfwk::printInfo "Creating namespace ${ns}::${ModuleName} ... "
@@ -209,10 +209,10 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
   # set tclfile to temp to be accessible for created namespace
   if { [ file isfile $TclFile ] }  {
     # full path
-    set ::fwfwk::tmp [file normalize $TclFile ]
+    set ::fwfwk::tmpTclPath [file normalize $TclFile ]
   } elseif { [ file isfile $::fwfwk::ProjectPath/$TclFile ] } {
     # relative to project path
-    set ::fwfwk::tmp [file normalize $::fwfwk::ProjectPath/$TclFile ]
+    set ::fwfwk::tmpTclPath [file normalize $::fwfwk::ProjectPath/$TclFile ]
   } else {
     # relative to tcl file
     set curDir [pwd]
@@ -220,13 +220,15 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
       cd [subst $${ns}::TclPath]
     }
     if { [ file isfile $TclFile ] } {
-      set ::fwfwk::tmp [file normalize $TclFile ]
+      set ::fwfwk::tmpTclPath [file normalize $TclFile ]
     } else {
       ::fwfwk::printError "${ns}::${ModuleName} cannot open Tcl file, namespace not created\n"
       ::fwfwk::exit -2
     }
     cd $curDir
   }
+
+  set ::fwfwk::tmpModConfVars $ConfigVars
 
   # create namespace for the module
   namespace eval ${ns}::${ModuleName} {
@@ -291,7 +293,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     # proc doPostBuild {} {}
 
     # sourceFwkFile module tcl file, check absolute and relative path
-    set TclFile $::fwfwk::tmp
+    set TclFile $::fwfwk::tmpTclPath
     set TclPath [file dirname [file normalize $TclFile]]
     set Path [file normalize $TclPath/.. ]
 
@@ -313,6 +315,15 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     set Config(C_PRJ_SHASUM)    $::fwfwk::VerShasum
     set Config(C_PRJ_TIMESTAMP) $::fwfwk::Timestamp
 
+    if {[llength ::fwfwk::tmpModConfVars]} {
+      foreach {key var} $::fwfwk::tmpModConfVars {
+        if {[array exists $key]} {
+          ::fwfwk::printError "$CurrentNamespace Arrays not supported in addSrcModule arg: $key $var"; ::fwfwk::exit -1}
+        if {[array exists $var]} {
+          ::fwfwk::printError "$CurrentNamespace Arrays not supported in addSrcModule arg: $key $var"; ::fwfwk::exit -1}
+        set $key $var
+      }
+    }
     if { [llength [namespace which ${CurrentNamespace}::init]] } { puts "${CurrentNamespace}::init";
       ::fwfwk::catchHdl ${CurrentNamespace}::init "in $TclFile"
     }
@@ -322,12 +333,15 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile} {
     puts "........................................"
   }
 
+  unset -nocomplain ::fwfwk::tmpModConfVars
+  unset -nocomplain ::fwfwk::tmpTclPath
+
 }
 
 # ==============================================================================
-proc ::fwfwk::addSrcModuleAsIp {ns ModuleName TclFile} {
+proc ::fwfwk::addSrcModuleAsIp {ns ModuleName TclFile {ConfigVars {}}} {
   # the namespace is created as for a normal module
-  ::fwfwk::addSrcModule ::fwfwk::ip $ModuleName $TclFile
+  ::fwfwk::addSrcModule ::fwfwk::ip $ModuleName $TclFile $ConfigVars
 
   # check variables
   # set modNs ::fwfwk::ip::${ModuleName}
