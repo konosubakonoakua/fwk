@@ -211,10 +211,10 @@ clean: config $(ToolType)_clean
 synth: config $(ToolType)_synth
 
 info: config
-	$(TCLSH) ./fwk/src/main.tcl info -c ${cfgFile} --colorterm ${COLORTERM}
+	$(TCLSH) ./fwk/src/main.tcl info -c ${cfgFile} --colorterm ${COLORTERM} --exit
 
 init: config
-	$(TCLSH) ./fwk/src/main.tcl init -c ${cfgFile} --colorterm ${COLORTERM}
+	$(TCLSH) ./fwk/src/main.tcl init -c ${cfgFile} --colorterm ${COLORTERM} --exit
 
 map: config
 	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a map -t shell --colorterm ${COLORTERM} --exit

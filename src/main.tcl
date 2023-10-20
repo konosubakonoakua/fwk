@@ -283,9 +283,10 @@ proc ::fwfwk::procErrorInfo {errInfo} {
   set line 0
   set nsMatch [regexp {in namespace eval\s+"([a-zA-Z0-9_:]+)"\s+} $errInfo totalmach nameSpace]
   set match [regexp {procedure\s+"([a-zA-Z0-9_:]+)"\s+line\s*(\d+)} $errInfo totalmach procName line]
+  set glbProc [regexp {^::([a-zA-Z0-9_:]+)} $procName]
   if { $match == 1 } {
     # puts ""
-    if { $nsMatch == 1 } {set procName ${nameSpace}::${procName}}
+    if { $nsMatch == 1 && $glbProc == 0} {set procName ${nameSpace}::${procName}}
     puts "in procedure $procName at line $line"
     set lines [split [info body $procName] "\n"]
     set endLine [llength $lines]
