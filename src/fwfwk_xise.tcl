@@ -179,9 +179,18 @@ proc exportOut {} {
     ::releaseFile $::fwfwk::HwFile
   }
 
-  ::fwfwk::releaseFile $::fwfwk::PrjBuildPath/${Top}.bit
+  # Check if Bit File exists in Build directory
+  if {[file exists $::fwfwk::PrjBuildPath/${Top}.bit]} {
+    set Extension "bit"
+  # Check if JEDEC File exists in Build directory (for CPLDs)
+  } elseif {[file exists $::fwfwk::PrjBuildPath/${Top}.jed]} {
+    set Extension "jed"
+  }
+
+  ::fwfwk::releaseFile $::fwfwk::PrjBuildPath/${Top}.$Extension
   puts "-------------------------------------------------"
-  ::fwfwk::printInfo "BIT file: $Top.bit moved to $::fwfwk::ReleasePath/$::fwfwk::ReleaseName.bit\n"
+  ::fwfwk::printInfo "$Extension file: $Top.$Extension moved to $::fwfwk::ReleasePath/$::fwfwk::ReleaseName.$Extension\n"
+
 }
 
 
