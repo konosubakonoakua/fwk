@@ -1157,6 +1157,12 @@ proc ::fwfwk::listSubmodules {} {
   puts "..................................................................."
   if {[catch {set gitInfo [exec git -C $::fwfwk::ProjectPath submodule status]} msg]} { return }
   foreach {sha modulePath version} $gitInfo {
+    if { ![file exists "$::fwfwk::ProjectPath/$modulePath/.git"] } {
+      puts [format "%-*s %-*s %-*s" 30 ${modulePath} 24 "Not Initialized submodule"  24 ""]
+      puts "..................................................................."
+      ::fwfwk::printError "Not intilized submodule ${modulePath} run 'git submodule update --init ${modulePath}'"
+      ::fwfwk::exit -1
+    }
     # puts "$module $version"
     set branch [exec git -C $::fwfwk::ProjectPath/$modulePath branch --show-current]
     # if { $branch == "" } { set branch "HEAD detached" }
