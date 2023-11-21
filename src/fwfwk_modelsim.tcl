@@ -509,3 +509,4 @@ proc getColor { signalType isWaveColor } {
 # ==============================================================================
 proc packageIp {args} {}
 proc addIp {args} {}
+proc wrapIP {args} {}

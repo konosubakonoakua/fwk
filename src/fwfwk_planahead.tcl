@@ -188,4 +188,4 @@ proc genAddIP { IpPath } {
 proc addGenIPs { args sources} {}
 proc packageIp {args} {}
 proc addIp {args} {}
-
+proc wrapIP {args} {}

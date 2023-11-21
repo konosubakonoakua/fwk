@@ -393,3 +393,4 @@ proc simProject {} {
 # ==============================================================================
 # dummy
 proc addGenIPs { args sources} {}
+proc wrapIP {args} {}

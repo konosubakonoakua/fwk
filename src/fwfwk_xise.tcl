@@ -280,4 +280,5 @@ proc getToolVersion {} {
 # ==============================================================================
 proc packageIp {args} {}
 proc addIp {args} {}
+proc wrapIP {args} {}
 

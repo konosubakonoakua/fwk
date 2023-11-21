@@ -164,4 +164,4 @@ proc addSources {args srcList} {
 proc addGenIPs { args sources} {}
 proc packageIp {args} {}
 proc addIp {args} {}
-
+proc wrapIP {args} {}
