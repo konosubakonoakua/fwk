@@ -1450,7 +1450,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
     set BaseAddress   [lindex $AddressInfo 1]
     set Range         [lindex $AddressInfo 2]
   } elseif { $addrInfoLen == 2 } {
-    set match [regexp {([A-D]+)([0-9]+)} [lindex $AddressInfo 0] val mode ch]
+    set match [regexp {^([A-D]+)([0-9]+)} [lindex $AddressInfo 0] val mode ch]
     if { $match == "1" } {
       set AccessChannel   [lindex $AddressInfo 0]
       set BaseAddress     [lindex $AddressInfo 1]

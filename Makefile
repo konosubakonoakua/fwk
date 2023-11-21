@@ -113,7 +113,7 @@ cfg?=default
 ifeq (,$(wildcard cfg/$(cfg).cfg))
 $(error Configuration file: cfg/$(cfg).cfg :do not exist)
 else
-cfgFile?=cfg/$(cfg).cfg
+cfgFile=cfg/$(cfg).cfg
 endif
 
 # ----------------------------------------------------------------------------
