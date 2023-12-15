@@ -30,6 +30,7 @@ namespace eval ::fwfwk {
   variable ProjectName
   variable ProjectConf
   variable ToolType
+  variable CoSimTool ""
 
   variable PrjPath
   variable PrjBuildName
