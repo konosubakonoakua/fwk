@@ -183,6 +183,7 @@ env: $(VIRTUAL_ENV)
 # Install development tools. Not required to build firmware projects
 env_dev: env
 	pip install cocotb
+	pip install cocotbext-axi
 	pip install pyuvm
 	pip install pytest
 	pip install numpy
