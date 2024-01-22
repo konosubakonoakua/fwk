@@ -428,8 +428,8 @@ vitis_hls_build:
 	vitis_hls ./fwk/src/fwfwk_load_hls.tcl
 
 vitis_hls_gui:
-	@cd prj/${ProjectName}_${ProjectConf}; \
-	vitis_hls -p ${ProjectName}_${ProjectConf}
+	cd prj/${ProjectName}_${ProjectConf}; \
+	vitis_hls -p $(hls_project);
 
 # ----------------------------------------------------------------------------
 # appguru

@@ -32,10 +32,10 @@ switch $env(hls_target) {
     ::fwfwk::catchHdl "::fwfwk::main init simulate $commonArgs"
   }
   "vitis_hls_build" {
-    ::fwfwk::catchHdl "::fwfwk::main init build $commonArgs"
+    ::fwfwk::catchHdl "::fwfwk::main init create build $commonArgs"
   }
   "vitis_hls_synth" {
-    ::fwfwk::catchHdl "::fwfwk::main init synth $commonArgs"
+    ::fwfwk::catchHdl "::fwfwk::main init create synth $commonArgs"
   }
   "vitis_hls_gui" {
     ::fwfwk::catchHdl "::fwfwk::main init gui $commonArgs"

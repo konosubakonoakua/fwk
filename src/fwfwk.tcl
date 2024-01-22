@@ -50,8 +50,10 @@ namespace eval ::fwfwk {
 
   variable Top
   variable Clock 10ns
+  variable ClockPeriod 10ns
   variable ClockUncertainty 0
 
+  variable HlsSrcList
   variable sw_src_dir {}
   variable sw_src_name {}
 

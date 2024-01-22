@@ -9,7 +9,7 @@
 # @copyright Copyright 2023 DESY
 # SPDX-License-Identifier: Apache-2.0
 # --------------------------------------------------------------------------- #
-# @date 2023-01-26
+# @date 2023-11-07
 # @author Seyed Nima Omidsajedi <nima.sajedi@desy.de>
 # --------------------------------------------------------------------------- #
 # @brief#
@@ -17,6 +17,7 @@
 # contains procedures for Xilinx Vitis HLS creation and build
 # --------------------------------------------------------------------------- #
 
+variable SourcesList
 # no address to be generated, disable globally
 set ::fwfwk::addr::TypesToGen {}
 
@@ -34,29 +35,27 @@ proc cleanProject {PrjBuildName} {
 # ==============================================================================
 proc createProject {PrjBuildName} {
   variable SourcesList
-  #cd $::fwfwk::PrjPath
-  # open or craete project
-  # Open an existing project, or create one if project does not exist.
   ::fwfwk::printInfo "Create Project from fwfwk_vitis_hls.tcl, createProject proc"
-  open_project $PrjBuildName
   foreach nsTop [namespace children ::fwfwk::src ] {
+    open_project [subst $${nsTop}::Name]
     set top [subst $${nsTop}::Top]
-    set solution [subst $${nsTop}::ModuleName]
-  ::fwfwk::printInfo "Create Solution"
-  open_solution $solution
-  # open_solution $::fwfwk::ProjectConf
+    set solution [subst $${nsTop}::Name]
+    set part [subst $${nsTop}::Part]
+    ::fwfwk::printInfo "Create Solution"
+    open_solution $solution
 
-  ::fwfwk::printInfo "Set FPGA Part: $::fwfwk::Part"
-  set_part $::fwfwk::Part
+    # open_solution $::fwfwk::ProjectConf
+    ::fwfwk::printInfo "Set FPGA Part: $::fwfwk::Part"
+    set_part $part
 
-  ::fwfwk::printInfo "Set Top: $::fwfwk::Top"
-  set_top $top
+    ::fwfwk::printInfo "Set Top: $::fwfwk::Top"
+    set_top $top
 
-  ::fwfwk::printInfo "Set Clock period (ns)"
-  create_clock -period $::fwfwk::ClockPeriod -name default
+    ::fwfwk::printInfo "Set Clock period (ns)"
+    create_clock -period $::fwfwk::ClockPeriod -name default
 
-  ::fwfwk::printInfo "Set Clock uncertainty"
-  set_clock_uncertainty $::fwfwk::ClockUncertainty
+    ::fwfwk::printInfo "Set Clock uncertainty"
+    set_clock_uncertainty $::fwfwk::ClockUncertainty
   }
 }
 
@@ -64,11 +63,13 @@ proc createProject {PrjBuildName} {
 # ==============================================================================
 proc openProject {PrjBuildName} {
 
-  ::fwfwk::printInfo "Openning HLS Project $::fwfwk::PrjBuildName ..."
-  open_project $PrjBuildName
+  # Disabled due to multiple HLS IPs
 
-  ::fwfwk::printInfo "Openning HLS Solution $::fwfwk::PrjBuildName ..."
-  open_solution $::fwfwk::ProjectConf
+  #::fwfwk::printInfo "Openning HLS Project $::fwfwk::PrjBuildName ..."
+  # open_project $PrjBuildName
+
+  #::fwfwk::printInfo "Openning HLS Solution $::fwfwk::PrjBuildName ..."
+  # open_solution $::fwfwk::ProjectConf
 
 }
 
@@ -162,38 +163,79 @@ proc addSources {args srcList} {
     if { $cSimFlags != "" } {
       set cSimFlagsArg [concat "-csimflags \"$cSimFlags\""]
     }
-    # puts  "add_files $tbArg $cFlagsArg $cSimFlagsArg $path"
     if { [catch { eval add_files $tbArg $cFlagsArg $cSimFlagsArg $path } resulttext ] } {
       ::fwfwk::printError $resulttext; ::fwfwk::exit -1
     }
 
     # append to general sources list to be used later e.g. in csim
     lappend SourcesList $src
+    lappend ::fwfwk::HlsSrcList "$tbArg $cFlagsArg $cSimFlagsArg $path"
   }
 
 }
 
 # ==============================================================================
 proc simProject {} {
+
   # simulation with gcc over makefile
+
   # here place sim using vitis_hls
 }
 
 # ==============================================================================
 proc synthProject {} {
-
+  variable SourcesList
   ::fwfwk::printInfo "Synthesizes Vitis HLS project for the active solution"
-  # synth design
-  # ::fwfwk::printInfo "Set Top: $::fwfwk::Top"
-  # set_top $::fwfwk::Top
   foreach nsTop [namespace children ::fwfwk::src ] {
-    set top [subst $${nsTop}::Top]
-    set solution [subst $${nsTop}::ModuleName]
+
+    ###
+    #open_project [subst $${nsTop}::Name]
+    puts "#############################"
+    puts [subst $${nsTop}::Name]
+    puts [subst $${nsTop}::Top]
+    puts [subst $${nsTop}::Part]
+    puts "#############################"
+    ##
+    set top      [subst $${nsTop}::Top]
+    set solution [subst $${nsTop}::Name]
+    set part     [subst $${nsTop}::Part]
+
+    set VerMajor [subst $${nsTop}::VerMajor]
+    set VerMinor [subst $${nsTop}::VerMinor]
+    set VerPatch [subst $${nsTop}::VerPatch]
+
+    set Vendor   [subst $${nsTop}::Vendor]
+    set Name     [subst $${nsTop}::Name]
+
     ::fwfwk::printInfo "Create Solution"
+    
+    open_project [subst $${nsTop}::Name]
+
+    foreach src $::fwfwk::HlsSrcList {
+      # puts  "add_files $tbArg $cFlagsArg $cSimFlagsArg $path"
+      if { [catch { eval add_files $src } resulttext ] } {
+        ::fwfwk::printError $resulttext; ::fwfwk::exit -1
+      }
+    }
     open_solution $solution
     set_top $top
+    set_part $part
+    create_clock -period $::fwfwk::ClockPeriod -name default
+    set_clock_uncertainty $::fwfwk::ClockUncertainty
 
     if { [catch { csynth_design } resulttext ] } { ::fwfwk::printError $resulttext; ::fwfwk::exit -1 }
+
+    ####### Export RTL as IP
+    ::fwfwk::printInfo "Export and package the generated RTL code as a Xilinx IP"
+    set command "export_design -format ip_catalog \
+            -ipname ${Name} \
+            -version \"${VerMajor}.${VerMinor}.${VerPatch}\" \
+            -vendor ${Vendor} \
+            -taxonomy /fwkHls \
+            -rtl VHDL \
+            -output $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName/$Name"
+
+    ::fwfwk::catchHdl $command
   }
 }
 
@@ -208,36 +250,23 @@ proc buildProject {args} {
 # ==============================================================================
 proc exportOut {} {
 
-  # set nsTop ::fwfwk::src::${::fwfwk::Top}
   foreach nsTop [namespace children ::fwfwk::src ] {
     set VerMajor [subst $${nsTop}::VerMajor]
     set VerMinor [subst $${nsTop}::VerMinor]
     set VerPatch [subst $${nsTop}::VerPatch]
 
     set Vendor   [subst $${nsTop}::Vendor]
-    set Name     [subst $${nsTop}::ModuleName]
-
-    ::fwfwk::printInfo "Export and package the generated RTL code as a Xilinx IP"
-    set command "export_design -format ip_catalog \
-            -ipname ${Name} \
-            -version \"${VerMajor}.${VerMinor}.${VerPatch}\" \
-            -vendor ${Vendor} \
-            -taxonomy /fwkHls \
-            -rtl VHDL \
-            -output $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName"
-
-    ::fwfwk::catchHdl $command
+    set Name     [subst $${nsTop}::Name]
 
     file mkdir $::fwfwk::HlsIpRepoPath
 
     if { [file exists $::fwfwk::HlsIpRepoPath/${Name}_v${VerMajor}.${VerMinor}] } {
       file delete -force -- $::fwfwk::HlsIpRepoPath/${Name}_v${VerMajor}.${VerMinor}
     }
-
-    file copy -force $::fwfwk::PrjBuildPath/$::fwfwk::PrjBuildName/$Name/impl/ip/ \
+    file copy -force $::fwfwk::PrjBuildPath/$Name/$Name/impl/ip/ \
       $::fwfwk::HlsIpRepoPath/${Name}_v${VerMajor}.${VerMinor}
 
-    file rename -force $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName/export.zip \
+    file rename -force $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName/${Name}.zip \
       $::fwfwk::ProjectPath/out/$::fwfwk::PrjBuildName/${Name}_v${VerMajor}.${VerMinor}.zip
 
     ::fwfwk::printCBM "Exported HLS IP at: $::fwfwk::ProjectPath/out/hls_ips/${Name}_v${VerMajor}.${VerMinor}.zip"
