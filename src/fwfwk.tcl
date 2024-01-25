@@ -587,6 +587,7 @@ proc ::fwfwk::createProject {} {
   puts ""
   ::fwfwk::printCBM "== SET SOURCES =="
   ::fwfwk::setSources ::fwfwk::src
+  ::fwfwk::setSources ::fwfwk::lib
 
   # set properties
   # if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setProperties }
@@ -595,6 +596,7 @@ proc ::fwfwk::createProject {} {
   puts ""
   ::fwfwk::printCBM "== DO ON CREATE =="
   ::fwfwk::doOnCreate ::fwfwk::src
+  ::fwfwk::doOnCreate ::fwfwk::lib
 
   # save project and close
   ::fwfwk::tool::saveProject
