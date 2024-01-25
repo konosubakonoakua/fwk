@@ -134,6 +134,7 @@ proc saveProject {} {
     lappend Flags "-P${workDir}"
   }
 
+  set dependences {}
   foreach test $::fwfwk::src::SimTop {
     if { [catch { eval exec "${GHDL} --version" } resulttext] } {
       ::fwfwk::printError "ghdl failed. $resulttext"
@@ -157,21 +158,22 @@ proc saveProject {} {
       ::fwfwk::printError "ghdl failed. $resulttext"
       ::fwfwk::exit -2
     }
-  }
-  set depsFile [open gen_deps.mk]
-  set depsContent [read $depsFile]
-  close $depsFile
 
-  set depsList ""
-  set match [regexp  {Files dependences(.*)} $depsContent totalmatch depsList]
-  set depsList [split $depsList "\n"]
-  set target ""
-  set tdep ""
-  set dependences {}
-  foreach dep $depsList {
-    regexp  {(.*): (.*)} $dep totalmatch target tdep
-    if { $target != ""} {
-      lappend dependences [list $target $tdep]
+    set depsFile [open gen_deps.mk]
+    set depsContent [read $depsFile]
+    close $depsFile
+
+    set depsList ""
+    set match [regexp  {Files dependences(.*)} $depsContent totalmatch depsList]
+    set depsList [split $depsList "\n"]
+    set target ""
+    set tdep ""
+    
+    foreach dep $depsList {
+      regexp  {(.*): (.*)} $dep totalmatch target tdep
+      if { $target != ""} {
+        lappend dependences [list $target $tdep]
+      }
     }
   }
 
@@ -199,19 +201,21 @@ proc saveProject {} {
       set srcPath  [lindex $src 0]
       set fileName [file rootname [file tail $srcPath]]
       set outFile "${workDir}/$fileName.o"
-      lappend outFiles $outFile
-      set deps [lindex [lsearch -index 0 -inline $dependences $outFile] 1]
-      lappend outFileList $outFile
-      puts $CMakeListFile "list (APPEND \"$outVarName\" \"$outFile\" )"
-      puts $CMakeListFile "list (APPEND \"OUT_FILES\" \"$outFile\" )"
-      puts $CMakeListFile "add_custom_command("
-      puts $CMakeListFile "    OUTPUT  $outFile"
-      puts $CMakeListFile "    COMMAND ${GHDL} -a $ghdlFlags --work=${lib} --workdir=${workDir} ${srcPath}"
-      puts $CMakeListFile "    DEPENDS $deps"
-      puts $CMakeListFile "    DEPENDS $srcPath"
-      puts $CMakeListFile "    COMMENT \"Analyze\$\{Esc\}\[33m ${lib} \$\{Esc\}\[m$srcPath\""
-      puts $CMakeListFile "    VERBATIM"
-      puts $CMakeListFile ")"
+      if {[lsearch -index 0 $dependences $outFile] >= 0} {
+        lappend outFiles $outFile
+        set deps [lindex [lsearch -index 0 -inline $dependences $outFile] 1]
+        lappend outFileList $outFile
+        puts $CMakeListFile "list (APPEND \"$outVarName\" \"$outFile\" )"
+        puts $CMakeListFile "list (APPEND \"OUT_FILES\" \"$outFile\" )"
+        puts $CMakeListFile "add_custom_command("
+        puts $CMakeListFile "    OUTPUT  $outFile"
+        puts $CMakeListFile "    COMMAND ${GHDL} -a $ghdlFlags --work=${lib} --workdir=${workDir} ${srcPath}"
+        puts $CMakeListFile "    DEPENDS $deps"
+        puts $CMakeListFile "    DEPENDS $srcPath"
+        puts $CMakeListFile "    COMMENT \"Analyze\$\{Esc\}\[33m ${lib} \$\{Esc\}\[m$srcPath\""
+        puts $CMakeListFile "    VERBATIM"
+        puts $CMakeListFile ")"
+      }
     }
     puts $CMakeListFile "add_custom_target(library_$lib DEPENDS \$\{$outVarName\} )"
     # close $CMakeLibListFile
