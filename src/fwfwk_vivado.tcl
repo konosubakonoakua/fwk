@@ -580,6 +580,11 @@ proc exportOut {} {
     ::fwfwk::catchHdl "file copy -force ${dir}/${top}.ltx $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.ltx"
   }
 
+  # Also export .mmi file (meminfo, from write_mem_info) if exists
+  if { [file exists ${dir}/${top}.mmi ]} {
+    ::fwfwk::catchHdl "file copy -force ${dir}/${top}.mmi $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.mmi"
+  }
+
   if {[lsearch [info commands] write_hw_platform] < 0} {
     ::fwfwk::printWarning "Will not export .xsa file: Only supported by Vivado 2019.2 or later"
 
