@@ -913,7 +913,7 @@ proc ::fwfwk::addr::genRdlFromIPX {AccessChannel Nodes Idx RdlFile GenHdl} {
       }
     }
 
-    set regs [ipx::get_registers -of_object [ipx::get_address_blocks * -of_objects [ipx::get_memory_maps * -of_objects [ipx::current_core]]]]
+    set regs [ipx::get_registers -of_object [ipx::get_address_blocks * -of_objects [lindex [ipx::get_memory_maps * -of_objects [ipx::current_core]] 0]]]
     set regsNum [llength $regs]
     if { $regsNum == 0 } {
       ::fwfwk::printWarning "IP $IPComponent has no registers. Placing generig MEM region based on Tcl entry."
