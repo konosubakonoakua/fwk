@@ -287,7 +287,7 @@ proc ::fwfwk::procErrorInfo {errInfo} {
   if { $match == 1 } {
     # puts ""
     if { $nsMatch == 1 && $glbProc == 0} {set procName ${nameSpace}::${procName}}
-    puts "in procedure $procName at line $line"
+    puts "In procedure $procName at line $line"
     set lines [split [info body $procName] "\n"]
     set endLine [llength $lines]
     set startLine 0
@@ -304,6 +304,24 @@ proc ::fwfwk::procErrorInfo {errInfo} {
     }
     puts "..."
   }
+  # add in file path info
+  set match [regexp {file\s+"([a-zA-Z0-9_\ \.\/]+)"\s+line\s*(\d+)} $errInfo totalmach fileName lineNumber]
+  if { $match == 1 } {
+    puts "\nLine $lineNumber in file: $fileName:$lineNumber"
+    puts "..."
+    set fid [open $fileName r]
+    set currLine 0
+    while {1} {
+      incr currLine
+      if {[gets $fid line] == -1} break
+      if {$currLine == $lineNumber} {
+        ::fwfwk::printc {-fg red -style bright} "> $line"
+      }
+    }
+    puts "..."
+    close $fid
+  }
+
 }
 
 proc ::fwfwk::catchHdl { command {message ""} } {
