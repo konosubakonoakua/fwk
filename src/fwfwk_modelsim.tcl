@@ -108,7 +108,7 @@ proc addSources {args srcList} {
   variable SourcesList
 
   # default library work
-  set defLibrary work
+  set defLibrary defaultlib
 
   # parse the library argument
   set library ""
