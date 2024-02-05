@@ -70,7 +70,6 @@ NOTE: All the mandatory as well as additional parameters defined in the configur
 |ProjectName | defines the project name, e.g. ProjectName=test_sis8300
 |ProjectConf | defines the project configuration name, this name is used to create project build name: `+{ProjectName}_{ProjectConf}+`
 |ProjectTcl  | defines the project Tcl file to be run as a first, relative path to project e.g. tcl/project.tcl
-|AddrType    | defines address space type that should be generated, e.g. AddrType=map
 |ToolType    | defines tool that has to be used with current configuration, e.g. ToolType=vivado
 |===
 
@@ -91,7 +90,6 @@ IMPORTANT: Each variable has to follow UpperCamelCase syntax.
 ProjectName=test_sis8325
 ProjectConf=default
 ProjectTcl=tcl/project.tcl
-AddrType=map
 ToolType=xise
 ----
 ====

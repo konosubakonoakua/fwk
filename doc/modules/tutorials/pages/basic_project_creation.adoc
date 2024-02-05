@@ -42,15 +42,12 @@ Inspecting the `default.cfg` reveals following parameters are already present:
 ProjectName=demo
 ProjectConf=default
 ProjectTcl=tcl/project.tcl
-AddrType=
 ToolType=
 ----
 
 Each project needs to have a name (dictated by `ProjectName` variable) and a project configuration (dictated by `ProjectConf`). This is a must for FWK. +
 
 It also points to the initial tcl script which will kick start everything with `ProjectTcl`. This is currently pointing to a tcl file which is already present at `./tcl/project.tcl`.
-
-For the sake of simplicity, the `AddrType` will be skipped for now. +
 
 `ToolType` parameters tells FWK which tool backend to use. In this example, `Vivado` will be used hence edit the following line: `ToolType=vivado`
 
