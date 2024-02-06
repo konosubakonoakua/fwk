@@ -103,13 +103,13 @@ proc saveProject {} {
 
   switch [string tolower $::fwfwk::TopLanguage] {
     "vhdl" {
-      lappend Flags "--std=93c"
+      set Flags [linsert $Flags 0 "--std=93c"]
     }
     "vhdl 2008" {
-      lappend Flags "--std=08"
+      set Flags [linsert $Flags 0 "--std=08"]
     }
     default {
-      lappend Flags "--std=93c"
+      set Flags [linsert $Flags 0 "--std=93c"]
     }
   }
   #-- generate deps tree
