@@ -135,6 +135,10 @@ proc addSources {args srcList} {
         set CSrcs [concat $CSrcs [glob -nocomplain -directory $path *.S]]
         set CSrcs [concat $CSrcs [glob -nocomplain -directory $path *.s]]
         ::fwfwk::printInfo "Source dir added: $path"
+      # FWK tries to automatically add type by looking at the file extension
+      # if user gave addSources without explicity specifying the type
+      } elseif {$type == "h" || $type == "c" } {
+        lappend CSrcs $path
       } else {
         ::fwfwk::printError "type $type not recognized"
         ::fwfwk::exit -1
