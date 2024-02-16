@@ -203,6 +203,8 @@ sdk: config $(ToolType)_sdk
 
 build: config $(ToolType)_build
 
+postbuild: config $(ToolType)_postbuild
+
 sim: config $(ToolType)_sim
 
 csim: config $(ToolType)_csim
@@ -231,6 +233,9 @@ xise: config
 xise_build: config
 	xtclsh ./fwk/src/main.tcl init build -c ${cfgFile} -t xise --exit --colorterm ${COLORTERM}
 
+xise_postbuild: config
+	xtclsh ./fwk/src/main.tcl init postbuild -c ${cfgFile} -t xise --exit --colorterm ${COLORTERM}
+
 xise_clean:
 	xtclsh ./fwk/src/main.tcl clean -c ${cfgFile} -t xise --exit --colorterm ${COLORTERM}
 
@@ -250,6 +255,12 @@ planahead_build: config
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs "init build -c ${cfgFile} -t planahead --exit --colorterm ${COLORTERM}"
+
+planahead_postbuild: config
+	planAhead -mode tcl -source ./fwk/src/main.tcl \
+	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	-tclargs "init postbuild -c ${cfgFile} -t planahead --exit --colorterm ${COLORTERM}"
 
 planahead_gui: config
 	@cd prj/${ProjectName}_${ProjectConf} ; \
@@ -274,6 +285,12 @@ vivado_build: config
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs init build -c ${cfgFile} -t vivado --exit --colorterm ${COLORTERM}
+
+vivado_postbuild: config
+	vivado -mode tcl -source ./fwk/src/main.tcl \
+	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	-tclargs init postbuild -c ${cfgFile} -t vivado --exit --colorterm ${COLORTERM}
 
 vivado_sim: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
@@ -315,6 +332,9 @@ xsdk: config
 
 xsdk_build:
 	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t xsdk --exit --colorterm ${COLORTERM}
+
+xsdk_postbuild:
+	xsct -eval source ./fwk/src/main.tcl init postbuild -c ${cfgFile} -t xsdk --exit --colorterm ${COLORTERM}
 
 xsdk_clean:
 	xsct -eval source ./fwk/src/main.tcl init clean -c ${cfgFile} -t xsdk --exit
@@ -395,6 +415,9 @@ vitis:
 vitis_build:
 	xsct -eval source ./fwk/src/main.tcl init build -c ${cfgFile} -t vitis --exit  --colorterm ${COLORTERM}
 
+vitis_postbuild:
+	xsct -eval source ./fwk/src/main.tcl init postbuild -c ${cfgFile} -t vitis --exit  --colorterm ${COLORTERM}
+
 vitis_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \
 	vitis -workspace .
@@ -439,6 +462,9 @@ appguru: config
 appguru_build: config
 	$(TCLSH) ./fwk/src/main.tcl init build -c ${cfgFile} -t appguru --exit --colorterm ${COLORTERM}
 
+appguru_postbuild: config
+	$(TCLSH) ./fwk/src/main.tcl init postbuild -c ${cfgFile} -t appguru --exit --colorterm ${COLORTERM}
+
 # ----------------------------------------------------------------------------
 # Libero by Microchip (fka Microsemi)
 libero: config
@@ -449,6 +475,11 @@ libero: config
 libero_build: config
 	libero SCRIPT:./fwk/src/main.tcl \
 	"SCRIPT_ARGS:init build -c ${cfgFile} -t libero --exit --colorterm ${COLORTERM}" \
+	LOGFILE:prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log
+
+libero_postbuild: config
+	libero SCRIPT:./fwk/src/main.tcl \
+	"SCRIPT_ARGS:init postbuild -c ${cfgFile} -t libero --exit --colorterm ${COLORTERM}" \
 	LOGFILE:prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log
 
 libero_sim: config

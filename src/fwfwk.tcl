@@ -657,6 +657,24 @@ proc ::fwfwk::buildProject {} {
 
 }
 
+proc ::fwfwk::postBuildProject {} {
+
+  puts ""
+  ::fwfwk::printInfo "Running postbuild of ( $::fwfwk::PrjBuildName ) project ...\n"
+
+  # change directory to the current project build
+  cd $::fwfwk::PrjBuildPath
+
+  puts ""
+  ::fwfwk::printCBM "== DO POST BUILD =="
+  # execute doPostBuild
+  ::fwfwk::doPostBuild
+
+  puts "-------------------------------------------------\n"
+  ::fwfwk::printSuccess "Postbuild completed (successfully).\n"
+
+}
+
 # ==============================================================================
 proc ::fwfwk::simulateProject {} {
 
