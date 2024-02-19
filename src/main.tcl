@@ -105,13 +105,22 @@ proc ::fwfwk::main {args} {
   # get noexit option arg
   set args [::fwfwk::utils::parseArgValue $args "--colorterm" colorTerminal]
 
-  ::fwfwk::printc {-fg blue -style bright} "\n--------------------------------------------------------------------------------"
-  ::fwfwk::printc {-fg blue -style bright} "-- running firmware framework main tcl script                 & MSK DESY &    --"
-  ::fwfwk::printc {-fg blue -style bright} "--------------------------------------------------------------------------------\n"
-
-  # ::fwfwk::printCBM "\n--------------------------------------------------------------------------------"
-  # ::fwfwk::printCBM "-- running firmware framework main tcl script                 & MSK DESY &    --"
-  # ::fwfwk::printCBM "--------------------------------------------------------------------------------\n"
+  ::fwfwk::printDivider
+  puts ""
+  ::fwfwk::printCBM "    __\/\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\__\/\\\\\\______________\/\\\\\\__\/\\\\\\________\/\\\\_"
+  ::fwfwk::printCBM "     _\\\/\\\\\\\/\/\/\/\/\/\/\/\/\/\/__\\\/\\\\\\_____________\\\/\\\\\\_\\\/\\\\\\_____\/\\\\\/\/__"
+  ::fwfwk::printCBM "      _\\\/\\\\\\_____________\\\/\\\\\\_____________\\\/\\\\\\_\\\/\\\\\\__\/\\\\\\\/\/_____"
+  ::fwfwk::printCBM "       _\\\/\\\\\\\\\\\\\\\\\\\\\\_____\\\/\/\\\\\\____\/\\\\\\____\/\\\\\\__\\\/\\\\\\\\\\\\\/\/\\\\\\_____"
+  ::fwfwk::printCBM "        _\\\/\\\\\\\/\/\/\/\/\/\/_______\\\/\/\\\\\\__\/\\\\\\\\\\__\/\\\\\\___\\\/\\\\\\\/\/_\\\/\/\\\\\\____"
+  ::fwfwk::printCBM "         _\\\/\\\\\\_______________\\\/\/\\\\\\\/\\\\\\\/\\\\\\\/\\\\\\____\\\/\\\\\\____\\\/\/\\\\\\___"
+  ::fwfwk::printCBM "          _\\\/\\\\\\________________\\\/\/\\\\\\\\\\\\\/\/\\\\\\\\\\_____\\\/\\\\\\_____\\\/\/\\\\\\__"
+  ::fwfwk::printCBM "           _\\\/\\\\\\_________________\\\/\/\\\\\\__\\\/\/\\\\\\______\\\/\\\\\\______\\\/\/\\\\\\_"
+  ::fwfwk::printCBM "            _\\\/\/\/___________________\\\/\/\/____\\\/\/\/_______\\\/\/\/________\\\/\/\/__"
+  puts ""
+  ::fwfwk::printDivider
+  ::fwfwk::printCBM " FPGA Firmware Framework Project (FWK)"
+  ::fwfwk::printCBM "                                                 developed by MSK Group of DESY"
+  ::fwfwk::printDivider
 
   ::fwfwk::printInfo "Absolute path of the firmware framework project:\n\[::fwfwk::ProjectPath\] ${::fwfwk::ProjectPath}"
 

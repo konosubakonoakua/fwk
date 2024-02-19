@@ -54,9 +54,9 @@ namespace eval ::fwfwk::utils::xps {
     lappend platgenCmd -log $outDir/platgen.log
     lappend platgenCmd $MHSFile
 
-    puts "---------------------------------------------------------------------"
+    ::fwfwk::printDivider
     ::fwfwk::printInfo "Executing platgen"
-    puts "---------------------------------------------------------------------"
+    ::fwfwk::printDivider
 
     eval exec 2> $outDir/stderr_platgen "platgen $platgenCmd"
 
@@ -89,9 +89,9 @@ namespace eval ::fwfwk::utils::xps {
     lappend psf2EdwardCmd -edwver 1.2
     lappend psf2EdwardCmd -xml $HwFile
 
-    puts "---------------------------------------------------------------------"
+    ::fwfwk::printDivider
     ::fwfwk::printInfo "Executing psf2Edward to generate the HwFile $HwFile"
-    puts "---------------------------------------------------------------------"
+    ::fwfwk::printDivider
 
     set fp [open "psf2EdwardCmd.tcl" w]
     puts $fp "exec 2>stderr_psf2Edward psf2Edward $psf2EdwardCmd"
@@ -113,11 +113,7 @@ namespace eval ::fwfwk::utils::xps {
     lappend appguruCmd -od $outDir
     set appguruCmd [concat $appguruCmd $appguruFlags]
 
-    puts $appguruCmd
-
-    puts "---------------------------------------------------------------------"
     ::fwfwk::printInfo "Executing appguru"
-    puts "---------------------------------------------------------------------"
 
     file mkdir $outDir
 

@@ -58,9 +58,9 @@ proc saveProject {} {
   set idx [lsearch $Libraries "work"]
   set Libraries [lreplace $Libraries $idx $idx]
 
-  puts "----------------------------------------------------"
+  ::fwfwk::printDivider
   ::fwfwk::printInfo "Saving project information"
-  puts "----------------------------------------------------"
+  ::fwfwk::printDivider
 
   set fp_tests [open [file join $::fwfwk::WorkspacePath test_list.txt] "w"]
 

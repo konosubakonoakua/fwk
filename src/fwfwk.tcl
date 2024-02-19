@@ -198,8 +198,7 @@ proc addAddressSpace {{_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 # ==============================================================================
 proc ::fwfwk::addSrcModule {ns ModuleName TclFile {ConfigVars {}} } {
 
-  puts "----------------------------------------"
-  ::fwfwk::printInfo "Creating namespace ${ns}::${ModuleName} ... "
+  ::fwfwk::printInfo "Creating namespace ${ns}::${ModuleName}"
 
   if { [namespace exists ${ns}::${ModuleName}] } {
     ::fwfwk::printError "namespace ${ns}::${ModuleName} already exists, please add Module: ${ModuleName} only one time "
@@ -327,13 +326,10 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile {ConfigVars {}} } {
         set $key $var
       }
     }
-    if { [llength [namespace which ${CurrentNamespace}::init]] } { puts "${CurrentNamespace}::init";
+    if { [llength [namespace which ${CurrentNamespace}::init]] } {
       ::fwfwk::catchHdl ${CurrentNamespace}::init "in $TclFile"
     }
     cd $curDir
-
-    ::fwfwk::printInfo "Created namespace [namespace current]"
-    puts "........................................"
   }
 
   unset -nocomplain ::fwfwk::tmpModConfVars
@@ -513,17 +509,19 @@ proc ::fwfwk::createNamespacesList {{ns ::}} {
 }
 # ==============================================================================
 proc ::fwfwk::genSrcTree {} {
-  puts "----------------------------------------------------"
-  puts "Sourcess Tree:"
+  ::fwfwk::printDivider
+  set tree [list]
+  lappend tree "Tree View of the Sources:"
   set nl [::fwfwk::createNamespacesList ::fwfwk::src]
   set snl [lsort $nl]
   foreach ele $snl {
     set depth [subst $${ele}::NsLevel]
     set curDepth [expr {$depth *2}]
     set curName [lindex [split ${ele} ::] end]
-    puts [format "%*s- %-*s" ${curDepth} "+"  24 ${curName}]
+    # ::fwfwk::printInfo [format "%*s- %-*s" ${curDepth} "+"  24 ${curName}]
+    lappend tree [format "%*s- %-*s" ${curDepth} "+"  24 ${curName}]
   }
-  puts "----------------------------------------------------"
+  ::fwfwk::printInfoMLine $tree
 }
 # ==============================================================================
 # #n
@@ -565,7 +563,7 @@ proc ::fwfwk::createProject {} {
   # package IPS
   ::fwfwk::iterateSrcModules ::fwfwk::ip {::fwfwk::packageIp [namespace current]}
 
-  puts ""
+  ::fwfwk::printDivider
   ::fwfwk::printCBM "== CREATE =="
   ::fwfwk::printInfo "Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ..."
   ::fwfwk::printInfo "in $::fwfwk::PrjBuildPath"
@@ -576,7 +574,7 @@ proc ::fwfwk::createProject {} {
   if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setPrjProperties }
 
   #set sources
-  puts ""
+  ::fwfwk::printDivider
   ::fwfwk::printCBM "== GEN/ADD ADDRESS SPACE =="
   # if { $::fwfwk::addr::TypesToGen != {} } {
     ::fwfwk::addr::main $::fwfwk::addr::TypesToGen
@@ -584,7 +582,7 @@ proc ::fwfwk::createProject {} {
   # } else { puts "Noting to generate set in ::fwfwk::addr::TypesToGen" }
 
   #set sources
-  puts ""
+  ::fwfwk::printDivider
   ::fwfwk::printCBM "== SET SOURCES =="
   ::fwfwk::setSources ::fwfwk::src
   ::fwfwk::setSources ::fwfwk::lib
@@ -593,7 +591,7 @@ proc ::fwfwk::createProject {} {
   # if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setProperties }
 
   # execute doOnCreate
-  puts ""
+  ::fwfwk::printDivider
   ::fwfwk::printCBM "== DO ON CREATE =="
   ::fwfwk::doOnCreate ::fwfwk::src
   ::fwfwk::doOnCreate ::fwfwk::lib
@@ -604,9 +602,8 @@ proc ::fwfwk::createProject {} {
     ::fwfwk::tool::closeProject
   }
 
-  puts "-------------------------------------------------\n"
-  ::fwfwk::printSuccess "Project creation completed (successfully).\n"
-
+  ::fwfwk::printDivider
+  ::fwfwk::printSuccess "Project creation completed successfully\n"
 }
 
 # ==============================================================================
@@ -627,7 +624,9 @@ proc ::fwfwk::buildProject {} {
   ::fwfwk::printCBM "== RE-GEN ADDRESS SPACE =="
   if { $::fwfwk::addr::TypesToGen != {} } {
     ::fwfwk::addr::main $::fwfwk::addr::TypesToGen
-  } else { puts "Noting to generate set in ::fwfwk::addr::TypesToGen" }
+  } else { 
+    ::fwfwk::printInfo "Nothing to generate set in ::fwfwk::addr::TypesToGen"
+    }
 
   puts ""
   ::fwfwk::printCBM "== DO ON BUILD =="
@@ -653,8 +652,8 @@ proc ::fwfwk::buildProject {} {
   # execute doPostBuild
   ::fwfwk::doPostBuild
 
-  puts "-------------------------------------------------\n"
-  ::fwfwk::printSuccess "Build completed (successfully).\n"
+  ::fwfwk::printDivider
+  ::fwfwk::printSuccess "Build completed successfully.\n"
 
 }
 
@@ -676,15 +675,14 @@ proc ::fwfwk::simulateProject {} {
   ::fwfwk::printCBM "== SIMULATE =="
   ::fwfwk::tool::simProject
 
-  # puts "\n-------------------------------------------------"
   # # execute doOnBuild
   # ::fwfwk::doOnSim
   # puts "-------------------------------------------------"
 
   ::fwfwk::tool::closeProject
 
-  puts "-------------------------------------------------\n"
-  ::fwfwk::printSuccess "Sim Run completed (successfully).\n"
+  ::fwfwk::printDivider
+  ::fwfwk::printSuccess "Simulation Run completed successfully.\n"
 }
 
 proc ::fwfwk::synthProject {} {
@@ -695,8 +693,8 @@ proc ::fwfwk::synthProject {} {
   ::fwfwk::printCBM "== SYNTHESIS =="
   ::fwfwk::tool::synthProject
 
-  puts "-------------------------------------------------\n"
-  ::fwfwk::printSuccess "Synthesis completed (successfully).\n"
+  ::fwfwk::printDivider
+  ::fwfwk::printSuccess "Synthesis completed successfully.\n"
 }
 
 # Clean project directory
@@ -1159,7 +1157,7 @@ proc ::fwfwk::listSubmodules {} {
   ::fwfwk::utils::cprint "         Git Submodules" {".*" -fg cyan -style bright}
   ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
   puts [format "%-*s %-*s %-*s" 30 "Module path" 24 "Version" 24 "on branch"]
-  puts "..................................................................."
+  ::fwfwk::printDivider
   if {[catch {set gitInfo [exec git -C $::fwfwk::ProjectPath submodule status]} msg]} { return }
   foreach {sha modulePath version} $gitInfo {
     if { ![file exists "$::fwfwk::ProjectPath/$modulePath/.git"] } {
@@ -1174,7 +1172,6 @@ proc ::fwfwk::listSubmodules {} {
     set version [::fwfwk::getSubmoduleVersion $modulePath]
     puts [format "%-*s %-*s %-*s" 30 ${modulePath} 24 ${version} 24 ($branch)]
   }
-  puts "-------------------------------------------------------------------"
   # include external libs info
   if {[info exists ::fwfwk::OsvvmPath] } {
     if { [string first $::fwfwk::ProjectPath $::fwfwk::OsvvmPath ]} { # include only if not within the project path
@@ -1184,7 +1181,7 @@ proc ::fwfwk::listSubmodules {} {
       puts [format "%-*s %-*s %-*s" 30 "osvvm" 24 ${gitinfo} 24 ($branch)]
     }
   }
-  puts "-------------------------------------------------------------------"
+  ::fwfwk::printDivider
 #  [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${bar} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
 }
 
@@ -1660,6 +1657,21 @@ proc ::fwfwk::printInfo { message } {
   puts $infoMessage
   #::fwfwk::utils::cprint $infoMessage {"# INFO:"  -style bright}
 }
+proc ::fwfwk::printInfoMLine { message } {
+  global colorTerminal
+  if {$colorTerminal == 0 } {
+    set infoMessage "# INFO: [lindex $message 0]"
+  } else {
+    set infoMessage "\033\[1;38;5;8m# INFO: \033\[0m [lindex $message 0]"
+    #set infoMessage "\33\[1;37m# INFO: \33\[0m $message"
+  }
+  puts $infoMessage
+  foreach msg [lrange $message 1 end] {
+    puts $msg
+  }
+  #::fwfwk::utils::cprint $infoMessage {"# INFO:"  -style bright}
+}
+
 proc ::fwfwk::printSuccess { message } {
   global colorTerminal
   set infoMessage "# INFO: $message"
@@ -1715,6 +1727,10 @@ proc ::fwfwk::printc {argv message} {
     }
     ::fwfwk::utils::cprint $message $args
   }
+}
+
+proc ::fwfwk::printDivider {} {
+  ::fwfwk::utils::cprint -------------------------------------------------------------------------------- {".*" -fg cyan -style bright}
 }
 
 # This procedure copy a file in the release folder (out).

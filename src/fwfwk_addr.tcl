@@ -119,19 +119,20 @@ proc ::fwfwk::addr::genAddrSrc {} {
   foreach type $TypesToGen {
     switch $type {
       map {
+        ::fwfwk::printInfo "Mapp files output path: $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}"
         # ::fwfwk::addr::runDesyRdl map
-        puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
         foreach maptype {mapp mapt} {
           set mapList {}
           set mergedFileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.$maptype]
           set mergedMapfile  [open $mergedFileName w]
+          # Injecting the map file version in the map file itself
           puts $mergedMapfile "@MAPFILE_REVISION ${::fwfwk::VerString}"
-          puts "Creating $maptype file: $mergedFileName"
+          ::fwfwk::printInfo "Creating global $maptype file"
           # copy mapfiles per access channel
           foreach accessChannel [dict keys $::fwfwk::RdlFiles] {
             set tmpMapPath [file join $ArtifactsPath map]
             set fileName [file join $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}_ch${accessChannel}.$maptype]
-            puts "Creating $maptype file: $fileName"
+            ::fwfwk::printInfo "Creating $maptype file from perspective of AccessChannel:${accessChannel}"
             set mapfile [open $fileName w]
             puts $mapfile "@MAPFILE_REVISION ${::fwfwk::VerString}"
             set infile [file join $tmpMapPath ch${accessChannel}.$maptype]
@@ -147,7 +148,6 @@ proc ::fwfwk::addr::genAddrSrc {} {
             close $inchannel
             close $mapfile
           }
-          puts "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
           # ----------------------------
           # remove duplicates from common list with condition, remove from sorted list using indexes
           set newMapList {}
@@ -233,7 +233,7 @@ proc ::fwfwk::addr::addAddrSrc {} {
     foreach typeToAdd $TypesToAdd {
       switch $typeToAdd {
         vhdl {
-          puts "Adding address space $TypesToAdd files to project"
+          ::fwfwk::printInfo "Adding address space $TypesToAdd files to project workspace"
           if { $::fwfwk::ModuleOwnLib == 1 } {
             ::fwfwk::addSrcModule ${NameSpace}::src desyrdlch${accessChannel} $ArtifactsPath/tcl/fwk_desyrdl_multi_lib_ch${accessChannel}.tcl
           } else {
@@ -241,10 +241,23 @@ proc ::fwfwk::addr::addAddrSrc {} {
           }
         }
         cocotb {
-          puts "Adding cocotb address space modules to pypath"
+          ::fwfwk::printInfo "Adding cocotb address space modules to pypath"
           variable ${NameSpace}::src::AddrmapPyPath
           lappend ${NameSpace}::src::AddrmapPyPath [list $ArtifactsPath/cocotb/ "PYTHONPATH" "" "cosimulation"]
           ::fwfwk::addSources ${NameSpace}::src "AddrmapPyPath"
+        }
+        h {
+          ::fwfwk::printInfo "Adding generated header files into the Project Workspace AccessChannel:${accessChannel}"
+          # Set the source and destination directories
+          set sourceDir $::fwfwk::ReleasePath
+          set destDir $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}
+          # Get a list of all header files in the source directory
+          set headerFiles [glob -nocomplain -directory $sourceDir *_ch${accessChannel}.h]
+          # Iterate through the list of header files and copy each one to the destination directory
+          # Here the name of each header files are changed to 'desyrdl_ch(x).h"
+          foreach headerFile $headerFiles {
+              file copy -force $headerFile ${destDir}/desyrdl_ch${accessChannel}.h
+          }
         }
       }
     }
@@ -278,9 +291,10 @@ proc ::fwfwk::addr::getParentName {idx Separator} {
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::genAddrTree {} {
-  puts "----------------------------------------------------"
-  puts "Address Space Tree:"
+  ::fwfwk::printDivider
   # create Depth key
+  set tree [list]
+  lappend tree "Address Space Tree:"
   set ::fwfwk::AddressSpace(0,Depth) 0
   for {set idx 1} {$idx <= $::fwfwk::AddressSpace(0,ID)} {incr idx} {
     set ::fwfwk::AddressSpace($idx,Depth) 0
@@ -323,9 +337,11 @@ proc ::fwfwk::addr::genAddrTree {} {
       set curAddrDepth [expr {20-$curDepth}]
       set name "${curIdentifier}\[$curNum\] (${curName})"
       #puts "$::fwfwk::AddressSpace($curId,Parent) -> $::fwfwk::AddressSpace($curId,Depth) -> $curId [lindex $ele 1]"
-      puts [format "%*s- %-*s %*s %*s %s" ${curDepth} "+-"  46 ${name} ${curAddrDepth} ${curAddr} 18 ${curRange} ${curCH}]
+      # ::fwfwk::printInfo [format "%*s- %-*s %*s %*s %s" ${curDepth} "+-"  46 ${name} ${curAddrDepth} ${curAddr} 18 ${curRange} ${curCH}]
+      lappend tree [format "%*s- %-*s %*s %*s %s" ${curDepth} "+-"  46 ${name} ${curAddrDepth} ${curAddr} 18 ${curRange} ${curCH}]
     }
   }
+  ::fwfwk::printInfoMLine $tree
 }
 
 # ==============================================================================
@@ -333,10 +349,6 @@ proc ::fwfwk::addr::genAddrTree {} {
 proc ::fwfwk::addr::genAddrDict {} {
 
   if {$::fwfwk::AddressSpace(0,ID) < 2} {return}; # empty list, just top node and project
-
-  # puts "----------------------------------------------------"
-  # puts " Converting AddressSpace array to a dict and splitting it by AccessChannel"
-  # puts "----------------------------------------------------"
 
   # sort array
   foreach {key value} [array get ::fwfwk::AddressSpace] {
@@ -410,9 +422,8 @@ proc ::fwfwk::addr::genAddrDict {} {
 # ------------------------------------------------------------------------------
 proc ::fwfwk::addr::genRdlFiles {} {
   variable ArtifactsPath
-  puts "----------------------------------------------------"
-  puts "Generating Rdl files:"
-
+  ::fwfwk::printDivider
+  ::fwfwk::printInfo "Generating Rdl files:"
   if {![file exists $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl]} { file mkdir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl }
 
   ::fwfwk::utils::cleanDir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.desyrdl/rdl; # clean out type
@@ -420,7 +431,7 @@ proc ::fwfwk::addr::genRdlFiles {} {
   dict for {accessChannel nodes} $::fwfwk::AddressSpaceChDict {
     foreach nodeId [dict keys $nodes] {
 
-      puts "Parsing $nodeId: [dict get $nodes $nodeId Name] :\
+      ::fwfwk::printInfo "Parsing $nodeId: [dict get $nodes $nodeId Name] :\
                 \[[dict get $nodes $nodeId Num]\] \
                 [dict get $nodes $nodeId Type]:\
                 @[dict get $nodes $nodeId BaseAddress]"
@@ -500,15 +511,14 @@ proc ::fwfwk::addr::genRdlFiles {} {
       dict set ::fwfwk::RdlFiles $accessChannel $nodeId $fileNameRdl
     }
   }
-  puts "\nList of .rdl files in project:"
+  ::fwfwk::printInfo "List of .rdl files in project:"
   dict for {accessChannel files} $::fwfwk::RdlFiles {
-    puts "  access channel $accessChannel:"
+    ::fwfwk::printInfo "Access Channel $accessChannel:"
     dict for {nodeId filename} $files {
       set filename [string replace $filename 0 [expr {[string length ${::fwfwk::ProjectPath}/]-1}]]
-      puts "    nodeId = $nodeId, parent = [dict get $::fwfwk::AddressSpaceChDict $accessChannel $nodeId Parent], filename = $filename"
+      ::fwfwk::printInfo "\tnodeId = $nodeId, parent = [dict get $::fwfwk::AddressSpaceChDict $accessChannel $nodeId Parent], filename = $filename"
     }
   }
-  puts "----------------------------------------------------"
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
@@ -698,13 +708,12 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
   set outPath [file join $ArtifactsPath]
   file mkdir $outPath
   ::fwfwk::utils::cleanDir $outPath/$outType; # clean out type
-  puts "----------------------------------------------------"
-  ::fwfwk::printInfo "DesyRdl generating $outType files in out path: "
+  ::fwfwk::printDivider
+  ::fwfwk::printInfo "Running DesyRdl to generate $outType files: "
   # variable ::fwfwk::src::DesyRdlSrc {}
 
   # run DesyRDL separately for each access channel
   dict for {accessChannel files} $::fwfwk::RdlFiles {
-    puts "$outPath\n--DesyRdl--ch${accessChannel}>"
 
     set RdlFilenamesPerCh {}
     foreach nodeId [lsort -integer -decreasing [dict keys $files]] {
@@ -743,7 +752,7 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
 
     array set ::env [array get orig_env]
   }
-  puts "----------------------------------------------------"
+  ::fwfwk::printDivider
 }
 
 # ==============================================================================
@@ -1062,7 +1071,7 @@ proc ::fwfwk::addr::genVHFromConfig {Config fileName} {
   }
 
   set fileHandle [open [file normalize $fileName] w]
-  puts "Writing configuration constants to $fileName"
+  ::fwfwk::printInfo "Writing configuration constants to $fileName"
   dict for {key value} $Config {
     # - for left-justified
     # * to take the width from an arg (here: $maxlen)

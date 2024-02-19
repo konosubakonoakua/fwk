@@ -286,7 +286,7 @@ Full set of changes: link:https://gitlab.desy.de/fpgafw/fwk/-/compare/0.8.1\...0
 
 * (modelsim): compile list of sources in added order
 * (modelsim): use sorted list of sources
-* (ghdl): use sorted list of sourcess
+* (ghdl): use sorted list of sources
 * (vivado): xci file change simulation files generation
 
 === Others

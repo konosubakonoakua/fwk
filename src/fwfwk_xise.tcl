@@ -38,10 +38,10 @@ proc cleanProject {PrjBuildName} {
 proc createProject {PrjBuildName} {
   set version [getToolVersion]
   if {[set result [catch {eval project new $PrjBuildName} resulttext]]} {
-    puts "\n--------------------------------"
+    ::fwfwk::printDivider
     ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
     ::fwfwk::printError "Project creation failed with Xilinx ISE ver: $version."
-    puts "Probably no Xilinx ISE in the path or wrong xtclsh used (run: which xtclsh)."
+    ::fwfwk::printError "Probably no Xilinx ISE in the path or wrong xtclsh used (run: which xtclsh)."
     ::fwfwk::exit -2
   }
   openProject $PrjBuildName
@@ -63,7 +63,7 @@ proc openProject {PrjBuildName} {
   set Prj ${PrjBuildName}.xise
   if { ! [ file exists $Prj ] } {
     ## project file isn't there, rebuild it.
-    puts "\n--------------------------------"
+    ::fwfwk::printDivider
     ::fwfwk::printError "ERROR: ! Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
     ::fwfwk::exit -1
   }
@@ -119,7 +119,7 @@ proc addSources {args srcList} {
       }
     }
     if {[set result [catch {eval xfile add $srcPath $largs} resulttext]]} {
-      puts "\n--------------------------------"
+      ::fwfwk::printDivider
       ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
       ::fwfwk::printError "xfile failed"
       ::fwfwk::exit -2
@@ -135,17 +135,17 @@ proc buildProject {args} {
   # ------------------------------------------------------------------
   # compilation
   set task "Generate Programming File"
-  puts "# Running '$task'"
+  ::fwfwk::printInfo "# Running '$task'"
 
   set result [ process run "$task" ]
   # check process status (and result)
   set tskstatus [ process get $task status ]
-  puts "Task '$task' Status: $tskstatus , result: $result"
+  ::fwfwk::printInfo "Task '$task' Status: $tskstatus , result: $result"
   # if { ( ( $status != "up_to_date" ) && } -- problem with multiple project on the same source
   if { $tskstatus == "errors" || \
       $tskstatus == "never_run" || \
       ! $result  } {
-    puts "# ERROR: $::fwfwk::PrjBuildName $task run failed, check run output for details.\n"
+    ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed, check run output for details"
     ::fwfwk::exit -1
   }
   # ERROR check. check if other process were successful in case generate is out of date ?
@@ -188,7 +188,7 @@ proc exportOut {} {
   }
 
   ::fwfwk::releaseFile $::fwfwk::PrjBuildPath/${Top}.$Extension
-  puts "-------------------------------------------------"
+  ::fwfwk::printDivider
   ::fwfwk::printInfo "$Extension file: $Top.$Extension moved to $::fwfwk::ReleasePath/$::fwfwk::ReleaseName.$Extension\n"
 
 }
@@ -212,7 +212,7 @@ proc genAddIP { IpPath } {
     xfile add "${ipCorePath}/${ipCoreName}/${ipCoreName}.ngc"
 
   } else {
-    puts "\n ! Regenerating core: $ipCoreName !\n"
+    ::fwfwk::printInfo "Regenerating core: $ipCoreName"
     set CurrDir [pwd]
     #create IP folder if does not exist
     if {![file exists $ipCorePath ]} {file mkdir $ipCorePath}

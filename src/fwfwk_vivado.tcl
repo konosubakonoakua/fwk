@@ -69,7 +69,7 @@ proc openProject {PrjBuildName} {
   set Prj ${PrjBuildName}.xpr
   if { ! [ file exists $Prj ] } {
     ## project file isn't there, rebuild it.
-    puts "\n--------------------------------"
+    ::fwfwk::printDivider
     ::fwfwk::printError "Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
     ::fwfwk::exit -1
   }
@@ -111,17 +111,21 @@ proc addSources {args srcList} {
     lappend srcFiles [lindex $srcFile 0]
   }
 
+  # Suppress the [filemgmt 56-12] Warning which clutters the output for not much benefit:
+  # [filemgmt 56-12] xxx cannot be added to the project because it already exists in the project, skipping this file
+  set_msg_config -id {[filemgmt 56-12]} -limit 0
+
   # add files
   if { $args == "" } {
     if {[set result [catch {eval add_files $srcFiles} resulttext]]} {
-      puts "\n--------------------------------"
+      ::fwfwk::printDivider
       ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
       ::fwfwk::printError "add_files failed"
       ::fwfwk::exit -2
     }
   } else {
     if {[set result [catch {eval add_files $args $srcFiles} resulttext]]} {
-      puts "\n--------------------------------"
+      ::fwfwk::printDivider
       ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
       ::fwfwk::printError "add_files failed"
       ::fwfwk::exit -2
@@ -325,8 +329,8 @@ proc buildProject {args} {
 
 proc printRunResults {} {
   set runMessage {}
-  ::fwfwk::printInfo "runs results:"
-  puts "--------------------------------"
+  ::fwfwk::printInfo "Results of the runs:"
+  ::fwfwk::printDivider
   set runMessage {}
   # report error of run
   foreach run [get_runs] {
@@ -355,7 +359,7 @@ proc printRunResults {} {
 proc packageIp { ip_folder nsTop } {
   set ipPath [file join $ip_folder [subst $${nsTop}::ModuleName]]
 
-  puts "----------------------------------------------------"
+  ::fwfwk::printDivider
   ::fwfwk::printInfo "Creating IP in $ipPath"
 
   if {[catch {ipx::package_project -import_files -taxonomy /fwkModuleIP -root_dir $ipPath} msg]} {
@@ -482,7 +486,7 @@ proc wrapIP { ipVendor ipLibrary ipName ipConfig insName } {
 
   set ipPath ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.gen/sources_1/ip/${insName}
 
-  puts "INFO: Generating wrapper for '${insName}' IP..."
+  ::fwfwk::printInfo "INFO: Generating wrapper for '${insName}' IP..."
 
   # capture ports and mapping from the template
   set vho [open "${ipPath}/${insName}.vho" r]
@@ -611,7 +615,7 @@ proc openSdk {} {
 #! export HW and bit file to out folder
 proc simProject {} {
 
-  puts "# INFO run simulation: $::fwfwk::src::SimTop $::fwfwk::src::SimTime"
+  Create Project from  "Running the simulation: $::fwfwk::src::SimTop with Simulation Time: $::fwfwk::src::SimTime"
   update_compile_order -fileset sim_1
   set_property top $::fwfwk::src::SimTop [get_filesets sim_1]
   set_property -name {xsim.simulate.runtime} -value $::fwfwk::src::SimTime -objects [get_filesets sim_1]

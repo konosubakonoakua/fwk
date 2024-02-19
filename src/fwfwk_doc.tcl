@@ -79,7 +79,7 @@ proc ::fwfwk::doc::initPrjDoc {} {
 
 # ------------------------------------------------------------------------------
 proc ::fwfwk::doc::genPdf {args} {
-  puts "\n----------------------------------------"
+  ::fwfwk::printDivider
   ::fwfwk::printInfo "Generating PDF using asciidoctor-pdf:"
   set mainAdocFile ${::fwfwk::ProjectPath}/doc/main.adoc
   set cmdToRun \
@@ -130,7 +130,7 @@ proc ::fwfwk::doc::genPdf {args} {
 
 # ------------------------------------------------------------------------------
 proc ::fwfwk::doc::genAntora {args} {
-  puts "\n----------------------------------------"
+  ::fwfwk::printDivider
   ::fwfwk::printInfo "Generating static HTML and PDF using Antora:"
   puts ">>> "
   set AntoraPlaybookFile ${::fwfwk::PrjBuildPath}/antora_playbook.yml

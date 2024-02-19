@@ -57,8 +57,7 @@ proc createProject {PrjBuildName} {
     set AppguruFlags [list]
   }
 
-  ::fwfwk::printInfo "Create Project from fwfwk_appguru.tcl, createProject proc"
-  ::fwfwk::printInfo "Create Make project"
+  ::fwfwk::printInfo "Creating a Project for Appguru"
 
   variable verStringSub "\$\{VerString\} $::fwfwk::VerString"
 
@@ -66,13 +65,13 @@ proc createProject {PrjBuildName} {
   set BitFile [glob [string map $verStringSub $::fwfwk::BitFile]]
   set MemFile [glob [string map $verStringSub $::fwfwk::MemFile]]
 
-  puts "----------------------------------------------------"
+  ::fwfwk::printDivider
   ::fwfwk::printInfo "Project path : ${::fwfwk::WorkspacePath}"
   ::fwfwk::printInfo "Platform name  : ${::fwfwk::PlatformName}"
   ::fwfwk::printInfo "HW file: $HwFile"
   ::fwfwk::printInfo "Mem file: $MemFile"
   ::fwfwk::printInfo "Bit file: $BitFile"
-  puts "----------------------------------------------------"
+  ::fwfwk::printDivider
 
   # --------------------------------------------------------
   # creating the BSP support
@@ -90,14 +89,6 @@ proc closeProject {} {}
 
 # ==============================================================================
 proc saveProject {} {
-
-  variable HeaderDirectories
-
-  puts "----------------------------------------------------"
-  ::fwfwk::printInfo "Saving project information"
-  puts "----------------------------------------------------"
-
-  ::fwfwk::printInfo "HeaderDirectories: $HeaderDirectories"
 
   variable HeaderDirectories
   variable ElfName $::fwfwk::ReleaseName.elf
@@ -161,9 +152,9 @@ proc buildProject {args} {
   variable ElfPath
   set ElfPath [file join $::fwfwk::WorkspacePath $ElfName]
 
-  puts "----------------------------------------------------"
+  ::fwfwk::printDivider
   ::fwfwk::printInfo "Compiling $::fwfwk::ReleaseName.elf"
-  puts "----------------------------------------------------"
+  ::fwfwk::printDivider
 
   set CurDir [pwd]
 
@@ -190,9 +181,9 @@ proc exportOut {} {
 
   ::fwfwk::releaseFile $ElfPath
 
-  puts "----------------------------------------------------"
+  ::fwfwk::printDivider
   ::fwfwk::printInfo "Generating ${::fwfwk::ReleaseName}.bit"
-  puts "----------------------------------------------------"
+  ::fwfwk::printDivider
 
   set ReleasedBit [file join ${::fwfwk::ReleasePath} ${::fwfwk::ReleaseName}.bit]
   set stderr_data2mem $::fwfwk::PrjBuildPath/stderr_data2mem

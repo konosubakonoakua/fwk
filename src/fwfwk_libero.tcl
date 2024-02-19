@@ -19,14 +19,14 @@ proc addSources {args srcList} {
     set file_name [lindex $tmp 0]
     if { $library == "" } {
       if {[set result [catch [create_links -$file_type $file_name] resulttext]]} {
-        puts "\n--------------------------------"
+        ::fwfwk::printDivider
         ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
         ::fwfwk::printError "create_links failed"
         ::fwfwk::exit -2
       }
     } else {
       if {[set result [catch [create_links -$file_type $file_name -library $library] resulttext]]} {
-        puts "\n--------------------------------"
+        ::fwfwk::printDivider
         ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
         ::fwfwk::printError "create_links failed"
         ::fwfwk::exit -2

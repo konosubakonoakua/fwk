@@ -126,7 +126,7 @@ proc saveProject {} {
   }
 
   close $CMakeListFile
-  puts "-- created CMakeList.txt file in project build $::fwfwk::PrjBuildPath"
+  ::fwfwk::printInfo "-- created CMakeList.txt file in project build $::fwfwk::PrjBuildPath"
 
 }
 

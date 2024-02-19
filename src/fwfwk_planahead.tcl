@@ -45,7 +45,7 @@ proc openProject {PrjBuildName} {
   set Prj ${PrjBuildName}.ppr
   if { ! [ file exists $Prj ] } {
     ## project file isn't there, rebuild it.
-    puts "\n--------------------------------"
+    ::fwfwk::printDivider
     ::fwfwk::printError "Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
     ::fwfwk::exit -1
   }

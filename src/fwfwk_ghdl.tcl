@@ -148,12 +148,12 @@ proc saveProject {} {
     if { $match == 0 } {
       set testLib $defLibrary
     }
-    puts "........................................"
+    ::fwfwk::printDivider
     ::fwfwk::printInfo "ghdl generate depedencies file"
     set ghdlFlags [join $Flags " "]
     set cmdToRun "${GHDL} --gen-depends $ghdlFlags --work=${testLib} --workdir=${::fwfwk::PrjBuildPath}/${testLib} $test > gen_deps.mk"
     puts $cmdToRun
-    puts "-------------------------------------------------"
+    ::fwfwk::printDivider
     if { [catch { eval exec >&@stderr "$cmdToRun" } resulttext] } {
       ::fwfwk::printError "ghdl failed. $resulttext"
       ::fwfwk::exit -2
@@ -290,9 +290,7 @@ proc saveProject {} {
   puts $CMakeListFile ")"
 
   close $CMakeListFile
-  puts "-- created CMakeList.txt file in project build $::fwfwk::PrjBuildPath"
-
-
+  ::fwfwk::printInfo "-- created CMakeList.txt file in project build $::fwfwk::PrjBuildPath"
 }
 
 # ==============================================================================

@@ -54,11 +54,11 @@ proc createProject {PrjBuildName} {
   }
 
   setws -switch ${::fwfwk::WorkspacePath}
-  puts "----------------------------------------------------"
+  ::fwfwk::printDivider
   ::fwfwk::printInfo "Workspace path : ${::fwfwk::WorkspacePath}"
   ::fwfwk::printInfo "Platform name  : ${::fwfwk::PlatformName}"
   ::fwfwk::printInfo "HW file: ${::fwfwk::HwFile}"
-  puts "----------------------------------------------------"
+  ::fwfwk::printDivider
 
   # get Vitis version
   set xsctVersion [lindex [version] 1]
