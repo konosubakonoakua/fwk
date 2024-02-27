@@ -90,7 +90,7 @@ proc setSources {} {
     }
   }
   if {[lsearch -exact $IncludeModule "Axi4Stream"]  >= 0}   {
-    set path "$::fwfwk::OsvvmPath/AXI4/Axi4Stream/src"
+    set path "$::fwfwk::OsvvmPath/AXI4/AxiStream/src"
     set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
     foreach src $VHDLSrcs {
       lappend Sources [list $src "VHDL 2008" "osvvm_axi4"]
