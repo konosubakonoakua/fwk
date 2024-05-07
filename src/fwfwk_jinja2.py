@@ -16,14 +16,19 @@
 # ------------------------------------------------------------------------------
 
 import sys
+import os
 import json
 import jinja2
+from pathlib import PurePath
 
 context = json.loads(sys.argv[1])
 
-templateLoader = jinja2.FileSystemLoader(searchpath="/")
+searchpath = PurePath(os.getcwd()).drive + "/"
+templateLoader = jinja2.FileSystemLoader(searchpath=searchpath)
 templateEnv = jinja2.Environment(loader=templateLoader)
-template = templateEnv.get_template(sys.argv[2])
+# as_posix() ensures forward slashes on Windows
+templatePath = PurePath(sys.argv[2]).relative_to(searchpath).as_posix()
+template = templateEnv.get_template(templatePath)
 generate = template.render(context)
 
 with open(sys.argv[3], "w", encoding="utf-8") as fh:
