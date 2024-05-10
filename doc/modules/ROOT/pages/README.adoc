@@ -29,7 +29,7 @@ To create new project that will use framework follow below steps:
 mkdir <new_folder_name>      #<1>
 cd <new_folder_name>         #<2>
 git init                     #<3>
-git submodule add -b main git@gitlab.msktools.desy.de:fpgafw/fwk.git ./fwk  #<4>
+git submodule add -b main git@gitlab.desy.de:fpgafw/fwk.git ./fwk  #<4>
 git submodule update --init  #<5>
 ----
 <1> create new empty folder
@@ -59,7 +59,7 @@ For each submodule to be added run:
 +
 [source,shell]
 ----
-git submodule add -b master git@gitlab.msktools.desy.de:fpgafw/<path>/<name>.git ./src/<path>/<name>
+git submodule add -b master git@gitlab.desy.de:fpgafw/<path>/<name>.git ./src/<path>/<name>
 git submodule update --init
 ----
 +
@@ -84,7 +84,7 @@ Next to create git submodule:
 * go to GitLab and create new repository
 * add remote to module repository and push changes
 +
- git remote add origin git@gitlab.msktools.desy.de:fpgafw/<modulePath>.git
+ git remote add origin git@gitlab.desy.de:fpgafw/<modulePath>.git
  git push -u origin --all
 +
 * go to up to project top and add existing submodule as in point _3.a_
