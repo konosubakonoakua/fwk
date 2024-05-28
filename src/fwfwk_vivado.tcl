@@ -160,6 +160,7 @@ proc addSources {args srcList} {
               add_files -fileset sim_1 -norecurse $srcFile
             }
           }
+          set_property FILE_TYPE "VHDL" [get_files $srcFile]
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
@@ -182,6 +183,7 @@ proc addSources {args srcList} {
               add_files -fileset sim_1 -norecurse $srcFile
             }
           }
+          set_property FILE_TYPE "VHDL 2008" [get_files $srcFile]
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
@@ -204,6 +206,7 @@ proc addSources {args srcList} {
               add_files -fileset sim_1 -norecurse $srcFile
             }
           }
+          set_property FILE_TYPE "Verilog" [get_files $srcFile]
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
@@ -226,6 +229,7 @@ proc addSources {args srcList} {
               add_files -fileset sim_1 -norecurse $srcFile
             }
           }
+          set_property FILE_TYPE "SystemVerilog" [get_files $srcFile]
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
