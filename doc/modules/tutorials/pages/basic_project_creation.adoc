@@ -36,7 +36,7 @@ The helper scripts already filled this file with bunch of parameters which is ne
 
 Inspecting the `default.cfg` reveals following parameters are already present:
 
-[source,Makefile]
+[source,Makefile,title=./src/default.cfg]
 ----
 # project default configuration
 ProjectName=demo
@@ -102,11 +102,11 @@ Inside the `hdl` folder of the app_demo module, there is already a VHDL file cal
 
 There is also `main.tcl` inside `./tcl` folder of app_demo module. Next chapter inspect this tcl file since this is a crucial point in FWK build flow.
 
-=== Inspecting the main.tcl
+=== Inspecting the app_demo main.tcl
 
-The helper script created a main.tcl. Let's see what's inside.
+The helper script created `./src/app_demo/tcl/main.tcl`. Let's see what's inside.
 
-[source,tcl]
+[source,tcl,title=./src/app_demo/tcl/main.tcl]
 ----
 ################################################################################
 # Main tcl for the Demo module
@@ -146,11 +146,12 @@ On `doOnCreate` module tells the FWK to simply add the `Sources` to the FPGA pro
 
 == Editing Project TCL file
 
-There is one last step needed to make sure this new `app_demo` module gets introduced to the FWK build flow. `project.tcl` needs to know where is this new `demo_app` tcl script is located
+There is one last step needed to make sure this new `app_demo` module gets introduced to the FWK build flow. The `./tcl/project.tcl` needs to reflect where this new `app_demo/tcl/main.tcl` script is located
 
-* open project.tcl
+* open tcl/project.tcl
 * edit the `init{}` procedure as follows
-[source,tcl]
+
+[source,tcl,title=./tcl/project.tcl]
 ----
 proc init {} {
   addSrcModule app ${::fwfwk::ProjectPath}/src/app_demo/tcl/main.tcl
