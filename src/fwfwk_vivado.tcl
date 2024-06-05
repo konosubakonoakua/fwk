@@ -503,12 +503,16 @@ proc wrapIP { ipVendor ipLibrary ipName ipConfig insName } {
   set state 0
   while { [gets $vho line] >= 0 } {
     switch $state {
-      1 {lappend port [string tolower $line]}
-      2 {lappend map $line}
+      1 {
+        if {[string first "(" [string trimleft $line]] != 0 && [string first "--" [string trimleft $line]] != 0} {lappend port [string tolower $line]}
+        }
+      2 {
+        if {[string first "(" [string trimleft $line]] != 0 && [string first "--" [string trimleft $line]] != 0} {lappend map $line}
+        }
     }
-    if {[string first "PORT (" $line] != -1} {set state 1} \
-    elseif {[string first "PORT MAP (" $line] != -1} {set state 2} \
-    elseif {[string first " );" $line] != -1} {set state 0}
+    if {[string first "PORT MAP (" [string trimleft $line]] == 0 || [string first "port map (" [string trimleft $line]] == 0} {set state 2} \
+    elseif {[string first "PORT (" [string trimleft $line]] == 0 || [string first "port" [string trimleft $line]] == 0} {set state 1} \
+    elseif {[string first ");" [string trimleft $line]] == 0} {set state 0}
   }
   close $vho
 
