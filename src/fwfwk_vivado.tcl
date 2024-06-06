@@ -483,6 +483,19 @@ proc addGenIPs { args ipsList } {
 
 }
 
+
+# ==============================================================================
+#! create, customize, generate and add IP
+proc generateIP { ipVendor ipLibrary ipName ipConfig insName } {
+
+  create_ip -name ${ipName} -vendor ${ipVendor} -library ${ipLibrary} -module_name ${insName}
+  set_property -dict $ipConfig [get_ips $insName]
+  generate_target all [get_files ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.srcs/sources_1/ip/${insName}/${insName}.xci]
+  create_ip_run [get_files ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.srcs/sources_1/ip/${insName}/${insName}.xci]
+
+}
+
+
 # ==============================================================================
 #! create, customize, generate, wrap and add IP
 proc wrapIP { ipVendor ipLibrary ipName ipConfig insName } {
