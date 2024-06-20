@@ -158,7 +158,7 @@ proc ::fwfwk::addr::genAddrSrc {} {
             set currRName [lindex $currR 0]
             set currRSize [lindex $currR 3]
             set currRCh   [lindex $currR 4]
-            set nextIdx   [expr $idx+1]
+            set nextIdx   [expr {$idx+1}]
             set nextR     [lindex $mapListSort $nextIdx]
             set nextRName [lindex $nextR 0]
             set nextRSize [lindex $nextR 3]
@@ -177,8 +177,24 @@ proc ::fwfwk::addr::genAddrSrc {} {
               incr idx
             }
           }
-          # after duplicates removal sort back based on address
-          set mapListSort [lsort -index 4 -integer [lsort -index 2 -integer $mapListSort]]
+          set mapListMeta {}
+          set mapListNoMeta {}
+          foreach line $mapListSort {
+            set match_meta [regexp {^@} $line]
+            if {$match_meta} {
+              lappend mapListMeta $line
+            }
+            set match_reg [regexp {^[A-Za-z\.0-9_]} $line]; # filters empty lines and comments
+            if {$match_reg} {
+              lappend mapListNoMeta $line
+            }
+          }
+          # put meta into map file
+          foreach line $mapListMeta {
+            puts $mergedMapfile $line
+          }
+          # after duplicates removal sort back based on address, interupt registers on top
+          set mapListSort [lsort -index 4 -integer  [lsort -index 2 -integer [lsort -index 8 $mapListNoMeta]]]
           foreach line $mapListSort {
             puts $mergedMapfile $line
           }

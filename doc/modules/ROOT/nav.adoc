@@ -1,4 +1,4 @@
-* image:ROOT:fwk_logo.svg[width=60%]
+* image:fwk_logo.svg[width=60%,xref=fwk:ROOT:index.adoc]
 
 * xref:index.adoc[Start Page]
 
