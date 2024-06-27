@@ -108,7 +108,7 @@ yocto_env:
 	@echo "export TEMPLATECONF=${FWK_YOCTO_TEMPLATECONF}" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export MACHINE=${FWK_YOCTO_MACHINE}" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export XZ_DEFAULTS=\"${FWK_YOCTO_WIC_XZ_OPT}\"" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
-	@echo "export BB_ENV_EXTRAWHITE='IMAGE_FSTYPES'" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
+	@echo "export BB_ENV_PASSTHROUGH_ADDITIONS='IMAGE_FSTYPES'" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "source $(FWK_YOCTO_INIT_BUILD_ENV) $(FWK_YOCTO_BUILD_DIR)" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 
 yocto: yocto_env
