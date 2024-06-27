@@ -14,7 +14,7 @@ FWK_YOCTO_POST_CFG?=${FWK_TOPDIR}/cfg/yocto_post.conf
 FWK_YOCTO_DL_DIR?=${FWK_YOCTO_DIR}/downloads
 FWK_YOCTO_SSTATE_DIR?=${FWK_YOCTO_DIR}/sstate-cache
 
-FWK_YOCTO_INIT_BUILD_ENV?=${FWK_YOCTO_SRC}/core/oe-init-build-env
+FWK_YOCTO_INIT_BUILD_ENV?=${FWK_YOCTO_SRC}/poky/oe-init-build-env
 FWK_YOCTO_OE_TERMINAL?="tmux"
 #FWK_YOCTO_PRSERV_HOST?="localhost:0"
 #FWK_YOCTO_BB_HASHSERV?="localhost:2022"
