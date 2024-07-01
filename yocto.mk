@@ -1,28 +1,21 @@
 # part of the FWK
 # Makfeile for Yocto integration using docker image fwfwk/yocto:{release}
 
-# -------------------------------------------------
 # default variable values
 FWK_YOCTO_SRC?=${FWK_TOPDIR}/src/yocto
 FWK_YOCTO_DIR?=${FWK_TOPDIR}/prj/yocto
-# FWK_YOCTO_DIR?=${ProjectFolder}
 FWK_YOCTO_BUILD_DIR?=${FWK_YOCTO_DIR}/build
-
-# FWK_YOCTO_PRE_CFG?=${FWK_TOPDIR}/cfg/yocto_pre.conf
-FWK_YOCTO_POST_CFG?=${FWK_TOPDIR}/cfg/yocto_post.conf
-
-FWK_YOCTO_DL_DIR?=${FWK_YOCTO_DIR}/downloads
-FWK_YOCTO_SSTATE_DIR?=${FWK_YOCTO_DIR}/sstate-cache
 
 FWK_YOCTO_INIT_BUILD_ENV?=${FWK_YOCTO_SRC}/poky/oe-init-build-env
 FWK_YOCTO_OE_TERMINAL?="tmux"
-#FWK_YOCTO_PRSERV_HOST?="localhost:0"
-#FWK_YOCTO_BB_HASHSERV?="localhost:2022"
-#FWK_YOCTO_BB_NUMBER_THREADS?="12"
+FWK_YOCTO_POST_CFG?=${FWK_TOPDIR}/cfg/yocto_post.conf
+FWK_YOCTO_SITE_CFG?=${FWK_TOPDIR}/cfg/yocto_site.conf
 
-# Options for SD card image generation
+# List of FWK_YOCTO_* keys that do not get propagated to local.conf
+BLACKLIST_KEYS := BUILD_DIR MANIFEST_FILE MANIFEST_REPO INIT_BUILD_ENV TEMPLATECONF IMAGE RELEASE_TAG DIR SRC WIC_XZ_OPT
+BLACKLIST_PATTERN := $(shell echo "$(foreach key,$(BLACKLIST_KEYS),^FWK_YOCTO_$(key)=)" | sed 's/ /|/g')
+
 FWK_YOCTO_WIC_XZ_OPT?="--threads=0 -6"
-FWK_YOCTO_WKS_FILE?="sdimage-bootpart.wks"
 # -------------------------------------------------
 
 # -------------------------------------------------
@@ -69,54 +62,29 @@ endif
 # create bitbake function with config
 # create post config from ENV FWK variables
 yocto_env:
-  # create default dirs if does not exist
-	@$(MKDIR_P) -p $(FWK_YOCTO_DIR)
-	@$(MKDIR_P) -p $(FWK_YOCTO_DL_DIR)
-	@$(MKDIR_P) -p $(FWK_YOCTO_SSTATE_DIR)
-# @echo "# exported config from FWK makefile; !DO NOT EDIT!" > $(FWK_YOCTO_DIR)/local_pre.conf
-
-	@echo "# exported config from FWK makefile; !DO NOT EDIT!" > $(FWK_YOCTO_DIR)/local_post.conf
-	@echo "DL_DIR=\"${FWK_YOCTO_DL_DIR}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
-	@echo "SSTATE_DIR=\"${FWK_YOCTO_SSTATE_DIR}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
-	@echo "OE_TERMINAL=\"${FWK_YOCTO_OE_TERMINAL}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
-  ifdef FWK_YOCTO_PRSERV_HOST
-	@echo "PRSERV_HOST=\"${FWK_YOCTO_PRSERV_HOST}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
-  endif
-  ifdef FWK_YOCTO_BB_HASHSERV
-	@echo "BB_HASHSERV=\"${FWK_YOCTO_BB_HASHSERV}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
-  endif
-  ifdef FWK_YOCTO_BB_NUMBER_THREADS
-	@echo "BB_NUMBER_THREADS=\"${FWK_YOCTO_BB_NUMBER_THREADS}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
-  endif
-  ifdef FWK_HDF_PATH
-	@echo "HDF_BASE=\"${FWK_HDF_BASE}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
-	@echo "HDF_PATH=\"${FWK_HDF_PATH}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
-  endif
-  ifdef FWK_HDF_AUX
-	@echo "HDF_AUX=\"${FWK_HDF_AUX}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
-  endif
-	@echo "WKS_FILE=\"${FWK_YOCTO_WKS_FILE}\"" >> $(FWK_YOCTO_DIR)/local_post.conf
-
-	@echo "# bitbake enviroment" > $(FWK_YOCTO_DIR)/bitbake_env.sh
-	@echo "function bitbake() { command bitbake \\" > $(FWK_YOCTO_DIR)/bitbake_env.sh
-# @echo "--read ${FWK_YOCTO_PRE_CFG} \\" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
-	@echo "--postread ${FWK_YOCTO_POST_CFG}  \\" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
-# @echo "--read $(FWK_YOCTO_DIR)/local_pre.conf \\" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
-	@echo "--postread $(FWK_YOCTO_DIR)/local_post.conf  \$$@; };" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
-	@echo "export -f bitbake" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
-	@echo "export HISTFILE=$(FWK_YOCTO_BUILD_DIR)/.bash_history" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
+	@mkdir -p $(FWK_YOCTO_DIR)
+	@echo "export HISTFILE=$(FWK_YOCTO_BUILD_DIR)/.bash_history" > $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export TEMPLATECONF=${FWK_YOCTO_TEMPLATECONF}" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
-	@echo "export MACHINE=${FWK_YOCTO_MACHINE}" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export XZ_DEFAULTS=\"${FWK_YOCTO_WIC_XZ_OPT}\"" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
-	@echo "export BB_ENV_PASSTHROUGH_ADDITIONS='IMAGE_FSTYPES'" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "source $(FWK_YOCTO_INIT_BUILD_ENV) $(FWK_YOCTO_BUILD_DIR)" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 
 yocto: yocto_env
 	@mkdir -p $(FWK_YOCTO_SRC)
 	@mkdir -p out/${ProjectConf}
+	@mkdir -p $(FWK_YOCTO_BUILD_DIR)/conf
 	cd $(FWK_YOCTO_SRC) && \
 	repo init -u $(FWK_YOCTO_MANIFEST_REPO) -m $(FWK_YOCTO_MANIFEST_FILE) -b ${FWK_YOCTO_RELEASE_TAG} && \
 	repo sync
+	@cp $(FWK_YOCTO_TEMPLATECONF)/local.conf.sample $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
+	@echo "# exported config from FWK makefile; !DO NOT EDIT!" >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
+	@for assign in $$(env | grep "^FWK_YOCTO_" | grep -vE "$(BLACKLIST_PATTERN)"); do \
+		key=$$(echo $$assign | cut -d= -f1 | cut -d_ -f3-); \
+		value=$$(echo $$assign | cut -d= -f2-); \
+		value=$$(echo $$value | sed -e 's/^"//' -e 's/"$$//'); \
+		echo $$key=\"$$value\"; \
+	done >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
+	@cat $(FWK_YOCTO_POST_CFG) >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
+	@cp $(FWK_YOCTO_SITE_CFG) $(FWK_YOCTO_BUILD_DIR)/conf/site.conf
 
 yocto_bbappend: $(FWK_YOCTO_BBAPPEND)
 
