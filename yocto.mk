@@ -11,10 +11,6 @@ FWK_YOCTO_OE_TERMINAL?="tmux"
 FWK_YOCTO_POST_CFG?=${FWK_TOPDIR}/cfg/yocto_post.conf
 FWK_YOCTO_SITE_CFG?=${FWK_TOPDIR}/cfg/yocto_site.conf
 
-# List of FWK_YOCTO_* keys that do not get propagated to local.conf
-BLACKLIST_KEYS := BUILD_DIR MANIFEST_FILE MANIFEST_REPO INIT_BUILD_ENV TEMPLATECONF IMAGE RELEASE_TAG DIR SRC WIC_XZ_OPT
-BLACKLIST_PATTERN := $(shell echo "$(foreach key,$(BLACKLIST_KEYS),^FWK_YOCTO_$(key)=)" | sed 's/ /|/g')
-
 FWK_YOCTO_WIC_XZ_OPT?="--threads=0 -6"
 # -------------------------------------------------
 
@@ -33,19 +29,18 @@ DOCKER_INT="-it"
 endif
 
 ifeq (${FWK_YOCTO_DOCKER_USE},false)
-YOCTO_ENV:=source $(FWK_YOCTO_DIR)/bitbake_env.sh &&
+YOCTO_ENV := source $(FWK_YOCTO_DIR)/bitbake_env.sh &&
 else
 # docker command
 YOCTO_ENV := docker run --rm \
 -v ${FWK_TOPDIR}:${FWK_TOPDIR} \
 -v ${HOME}/.ssh:/home/${USERNAME}/.ssh \
--v ${FWK_YOCTO_DL_DIR}:${FWK_YOCTO_DL_DIR} \
--v ${FWK_YOCTO_SSTATE_DIR}:${FWK_YOCTO_SSTATE_DIR} \
 -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
 -v ${SSH_AUTH_SOCK}:${SSH_AUTH_SOCK} \
 -e DISPLAY=$(DISPLAY) \
 -e SSH_AUTH_SOCK \
 -w ${FWK_TOPDIR} \
+$(shell echo ${FWK_DOCKER_EXTRA_ARGS}) \
 ${DOCKER_INT} fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG) \
 --source $(FWK_YOCTO_DIR)/bitbake_env.sh \
 --create-user \
@@ -77,12 +72,6 @@ yocto: yocto_env
 	repo sync
 	@cp $(FWK_YOCTO_TEMPLATECONF)/local.conf.sample $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@echo "# exported config from FWK makefile; !DO NOT EDIT!" >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
-	@for assign in $$(env | grep "^FWK_YOCTO_" | grep -vE "$(BLACKLIST_PATTERN)"); do \
-		key=$$(echo $$assign | cut -d= -f1 | cut -d_ -f3-); \
-		value=$$(echo $$assign | cut -d= -f2-); \
-		value=$$(echo $$value | sed -e 's/^"//' -e 's/"$$//'); \
-		echo $$key=\"$$value\"; \
-	done >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@cat $(FWK_YOCTO_POST_CFG) >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@cp $(FWK_YOCTO_SITE_CFG) $(FWK_YOCTO_BUILD_DIR)/conf/site.conf
 
