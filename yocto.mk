@@ -1,5 +1,5 @@
 # part of the FWK
-# Makfeile for Yocto integration using docker image fwfwk/yocto:{release}
+# Makefile for Yocto integration using docker image fwfwk/yocto:{release}
 
 # default variable values
 FWK_YOCTO_SRC?=${FWK_TOPDIR}/src/yocto
@@ -11,12 +11,11 @@ FWK_YOCTO_OE_TERMINAL?="tmux"
 FWK_YOCTO_POST_CFG?=${FWK_TOPDIR}/cfg/yocto_post.conf
 FWK_YOCTO_SITE_CFG?=${FWK_TOPDIR}/cfg/yocto_site.conf
 
+FWK_YOCTO_HDF_DIR?=${FWK_TOPDIR}/src/yocto-local/meta-hdf
+
 FWK_YOCTO_WIC_XZ_OPT?="--threads=0 -6"
-# -------------------------------------------------
 
-# -------------------------------------------------
 # docker
-
 # current user information
 UID=$(shell id -u)
 GID=$(shell id -g)
@@ -50,12 +49,9 @@ ${DOCKER_INT} fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG) \
 --group ${GROUPNAME}
 endif
 
-# -------------------------------------------------
 .PHONY: yocto yocto_env yocto_bbappend yocto_build $(FWK_YOCTO_BBAPEND)
 
-# -------------------------------------------------
-# create bitbake function with config
-# create post config from ENV FWK variables
+# create bitbake env
 yocto_env:
 	@mkdir -p $(FWK_YOCTO_DIR)
 	@echo "export HISTFILE=$(FWK_YOCTO_BUILD_DIR)/.bash_history" > $(FWK_YOCTO_DIR)/bitbake_env.sh
@@ -63,41 +59,53 @@ yocto_env:
 	@echo "export XZ_DEFAULTS=\"${FWK_YOCTO_WIC_XZ_OPT}\"" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "source $(FWK_YOCTO_INIT_BUILD_ENV) $(FWK_YOCTO_BUILD_DIR)" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 
-yocto: yocto_env
+# download yocto sources
+yocto_src: yocto_env
 	@mkdir -p $(FWK_YOCTO_SRC)
-	@mkdir -p out/${ProjectConf}
-	@mkdir -p $(FWK_YOCTO_BUILD_DIR)/conf
 	cd $(FWK_YOCTO_SRC) && \
 	repo init -u $(FWK_YOCTO_MANIFEST_REPO) -m $(FWK_YOCTO_MANIFEST_FILE) -b ${FWK_YOCTO_RELEASE_TAG} && \
 	repo sync
+
+# create .conf for yocto build
+yocto_conf: yocto_env
+	@mkdir -p $(FWK_YOCTO_BUILD_DIR)/conf
 	@cp $(FWK_YOCTO_TEMPLATECONF)/local.conf.sample $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@echo "# exported config from FWK makefile; !DO NOT EDIT!" >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@cat $(FWK_YOCTO_POST_CFG) >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@cp $(FWK_YOCTO_SITE_CFG) $(FWK_YOCTO_BUILD_DIR)/conf/site.conf
 
-yocto_bbappend: $(FWK_YOCTO_BBAPPEND)
+# create hdf-related recipes
+yocto_hdf:
+	$(FWK_TOPDIR)/fwk/scr/yocto/hdf_recipe_gen.py -p $(FWK_TOPDIR) -l $(FWK_YOCTO_HDF_DIR)
 
+# append custom layers
 $(FWK_YOCTO_BBAPPEND):
 	$(YOCTO_ENV) bitbake-layers add-layer $@
 
-yocto_build: yocto_env yocto_bbappend
+# append all extra layers
+yocto_bbappend: $(FWK_YOCTO_BBAPPEND) yocto_hdf
+	$(YOCTO_ENV) bitbake-layers add-layer $(FWK_YOCTO_HDF_DIR)
+
+yocto: yocto_env yocto_src yocto_conf yocto_hdf yocto_bbappend
+
+yocto_build: yocto_env yocto_conf yocto_hdf
 	$(YOCTO_ENV) bitbake $(FWK_YOCTO_IMAGE)
 	$(YOCTO_ENV) bitbake package-index
 
-yocto_bash: yocto_env
+yocto_bash: yocto_env yocto_conf yocto_hdf
 	$(YOCTO_ENV) bash
 
-yocto_cleanall: yocto_env
+yocto_cleanall: yocto_env yocto_conf yocto_hdf
 	$(YOCTO_ENV) bitbake $(FWK_YOCTO_IMAGE) -c cleanall
 
 yocto_clean:
 	rm -rf $(FWK_YOCTO_BUILD_DIR)
 
-yocto_sdk: yocto_env
+yocto_sdk: yocto_env yocto_conf yocto_hdf
 	$(YOCTO_ENV) bitbake $(FWK_YOCTO_IMAGE) -c populate_sdk
 
-yocto_sdk_ext: yocto_env
+yocto_sdk_ext: yocto_env yocto_conf yocto_hdf
 	$(YOCTO_ENV) bitbake $(FWK_YOCTO_IMAGE) -c populate_sdk_ext
 
-yocto_sdcard: yocto_env
+yocto_sdcard: yocto_env yocto_conf yocto_hdf
 	$(YOCTO_ENV) IMAGE_FSTYPES="wic.xz" bitbake $(FWK_YOCTO_IMAGE)
