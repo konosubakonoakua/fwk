@@ -15,6 +15,9 @@ FWK_YOCTO_HDF_DIR?=${FWK_TOPDIR}/src/yocto-local/meta-hdf
 
 FWK_YOCTO_WIC_XZ_OPT?="--threads=0 -6"
 
+FWK_YOCTO_SDCARD_OPT?=IMAGE_FSTYPES="wic.xz" WKS_FILE="xilinx-default-sd.wks" WIC_CREATE_EXTRA_ARGS="--no-fstab-update" BB_ENV_PASSTHROUGH_ADDITIONS="IMAGE_FSTYPES WKS_FILE WIC_CREATE_EXTRA_ARGS"
+FWK_YOCTO_FITIMAGE_OPT?=KERNEL_CLASSES="kernel-fitimage" KERNEL_IMAGETYPES="fitImage" INITRAMFS_IMAGE=$(FWK_YOCTO_IMAGE) BB_ENV_PASSTHROUGH_ADDITIONS="KERNEL_CLASSES KERNEL_IMAGETYPES INITRAMFS_IMAGE"
+
 # docker
 # current user information
 UID=$(shell id -u)
@@ -108,4 +111,8 @@ yocto_sdk_ext: yocto_env yocto_conf yocto_hdf
 	$(YOCTO_ENV) bitbake $(FWK_YOCTO_IMAGE) -c populate_sdk_ext
 
 yocto_sdcard: yocto_env yocto_conf yocto_hdf
-	$(YOCTO_ENV) IMAGE_FSTYPES="wic.xz" bitbake $(FWK_YOCTO_IMAGE)
+	$(YOCTO_ENV) $(FWK_YOCTO_SDCARD_OPT) bitbake $(FWK_YOCTO_IMAGE)
+
+yocto_fitimage: yocto_env yocto_conf yocto_hdf
+	$(YOCTO_ENV) $(FWK_YOCTO_FITIMAGE_OPT) bitbake $(FWK_YOCTO_IMAGE)
+
