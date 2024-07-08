@@ -71,8 +71,10 @@ class RecipeGen:
         '''
         files = Path(self.projdir).glob(fileglob)
         # If multiple files are found, use the most recent one
-        hdf_path = sorted(files, key=lambda p: p.stat().st_mtime)[-1]
-        self.hdf = Hdf(hdf_path, Path(self.projdir))
+        hdf_path = sorted(files, key=lambda p: p.stat().st_mtime)
+        if not len(hdf_path):
+            raise RuntimeError(f'Could not find any files with glob expression "{fileglob}" - are the HDF files not yet built or downloaded?')
+        self.hdf = Hdf(hdf_path[-1], Path(self.projdir))
         return self.hdf
 
     def process_template(self, srcfile: str, destfile: str):
