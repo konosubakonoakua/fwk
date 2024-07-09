@@ -74,12 +74,13 @@ yocto_conf: yocto_env
 	@mkdir -p $(FWK_YOCTO_BUILD_DIR)/conf
 	@cp $(FWK_YOCTO_TEMPLATECONF)/local.conf.sample $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@echo "# exported config from FWK makefile; !DO NOT EDIT!" >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
+	@echo "MACHINE=\"${FWK_YOCTO_MACHINE}\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@cat $(FWK_YOCTO_POST_CFG) >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@cp $(FWK_YOCTO_SITE_CFG) $(FWK_YOCTO_BUILD_DIR)/conf/site.conf
 
 # create hdf-related recipes
 yocto_hdf:
-	$(FWK_TOPDIR)/fwk/scr/yocto/hdf_recipe_gen.py -p $(FWK_TOPDIR) -l $(FWK_YOCTO_HDF_DIR)
+	$(FWK_TOPDIR)/fwk/scr/yocto/hdf_recipe_gen.py -p $(FWK_TOPDIR) -l $(FWK_YOCTO_HDF_DIR) -n $(ProjectName) -m $(FWK_YOCTO_MACHINE)
 
 # append custom layers
 $(FWK_YOCTO_BBAPPEND):
