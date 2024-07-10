@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import argparse
 import itertools
+from typing import List
 
 
 class Hdf:
@@ -126,7 +127,7 @@ class RecipeGen:
         open(destfile, "w").write(rendered)
         return recipe_name
 
-    def process_packagegroup(self, srcfile: str, recipes: list[str]):
+    def process_packagegroup(self, srcfile: str, recipes: List[str]):
         """
         Process package group; summarize project's recipes
         """
