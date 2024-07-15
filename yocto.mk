@@ -52,7 +52,7 @@ ${DOCKER_INT} fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG) \
 --group ${GROUPNAME}
 endif
 
-.PHONY: yocto yocto_env yocto_bbappend yocto_build $(FWK_YOCTO_BBAPEND)
+.PHONY: yocto yocto_env yocto_bbappend yocto_build
 
 # create bitbake env
 yocto_env:
@@ -82,13 +82,8 @@ yocto_conf: yocto_env
 yocto_hdf:
 	$(FWK_TOPDIR)/fwk/scr/yocto/hdf_recipe_gen.py -p $(FWK_TOPDIR) -l $(FWK_YOCTO_HDF_DIR) -n $(ProjectName) -m $(FWK_YOCTO_MACHINE)
 
-# append custom layers
-$(FWK_YOCTO_BBAPPEND):
-	$(YOCTO_ENV) bitbake-layers add-layer $@
-
-# append all extra layers
-yocto_bbappend: $(FWK_YOCTO_BBAPPEND) yocto_hdf
-	$(YOCTO_ENV) bitbake-layers add-layer $(FWK_YOCTO_HDF_DIR)
+yocto_bbappend: yocto_hdf
+	$(YOCTO_ENV) bitbake-layers add-layer $(FWK_YOCTO_HDF_DIR) $(FWK_YOCTO_BBAPPEND)
 
 yocto: yocto_env yocto_src yocto_conf yocto_hdf yocto_bbappend
 
