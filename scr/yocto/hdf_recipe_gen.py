@@ -32,27 +32,34 @@ class Hdf:
     )
 
     def __init__(self, path: Path, projdir: Path):
-        self.path, self.filename, self.basename = (
+        self.path, self.filename, self.stem = (
             path.relative_to(projdir),
             path.name,
             path.stem,
         )
 
-        match = self.RE_HDFNAME.match(self.basename)
+        match = self.RE_HDFNAME.match(self.stem)
         meta = match.groupdict() if match else None
 
         for attr in ["projname", "version", "commits", "hash", "branch"]:
             self.__setattr__(attr, meta[attr] if meta and meta[attr] else "")
 
         # Now try to find associated mapfiles
-        mapp = Path(path.parent).glob(f"{self.basename}*.mapp")
-        mapt = Path(path.parent).glob(f"{self.basename}*.mapt")
+        mapp = Path(path.parent).glob(f"{self.stem}*.mapp")
+        mapt = Path(path.parent).glob(f"{self.stem}*.mapt")
 
         mapfiles = itertools.chain.from_iterable((mapp, mapt))
         self.mapfiles = sorted(p.relative_to(projdir) for p in mapfiles)
 
-    def mapfile_base(self, mapfilename: str):
-        return os.path.basename(mapfilename).replace(self.basename, self.projname)
+        # And C/C++ header files
+        c_hdr = Path(path.parent).glob(f"{self.stem}*.h")
+        cpp_hdr = Path(path.parent).glob(f"{self.stem}*.hpp")
+
+        headerfiles = itertools.chain.from_iterable((c_hdr, cpp_hdr))
+        self.headerfiles = sorted(p.relative_to(projdir) for p in headerfiles)
+
+    def basename(self, filename: str):
+        return os.path.basename(filename).replace(self.stem, self.projname)
 
 
 class RecipeGen:
