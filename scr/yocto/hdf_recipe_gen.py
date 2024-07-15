@@ -140,7 +140,7 @@ class RecipeGen:
         rendered = self.autogen_warning(srcfile) + template.render()
 
         pg_name = self.projname.replace("_", "-")
-        destfile = os.path.join(os.path.dirname(srcfile), f"packagegroup-{pg_name}.bb")
+        destfile = os.path.join(os.path.dirname(srcfile), f"packagegroup-{pg_name}-hdf.bb")
 
         open(destfile, "w").write(rendered)
 
