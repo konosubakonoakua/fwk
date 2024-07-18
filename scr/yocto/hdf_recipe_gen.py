@@ -127,7 +127,7 @@ class RecipeGen:
         rendered = self.autogen_warning(srcfile) + template.render()
 
         destfile = re.sub(r"\.jinja2$", "", srcfile)
-        recipe_name = None
+
         # If we're creating a .bb (not .bbappend) then name it according to the HDF project
         if destfile.endswith(".bb"):
             newname = self.hdf.recipename
@@ -136,7 +136,7 @@ class RecipeGen:
             destfile = os.path.join(os.path.dirname(destfile), f"{newname}.bb")
 
         open(destfile, "w").write(rendered)
-        return recipe_name
+        return self.hdf.recipename if destfile.endswith('bb') else None
 
     def process_packagegroup(self, srcfile: str, recipes: List[str]):
         """
