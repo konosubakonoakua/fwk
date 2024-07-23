@@ -39,12 +39,19 @@ if [ ! -f ".gitignore" ]; then
     echo ".*" >> .gitignore
     echo ".Xil" >> .gitignore
     echo "!.gitignore" >> .gitignore
-
+    echo "src/yocto/*" >> .gitignore
 fi
-
 
 echo "------------------------------------------------------------"
 echo "Initialized firmware framework project with basic structure."
 echo "Set default configuration variables in cfg/default.cfg"
 echo "and add module sources in tcl/project.tcl"
 echo "------------------------------------------------------------"
+
+read -p "Initialize Yocto config and meta-hdf layer? [y/n] " answer
+
+if [[ "$answer" == [Yy]* ]]; then
+    ./fwk/scr/yocto/init_fwfwk_yocto.sh
+else
+    echo "Skipping Yocto initialization"
+fi
