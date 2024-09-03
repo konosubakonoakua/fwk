@@ -405,7 +405,7 @@ cocotb_sim : config
 	$(TCLSH) ./fwk/src/main.tcl init simulate -c ${cfgFile} -t cocotb --exit --colorterm ${COLORTERM}
 
 cocotb_gui : config
-	gtkwave prj/${ProjectName}_${ProjectConf}/dump.vcd
+	gtkwave prj/${ProjectName}_${ProjectConf}/dump.ghw
 
 # ----------------------------------------------------------------------------
 # vitis
