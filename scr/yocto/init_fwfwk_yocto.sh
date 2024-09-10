@@ -30,7 +30,7 @@ fi
 
 mkdir -p ${METAHDFDIR}
 
-cp -a ${SCRIPTDIR}/meta-hdf-skel/{*,.*} ${METAHDFDIR}/
+cp -a ${SCRIPTDIR}/meta-hdf-skel/{*,.gitignore} ${METAHDFDIR}/
 
 echo -e "Template files copied. Replace hdfprojectname with the actual FWK FPGA name:\n"
 grep -rn hdfprojectname ${METAHDFDIR}/
