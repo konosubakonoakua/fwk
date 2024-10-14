@@ -184,6 +184,7 @@ env: $(VIRTUAL_ENV)
 env_dev: env
 	pip install cocotb
 	pip install cocotbext-axi
+	pip install cocotbext-spi
 	pip install pyuvm
 	pip install pytest
 	pip install numpy
