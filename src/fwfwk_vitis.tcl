@@ -46,11 +46,10 @@ proc createProject {PrjBuildName} {
   if { ![info exists ::fwfwk::Arch] } {
     ::fwfwk::printError "No ::fwfwk::Arch defined. Please set Arch in cfg/config.cfg e.g. Arch=64-bit";  ::fwfwk::exit -2; }
   if { ![info exists ::fwfwk::OsType] } {
-    ::fwfwk::printError "No ::fwfwk::OsType defined. Please set Arch in cfg/config.cfg e.g. OsType=standalone";  ::fwfwk::exit -2; }
+    ::fwfwk::printError "No ::fwfwk::OsType defined. Please set OsType in cfg/config.cfg e.g. OsType=standalone";  ::fwfwk::exit -2; }
 
   if { ![info exists ::fwfwk::AppName] } {
-    ::fwfwk::printWarning "No ::fwfwk::AppName defined. Please set AppName in cfg/config.cfg e.g. AppName=AppName. Using project name"
-    set ::fwfwk::AppName $::fwfwk::ProjectName
+    ::fwfwk::printWarning "No ::fwfwk::AppName defined. An empty template will be created. It can later be copied to another location. Set AppName in cfg/name_of_sw_project.cfg to the folder name within ::fwfwk::SrcPath, e.g. AppName=hello_world"
   }
 
   setws -switch ${::fwfwk::WorkspacePath}
@@ -71,7 +70,6 @@ proc createProject {PrjBuildName} {
                             platform create \
                             -name ${::fwfwk::PlatformName} \
                             -hw   ${::fwfwk::HwFile} \
-                            -proc ${::fwfwk::CpuType} \
                             -arch ${::fwfwk::Arch} \
                             -fsbl-target ${::fwfwk::CpuType}
   } resulttext]]} {
@@ -83,39 +81,54 @@ proc createProject {PrjBuildName} {
   platform write
 
   ::fwfwk::printInfo "Creating Domain..."
-  domain create -name {app_domain} -os ${::fwfwk::OsType} -proc ${::fwfwk::CpuType}
+  domain create -name {app_domain} -os ${::fwfwk::OsType} -proc ${::fwfwk::CpuType} -runtime {cpp} -support-app {empty_application}
 
-  platform generate -domains
+  platform write
   platform active ${::fwfwk::PlatformName}
 
-  domain active {app_domain}
+  if { [ info exists ::fwfwk::Stdin ] } {
+    bsp config stdin ${::fwfwk::Stdin}
+  }
+  if { [ info exists ::fwfwk::Stdout ] } {
+    bsp config stdout ${::fwfwk::Stdout}
+  }
+  bsp write
+  bsp reload
+  bsp regenerate
 
   platform generate -quick
 
-  # --------------------------------------------------------
-  # creating application on a platform domain
-  ::fwfwk::printCBM "\nCreate Vitis Aapplication"
+  if { [info exists ::fwfwk::AppName] } {
+    # --------------------------------------------------------
+    # creating application on a platform domain
+    ::fwfwk::printCBM "\nCreating Vitis Application"
 
-  set targetDir "${::fwfwk::WorkspacePath}/${::fwfwk::AppName}/src"
-  file mkdir ${::fwfwk::WorkspacePath}/${::fwfwk::AppName}
+    set targetDir "${::fwfwk::WorkspacePath}/${::fwfwk::AppName}/src"
+    file mkdir ${::fwfwk::WorkspacePath}/${::fwfwk::AppName}
 
-  if { [ file exists $targetDir ] } {
+    if { [ file exists $targetDir ] } {
+      file delete -force $targetDir
+      ::fwfwk::printWarning "Vitis application: Overwrite to existing target directory"
+    }
+
+    if { $xsctVersion < 2021.1 } {
+      app create -name ${::fwfwk::AppName} -domain "app_domain" -template "Empty Application" -proc ${::fwfwk::CpuType}
+    } else {
+      app create -name ${::fwfwk::AppName} -domain "app_domain" -template "Empty Application(C)" -proc ${::fwfwk::CpuType}
+    }
+
+    # foreach header_path $::fwfwk::sw_src_dir {
+    #   app config -name ${::fwfwk::AppName} include-path $header_path
+    #   ::fwfwk::printInfo "Header dir: $header_path"
+    # }
+
+    # Remove the linker script that Vitis auto-generates; we have our own.
     file delete -force $targetDir
-    ::fwfwk::printWarning "Vitis application: Overwrite to existing target directory"
+    file link -symbolic $targetDir ${::fwfwk::SrcPath}/${::fwfwk::AppName}/src
+
+    # in step 2, include the generated one in the one from the application folder
+    #app config -name ${::fwfwk::AppName} -set linker-script "src/lscript.ld"
   }
-
-  file link -symbolic $targetDir ${::fwfwk::SrcPath}
-
-  if { $xsctVersion < 2021.1 } {
-    app create -name ${::fwfwk::AppName} -domain "app_domain" -template "Empty Application" -proc ${::fwfwk::CpuType}
-  } else {
-    app create -name ${::fwfwk::AppName} -domain "app_domain" -template "Empty Application(C)" -proc ${::fwfwk::CpuType}
-  }
-
-  # foreach header_path $::fwfwk::sw_src_dir {
-  #   app config -name ${::fwfwk::AppName} include-path $header_path
-  #   ::fwfwk::printInfo "Header dir: $header_path"
-  # }
 }
 
 
