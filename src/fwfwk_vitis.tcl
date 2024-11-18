@@ -33,6 +33,7 @@ proc cleanProject {PrjBuildName} {
 
 # ==============================================================================
 proc createProject {PrjBuildName} {
+  variable targetDir
   variable ::fwfwk::HwFile
   #variable AppName
   ::fwfwk::printInfo "Create Project from fwfwk_vitis.tcl, createProject proc"
@@ -124,7 +125,6 @@ proc createProject {PrjBuildName} {
 
     # Remove the linker script that Vitis auto-generates; we have our own.
     file delete -force $targetDir
-    file link -symbolic $targetDir ${::fwfwk::SrcPath}/${::fwfwk::AppName}/src
 
     # in step 2, include the generated one in the one from the application folder
     #app config -name ${::fwfwk::AppName} -set linker-script "src/lscript.ld"
@@ -158,12 +158,23 @@ proc saveProject {} {}
 
 # ==============================================================================
 proc addSources {args srcList} {
+  variable targetDir
+
   foreach src $srcList {
     set path [lindex $src 0]
     set type [lindex $src 1]
+
+    set srcPath [file normalize $path]
+    if { ![file isdirectory $srcPath] } {
+      ::fwfwk::printError "fwk can only add directories of source files to a Vitis project, not single files. Cannot add $srcPath."
+      ::fwfwk::exit -1
+    }
+
     if { $type == "includes"} {
-      app config -name ${::fwfwk::AppName} include-path $path
-      ::fwfwk::printInfo "Includes dir added: $path"
+      app config -name ${::fwfwk::AppName} include-path $srcPath
+      ::fwfwk::printInfo "Includes dir added: $srcPath"
+    } elseif { $type == "sources"} {
+      file link -symbolic $targetDir $srcPath
     }
   }
 }
