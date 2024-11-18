@@ -266,7 +266,8 @@ proc ::fwfwk::addr::addAddrSrc {} {
           ::fwfwk::printInfo "Adding generated header files into the Project Workspace AccessChannel:${accessChannel}"
           # Set the source and destination directories
           set sourceDir $::fwfwk::ReleasePath
-          set destDir $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}
+          set destDir $::fwfwk::PrjPath/${::fwfwk::PrjBuildName}/include
+          file mkdir $destDir
           # Get a list of all header files in the source directory
           set headerFiles [glob -nocomplain -directory $sourceDir *_ch${accessChannel}.h]
           # Iterate through the list of header files and copy each one to the destination directory

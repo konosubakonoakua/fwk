@@ -118,16 +118,11 @@ proc createProject {PrjBuildName} {
       app create -name ${::fwfwk::AppName} -domain "app_domain" -template "Empty Application(C)" -proc ${::fwfwk::CpuType}
     }
 
-    # foreach header_path $::fwfwk::sw_src_dir {
-    #   app config -name ${::fwfwk::AppName} include-path $header_path
-    #   ::fwfwk::printInfo "Header dir: $header_path"
-    # }
+    # DesyRDL-generated headers are being placed here, so add it to the include path
+    app config -name ${::fwfwk::AppName} include-path ${::fwfwk::WorkspacePath}/include
 
     # Remove the linker script that Vitis auto-generates; we have our own.
     file delete -force $targetDir
-
-    # in step 2, include the generated one in the one from the application folder
-    #app config -name ${::fwfwk::AppName} -set linker-script "src/lscript.ld"
   }
 }
 
