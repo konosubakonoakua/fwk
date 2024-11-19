@@ -33,7 +33,6 @@ proc cleanProject {PrjBuildName} {
 
 # ==============================================================================
 proc createProject {PrjBuildName} {
-  variable targetDir
   variable ::fwfwk::HwFile
   #variable AppName
   ::fwfwk::printInfo "Create Project from fwfwk_vitis.tcl, createProject proc"
@@ -153,24 +152,45 @@ proc saveProject {} {}
 
 # ==============================================================================
 proc addSources {args srcList} {
-  variable targetDir
 
   foreach src $srcList {
     set path [lindex $src 0]
     set type [lindex $src 1]
 
-    set srcPath [file normalize $path]
-    if { ![file isdirectory $srcPath] } {
-      ::fwfwk::printError "fwk can only add directories of source files to a Vitis project, not single files. Cannot add $srcPath."
-      ::fwfwk::exit -1
-    }
+    set appDir ${::fwfwk::WorkspacePath}/${::fwfwk::AppName}
+    set absPath [file normalize $path]
 
     if { $type == "includes"} {
-      app config -name ${::fwfwk::AppName} include-path $srcPath
-      ::fwfwk::printInfo "Includes dir added: $srcPath"
+      if { ![file isdirectory $path] } {
+        ::fwfwk::printError "fwk can only add directories of include files to a Vitis project, not single files. Cannot add $path."
+        ::fwfwk::exit -1
+      }
+      app config -name ${::fwfwk::AppName} include-path $absPath
+
     } elseif { $type == "sources"} {
-      file link -symbolic $targetDir $srcPath
+      if { ![file isdirectory $path] } {
+        ::fwfwk::printError "fwk can only add directories of source files to a Vitis project, not single files. Cannot add $path."
+        ::fwfwk::exit -1
+      }
+
+      # we want a symlink that replicates the source path relative to ::fwfwk::SrcPath
+      set len1 [string length $::fwfwk::SrcPath]
+      set len2 [string length $absPath]
+      set srcSubdirPath [string range $absPath $len1 $len2]
+
+      set targetDir $appDir/src/$srcSubdirPath
+
+      # make sure parent folder exists before creating the symlink
+      file mkdir [file dirname $targetDir]
+      file link -symbolic $targetDir $absPath
+
+    } elseif { $type == "linker-script"} {
+      # The application project is created with the "Empty Application" template.
+      # This template includes a generated linker script.
+      # Replace it with a symlink at the same location.
+      file link -symbolic $appDir/src/lscript.ld $absPath
     }
+
   }
 }
 
