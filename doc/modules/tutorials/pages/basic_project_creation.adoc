@@ -170,3 +170,83 @@ make cfg=default project gui
 ----
 
 In the next chapters, more advanced usage of modules will be demonstrated. (eg. Adding Registers and providing address space definitions)
+
+== Creating a Vitis project
+
+Prerequisite is an XSA file. It is created by Vivado for a firmware project.
+
+Creating the project works in two stages.
+
+. let fwk create the platform project only, based on the XSA file, and manually create an application project by running the "New Application project Wizard" in the Vitis IDE. This can be used as a starting point for the software.
+. copy these project files to a new folder under `src/sw/` and set up fwk to use them when it creates the project
+
+=== Creating the platform project only
+
+This just requires a new config file, here called `cfg/sw_hello.cfg`, and a mostly empty project Tcl file, here called `tcl/my_sw_project.tcl`. Here is an example for a Zynq-MP-based design with its ARM Cortex A53 processor as a target.
+
+```ini
+ProjectConf=sw_hello
+ProjectTcl=tcl/my_sw_project.tcl
+#AppName=
+AddrType=
+ToolType=vitis
+OsType=standalone
+CpuType=psu_cortexa53_0
+Arch=64-bit
+```
+
+```tcl
+proc init {} {}
+proc doOnCreate {} {}
+proc doOnBuild {} {}
+proc doPostBuild {} {}
+```
+
+```bash
+export FWK_HW_FILE="out/damc_fmc2zup_example_design_mpsoc/damc_fmc2zup_example_design_mpsoc_*.xsa"
+make cfg=sw_hello project gui
+```
+
+=== Adding the new application to the fwk project
+
+The developer created an application called "hello" and now wants to integrate it into fwk.
+
+The project sources can now be copied from the Vitis project folder under `prj/` into `src/sw/hello/`. The Vitis template puts all sources into an `src/` subfolder, which can be copied to `src/sw/hello/` as a whole.
+
+The config file must be updated to contain `AppName=hello`, or fwk does make Vitis create any application before trying to add source files.
+
+```
+AppName=hello
+```
+
+The project Tcl file now needs an update:
+
+```tcl
+proc init {} {
+  # You can also set up Source path (it defaults to src/)
+  set ::fwfwk::SrcPath ${::fwfwk::ProjectPath}/src/sw/
+
+  addSrcModule hello "../src/sw/hello/user.tcl"
+}
+```
+
+The software module also needs a Tcl file, here called `user.tcl`:
+
+```tcl
+proc init {} {}
+
+proc setSources {} {
+  variable Sources
+  # path in relation to tcl file
+  lappend Sources {./src "sources"}
+  lappend Sources {./src/lscript.ld "linker-script"}
+}
+
+proc doOnCreate {} {
+  addSources Sources
+}
+
+proc doOnBuild {} {}
+```
+
+This should be all. The Vitis project including the application can be recreated with `make cfg=sw_hello project` and built with `make cfg=sw_hello build`.
