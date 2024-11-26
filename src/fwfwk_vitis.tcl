@@ -188,7 +188,7 @@ proc addSources {args srcList} {
       # The application project is created with the "Empty Application" template.
       # This template includes a generated linker script.
       # Replace it with a symlink at the same location.
-      file link -symbolic $appDir/src/lscript.ld $absPath
+      file link -symbolic $appDir/src/[file tail $path] $absPath
     }
 
   }
