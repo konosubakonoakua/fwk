@@ -50,6 +50,15 @@ proc createProject {PrjBuildName} {
 
   if { ![info exists ::fwfwk::AppName] } {
     ::fwfwk::printWarning "No ::fwfwk::AppName defined. An empty template will be created. It can later be copied to another location. Set AppName in cfg/name_of_sw_project.cfg to the folder name within ::fwfwk::SrcPath, e.g. AppName=hello_world"
+  } elseif { ![info exists ::fwfwk::AppLang] } {
+    ::fwfwk::printWarning "An application was specified but no ::fwfwk::AppLang defined. Using C by default. Set AppLang in cfg/name_of_sw_project.cfg to either \"c\" or \"c++\", e.g. AppName=c++"
+  }
+
+  set appLang "c"
+  if { [info exists ::fwfwk::AppLang] } {
+    if { [llength $::fwfwk::AppLang] > 0} {
+      set appLang $::fwfwk::AppLang
+    }
   }
 
   setws -switch ${::fwfwk::WorkspacePath}
@@ -111,10 +120,14 @@ proc createProject {PrjBuildName} {
       ::fwfwk::printWarning "Vitis application: Overwrite to existing target directory"
     }
 
-    if { $xsctVersion < 2021.1 } {
-      app create -name ${::fwfwk::AppName} -domain "app_domain" -template "Empty Application" -proc ${::fwfwk::CpuType}
-    } else {
-      app create -name ${::fwfwk::AppName} -domain "app_domain" -template "Empty Application(C)" -proc ${::fwfwk::CpuType}
+    if { $appLang == "c" } {
+      if { $xsctVersion < 2021.1 } {
+        app create -name ${::fwfwk::AppName} -domain "app_domain" -template "Empty Application" -proc ${::fwfwk::CpuType} -lang $appLang
+      } else {
+        app create -name ${::fwfwk::AppName} -domain "app_domain" -template "Empty Application(C)" -proc ${::fwfwk::CpuType} -lang $appLang
+      }
+    } elseif { $appLang == "c++" } {
+      app create -name ${::fwfwk::AppName} -domain "app_domain" -template "Empty Application (C++)" -proc ${::fwfwk::CpuType} -lang $appLang
     }
 
     # DesyRDL-generated headers are being placed here, so add it to the include path

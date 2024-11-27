@@ -213,10 +213,11 @@ The developer created an application called "hello" and now wants to integrate i
 
 The project sources can now be copied from the Vitis project folder under `prj/` into `src/sw/hello/`. The Vitis template puts all sources into an `src/` subfolder, which can be copied to `src/sw/hello/` as a whole.
 
-The config file must be updated to contain `AppName=hello`, or fwk does make Vitis create any application before trying to add source files.
+The config file must be updated to contain `AppName=hello`, or fwk does make Vitis create any application before trying to add source files. If the project is based on C++ instead of plain C, `AppLang=c++` must be added to the config file as well.
 
 ```
 AppName=hello
+AppLang=c++
 ```
 
 The project Tcl file now needs an update:
