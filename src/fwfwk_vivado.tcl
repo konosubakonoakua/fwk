@@ -141,7 +141,7 @@ proc addSources {args srcList} {
     set procOrder [lindex $srcItem 4]
     # support upper and lower case in the list or different format
     switch -regexp [string tolower $srcType] {
-      "vhdl?$" {
+      "^vhdl?$" {
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
@@ -164,7 +164,7 @@ proc addSources {args srcList} {
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
-      "vhdl? ?(20)?08$" {
+      "^vhdl? ?(20)?08$" {
         set_property FILE_TYPE "VHDL 2008" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
@@ -187,7 +187,7 @@ proc addSources {args srcList} {
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
-      "v(erilog)?$" {
+      "^v(erilog)?$" {
         set_property FILE_TYPE "Verilog" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
@@ -210,7 +210,7 @@ proc addSources {args srcList} {
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
-      "systemverilog|sv$" {
+      "^systemverilog|^sv$" {
         set_property FILE_TYPE "SystemVerilog" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
@@ -233,7 +233,7 @@ proc addSources {args srcList} {
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
-      "xdc$" {
+      "^xdc$" {
         remove_files $srcFile;
         # add file to constraints fileset (if $srcLib is set, create corresponding fileset; otherwise use the default constrs_1)
         if { $srcLib != "" }    {
@@ -246,7 +246,7 @@ proc addSources {args srcList} {
         if { $usedIn    != "" } { set_property USED_IN          $usedIn    [get_files $srcFile] }
         if { $procOrder != "" } { set_property PROCESSING_ORDER $procOrder [get_files $srcFile] }
       }
-      "tcl_cstr$" {
+      "^tcl_cstr$" {
         remove_files $srcFile;
         # add file to constraints fileset (if $srcLib is set, create corresponding fileset; otherwise use the default constrs_1)
         if { $srcLib != "" }    {
@@ -259,7 +259,7 @@ proc addSources {args srcList} {
         if { $usedIn    != "" } { set_property USED_IN          $usedIn    [get_files $srcFile] }
         if { $procOrder != "" } { set_property PROCESSING_ORDER $procOrder [get_files $srcFile] }
       }
-      "tcl$" {
+      "^tcl$" {
         # first remove the Tcl script from 'sources_1' to place it in proper utils fileset
         remove_files $srcFile
         # add script to utils_1 fileset and set file properties
