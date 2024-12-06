@@ -100,9 +100,79 @@ The `init_module.sh` created the basic folder structure inside `./demo/src/app_d
 
 Inside the `hdl` folder of the app_demo module, there is already a VHDL file called `app_demo.vhd`. This is a simple 32 bit counter.
 
+[source=vhdl,title=./src/app_demo/hdl/app_demo_top.vhd]
+----
+-------------------------------------------------------------------------------
+--          ____  _____________  __                                          --
+--         / __ \/ ____/ ___/\ \/ /                 _   _   _                --
+--        / / / / __/  \__ \  \  /                 / \ / \ / \               --
+--       / /_/ / /___ ___/ /  / /               = ( M | S | K )=             --
+--      /_____/_____//____/  /_/                   \_/ \_/ \_/               --
+--                                                                           --
+-------------------------------------------------------------------------------
+-- Copyright (c) 2020 DESY
+-------------------------------------------------------------------------------
+--! @brief   Basic Example for FWK Module
+--! @created 2020-01-30
+-------------------------------------------------------------------------------
+--! Description:
+--! Simple Entity that creates a 32 bit counter with active high reset
+-------------------------------------------------------------------------------
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+-- FWK adds app_demo's Config parameters as VHDL packages in 'work' library.
+-- This package contains the C_RESET_TYPE constant declaration
+use work.pkg_app_demo_config.all;
+
+entity app_demo_top is
+port(
+  pi_clock : in std_logic;
+  pi_reset : in std_logic;
+  po_counter : out std_logic_vector(31 downto 0)
+);
+end app_demo_top;
+
+architecture behavioral of app_demo_top is
+  signal counter : unsigned(31 downto 0);
+begin
+
+  po_counter <= std_logic_vector(counter);
+
+  gen_sync_reset : if C_RESET_TYPE = "SYNC" generate
+    process(pi_clock) begin
+      if rising_edge(pi_clock) then
+        if pi_reset = '1' then
+          counter <= (others => '0');
+        else
+          counter <= counter + 1;
+        end if;
+      end if;
+    end process;
+
+  end generate;
+
+  gen_async_reset : if C_RESET_TYPE = "ASYNC" generate
+    process(pi_clock, pi_reset) begin
+      if pi_reset = '0' then
+        counter <= (others => '0');
+      elsif rising_edge(pi_clock) then
+        counter <= counter + 1;
+      end if;
+    end process;
+  end generate;
+
+end behavioral;
+----
+
+Pay attention how `C_RESET_TYPE` can affect the logic. This VHDL constant is actually coming from the FWK auto-generated file called `pkg_app_demo_config.vhd`. Later chapters explain how these VHDL constants are generated.
+
 There is also `main.tcl` inside `./tcl` folder of app_demo module. Next chapter inspect this tcl file since this is a crucial point in FWK build flow.
 
 === Inspecting the app_demo main.tcl
+
 
 The helper script created `./src/app_demo/tcl/main.tcl`. Let's see what's inside.
 
@@ -114,6 +184,14 @@ The helper script created `./src/app_demo/tcl/main.tcl`. Let's see what's inside
 
 # ==============================================================================
 proc init {} {
+  variable Config
+
+  # Declaring to FWK that Config variables should be rendered 
+  # as VHDL package and added to the project
+  variable addConfigAsHdl 1
+
+  # Setting default value for Reset Type
+  set Config(C_RESET_TYPE) "SYNC"
 }
 
 # ==============================================================================
@@ -140,9 +218,16 @@ proc setSim {} {
 }
 ----
 
-There are bunch of pre-defined tcl procedures. These are explained in the FWK documentation. For this demo, only `setSources` and `doOnCreate` is used. On `setSources` procedure, FWK provides a `Sources` variable to be filled by modules. Here `app_demo` module adds the file path for `app_demo_top.vhd` file and sets the VHDL type to `VHDL 2008`. +
+Inside the main.tcl, module uses pre-defined `::fwfwk` namespace procedures in order to identify itself to FWK. Chapters below explain the `init`, `setSources` and `doOnCreate` procedure usage on `app_demo` module.
+
+Inside the FWK domain, each module has a variable called `Config` (eg. `::fwfwk::src:app_demo::Config`) . Any module can use this variable to describe it's configuration space. If another module instances `app_demo` module, it should be able to change the parameter space of `app_demo`. This is done on the `project.tcl` side.
+
+In this `app_demo` module, the parameter `C_RESET_TYPE` gets declared on `init` proc and it gets set a default value of `"SYNC"`. However, `project.tcl` can change this value after it instantiates the `app_demo` module.
+
+On `setSources` procedure, FWK provides a `Sources` variable to be filled by modules. Here `app_demo` module adds the file path for `app_demo_top.vhd` file and sets the VHDL type to `VHDL 2008`. +
 
 On `doOnCreate` module tells the FWK to simply add the `Sources` to the FPGA project.
+
 
 == Editing Project TCL file
 
@@ -155,10 +240,67 @@ There is one last step needed to make sure this new `app_demo` module gets intro
 ----
 proc init {} {
   addSrcModule app ${::fwfwk::ProjectPath}/src/app_demo/tcl/main.tcl
+  set app::Config(C_RESET_TYPE) "ASYNC"
 }
 ----
 
 `${::fwfwk::ProjectPath}` is already a global variable known by FWK which points to the root directory of the `demo` project folder.
+
+Pay attention how `project.tcl` is now changing the parameter `C_RESET_TYPE` to `ASYNC` after the instantiation. 
+
+== Using Config variable inside the HDL
+
+Once `C_RESET_TYPE` is set, this information can be used inside the HDL logic. After the `init` stage completes, FWK will export all module's Config parameter as a synthesizable VHDL code. Below is the generated `pkg_app_demo_config.vhd` file:
+
+[source=vhdl,title=./prj/demo_default/demo_default.hdl_config/pkg_app_demo_config.vhd]
+----
+------------------------------------------------------------------------------
+--          ____  _____________  __                                         --
+--         / __ \/ ____/ ___/\ \/ /                 _   _   _               --
+--        / / / / __/  \__ \  \  /                 / \ / \ / \              --
+--       / /_/ / /___ ___/ /  / /               = ( M | S | K )=            --
+--      /_____/_____//____/  /_/                   \_/ \_/ \_/              --
+--                                                                          --
+------------------------------------------------------------------------------
+-- @copyright Copyright 2018-2024 DESY
+-- SPDX-License-Identifier: CERN-OHL-W-2.0
+------------------------------------------------------------------------------
+-- @author FWK (Generated)
+------------------------------------------------------------------------------
+-- @brief This VHDL package is generated automatically by FWK using Jinja2 Template Engine
+-- Each Module that gets added to the FWK project can have a "Config" variable
+-- inside its namespace (eg. ::fwfwk::src:daq)
+-- FWK takes the Config variable from this namespace and exports it to a HDL file
+-- such that FPGA logic can use these Configuration
+
+-- This file is automatically generated on:
+-- @date 2024-10-01
+-- @timestamp 17:42:03 CEST
+------------------------------------------------------------------------------
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+package pkg_app_demo_config is
+
+  type t_natural_vector_cfg is array (natural range <>) of natural;
+
+  constant C_VERSION : natural := 16#00000000#;
+
+  constant C_PRJ_TIMESTAMP : natural := 1727797323;
+
+  constant C_RESET_TYPE : string := "ASYNC";
+
+  constant C_PRJ_SHASUM : natural := 16#20000000#;
+
+  constant C_TIMESTAMP : natural := 1727797323;
+
+  constant C_PRJ_VERSION : natural := 16#00000000#;
+
+end package pkg_app_demo_config;
+
+----
 
 == Viewing the final Vivado Project
 

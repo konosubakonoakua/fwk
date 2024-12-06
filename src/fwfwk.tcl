@@ -83,9 +83,9 @@ namespace eval ::fwfwk {
   #   adds firmware module to the fwfwk namespace
   #   creates a new namespace under ::fwfwk::src::{ModuleName} with dedicated procedures
   #   as well sources provided module TclFile
-  # @param  ns   name of the namespace where mosule shoudl be included
-  # @param  ModuleName   name of the module, this wil give name to new namespace
-  # @param  TclFile      module Tcl file to be sourced under module namespace
+  # @param  ns            name of the namespace where module should be included
+  # @param  ModuleName    name of the module, this wil give name to new namespace
+  # @param  TclFile       module Tcl file to be sourced under module namespace
   #
   proc addSrcModule {ns ModuleName TclFile} {}
 
@@ -94,9 +94,9 @@ namespace eval ::fwfwk {
   # addSrcModuleAsIp {ns ModuleName TclFile}
   #   Creates packaged IP from a firmware module and adds it to the tool's IP repo
   #   creates a new namespace under ::fwfwk::src::{ModuleName} with dedicated procedures
-  # @param  ns   name of the namespace where mosule shoudl be included
-  # @param  ModuleName   name of the module, this wil give name to new namespace
-  # @param  TclFile      module Tcl file to be sourced under module namespace
+  # @param  ns            name of the namespace where module should be included
+  # @param  ModuleName    name of the module, this wil give name to new namespace
+  # @param  TclFile       module Tcl file to be sourced under module namespace
   #
   proc addSrcModuleAsIp {ns ModuleName TclFile} {}
 
@@ -162,7 +162,16 @@ namespace eval ::fwfwk {
     sourceFwkFile $ipDir
     lappend sw_src_name $name
   }
+
+  # ==============================================================================
+  ## @brief
+  # genHdlFromConfig {}
+  #  Exports the contents of Config variable as VHDL package using Jinja tool
+  # and adds it to the Module's sources variable
+  proc genHdlFromConfig {} {}
+
 }
+
 # ==============================================================================
 # ==============================================================================
 # Make procedures visible
@@ -182,7 +191,9 @@ namespace eval ::fwfwk {
   sw_src_dir \
   sw_src_name \
   listSubmodules \
-  getSubmoduleVersion
+  getSubmoduleVersion \
+  genHdlFromConfig
+
 }
 # globally visible procedures which are under each namespace
 proc addSrcModule {ModuleName TclFile} {}
@@ -230,6 +241,8 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile {ConfigVars {}} } {
     cd $curDir
   }
 
+  # Save the Configuration parameters inside fwfwk namespace 
+  # such that we can influence the ${ns}::${ModuleName} namespace
   set ::fwfwk::tmpModConfVars $ConfigVars
 
   # create namespace for the module
@@ -283,6 +296,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile {ConfigVars {}} } {
     interp alias {}  ${CurrentNamespace}::genModVerFile {} ::fwfwk::genModVerFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::genPrjVerFile {} ::fwfwk::genPrjVerFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addAddressSpace {} ::fwfwk::addAddressSpace ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::genHdlFromConfig {} ::fwfwk::genHdlFromConfig ${CurrentNamespace}
 
     # framework sourceFwkFile module procedure handles stubs
     # commented - we check if exists before calling, no more stubs execution
@@ -317,16 +331,13 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile {ConfigVars {}} } {
     set Config(C_PRJ_SHASUM)    $::fwfwk::VerShasum
     set Config(C_PRJ_TIMESTAMP) $::fwfwk::Timestamp
 
-    if {[llength ::fwfwk::tmpModConfVars]} {
-      foreach {key var} $::fwfwk::tmpModConfVars {
-        if {[array exists $key]} {
-          ::fwfwk::printError "$CurrentNamespace Arrays not supported in addSrcModule arg: $key $var"; ::fwfwk::exit -1}
-        if {[array exists $var]} {
-          ::fwfwk::printError "$CurrentNamespace Arrays not supported in addSrcModule arg: $key $var"; ::fwfwk::exit -1}
-        set $key $var
-      }
-    }
+    # Inject the Config parameters inside the namespace BEFORE 
+    # running the init proc of a module in order to make sure
+    # higher level namespace can influence the init Config parameters.
     if { [llength [namespace which ${CurrentNamespace}::init]] } {
+      dict for {key value} $::fwfwk::tmpModConfVars {
+        set Config($key) $value
+      }
       ::fwfwk::catchHdl ${CurrentNamespace}::init "in $TclFile"
     }
     cd $curDir
@@ -581,6 +592,9 @@ proc ::fwfwk::createProject {} {
     ::fwfwk::addr::addAddrSrc
   # } else { puts "Noting to generate set in ::fwfwk::addr::TypesToGen" }
 
+  # Convert Config variables to HDL Package using Jinja2 templating engine
+  ::fwfwk::genHdlFromConfig
+
   #set sources
   ::fwfwk::printDivider
   ::fwfwk::printCBM "== SET SOURCES =="
@@ -624,7 +638,7 @@ proc ::fwfwk::buildProject {} {
   ::fwfwk::printCBM "== RE-GEN ADDRESS SPACE =="
   if { $::fwfwk::addr::TypesToGen != {} } {
     ::fwfwk::addr::main $::fwfwk::addr::TypesToGen
-  } else { 
+  } else {
     ::fwfwk::printInfo "Nothing to generate set in ::fwfwk::addr::TypesToGen"
     }
 
@@ -957,7 +971,7 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
 
   # ::fwfwk::exit if variable does not exist
   if {![llength [namespace which -variable ${ns}::${srcVarName}]]} {
-    return -code error "# ERROR: ::fwfwk::addSourcess $args variable does not exist in $ns"
+    return -code error "# ERROR: ::fwfwk::addSources $args variable does not exist in $ns"
   }
 
   # remove variable name and ns from additional args
@@ -1033,7 +1047,7 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
   array set ::env [array get orig_env]
 
   if { ![llength $sources] } {
-    ::fwfwk::printWarning "::fwfwk::addSourcess ${ns}::${srcVarName} variable empty\n"
+    ::fwfwk::printInfo "::fwfwk::addSources ${ns}::${srcVarName} variable empty\n"
     return 1
   }
 
@@ -1664,6 +1678,16 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
 
 # ==============================================================================
 # debug print function
+proc ::fwfwk::printDebug { message } {
+  global colorTerminal
+  if {$colorTerminal == 0 } {
+    set infoMessage "# DEBUG: $message"
+  } else {
+    # Use ANSI escape code for purple (bright magenta)
+    set infoMessage "\033\[1;35m# DEBUG: \033\[0m $message"
+  }
+  puts $infoMessage
+}
 proc ::fwfwk::printInfo { message } {
   global colorTerminal
   if {$colorTerminal == 0 } {
@@ -1700,6 +1724,7 @@ proc ::fwfwk::printSuccess { message } {
     puts "\033\[1;32m$infoMessage\033\[0m"
   }
 }
+
 proc ::fwfwk::printWarning { message } {
   global colorTerminal
   if {$colorTerminal == 0 } {
@@ -1711,6 +1736,7 @@ proc ::fwfwk::printWarning { message } {
   # set infoMessage "# WARNING: $message"
   # ::fwfwk::utils::cprint $infoMessage {"# WARNING:" -fg yellow -style bright}
 }
+
 proc ::fwfwk::printError { message } {
   global colorTerminal
   if {$colorTerminal == 0 } {
@@ -1722,6 +1748,7 @@ proc ::fwfwk::printError { message } {
   # set infoMessage "# ERROR: $message"
   # ::fwfwk::utils::cprint $infoMessage {"# ERROR:" -fg red -style bright}
 }
+
 
 proc ::fwfwk::printCBM {message} {
   global colorTerminal
@@ -1766,3 +1793,152 @@ proc ::fwfwk::releaseFile {path {suffix ""}} {
   ::fwfwk::printInfo "Releasing $::fwfwk::ReleaseName$suffix$ext"
   file copy -force $path $releasePath
 }
+
+# This procedure scans all the namespace instances, fetches the 'Config' variable,
+# Converts it to a JSON string,
+# Runs the Jinja2 using a custom wrapper script (fwfwk_jinja2.py)
+# Adds the generated file path into the namespace variable "Sources" or "Vhdl"
+# This procedure runs only if namespace has a variable called "addConfigAsHdl"
+# Users can visualize the JSON string as prints on CLI by adding a namespace variable
+# called "printConfigJson"
+
+# This procedure gets called by ::fwfwk namespace at the end of INIT stage and the beginning of
+# createProject stage.
+proc ::fwfwk::genHdlFromConfig {} {
+
+  proc exportConfig {ns} {
+
+    if { [info exist ${ns}::addConfigAsHdl] } { # Check if module wants to export Config as VHDL
+        if { [array exists ${ns}::Config] } { # Check if Config variable exists
+          set tailName [namespace tail ${ns}]
+          ::fwfwk::printInfo "Found Config parameters for ${tailName} module"
+          # Create hdl_config directory inside the PrjBuildPath (if it doesn't exists already)
+          if {![file exists $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.hdl_config]} {
+            file mkdir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.hdl_config
+          }
+
+          # Choose the path of the generated code, template and the
+          set hdlConfigPath $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.hdl_config/pkg_${tailName}_config.vhd
+          set templatePath  ${::fwfwk::ProjectPath}/fwk/tpl/tpl_pkg_module_config.vhd.j2
+
+          # Construct a JSON data that contains Config parameters
+          set jsonData "\{ \"Config\" : \{"
+          foreach {key value} [array get ${ns}::Config] {
+            if {[llength $value] > 1} { # List detected (assuming a list has more than one element)
+                # Initialize JSON string for the list
+                set listJson "\["
+                foreach item $value {
+                    append listJson "${item} ,"
+                }
+                # Remove trailing comma and close the list
+                set listJson [string trimright $listJson ,]
+                append listJson "\]"
+                append jsonData "\"list_$key\": $listJson ,"
+                # append the string "list_" in front of the Config parameter if its nested (2D)
+                # Because its hard to resolve list types inside Jinja templates...
+                # Template will then check if parameter has "list_" in front of the Config Parameter
+                # If yes, it will create JSON structure as following:
+                # list_C_2D_PARAMETER": [7 ,6 ,5 ,4 ,3 ,2 ,1 ,0 ]
+
+              } else { # Simple key-value pair or single-element list
+                  # Checking if user placed a string value inside a Config variable
+                  # If yes, we attach "string_" prefix to the JSON data that feed into the Jinja engine
+                  if {![string is integer -strict $value] && ![string is double -strict $value] && [string length $value] > 0} {
+                    append jsonData "\"string_$key\": \"$value\" ,"
+                  } else {
+                    append jsonData "\"$key\": \"$value\" ,"
+                  }
+              }
+          }
+          set jsonData [string replace $jsonData end end "\}"]
+          # Users can request to see the generated Config JSON to debug or inspect via printConfigJson variable
+          if { [info exist ${ns}::printConfigJson] } {
+            set formatted_output [::fwfwk::format_json $jsonData]
+            ::fwfwk::printDebug $formatted_output
+          }
+
+          # Append timestamp information to the JSON data that is going to be consumed by jinja
+          set currentTime [clock seconds]
+          set currentDate [clock format $currentTime -format "%Y-%m-%d"]
+          set currentTimeFormatted [clock format $currentTime -format "%H:%M:%S %Z"]
+          append jsonData ", \"moduleName\" : \"${tailName}\", \"date\" : \"${currentDate}\" , \"time\" : \"${currentTimeFormatted}\" \}"
+
+          # Unset the Python that comes together with the Tool
+          array set orig_env [array get ::env "PYTHON*"]
+          array unset ::env "PYTHON*"
+          # Call the fwfwk_jinja2.py script to render the HDL template
+          set PYTHON [exec bash -c "which python"]
+          eval exec >&@stdout [list $PYTHON $::fwfwk::Path/fwfwk_jinja2.py $jsonData $templatePath $hdlConfigPath]
+          # TODO: maybe catch the error and show it with ::fwfwk::printError
+
+          # Append the generated VHDL file to the Sources variable of the particular namespace
+          # Note how FWK adds the generated file to the default library of the tool by leaving the string empty
+          lappend ${ns}::Vhdl [list $hdlConfigPath "VHDL" ""]
+          lappend ${ns}::Sources [list $hdlConfigPath "VHDL" ""]
+          ::fwfwk::printInfo "Generated a pkg_${tailName}_config.vhd file and added to the Project"
+        }
+    }
+  }
+
+  # Procedure to recursively discover each child node
+  proc discoverChildExportConfig {ns} {
+    exportConfig $ns; # Export Configs out of each child
+    set children [namespace children $ns]
+    foreach child $children {
+        discoverChildExportConfig $child ; # Recursively list sub-namespaces
+    }
+  }
+
+  # Start from the ::fwfwk::src namespace and go deeper
+  discoverChildExportConfig ::fwfwk::src
+}
+
+
+# Takes a JSON string and formats it for better prints
+# param: json_str -> JSON string that Jinja2 template engine consumes.
+proc ::fwfwk::format_json {json_str} {
+    set indent_level 0
+    set formatted_json ""
+    set in_string 0
+
+    foreach char [split $json_str ""] {
+        switch -exact -- $char {
+            "{" {
+                append formatted_json "\n[string repeat "\t" $indent_level]$char\n"
+                incr indent_level
+            }
+            "}" {
+                incr indent_level -1
+                append formatted_json "\n[string repeat "\t" $indent_level]$char"
+            }
+            "[" {
+                append formatted_json $char
+                incr indent_level
+            }
+            "]" {
+                incr indent_level -1
+                append formatted_json "\n[string repeat "\t" $indent_level]$char"
+            }
+            "," {
+                append formatted_json "$char\n[string repeat "\t" $indent_level]"
+            }
+            ":" {
+                append formatted_json " $char "
+            }
+            "\"" {
+                append formatted_json $char
+                set in_string [expr {!$in_string}]
+            }
+            default {
+                if {$in_string} {
+                    append formatted_json $char
+                } else {
+                    append formatted_json [string trim $char]
+                }
+            }
+        }
+    }
+
+    return $formatted_json
+}
+

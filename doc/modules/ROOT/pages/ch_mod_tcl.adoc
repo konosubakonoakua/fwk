@@ -18,7 +18,45 @@ Also each variable created inside module Tcl is available under module namespace
 
 The `init` procedure from this file is run as a first one.
 The ``init` procedure should include `addSrcModule` with main project modules like bsp and application.
-This is also the place for all the configuration variables definitions with it default values assigned. 
+This is also the place for all the configuration variables definitions with it default values assigned using `Config` variable.
+
+Example below how a module can declare the `C_RESET_TYPE` configuration parameter and sets it to "SYNC" by default. Higher level module can change this value as it instantiates.
+
+Modules can then use the variable `addConfigAsHdl` to tell FWK to convert these `Config` parameters to VHDL constants and export it as a VHDL Package.
+
+[source,tcl,title=Example init proc for a Module (main.tcl)]
+----
+proc init {} {
+  variable Config
+
+  # Declaring to FWK that Config variables should be rendered
+  # as VHDL package and added to the project
+  variable addConfigAsHdl 1
+
+  # Setting default value for Reset Type
+  set Config(C_RESET_TYPE) "SYNC"
+}
+----
+
+Example below shows how can higher level can influence the Config parameter after it instantiates.
+
+[source,tcl,title=./tcl/higher_level.tcl]
+----
+proc init {} {
+  addSrcModule lower_layer ${::fwfwk::ProjectPath}/src/app_demo/tcl/main.tcl
+  set lower_layer::Config(C_RESET_TYPE) "ASYNC"
+}
+----
+
+If higher level needs to influence the Config parameter before the init state runs for lower level module, then following method can be used:
+
+[source,tcl,title=./tcl/higher_level.tcl]
+----
+proc init {} {
+  set lower_layer_Config [dict create C_RESET_TYPE "ASYNC"]
+  addSrcModule lower_layer ${::fwfwk::ProjectPath}/src/app_demo/tcl/main.tcl $lower_layer_Config
+}
+----
 
 `setSources {}`::
 It is executed during the project creation and build.
