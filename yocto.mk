@@ -61,6 +61,7 @@ yocto_env:
 	@echo "export TEMPLATECONF=${FWK_YOCTO_TEMPLATECONF}" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export XZ_DEFAULTS=\"${FWK_YOCTO_WIC_XZ_OPT}\"" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "source $(FWK_YOCTO_INIT_BUILD_ENV) $(FWK_YOCTO_BUILD_DIR)" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
+	@echo "export PATH=${FWK_TOPDIR}/fwk/scr/yocto:\$$PATH" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 
 # download yocto sources
 yocto_src: yocto_env
