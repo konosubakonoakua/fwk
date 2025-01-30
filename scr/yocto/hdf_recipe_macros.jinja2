@@ -110,3 +110,34 @@ HDF_BASE = "file://"
 HDF_PATH = "{{ hdf.path }}"
 {% endmacro %}
 
+{% macro preinst_postinst(load_fpga, unload_fpga) %}
+### Package scriptlets for installation/deinstallation/upgrade ################
+
+pkg_preinst:${PN} () {
+    # Run this only on the target
+    [ -n "$D" ] && exit 0
+    
+    # If (an earlier version of) this package is already installed, then it's an upgrade; unload FPGA before proceeding
+    if [ "$(dnf list --installed ${PN} | wc -l)" != "0" ]; then
+        echo "Upgrade detected pre-installation; unloading FPGA."
+        {{ unload_fpga }}
+    fi
+}
+
+pkg_postinst:${PN} () {
+    # Run this only on the target
+    [ -n "$D" ] && exit 0
+    
+    # If more than one version of this package is installed, then it's an upgrade; load new FPGA bitstream
+    # Note that dnf will output 2 lines if one version of a package is installed
+    if [ "$(dnf list --installed ${PN} | wc -l)" != "2" ]; then
+        echo "Upgrade detected post-installation; loading FPGA."
+        {{ load_fpga }}
+    fi
+}
+
+pkg_prerm:${PN} () {
+    # This is only called on package removal, not on upgrade.
+    {{ unload_fpga }}
+}
+{% endmacro %}
