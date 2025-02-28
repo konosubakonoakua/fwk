@@ -102,26 +102,34 @@ proc addSources {args srcList} {
     set procOrder [lindex $srcItem 4]
     # support upper and lower case in the list or different format
     switch -regexp [string tolower $srcType] {
-      "vhdl|vhd" {
+      "vhdl?$" {
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
         #if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
       }
-      "verilog|v" {
+      "v(erilog)?$" {
         set_property FILE_TYPE "Verilog" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
         #if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
       }
-      "vhdl 2008" {             # 2008 not supported - VHDL
+      "vhdl? ?(20)?08$" {
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
         # if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
         puts "# WARNING: VHDL 2008 type not supported in PlanAhead"
       }
-      "ucf" {
+      "ucf$" {
+        remove_files $srcFile;
+        # add file to constraints fileset (if $srcLib is set, create corresponding fileset; otherwise use the default constrs_1)
+        if { $srcLib != "" }    {
+          create_fileset -constrset -quiet $srcLib
+          add_files -fileset $srcLib -norecurse $srcFile
+        } else {
+          add_files -fileset constrs_1 -norecurse $srcFile
+        }
         set_property FILE_TYPE "UCF" [get_files $srcFile]
         if { $srcLib != "" }    { add_files -fileset $srcLib -norecurse [get_files $srcFile]}; # add file to constrains fileset
         # if { $usedIn != "" }    { set_property USED_IN          $usedIn    [get_files $srcFile] }
