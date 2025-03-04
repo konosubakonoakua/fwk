@@ -39,8 +39,8 @@ Just like in the basic tutorial, add the `main.tcl` file of `example_desyrdl` in
 [source,tcl,title=./tcl/project.tcl]
 ----
 proc init {} {
-  addSrcModule app ${::fwfwk::ProjectPath}/src/app_demo/tcl/main.tcl
-  addSrcModule example_desyrdl ${::fwfwk::ProjectPath}/src/example_desyrdl/tcl/main.tcl
+  addSrcModule app ${::fwk::ProjectPath}/src/app_demo/tcl/main.tcl
+  addSrcModule example_desyrdl ${::fwk::ProjectPath}/src/example_desyrdl/tcl/main.tcl
 ----
 
 == Inspecting the example_desyrdl module's address space
@@ -162,12 +162,12 @@ Pay attention to the line `desyrdl_interface = "AXI4L";`. This line tells the De
 
 If we create the project once again with `make project cfg=default` and view it with `make gui cfg=default`, we'll see that example_desyrdl module gets added to the project, however some files under the hood are missing. This is because we have not told FWK to generate and add the necessary address space related files into the project.
 
-This can be achieved setting the `::fwfwk::addr::TypesToGen` and `::fwfwk::addr::TypesToAdd` variables on the `init{}` procedure of `project.tcl`
+This can be achieved setting the `::fwk::addr::TypesToGen` and `::fwk::addr::TypesToAdd` variables on the `init{}` procedure of `project.tcl`
 
 [source,tcl,title=./tcl/project.tcl]
 ----
-  set ::fwfwk::addr::TypesToGen {vhdl map}
-  set ::fwfwk::addr::TypesToAdd {vhdl}
+  set ::fwk::addr::TypesToGen {vhdl map}
+  set ::fwk::addr::TypesToAdd {vhdl}
 ----
 
 We are telling FWK to generate VHDL and map files and add only the VHDL files into the project.
@@ -177,11 +177,11 @@ Next step is to add the `example_desyrdl` register space into the project main a
 [source,tcl,title=./tcl/project.tcl]
 ----
 proc setAddressSpace {} {
-  addAddressSpace ::fwfwk::AddressSpace "example_desyrdl" ARRAY {C0 0x00800000 8M} example_desyrdl::AddressSpace
+  addAddressSpace ::fwk::AddressSpace "example_desyrdl" ARRAY {C0 0x00800000 8M} example_desyrdl::AddressSpace
 }
 ----
 
-Here we are simply adding the example_desyrdl type into the `::fwfwk::AddressSpace` instance. `C0` indicates that this is Access Channel 0. There is also a arbitary offset that we introduce (0x00800000) with a 8 MB of range.
+Here we are simply adding the example_desyrdl type into the `::fwk::AddressSpace` instance. `C0` indicates that this is Access Channel 0. There is also a arbitary offset that we introduce (0x00800000) with a 8 MB of range.
 
 
 == Viewing the generated VHDL

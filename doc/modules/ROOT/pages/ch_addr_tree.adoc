@@ -1,8 +1,8 @@
 = Address Space Tree
 
-In FWK it is possible to create  address tree with `::fwfwk::addAddressSpace procedure`.
+In FWK it is possible to create  address tree with `::fwk::addAddressSpace procedure`.
 
-This procedure is available in each source namespaces eg. `::fwfwk::src::bsp::addAddressSpace`
+This procedure is available in each source namespaces eg. `::fwk::src::bsp::addAddressSpace`
 
 == addAddressSpace
 
@@ -176,7 +176,7 @@ digraph foo {
 
 == FWK project three
 
-There is one global project wise  address tree variable `::fwfwk::AddressSpace` to which all sub address space trees should be added.
+There is one global project wise  address tree variable `::fwk::AddressSpace` to which all sub address space trees should be added.
 Address tree is created from bottom (last child) to top.
 
 === Example project
@@ -262,10 +262,10 @@ digraph foo {
 ....
 
 
-.fwfwk.tcl
+.fwk.tcl
 [source,tcl]
 ----
-::fwfwk::addAddressSpace ::fwfwk ::fwfwk::AddressSpace $::fwfwk::ProjectName PROJECT 0 ""
+::fwk::addAddressSpace ::fwk ::fwk::AddressSpace $::fwk::ProjectName PROJECT 0 ""
 ----
 
 [graphviz]
@@ -275,7 +275,7 @@ digraph foo {
     label="AddressSpace";
     node [style=rounded]
     ID0 [fillcolor=lightgray, style="rounded,filled",shape=box]
-    node0 [shape=box, label="$::fwfwk::ProjectName"]
+    node0 [shape=box, label="$::fwk::ProjectName"]
     ID0 -> node0 [arrowhead=none]
   }
 }
@@ -285,9 +285,9 @@ digraph foo {
 .project.tcl
 [source,tcl]
 ----
-addAddressSpace ::fwfwk::AddressSpace "BSP" ARRAY {C0 0x00000000 8M} bsp::AddressSpace
-addAddressSpace ::fwfwk::AddressSpace "C2C" EMPTY {C0 0x01000000 8M} {}
-addAddressSpace ::fwfwk::AddressSpace "APP" ARRAY {C1 0x00000000 8M} app::AddressSpace
+addAddressSpace ::fwk::AddressSpace "BSP" ARRAY {C0 0x00000000 8M} bsp::AddressSpace
+addAddressSpace ::fwk::AddressSpace "C2C" EMPTY {C0 0x01000000 8M} {}
+addAddressSpace ::fwk::AddressSpace "APP" ARRAY {C1 0x00000000 8M} app::AddressSpace
 ----
 
 [graphviz]
@@ -305,10 +305,10 @@ digraph foo {
   }
 
   subgraph cluster_1 {
-    label="::fwfwk::AddressSpace";
+    label="::fwk::AddressSpace";
     node [style=rounded]
     ID0 [fillcolor=lightgray, style="rounded,filled",shape=box]
-    node0 [shape=box, label="$::fwfwk::ProjectName"]
+    node0 [shape=box, label="$::fwk::ProjectName"]
 
     node1 [shape=box, label="BSP"]
     node2 [shape=box, label="C2C"]
@@ -344,10 +344,10 @@ Total tree constructed:
 ....
 digraph foo {
   subgraph cluster_1 {
-    label="::fwfwk::AddressSpace";
+    label="::fwk::AddressSpace";
     node [style=rounded]
     ID0 [fillcolor=lightgray, style="rounded,filled",shape=box]
-    node0 [shape=record, label="{$::fwfwk::ProjectName| type: PROJECT | {addr: 0x00000000 | size: 3G} | \{\} }"]
+    node0 [shape=record, label="{$::fwk::ProjectName| type: PROJECT | {addr: 0x00000000 | size: 3G} | \{\} }"]
 
     node1 [shape=record, label="{BSP | type: RDL  | access channel: 0 | addr: 0x00000000 | size: 8M  | ../rdl/bsp.rdl}"]
     node2 [shape=record, label="{C2C | type: NODE | access channel: 0 | addr: 0x00100000 | size: 8M  | \{\} }"]
@@ -383,7 +383,7 @@ Additional step after creating main address space tree is to create separate tre
 digraph foo {
 
   subgraph cluster_1 {
-    label="::fwfwk::AddressSpaceDict CH0";
+    label="::fwk::AddressSpaceDict CH0";
     node [style=rounded]
     CH0 [fillcolor=lightgray, style="rounded,filled",shape=box]
 
@@ -399,7 +399,7 @@ digraph foo {
   }
 
   subgraph cluster_2 {
-    label="::fwfwk::AddressSpaceDict CH1";
+    label="::fwk::AddressSpaceDict CH1";
     node [style=rounded]
     CH1 [fillcolor=lightgray, style="rounded,filled",shape=box]
 

@@ -24,10 +24,10 @@ proc init {} {
   variable VerString
   variable Path
 
-  set Path $::fwfwk::OsvvmPath
+  set Path $::fwk::OsvvmPath
 
-  ::fwfwk::getVersion [namespace current]
-  ::fwfwk::printInfo $VerString
+  ::fwk::getVersion [namespace current]
+  ::fwk::printInfo $VerString
 }
 
 proc setSources {} {
@@ -38,21 +38,21 @@ proc setSources {} {
   set Sources {}
 
   if {[lsearch $IncludeModule "osvvm"] >= 0}   {
-    set path "$::fwfwk::OsvvmPath/osvvm/"
+    set path "$::fwk::OsvvmPath/osvvm/"
     set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
     foreach src $VHDLSrcs {
       lappend Sources [list $src "VHDL 2008" "osvvm"]
     }
   }
   if {[lsearch $IncludeModule "Common"] >= 0}   {
-    set path "$::fwfwk::OsvvmPath/Common/src/"
+    set path "$::fwk::OsvvmPath/Common/src/"
     set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
     foreach src $VHDLSrcs {
       lappend Sources [list $src "VHDL 2008" "osvvm_common"]
     }
   }
   if {[lsearch $IncludeModule "DpRam"] >= 0}   {
-    set path "$::fwfwk::OsvvmPath/DpRam/src/"
+    set path "$::fwk::OsvvmPath/DpRam/src/"
     set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
     foreach src $VHDLSrcs {
       lappend Sources [list $src "VHDL 2008" "osvvm_dpram"]
@@ -60,7 +60,7 @@ proc setSources {} {
   }
 
   if {[lsearch $IncludeModule "UART"]  >= 0}   {
-    set path "$::fwfwk::OsvvmPath/UART/src/"
+    set path "$::fwk::OsvvmPath/UART/src/"
     set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
     foreach src $VHDLSrcs {
       lappend Sources [list $src "VHDL 2008" "osvvm_uart"]
@@ -68,7 +68,7 @@ proc setSources {} {
   }
 
   if {[lsearch $IncludeModule "Axi4*"]  >= 0}   {
-    set path "$::fwfwk::OsvvmPath/AXI4/common/src"
+    set path "$::fwk::OsvvmPath/AXI4/common/src"
     set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
     foreach src $VHDLSrcs {
       lappend Sources [list $src "VHDL 2008" "osvvm_axi4"]
@@ -76,21 +76,21 @@ proc setSources {} {
   }
 
   if {[lsearch -exact $IncludeModule "Axi4"]  >= 0}   {
-    set path "$::fwfwk::OsvvmPath/AXI4/Axi4/src"
+    set path "$::fwk::OsvvmPath/AXI4/Axi4/src"
     set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
     foreach src $VHDLSrcs {
       lappend Sources [list $src "VHDL 2008" "osvvm_axi4"]
     }
   }
   if {[lsearch -exact $IncludeModule "Axi4Lite"]  >= 0}   {
-    set path "$::fwfwk::OsvvmPath/AXI4/Axi4Lite/src"
+    set path "$::fwk::OsvvmPath/AXI4/Axi4Lite/src"
     set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
     foreach src $VHDLSrcs {
       lappend Sources [list $src "VHDL 2008" "osvvm_axi4"]
     }
   }
   if {[lsearch -exact $IncludeModule "Axi4Stream"]  >= 0}   {
-    set path "$::fwfwk::OsvvmPath/AXI4/AxiStream/src"
+    set path "$::fwk::OsvvmPath/AXI4/Axi4Stream/src"
     set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
     foreach src $VHDLSrcs {
       lappend Sources [list $src "VHDL 2008" "osvvm_axi4"]

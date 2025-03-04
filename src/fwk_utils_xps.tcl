@@ -21,7 +21,7 @@
 # Utility functions to interact with the XILINX XPS system generator.
 # These functions are used to generate HDL files and C BSPs out of the
 # XPS XMP/MHS file format to describe processor systems.
-namespace eval ::fwfwk::utils::xps {
+namespace eval ::fwk::utils::xps {
 
   # ==============================================================================
   # Generate HDL sources from an XMP file that describes a processor system.
@@ -54,9 +54,9 @@ namespace eval ::fwfwk::utils::xps {
     lappend platgenCmd -log $outDir/platgen.log
     lappend platgenCmd $MHSFile
 
-    ::fwfwk::printDivider
-    ::fwfwk::printInfo "Executing platgen"
-    ::fwfwk::printDivider
+    ::fwk::printDivider
+    ::fwk::printInfo "Executing platgen"
+    ::fwk::printDivider
 
     eval exec 2> $outDir/stderr_platgen "platgen $platgenCmd"
 
@@ -79,7 +79,7 @@ namespace eval ::fwfwk::utils::xps {
     set MHSFile [file normalize $MHSFile]
 
     set CurDir [pwd]
-    cd $::fwfwk::PrjBuildPath
+    cd $::fwk::PrjBuildPath
 
     set basename [file rootname [file tail $MHSFile]]
 
@@ -89,9 +89,9 @@ namespace eval ::fwfwk::utils::xps {
     lappend psf2EdwardCmd -edwver 1.2
     lappend psf2EdwardCmd -xml $HwFile
 
-    ::fwfwk::printDivider
-    ::fwfwk::printInfo "Executing psf2Edward to generate the HwFile $HwFile"
-    ::fwfwk::printDivider
+    ::fwk::printDivider
+    ::fwk::printInfo "Executing psf2Edward to generate the HwFile $HwFile"
+    ::fwk::printDivider
 
     set fp [open "psf2EdwardCmd.tcl" w]
     puts $fp "exec 2>stderr_psf2Edward psf2Edward $psf2EdwardCmd"
@@ -113,7 +113,7 @@ namespace eval ::fwfwk::utils::xps {
     lappend appguruCmd -od $outDir
     set appguruCmd [concat $appguruCmd $appguruFlags]
 
-    ::fwfwk::printInfo "Executing appguru"
+    ::fwk::printInfo "Executing appguru"
 
     file mkdir $outDir
 

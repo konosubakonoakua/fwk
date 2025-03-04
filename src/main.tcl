@@ -18,7 +18,7 @@
 # Main Tcl script for the firmware framework. Starting point.
 # --------------------------------------------------------------------------- #
 
-namespace eval ::fwfwk {}
+namespace eval ::fwk {}
 
 global executionFolder
 global colorTerminal
@@ -29,7 +29,7 @@ set colorTerminal 0
 
 # -----------------------------------------------------------------------------
 # main
-proc ::fwfwk::main {args} {
+proc ::fwk::main {args} {
 
   global colorTerminal
   global hls_Headers
@@ -46,30 +46,30 @@ proc ::fwfwk::main {args} {
   set scriptFolder [file dirname $dispScriptFile]
   set executionFolder [pwd]
 
-  set ::fwfwk::GuiMode 0;       # default no gui
-  set ::fwfwk::ShellMode 0;     # default no shell
-  set ::fwfwk::ModuleOwnLib 0;  # default Modules in common default libraries
+  set ::fwk::GuiMode 0;       # default no gui
+  set ::fwk::ShellMode 0;     # default no shell
+  set ::fwk::ModuleOwnLib 0;  # default Modules in common default libraries
 
   # if rexecuting, Path already exist:
-  if {[info exists ::fwfwk::ProjectPath] } {
-    cd $::fwfwk::ProjectPath/fwk/src
+  if {[info exists ::fwk::ProjectPath] } {
+    cd $::fwk::ProjectPath/fwk/src
   } else {
     # go to script location
     # puts "root: [file tail $dispScriptFile]"
     if { [file tail $dispScriptFile] == "vsim"} {
       set args [lrange [lindex $args end] 2 end]
-      proc ::fwfwk::exit {{arg}} { if { $arg != "" } {quit -code $arg} else {quit}}
+      proc ::fwk::exit {{arg}} { if { $arg != "" } {quit -code $arg} else {quit}}
       cd fwk/src
     } else {
       cd $scriptFolder
     }
 
     # set absolute path of the current project
-    set ::fwfwk::ProjectPath [file normalize "../../"]
-    set ::fwfwk::Path ${::fwfwk::ProjectPath}/fwk/src
+    set ::fwk::ProjectPath [file normalize "../../"]
+    set ::fwk::Path ${::fwk::ProjectPath}/fwk/src
   }
   # create tool type variable if does not exist
-  if {![info exists ::fwfwk::ToolType] } {set ::fwfwk::ToolType "" }
+  if {![info exists ::fwk::ToolType] } {set ::fwk::ToolType "" }
 
   # -----------------------------------------------------------------------------
   # load libraries
@@ -77,23 +77,23 @@ proc ::fwfwk::main {args} {
   set TclVersion [info patchlevel]
   set match [regexp {(\d+)\.(\d+).(\d+)} $TclVersion totalmach TclMajor TclMinor TclPatch]
   if { "$TclMajor.$TclMinor" == "8.4" } {
-    sourceFwkFile $::fwfwk::Path/dict.tcl
+    sourceFwkFile $::fwk::Path/dict.tcl
   }
 
   # sourceFwkFile main framework
-  sourceFwkFile fwfwk.tcl
+  sourceFwkFile fwk.tcl
 
-  # sourceFwkFile fwfwk utils library
-  sourceFwkFile fwfwk_utils.tcl
+  # sourceFwkFile fwk utils library
+  sourceFwkFile fwk_utils.tcl
 
-  # sourceFwkFile fwfwk address library
-  sourceFwkFile fwfwk_addr.tcl
+  # sourceFwkFile fwk address library
+  sourceFwkFile fwk_addr.tcl
 
-  # sourceFwkFile fwfwk doc library
-  sourceFwkFile fwfwk_doc.tcl
+  # sourceFwkFile fwk doc library
+  sourceFwkFile fwk_doc.tcl
 
   # sourceFwkFile xps specific utils library
-  sourceFwkFile fwfwk_utils_xps.tcl
+  sourceFwkFile fwk_utils_xps.tcl
 
   # default variables settings
   set taskoption ""
@@ -103,72 +103,72 @@ proc ::fwfwk::main {args} {
   set configFile "../../cfg/default.cfg"
 
   # get noexit option arg
-  set args [::fwfwk::utils::parseArgValue $args "--colorterm" colorTerminal]
+  set args [::fwk::utils::parseArgValue $args "--colorterm" colorTerminal]
 
-  ::fwfwk::printDivider
+  ::fwk::printDivider
   puts ""
-  ::fwfwk::printCBM "    __\/\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\__\/\\\\\\______________\/\\\\\\__\/\\\\\\________\/\\\\_"
-  ::fwfwk::printCBM "     _\\\/\\\\\\\/\/\/\/\/\/\/\/\/\/\/__\\\/\\\\\\_____________\\\/\\\\\\_\\\/\\\\\\_____\/\\\\\/\/__"
-  ::fwfwk::printCBM "      _\\\/\\\\\\_____________\\\/\\\\\\_____________\\\/\\\\\\_\\\/\\\\\\__\/\\\\\\\/\/_____"
-  ::fwfwk::printCBM "       _\\\/\\\\\\\\\\\\\\\\\\\\\\_____\\\/\/\\\\\\____\/\\\\\\____\/\\\\\\__\\\/\\\\\\\\\\\\\/\/\\\\\\_____"
-  ::fwfwk::printCBM "        _\\\/\\\\\\\/\/\/\/\/\/\/_______\\\/\/\\\\\\__\/\\\\\\\\\\__\/\\\\\\___\\\/\\\\\\\/\/_\\\/\/\\\\\\____"
-  ::fwfwk::printCBM "         _\\\/\\\\\\_______________\\\/\/\\\\\\\/\\\\\\\/\\\\\\\/\\\\\\____\\\/\\\\\\____\\\/\/\\\\\\___"
-  ::fwfwk::printCBM "          _\\\/\\\\\\________________\\\/\/\\\\\\\\\\\\\/\/\\\\\\\\\\_____\\\/\\\\\\_____\\\/\/\\\\\\__"
-  ::fwfwk::printCBM "           _\\\/\\\\\\_________________\\\/\/\\\\\\__\\\/\/\\\\\\______\\\/\\\\\\______\\\/\/\\\\\\_"
-  ::fwfwk::printCBM "            _\\\/\/\/___________________\\\/\/\/____\\\/\/\/_______\\\/\/\/________\\\/\/\/__"
+  ::fwk::printCBM "    __\/\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\__\/\\\\\\______________\/\\\\\\__\/\\\\\\________\/\\\\_"
+  ::fwk::printCBM "     _\\\/\\\\\\\/\/\/\/\/\/\/\/\/\/\/__\\\/\\\\\\_____________\\\/\\\\\\_\\\/\\\\\\_____\/\\\\\/\/__"
+  ::fwk::printCBM "      _\\\/\\\\\\_____________\\\/\\\\\\_____________\\\/\\\\\\_\\\/\\\\\\__\/\\\\\\\/\/_____"
+  ::fwk::printCBM "       _\\\/\\\\\\\\\\\\\\\\\\\\\\_____\\\/\/\\\\\\____\/\\\\\\____\/\\\\\\__\\\/\\\\\\\\\\\\\/\/\\\\\\_____"
+  ::fwk::printCBM "        _\\\/\\\\\\\/\/\/\/\/\/\/_______\\\/\/\\\\\\__\/\\\\\\\\\\__\/\\\\\\___\\\/\\\\\\\/\/_\\\/\/\\\\\\____"
+  ::fwk::printCBM "         _\\\/\\\\\\_______________\\\/\/\\\\\\\/\\\\\\\/\\\\\\\/\\\\\\____\\\/\\\\\\____\\\/\/\\\\\\___"
+  ::fwk::printCBM "          _\\\/\\\\\\________________\\\/\/\\\\\\\\\\\\\/\/\\\\\\\\\\_____\\\/\\\\\\_____\\\/\/\\\\\\__"
+  ::fwk::printCBM "           _\\\/\\\\\\_________________\\\/\/\\\\\\__\\\/\/\\\\\\______\\\/\\\\\\______\\\/\/\\\\\\_"
+  ::fwk::printCBM "            _\\\/\/\/___________________\\\/\/\/____\\\/\/\/_______\\\/\/\/________\\\/\/\/__"
   puts ""
-  ::fwfwk::printDivider
-  ::fwfwk::printCBM " FPGA Firmware Framework Project (FWK)"
-  ::fwfwk::printCBM "                                                 developed by MSK Group of DESY"
-  ::fwfwk::printDivider
+  ::fwk::printDivider
+  ::fwk::printCBM " FPGA Firmware Framework Project (FWK)"
+  ::fwk::printCBM "                                                 developed by MSK Group of DESY"
+  ::fwk::printDivider
 
-  ::fwfwk::printInfo "Absolute path of the firmware framework project:\n\[::fwfwk::ProjectPath\] ${::fwfwk::ProjectPath}"
+  ::fwk::printInfo "Absolute path of the firmware framework project:\n\[::fwk::ProjectPath\] ${::fwk::ProjectPath}"
 
   #puts "Arguments:"
-  ::fwfwk::printInfo "main.tcl \[args\]: $args"
+  ::fwk::printInfo "main.tcl \[args\]: $args"
 
   if { [llength $args] == 0 } {
     return
   }
 
   # get noexit option arg
-  set args [::fwfwk::utils::parseArgFlag $args "--exit" Exit]
-  set ::fwfwk::ExitMode $Exit
+  set args [::fwk::utils::parseArgFlag $args "--exit" Exit]
+  set ::fwk::ExitMode $Exit
 
   # get project config file arg
-  set args [::fwfwk::utils::parseArgValue $args "-c" configFile]
+  set args [::fwk::utils::parseArgValue $args "-c" configFile]
 
   # get tool
-  set args [::fwfwk::utils::parseArgValue $args "-t" toolType]
+  set args [::fwk::utils::parseArgValue $args "-t" toolType]
 
-  ::fwfwk::loadProjectInfo $configFile
+  ::fwk::loadProjectInfo $configFile
 
-  if { $toolType != $::fwfwk::ToolType && $toolType != "" } {
-    ::fwfwk::printWarning "overwriting default tool type with $toolType\n"
-    set ::fwfwk::ToolType $toolType }
+  if { $toolType != $::fwk::ToolType && $toolType != "" } {
+    ::fwk::printWarning "overwriting default tool type with $toolType\n"
+    set ::fwk::ToolType $toolType }
 
   # sourceFwkFile the tool backend
-  ::fwfwk::printInfo "Sourcing  fwfwk_${::fwfwk::ToolType}.tcl"
-  if { [file exists ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl] } {
-    namespace eval ::fwfwk::tool {
+  ::fwk::printInfo "Sourcing  fwk_${::fwk::ToolType}.tcl"
+  if { [file exists ${::fwk::Path}/fwk_${::fwk::ToolType}.tcl] } {
+    namespace eval ::fwk::tool {
       # indicates whether the tool has tool-specific procedures
       variable SetPrjProperties 1
-      sourceFwkFile ${::fwfwk::Path}/fwfwk_${::fwfwk::ToolType}.tcl
+      sourceFwkFile ${::fwk::Path}/fwk_${::fwk::ToolType}.tcl
       namespace export createProject buildProject postBuildProject cleanProject
       namespace export genAddIP exportOut addSources
     }
   } else {
-    ::fwfwk::printWarning "no tool fwfwk_${::fwfwk::ToolType}.tcl backend found.\n"
+    ::fwk::printWarning "no tool fwk_${::fwk::ToolType}.tcl backend found.\n"
   }
 
   # sourceFwkFile optional libraries if proper variables set
   # OSVVM
   if { [info exists ::env(FWK_OSVVM_PATH)] } {
     if { ! [file exists $::env(FWK_OSVVM_PATH)]} {
-      ::fwfwk::printWarning "FWK_OSVVM_PATH: $::env(FWK_OSVVM_PATH) path does not exists";
+      ::fwk::printWarning "FWK_OSVVM_PATH: $::env(FWK_OSVVM_PATH) path does not exists";
     } else {
-      set ::fwfwk::OsvvmPath $::env(FWK_OSVVM_PATH)
-      ::fwfwk::printInfo "Sourcing OSVVM scripts from ::env(FWK_OSVVM_PATH): $::fwfwk::OsvvmPath"
+      set ::fwk::OsvvmPath $::env(FWK_OSVVM_PATH)
+      ::fwk::printInfo "Sourcing OSVVM scripts from ::env(FWK_OSVVM_PATH): $::fwk::OsvvmPath"
       namespace eval ::osvvmfwk {
         sourceFwkFile $::env(FWK_OSVVM_PATH)/Scripts/StartUp.tcl
       }
@@ -176,10 +176,10 @@ proc ::fwfwk::main {args} {
   }
 
   # create out folder if does not exist
-  ::fwfwk::createOutDir
+  ::fwk::createOutDir
 
   # --------------------------------------------
-  set runResult [eval ::fwfwk::run $args]
+  set runResult [eval ::fwk::run $args]
   # --------------------------------------------
 
   # exit tool
@@ -193,27 +193,27 @@ proc ::fwfwk::main {args} {
 }
 
 # -----------------------------------------------------------------------------
-proc ::fwfwk::run { args } {
+proc ::fwk::run { args } {
 
   variable taskOption {}
   variable addressType {}
   variable docType {}
 
   # get addrestype option args
-  set args [::fwfwk::utils::parseArgValue $args "-a" addressType]
+  set args [::fwk::utils::parseArgValue $args "-a" addressType]
 
   # get doc type
-  set args [::fwfwk::utils::parseArgValue $args "-dt" docType]
+  set args [::fwk::utils::parseArgValue $args "-dt" docType]
 
   # get task option arg
-  set args [::fwfwk::utils::parseArgValue $args "-o" taskOption]
+  set args [::fwk::utils::parseArgValue $args "-o" taskOption]
 
-  ::fwfwk::getVersion ::fwfwk
-  ::fwfwk::printProjectInfo
-  ::fwfwk::listSubmodules
+  ::fwk::getVersion ::fwk
+  ::fwk::printProjectInfo
+  ::fwk::listSubmodules
 
-  set ::fwfwk::ReleasePath  [file join $::fwfwk::ProjectPath out $::fwfwk::PrjBuildName]
-  set ::fwfwk::ReleaseName  ${::fwfwk::PrjBuildName}_${::fwfwk::VerString}
+  set ::fwk::ReleasePath  [file join $::fwk::ProjectPath out $::fwk::PrjBuildName]
+  set ::fwk::ReleaseName  ${::fwk::PrjBuildName}_${::fwk::VerString}
 
   foreach task $args {
     switch $task {
@@ -221,39 +221,38 @@ proc ::fwfwk::run { args } {
         # default prints just initial
       }
       "init" {
-        if { [namespace exists ::fwfwk::src] } { namespace delete ::fwfwk::src }
-        if { [namespace exists ::fwfwk::ip] } { namespace delete ::fwfwk::ip }
-        if { [namespace exists ::fwfwk::lib] } { namespace delete ::fwfwk::lib }
-        ::fwfwk::printCBM "\n== INIT =="
-        if { [info exists ::fwfwk::OsvvmPath]} {
-          ::fwfwk::addSrcModule ::fwfwk::lib osvvm ./lib_osvvm.tcl
+        if { [namespace exists ::fwk::src] } { namespace delete ::fwk::src }
+        if { [namespace exists ::fwk::ip] } { namespace delete ::fwk::ip }
+        if { [namespace exists ::fwk::lib] } { namespace delete ::fwk::lib }
+        ::fwk::printCBM "\n== INIT =="
+        if { [info exists ::fwk::OsvvmPath]} {
+          ::fwk::addSrcModule ::fwk::lib osvvm ./lib_osvvm.tcl
         } else {                # evaluate and create empty namespace
-          namespace eval ::fwfwk::lib {}
+          namespace eval ::fwk::lib {}
         }
-        ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
-        ::fwfwk::genSrcTree
+        ::fwk::addSrcModule ::fwk src $::fwk::ProjectTcl
+        ::fwk::genSrcTree
       }
       "addr"   {
-        ::fwfwk::printCBM "\n== ADDRESS SPACE =="
-        ::fwfwk::addr::main $addressType
+        ::fwk::printCBM "\n== ADDRESS SPACE =="
+        ::fwk::addr::main $addressType
       }
       "doc"   {
-        ::fwfwk::printCBM "\n== DOCUMENTATION =="
-        ::fwfwk::doc::main $docType
+        ::fwk::printCBM "\n== DOCUMENTATION =="
+        ::fwk::doc::main $docType
       }
-      "shell"     { ::fwfwk::openProject ;  set ::fwfwk::ShellMode 1 }
-      "create"    { ::fwfwk::createProject }
-      "build"     { ::fwfwk::buildProject }
-      "postbuild" { ::fwfwk::postBuildProject }
-      "simulate"  { ::fwfwk::simulateProject }
-      "synth"     { ::fwfwk::synthProject }
-      "clean"     { ::fwfwk::cleanProject $::fwfwk::PrjBuildName }
-      "test"      { ::fwfwk::testProject }
-      "gui"       { ::fwfwk::guiProject }
-      "sdk"       { ::fwfwk::openSdk }
-      "version"   { ::fwfwk::projectVersion }
+      "shell"     { ::fwk::openProject ;  set ::fwk::ShellMode 1 }
+      "create"    { ::fwk::createProject }
+      "build"     { ::fwk::buildProject }
+      "postbuild" { ::fwk::postBuildProject }
+      "simulate"  { ::fwk::simulateProject }
+      "synth"     { ::fwk::synthProject }
+      "clean"     { ::fwk::cleanProject $::fwk::PrjBuildName }
+      "test"      { ::fwk::testProject }
+      "gui"       { ::fwk::guiProject }
+      "sdk"       { ::fwk::openSdk }
       default  {
-        ::fwfwk::printError "Unrecognized command: $task"
+        ::fwk::printError "Unrecognized command: $task"
         return -1
       }
     }
@@ -262,16 +261,16 @@ proc ::fwfwk::run { args } {
 }
 
 # rerun main init with all
-proc ::fwfwk::reinit {} {
+proc ::fwk::reinit {} {
   set currPath [pwd]
-  cd $::fwfwk::ProjectPath
-  if { [catch { eval ::fwfwk::main $::argv } resulttext] } {}
+  cd $::fwk::ProjectPath
+  if { [catch { eval ::fwk::main $::argv } resulttext] } {}
   cd $currPath
 }
 
 # wrap source procedure to add tool specific switches
 proc sourceFwkFile { sourceFile } {
-  if { $::fwfwk::GuiMode && ($::fwfwk::ToolType == "vivado" || $::fwfwk::ToolType == "planahead" )} {
+  if { $::fwk::GuiMode && ($::fwk::ToolType == "vivado" || $::fwk::ToolType == "planahead" )} {
     set script "source -notrace $sourceFile"
     uplevel $script
   } else {
@@ -280,16 +279,16 @@ proc sourceFwkFile { sourceFile } {
   }
 }
 
-proc ::fwfwk::exit { exitCode } {
-  if { $::fwfwk::ExitMode == 1 } {
+proc ::fwk::exit { exitCode } {
+  if { $::fwk::ExitMode == 1 } {
     ::exit $exitCode
   } else {
-    ::fwfwk::printError "Exit code $exitCode"
+    ::fwk::printError "Exit code $exitCode"
     return -code error "Process Failed"
   }
 }
 
-proc ::fwfwk::procErrorInfo {errInfo} {
+proc ::fwk::procErrorInfo {errInfo} {
   set nameSpace ""
   set line 0
   set nsMatch [regexp {in namespace eval\s+"([a-zA-Z0-9_:]+)"\s+} $errInfo totalmach nameSpace]
@@ -309,7 +308,7 @@ proc ::fwfwk::procErrorInfo {errInfo} {
     for {set var $startLine} { $var < $endLine } { incr var } {
       set curLine [lindex $lines [expr {$var-1}]]
       if { $var == $line } {
-        ::fwfwk::printc {-fg red -style bright} "> $curLine "
+        ::fwk::printc {-fg red -style bright} "> $curLine "
         #puts "> $curLine "
       } else { puts $curLine }
     }
@@ -326,7 +325,7 @@ proc ::fwfwk::procErrorInfo {errInfo} {
       incr currLine
       if {[gets $fid line] == -1} break
       if {$currLine == $lineNumber} {
-        ::fwfwk::printc {-fg red -style bright} "> $line"
+        ::fwk::printc {-fg red -style bright} "> $line"
       }
     }
     puts "..."
@@ -335,33 +334,33 @@ proc ::fwfwk::procErrorInfo {errInfo} {
 
 }
 
-proc ::fwfwk::catchHdl { command {message ""} } {
+proc ::fwk::catchHdl { command {message ""} } {
   if { [catch { uplevel $command } errmsg ] } {
     puts "\n"
-    if {$message != "" } { ::fwfwk::printError $message }
+    if {$message != "" } { ::fwk::printError $message }
     set einfo $::errorInfo
     set ecode $::errorCode
     # puts $einfo
-    ::fwfwk::printError $errmsg
-    ::fwfwk::procErrorInfo $einfo
-    ::fwfwk::printError "Project script failed with error code: $ecode"
+    ::fwk::printError $errmsg
+    ::fwk::procErrorInfo $einfo
+    ::fwk::printError "Project script failed with error code: $ecode"
     puts ""
-    ::fwfwk::exit -2
+    ::fwk::exit -2
   }
 }
 
 # -----------------------------------------------------------------------------
 # main run if not sourced
 if { [info script] == $::argv0 } {
-  if { [catch { eval ::fwfwk::main $::argv } errmsg] } {
+  if { [catch { eval ::fwk::main $::argv } errmsg] } {
     set einfo $::errorInfo
     set ecode $::errorCode
     puts "\n"
-    ::fwfwk::printError $errmsg
-    ::fwfwk::procErrorInfo $einfo
-    ::fwfwk::printError "Project script failed with error code: $ecode"
+    ::fwk::printError $errmsg
+    ::fwk::procErrorInfo $einfo
+    ::fwk::printError "Project script failed with error code: $ecode"
     puts ""
-    ::fwfwk::exit -10
+    ::fwk::exit -10
   }
 }
 

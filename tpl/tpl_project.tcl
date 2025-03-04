@@ -4,7 +4,7 @@
 
 # ==============================================================================
 proc init {} {
-  # addSrcModule bsp $::fwfwk::SrcPath/bsp_name/tcl/main.tcl
+  # addSrcModule bsp $::fwk::SrcPath/bsp_name/tcl/main.tcl
 }
 
 # ==============================================================================

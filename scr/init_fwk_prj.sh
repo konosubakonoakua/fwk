@@ -51,7 +51,7 @@ echo "------------------------------------------------------------"
 read -p "Initialize Yocto config and meta-hdf layer? [y/n] " answer
 
 if [[ "$answer" == [Yy]* ]]; then
-    ./fwk/scr/yocto/init_fwfwk_yocto.sh
+    ./fwk/scr/yocto/init_fwk_yocto.sh
 else
     echo "Skipping Yocto initialization"
 fi

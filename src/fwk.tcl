@@ -22,7 +22,7 @@
 # ==============================================================================
 ## main framework namespace
 # consist of namespace variables and procedures
-namespace eval ::fwfwk {
+namespace eval ::fwk {
 
   # main framework variables
   variable ProjectPath
@@ -80,8 +80,8 @@ namespace eval ::fwfwk {
   # ==============================================================================
   ## @brief
   # addFwModule {ns ModuleName TclFile}
-  #   adds firmware module to the fwfwk namespace
-  #   creates a new namespace under ::fwfwk::src::{ModuleName} with dedicated procedures
+  #   adds firmware module to the fwk namespace
+  #   creates a new namespace under ::fwk::src::{ModuleName} with dedicated procedures
   #   as well sources provided module TclFile
   # @param  ns            name of the namespace where module should be included
   # @param  ModuleName    name of the module, this wil give name to new namespace
@@ -93,7 +93,7 @@ namespace eval ::fwfwk {
   ## @brief
   # addSrcModuleAsIp {ns ModuleName TclFile}
   #   Creates packaged IP from a firmware module and adds it to the tool's IP repo
-  #   creates a new namespace under ::fwfwk::src::{ModuleName} with dedicated procedures
+  #   creates a new namespace under ::fwk::src::{ModuleName} with dedicated procedures
   # @param  ns            name of the namespace where module should be included
   # @param  ModuleName    name of the module, this wil give name to new namespace
   # @param  TclFile       module Tcl file to be sourced under module namespace
@@ -101,10 +101,10 @@ namespace eval ::fwfwk {
   proc addSrcModuleAsIp {ns ModuleName TclFile} {}
 
   # ==============================================================================
-  ##   create a list of available namespaces under ::fwfwk::NamespacesList
-  #   default namespace ::fwfwk
+  ##   create a list of available namespaces under ::fwk::NamespacesList
+  #   default namespace ::fwk
   #
-  proc createNamespacesList {{ns ::fwfwk}} {}
+  proc createNamespacesList {{ns ::fwk}} {}
 
   # ==============================================================================
   ## loadProjectInfo::
@@ -175,7 +175,7 @@ namespace eval ::fwfwk {
 # ==============================================================================
 # ==============================================================================
 # Make procedures visible
-namespace eval ::fwfwk {
+namespace eval ::fwk {
   namespace export doOnCreate \
   setSources \
   addSrcModule \
@@ -207,25 +207,25 @@ proc addAddressSpace {{_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 
 # ==============================================================================
 # ==============================================================================
-proc ::fwfwk::addSrcModule {ns ModuleName TclFile {ConfigVars {}} } {
+proc ::fwk::addSrcModule {ns ModuleName TclFile {ConfigVars {}} } {
 
-  ::fwfwk::printInfo "Creating namespace ${ns}::${ModuleName}"
+  ::fwk::printInfo "Creating namespace ${ns}::${ModuleName}"
 
   if { [namespace exists ${ns}::${ModuleName}] } {
-    ::fwfwk::printError "namespace ${ns}::${ModuleName} already exists, please add Module: ${ModuleName} only one time "
-    ::fwfwk::exit -2
+    ::fwk::printError "namespace ${ns}::${ModuleName} already exists, please add Module: ${ModuleName} only one time "
+    ::fwk::exit -2
   }
 
-  lappend ::fwfwk::SrcNamespacesList ${ns}::${ModuleName}
+  lappend ::fwk::SrcNamespacesList ${ns}::${ModuleName}
 
   # check if Tcl file exist before creating new namespace
   # set tclfile to temp to be accessible for created namespace
   if { [ file isfile $TclFile ] }  {
     # full path
-    set ::fwfwk::tmpTclPath [file normalize $TclFile ]
-  } elseif { [ file isfile $::fwfwk::ProjectPath/$TclFile ] } {
+    set ::fwk::tmpTclPath [file normalize $TclFile ]
+  } elseif { [ file isfile $::fwk::ProjectPath/$TclFile ] } {
     # relative to project path
-    set ::fwfwk::tmpTclPath [file normalize $::fwfwk::ProjectPath/$TclFile ]
+    set ::fwk::tmpTclPath [file normalize $::fwk::ProjectPath/$TclFile ]
   } else {
     # relative to tcl file
     set curDir [pwd]
@@ -233,17 +233,17 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile {ConfigVars {}} } {
       cd [subst $${ns}::TclPath]
     }
     if { [ file isfile $TclFile ] } {
-      set ::fwfwk::tmpTclPath [file normalize $TclFile ]
+      set ::fwk::tmpTclPath [file normalize $TclFile ]
     } else {
-      ::fwfwk::printError "${ns}::${ModuleName} cannot open Tcl file, namespace not created\n"
-      ::fwfwk::exit -2
+      ::fwk::printError "${ns}::${ModuleName} cannot open Tcl file, namespace not created\n"
+      ::fwk::exit -2
     }
     cd $curDir
   }
 
-  # Save the Configuration parameters inside fwfwk namespace 
+  # Save the Configuration parameters inside fwk namespace 
   # such that we can influence the ${ns}::${ModuleName} namespace
-  set ::fwfwk::tmpModConfVars $ConfigVars
+  set ::fwk::tmpModConfVars $ConfigVars
 
   # create namespace for the module
   namespace eval ${ns}::${ModuleName} {
@@ -285,18 +285,18 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile {ConfigVars {}} } {
     set ModuleName [namespace tail $CurrentNamespace]
     set NsLevel [expr {[llength [split $CurrentNamespace "::"]]/2 - 1}]
 
-    # aliases to ::fwfwk function to be available in new namespace
-    interp alias {}  ${CurrentNamespace}::addSrcModule {} ::fwfwk::addSrcModule ${CurrentNamespace}
-    interp alias {}  ${CurrentNamespace}::addSrcModuleAsIp {} ::fwfwk::addSrcModuleAsIp ${CurrentNamespace}
-    interp alias {}  ${CurrentNamespace}::addSources {} ::fwfwk::addSources ${CurrentNamespace}
-    interp alias {}  ${CurrentNamespace}::addFwkIp {} ::fwfwk::addFwkIp
-    interp alias {}  ${CurrentNamespace}::addGenIPSources {} ::fwfwk::addGenIPSources ${CurrentNamespace}
-    interp alias {}  ${CurrentNamespace}::parseVhdlConfigFile {} ::fwfwk::parseVhdlConfigFile ${CurrentNamespace}
-    interp alias {}  ${CurrentNamespace}::getVersion {} ::fwfwk::getVersion ${CurrentNamespace}
-    interp alias {}  ${CurrentNamespace}::genModVerFile {} ::fwfwk::genModVerFile ${CurrentNamespace}
-    interp alias {}  ${CurrentNamespace}::genPrjVerFile {} ::fwfwk::genPrjVerFile ${CurrentNamespace}
-    interp alias {}  ${CurrentNamespace}::addAddressSpace {} ::fwfwk::addAddressSpace ${CurrentNamespace}
-    interp alias {}  ${CurrentNamespace}::genHdlFromConfig {} ::fwfwk::genHdlFromConfig ${CurrentNamespace}
+    # aliases to ::fwk function to be available in new namespace
+    interp alias {}  ${CurrentNamespace}::addSrcModule {} ::fwk::addSrcModule ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addSrcModuleAsIp {} ::fwk::addSrcModuleAsIp ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addSources {} ::fwk::addSources ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addFwkIp {} ::fwk::addFwkIp
+    interp alias {}  ${CurrentNamespace}::addGenIPSources {} ::fwk::addGenIPSources ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::parseVhdlConfigFile {} ::fwk::parseVhdlConfigFile ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::getVersion {} ::fwk::getVersion ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::genModVerFile {} ::fwk::genModVerFile ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::genPrjVerFile {} ::fwk::genPrjVerFile ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addAddressSpace {} ::fwk::addAddressSpace ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::genHdlFromConfig {} ::fwk::genHdlFromConfig ${CurrentNamespace}
 
     # framework sourceFwkFile module procedure handles stubs
     # commented - we check if exists before calling, no more stubs execution
@@ -309,7 +309,7 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile {ConfigVars {}} } {
     # proc doPostBuild {} {}
 
     # sourceFwkFile module tcl file, check absolute and relative path
-    set TclFile $::fwfwk::tmpTclPath
+    set TclFile $::fwk::tmpTclPath
     set TclPath [file dirname [file normalize $TclFile]]
     set Path [file normalize $TclPath/.. ]
 
@@ -322,99 +322,99 @@ proc ::fwfwk::addSrcModule {ns ModuleName TclFile {ConfigVars {}} } {
     set Ver 0
     set Timestamp 0
     # get module version
-    ::fwfwk::getVersion $CurrentNamespace
+    ::fwk::getVersion $CurrentNamespace
 
     # inject versions to configuration variable
     set Config(C_VERSION)       [format 0x%08x $Ver]
     set Config(C_TIMESTAMP)     $Timestamp
-    set Config(C_PRJ_VERSION)   [format 0x%08x $::fwfwk::Ver]
-    set Config(C_PRJ_SHASUM)    $::fwfwk::VerShasum
-    set Config(C_PRJ_TIMESTAMP) $::fwfwk::Timestamp
+    set Config(C_PRJ_VERSION)   [format 0x%08x $::fwk::Ver]
+    set Config(C_PRJ_SHASUM)    $::fwk::VerShasum
+    set Config(C_PRJ_TIMESTAMP) $::fwk::Timestamp
 
     # Inject the Config parameters inside the namespace BEFORE 
     # running the init proc of a module in order to make sure
     # higher level namespace can influence the init Config parameters.
     if { [llength [namespace which ${CurrentNamespace}::init]] } {
-      dict for {key value} $::fwfwk::tmpModConfVars {
+      dict for {key value} $::fwk::tmpModConfVars {
         set Config($key) $value
       }
-      ::fwfwk::catchHdl ${CurrentNamespace}::init "in $TclFile"
+      ::fwk::catchHdl ${CurrentNamespace}::init "in $TclFile"
     }
     cd $curDir
   }
 
-  unset -nocomplain ::fwfwk::tmpModConfVars
-  unset -nocomplain ::fwfwk::tmpTclPath
+  unset -nocomplain ::fwk::tmpModConfVars
+  unset -nocomplain ::fwk::tmpTclPath
 
 }
 
 # ==============================================================================
-proc ::fwfwk::addSrcModuleAsIp {ns ModuleName TclFile {ConfigVars {}}} {
+proc ::fwk::addSrcModuleAsIp {ns ModuleName TclFile {ConfigVars {}}} {
   # the namespace is created as for a normal module
-  ::fwfwk::addSrcModule ::fwfwk::ip $ModuleName $TclFile $ConfigVars
+  ::fwk::addSrcModule ::fwk::ip $ModuleName $TclFile $ConfigVars
 
   # check variables
-  # set modNs ::fwfwk::ip::${ModuleName}
+  # set modNs ::fwk::ip::${ModuleName}
   # set Name  [subst $${modNs}::Name]
-  # if { $Name == ""} { ::fwfwk::printError "No `Name` variable defined in module $ModuleName init."; ::fwfwk::exit -1 }
+  # if { $Name == ""} { ::fwk::printError "No `Name` variable defined in module $ModuleName init."; ::fwk::exit -1 }
   # set Vendor  [subst $${modNs}::Vendor]
-  # if { $Vendor == ""} { ::fwfwk::printError "No `Vendor` variable defined in module $ModuleName init."; ::fwfwk::exit -1 }
+  # if { $Vendor == ""} { ::fwk::printError "No `Vendor` variable defined in module $ModuleName init."; ::fwk::exit -1 }
 
 }
 
 # ==============================================================================
 # generate module in namespace as an IP using tool dependent functions
-proc ::fwfwk::packageIp {ns} {
+proc ::fwk::packageIp {ns} {
   set ModuleName [subst $${ns}::ModuleName]
 
-  set ::fwfwk::IpFlow 1
+  set ::fwk::IpFlow 1
 
-  ::fwfwk::printCBM "\n== CREATE/PACKAGE IP  $ModuleName =="
+  ::fwk::printCBM "\n== CREATE/PACKAGE IP  $ModuleName =="
 
   set curDir [pwd]
-  file mkdir ${::fwfwk::PrjPath}/ip_${ModuleName}
-  cd $::fwfwk::PrjPath/ip_${ModuleName}
+  file mkdir ${::fwk::PrjPath}/ip_${ModuleName}
+  cd $::fwk::PrjPath/ip_${ModuleName}
 
-  ::fwfwk::tool::createProject ip_$ModuleName
+  ::fwk::tool::createProject ip_$ModuleName
 
   #
-  # follow a similar flow to ::fwfwk::createProject
+  # follow a similar flow to ::fwk::createProject
   #
-  if { $::fwfwk::addr::TypesToGen != {} } {
-    ::fwfwk::addr::main $::fwfwk::addr::TypesToGen ::fwfwk::ip::${ModuleName}::AddressSpace ip_${ModuleName}
-    ::fwfwk::addr::addAddrSrc
-  } else { ::fwfwk::printInfo "No address space outputs to generate set in ::fwfwk::addr::TypesToGen" }
+  if { $::fwk::addr::TypesToGen != {} } {
+    ::fwk::addr::main $::fwk::addr::TypesToGen ::fwk::ip::${ModuleName}::AddressSpace ip_${ModuleName}
+    ::fwk::addr::addAddrSrc
+  } else { ::fwk::printInfo "No address space outputs to generate set in ::fwk::addr::TypesToGen" }
 
-  ::fwfwk::setSources ::fwfwk::ip::$ModuleName
+  ::fwk::setSources ::fwk::ip::$ModuleName
   # extra steps, e.g. generate address space sources and mapfile
 
-  ::fwfwk::doOnCreate ::fwfwk::ip::$ModuleName
+  ::fwk::doOnCreate ::fwk::ip::$ModuleName
 
   # call tool-specific IP packaging procedure
-  ::fwfwk::tool::packageIp $::fwfwk::IpRepoPath ::fwfwk::ip::$ModuleName
+  ::fwk::tool::packageIp $::fwk::IpRepoPath ::fwk::ip::$ModuleName
 
-  ::fwfwk::tool::closeProject
+  ::fwk::tool::closeProject
 
   # # don't repeat these as part of the main project flow
   # rename ${ns}::${ModuleName}::setSources ""
   # proc ${ns}::${ModuleName}::setSources {} {puts "empty setSources"}
   # rename ${ns}::${ModuleName}::doOnCreate ""
   # proc ${ns}::${ModuleName}::doOnCreate {} {puts "empty doOnCreate"}
-  ::fwfwk::printSuccess "IP $ModuleName Sucessfully created\n"
+  ::fwk::printSuccess "IP $ModuleName Sucessfully created\n"
 
-  set ::fwfwk::IpFlow 0
+  set ::fwk::IpFlow 0
 
   cd $curDir
 
 }
 
 # ==============================================================================
-proc ::fwfwk::loadProjectInfo {cfgFile} {
+proc ::fwk::loadProjectInfo {cfgFile} {
 
   global executionFolder
 
-  set configFile [file join $::fwfwk::ProjectPath cfg default.cfg]
-  ::fwfwk::printInfo "Getting default project configuration from: default.cfg"
+  set configFile [file join $::fwk::ProjectPath cfg default.cfg]
+  ::fwk::printInfo "Getting default project configuration from: default.cfg"
 
   if {[file exists $configFile]} {
     set Cfg [open $configFile r]
@@ -422,13 +422,13 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
       set match [regexp {^(?!#\n)(\w+)\s*=\s*(.*)$} $line totalmatch name value]
       if {1 == $match} {
         set $name  $value
-        set ::fwfwk::$name $value
+        set ::fwk::$name $value
       }
     }
 
   } else  {
-    ::fwfwk::printError "Cannot open default.cfg"
-    ::fwfwk::exit -7
+    ::fwk::printError "Cannot open default.cfg"
+    ::fwk::exit -7
   }
 
   # check provided cfgFile
@@ -439,64 +439,64 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
     # if provided in absolute path
   } else {
     # file do not exist
-      ::fwfwk::printError "$cfgFile does not exist"
-      ::fwfwk::exit -7
+      ::fwk::printError "$cfgFile does not exist"
+      ::fwk::exit -7
   }
 
   # updating default configuration with changed config
   if { [file normalize $configFile] != [file normalize $cfgFile]  } {
-      ::fwfwk::printInfo "Getting project configuration from: $cfgFile"
+      ::fwk::printInfo "Getting project configuration from: $cfgFile"
 
     set Cfg [open $cfgFile r]
     while { [gets $Cfg line] >= 0 } {
       set match [regexp {^(?!#\n)(\w+)\s*=\s*(.*)$} $line totalmatch name value]
       if {1 == $match} {
         set $name  $value
-        set ::fwfwk::$name $value
+        set ::fwk::$name $value
       }
     }
 
   }
 
-  set ::fwfwk::PrjBuildName ${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}
-  set ::fwfwk::PrjPath      [file join $::fwfwk::ProjectPath prj]
-  set ::fwfwk::PrjBuildPath [file join $::fwfwk::PrjPath $::fwfwk::PrjBuildName]
-  set ::fwfwk::PrjCmpPath   [file join $::fwfwk::PrjBuildPath compiled_res]
-  set ::fwfwk::WorkspacePath $::fwfwk::PrjBuildPath
-  set ::fwfwk::PlatformName  ${::fwfwk::ProjectName}_platform
-  set ::fwfwk::IpRepoPath    ${::fwfwk::PrjBuildPath}/ip_repo
-  set ::fwfwk::HlsIpRepoPath ${::fwfwk::PrjPath}/hls_ip_repo
+  set ::fwk::PrjBuildName ${::fwk::ProjectName}_${::fwk::ProjectConf}
+  set ::fwk::PrjPath      [file join $::fwk::ProjectPath prj]
+  set ::fwk::PrjBuildPath [file join $::fwk::PrjPath $::fwk::PrjBuildName]
+  set ::fwk::PrjCmpPath   [file join $::fwk::PrjBuildPath compiled_res]
+  set ::fwk::WorkspacePath $::fwk::PrjBuildPath
+  set ::fwk::PlatformName  ${::fwk::ProjectName}_platform
+  set ::fwk::IpRepoPath    ${::fwk::PrjBuildPath}/ip_repo
+  set ::fwk::HlsIpRepoPath ${::fwk::PrjPath}/hls_ip_repo
 
   if { [info exists ::env(FWK_HW_FILE)] } {
 
     set hwFilePath [lindex [lsort -dictionary [glob -nocomplain $::env(FWK_HW_FILE)]] end]
     if { [file exists $hwFilePath] } {  # absolute path
-      set ::fwfwk::HwFile $hwFilePath
+      set ::fwk::HwFile $hwFilePath
     }
 
     set hwFilePath [lindex [lsort -dictionary [glob -nocomplain $executionFolder/$::env(FWK_HW_FILE)]] end]
     if { [file exists $hwFilePath] } {  # relative path
-      set ::fwfwk::HwFile $hwFilePath
+      set ::fwk::HwFile $hwFilePath
     }
-    if { ![info exists ::fwfwk::HwFile] } {
-      set ::fwfwk::HwFile ""; #$::env(FWK_HW_FILE)
-      ::fwfwk::printWarning "Cannot find HW File: $::env(FWK_HW_FILE)"
+    if { ![info exists ::fwk::HwFile] } {
+      set ::fwk::HwFile ""; #$::env(FWK_HW_FILE)
+      ::fwk::printWarning "Cannot find HW File: $::env(FWK_HW_FILE)"
     }
   }
 
-  set ::fwfwk::SrcPath ${::fwfwk::ProjectPath}/src
+  set ::fwk::SrcPath ${::fwk::ProjectPath}/src
 
   # set library path
-  if {![llength [namespace which -variable ::fwfwk::LibPath]]} {
+  if {![llength [namespace which -variable ::fwk::LibPath]]} {
     # if variable does not exists
     # set default lib path
-    set ::fwfwk::LibPath ${::fwfwk::ProjectPath}/src/lib
+    set ::fwk::LibPath ${::fwk::ProjectPath}/src/lib
     # if path does not exist
-  } elseif {![file exists ${::fwfwk::ProjectPath}/${::fwfwk::LibPath} ]} {
+  } elseif {![file exists ${::fwk::ProjectPath}/${::fwk::LibPath} ]} {
     # set default lib path
-    set ::fwfwk::LibPath ${::fwfwk::ProjectPath}/src/lib
+    set ::fwk::LibPath ${::fwk::ProjectPath}/src/lib
   } else {
-    set ::fwfwk::LibPath  ${::fwfwk::ProjectPath}/${::fwfwk::LibPath}
+    set ::fwk::LibPath  ${::fwk::ProjectPath}/${::fwk::LibPath}
   }
 
 }
@@ -505,294 +505,294 @@ proc ::fwfwk::loadProjectInfo {cfgFile} {
 # ==============================================================================
 # init
 # -----------------------------------------------------------------------------
-proc ::fwfwk::init {} {
+proc ::fwk::init {} {
   # initialize top to bottom by including project tcl to sources modules
-  ::fwfwk::addSrcModule ::fwfwk src $::fwfwk::ProjectTcl
+  ::fwk::addSrcModule ::fwk src $::fwk::ProjectTcl
 }
 
 # ==============================================================================
-proc ::fwfwk::createNamespacesList {{ns ::}} {
+proc ::fwk::createNamespacesList {{ns ::}} {
 
   foreach ins [namespace children $ns] {
-    ::fwfwk::createNamespacesList ${ins}
+    ::fwk::createNamespacesList ${ins}
   }
-  lappend ::fwfwk::NamespacesList $ns
+  lappend ::fwk::NamespacesList $ns
 }
 # ==============================================================================
-proc ::fwfwk::genSrcTree {} {
-  ::fwfwk::printDivider
+proc ::fwk::genSrcTree {} {
+  ::fwk::printDivider
   set tree [list]
   lappend tree "Tree View of the Sources:"
-  set nl [::fwfwk::createNamespacesList ::fwfwk::src]
+  set nl [::fwk::createNamespacesList ::fwk::src]
   set snl [lsort $nl]
   foreach ele $snl {
     set depth [subst $${ele}::NsLevel]
     set curDepth [expr {$depth *2}]
     set curName [lindex [split ${ele} ::] end]
-    # ::fwfwk::printInfo [format "%*s- %-*s" ${curDepth} "+"  24 ${curName}]
+    # ::fwk::printInfo [format "%*s- %-*s" ${curDepth} "+"  24 ${curName}]
     lappend tree [format "%*s- %-*s" ${curDepth} "+"  24 ${curName}]
   }
-  ::fwfwk::printInfoMLine $tree
+  ::fwk::printInfoMLine $tree
 }
 # ==============================================================================
 # #n
-# proc ::fwfwk::genSwSrcTree  {} {
+# proc ::fwk::genSwSrcTree  {} {
 #   puts "----------------------------------------------------"
 #   puts "List of SW IPs:"
-#   foreach item $::fwfwk::sw_src_name {
+#   foreach item $::fwk::sw_src_name {
 #     puts "  + $item"
 #   }
 #   puts " --------------------"
-#   puts $::fwfwk::sw_src_dir
+#   puts $::fwk::sw_src_dir
 #   puts "----------------------------------------------------"
 # }
 # #n
 
 # ==============================================================================
 # open project
-proc ::fwfwk::openProject {} {
-  ::fwfwk::printInfo "Openning $::fwfwk::PrjBuildName project ...\n"
+proc ::fwk::openProject {} {
+  ::fwk::printInfo "Openning $::fwk::PrjBuildName project ...\n"
 
   # change directory to the current project build
-  cd $::fwfwk::PrjBuildPath
+  cd $::fwk::PrjBuildPath
 
-  ::fwfwk::tool::openProject $::fwfwk::PrjBuildName
+  ::fwk::tool::openProject $::fwk::PrjBuildName
 }
 
 # ==============================================================================
-proc ::fwfwk::createProject {} {
+proc ::fwk::createProject {} {
 
   #check if project build folder exists, create prj and project build folder
-  ::fwfwk::createPrjDir
+  ::fwk::createPrjDir
 
   # change directory to the current project build
-  cd $::fwfwk::PrjBuildPath
+  cd $::fwk::PrjBuildPath
 
   # deletes existing project files if existing and recreates it
-  ::fwfwk::tool::cleanProject $::fwfwk::PrjBuildName
+  ::fwk::tool::cleanProject $::fwk::PrjBuildName
 
   # package IPS
-  ::fwfwk::iterateSrcModules ::fwfwk::ip {::fwfwk::packageIp [namespace current]}
+  ::fwk::iterateSrcModules ::fwk::ip {::fwk::packageIp [namespace current]}
 
-  ::fwfwk::printDivider
-  ::fwfwk::printCBM "== CREATE =="
-  ::fwfwk::printInfo "Creating ( $::fwfwk::PrjBuildName ) $::fwfwk::ToolType project ..."
-  ::fwfwk::printInfo "in $::fwfwk::PrjBuildPath"
+  ::fwk::printDivider
+  ::fwk::printCBM "== CREATE =="
+  ::fwk::printInfo "Creating ( $::fwk::PrjBuildName ) $::fwk::ToolType project ..."
+  ::fwk::printInfo "in $::fwk::PrjBuildPath"
 
-  ::fwfwk::tool::createProject $::fwfwk::PrjBuildName
+  ::fwk::tool::createProject $::fwk::PrjBuildName
 
   # set project properties, FPGA type, etc..
-  if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setPrjProperties }
+  if { $::fwk::tool::SetPrjProperties } { ::fwk::setPrjProperties }
 
   #set sources
-  ::fwfwk::printDivider
-  ::fwfwk::printCBM "== GEN/ADD ADDRESS SPACE =="
-  # if { $::fwfwk::addr::TypesToGen != {} } {
-    ::fwfwk::addr::main $::fwfwk::addr::TypesToGen
-    ::fwfwk::addr::addAddrSrc
-  # } else { puts "Noting to generate set in ::fwfwk::addr::TypesToGen" }
+  ::fwk::printDivider
+  ::fwk::printCBM "== GEN/ADD ADDRESS SPACE =="
+  # if { $::fwk::addr::TypesToGen != {} } {
+    ::fwk::addr::main $::fwk::addr::TypesToGen
+    ::fwk::addr::addAddrSrc
+  # } else { puts "Noting to generate set in ::fwk::addr::TypesToGen" }
 
   # Convert Config variables to HDL Package using Jinja2 templating engine
-  ::fwfwk::genHdlFromConfig
+  ::fwk::genHdlFromConfig
 
   #set sources
-  ::fwfwk::printDivider
-  ::fwfwk::printCBM "== SET SOURCES =="
-  ::fwfwk::setSources ::fwfwk::src
-  ::fwfwk::setSources ::fwfwk::lib
+  ::fwk::printDivider
+  ::fwk::printCBM "== SET SOURCES =="
+  ::fwk::setSources ::fwk::src
+  ::fwk::setSources ::fwk::lib
 
   # set properties
-  # if { $::fwfwk::tool::SetPrjProperties } { ::fwfwk::setProperties }
+  # if { $::fwk::tool::SetPrjProperties } { ::fwk::setProperties }
 
   # execute doOnCreate
-  ::fwfwk::printDivider
-  ::fwfwk::printCBM "== DO ON CREATE =="
-  ::fwfwk::doOnCreate ::fwfwk::src
-  ::fwfwk::doOnCreate ::fwfwk::lib
+  ::fwk::printDivider
+  ::fwk::printCBM "== DO ON CREATE =="
+  ::fwk::doOnCreate ::fwk::src
+  ::fwk::doOnCreate ::fwk::lib
 
   # save project and close
-  ::fwfwk::tool::saveProject
-  if {! $::fwfwk::GuiMode} {    # close project only in non GUI mode
-    ::fwfwk::tool::closeProject
+  ::fwk::tool::saveProject
+  if {! $::fwk::GuiMode} {    # close project only in non GUI mode
+    ::fwk::tool::closeProject
   }
 
-  ::fwfwk::printDivider
-  ::fwfwk::printSuccess "Project creation completed successfully\n"
+  ::fwk::printDivider
+  ::fwk::printSuccess "Project creation completed successfully\n"
 }
 
 # ==============================================================================
-proc ::fwfwk::buildProject {} {
+proc ::fwk::buildProject {} {
 
   puts ""
-  ::fwfwk::printInfo "Running build of ( $::fwfwk::PrjBuildName ) project ...\n"
+  ::fwk::printInfo "Running build of ( $::fwk::PrjBuildName ) project ...\n"
 
   # change directory to the current project build
-  cd $::fwfwk::PrjBuildPath
+  cd $::fwk::PrjBuildPath
 
   # open project
-  ::fwfwk::tool::openProject $::fwfwk::PrjBuildName
+  ::fwk::tool::openProject $::fwk::PrjBuildName
 
   # create output folder
-  ::fwfwk::createOutDir
+  ::fwk::createOutDir
 
-  ::fwfwk::printCBM "== RE-GEN ADDRESS SPACE =="
-  if { $::fwfwk::addr::TypesToGen != {} } {
-    ::fwfwk::addr::main $::fwfwk::addr::TypesToGen
+  ::fwk::printCBM "== RE-GEN ADDRESS SPACE =="
+  if { $::fwk::addr::TypesToGen != {} } {
+    ::fwk::addr::main $::fwk::addr::TypesToGen
   } else {
-    ::fwfwk::printInfo "Nothing to generate set in ::fwfwk::addr::TypesToGen"
+    ::fwk::printInfo "Nothing to generate set in ::fwk::addr::TypesToGen"
     }
 
   puts ""
-  ::fwfwk::printCBM "== DO ON BUILD =="
+  ::fwk::printCBM "== DO ON BUILD =="
   # execute doOnBuild
-  ::fwfwk::doOnBuild ::fwfwk::src
+  ::fwk::doOnBuild ::fwk::src
 
   puts ""
-  ::fwfwk::printCBM "== BUILD =="
+  ::fwk::printCBM "== BUILD =="
   # build project and close it afterwards
-  ::fwfwk::tool::buildProject
+  ::fwk::tool::buildProject
 
   puts ""
-  ::fwfwk::printCBM "== EXPORT ARTIFACTS =="
+  ::fwk::printCBM "== EXPORT ARTIFACTS =="
   # copy artifacts in the out directory
-  ::fwfwk::tool::exportOut
+  ::fwk::tool::exportOut
 
-  if {! $::fwfwk::GuiMode || ! $::fwfwk::ShellMode } {    # close project only in non GUI mode
-    ::fwfwk::tool::closeProject
+  if {! $::fwk::GuiMode || ! $::fwk::ShellMode } {    # close project only in non GUI mode
+    ::fwk::tool::closeProject
   }
 
   puts ""
-  ::fwfwk::printCBM "== DO POST BUILD =="
+  ::fwk::printCBM "== DO POST BUILD =="
   # execute doPostBuild
-  ::fwfwk::doPostBuild
+  ::fwk::doPostBuild
 
-  ::fwfwk::printDivider
-  ::fwfwk::printSuccess "Build completed successfully.\n"
+  ::fwk::printDivider
+  ::fwk::printSuccess "Build completed successfully.\n"
 
 }
 
-proc ::fwfwk::postBuildProject {} {
+proc ::fwk::postBuildProject {} {
 
   puts ""
-  ::fwfwk::printInfo "Running postbuild of ( $::fwfwk::PrjBuildName ) project ...\n"
+  ::fwk::printInfo "Running postbuild of ( $::fwk::PrjBuildName ) project ...\n"
 
   # change directory to the current project build
-  cd $::fwfwk::PrjBuildPath
+  cd $::fwk::PrjBuildPath
 
   puts ""
-  ::fwfwk::printCBM "== DO POST BUILD =="
+  ::fwk::printCBM "== DO POST BUILD =="
   # execute doPostBuild
-  ::fwfwk::doPostBuild
+  ::fwk::doPostBuild
 
   puts "-------------------------------------------------\n"
-  ::fwfwk::printSuccess "Postbuild completed (successfully).\n"
+  ::fwk::printSuccess "Postbuild completed (successfully).\n"
 
 }
 
 # ==============================================================================
-proc ::fwfwk::simulateProject {} {
+proc ::fwk::simulateProject {} {
 
   puts ""
-  ::fwfwk::printInfo "Running Simulation of ( $::fwfwk::PrjBuildName ) project ...\n"
+  ::fwk::printInfo "Running Simulation of ( $::fwk::PrjBuildName ) project ...\n"
 
   # change directory to the current project build
-  cd $::fwfwk::PrjBuildPath
+  cd $::fwk::PrjBuildPath
 
   # open project
-  ::fwfwk::tool::openProject $::fwfwk::PrjBuildName
+  ::fwk::tool::openProject $::fwk::PrjBuildName
 
-  ::fwfwk::printCBM "== SET SIM =="
-  ::fwfwk::setSim
+  ::fwk::printCBM "== SET SIM =="
+  ::fwk::setSim
 
-  ::fwfwk::printCBM "== SIMULATE =="
-  ::fwfwk::tool::simProject
+  ::fwk::printCBM "== SIMULATE =="
+  ::fwk::tool::simProject
 
   # # execute doOnBuild
-  # ::fwfwk::doOnSim
+  # ::fwk::doOnSim
   # puts "-------------------------------------------------"
 
-  ::fwfwk::tool::closeProject
+  ::fwk::tool::closeProject
 
-  ::fwfwk::printDivider
-  ::fwfwk::printSuccess "Simulation Run completed successfully.\n"
+  ::fwk::printDivider
+  ::fwk::printSuccess "Simulation Run completed successfully.\n"
 }
 
-proc ::fwfwk::synthProject {} {
+proc ::fwk::synthProject {} {
 
   puts ""
-  ::fwfwk::printInfo "Running Synthesis of ( $::fwfwk::PrjBuildName ) project ...\n"
+  ::fwk::printInfo "Running Synthesis of ( $::fwk::PrjBuildName ) project ...\n"
 
-  ::fwfwk::printCBM "== SYNTHESIS =="
-  ::fwfwk::tool::synthProject
+  ::fwk::printCBM "== SYNTHESIS =="
+  ::fwk::tool::synthProject
 
-  ::fwfwk::printDivider
-  ::fwfwk::printSuccess "Synthesis completed successfully.\n"
+  ::fwk::printDivider
+  ::fwk::printSuccess "Synthesis completed successfully.\n"
 }
 
 # Clean project directory
 # ------------------------------------------------------------------------------
-proc ::fwfwk::cleanProject {PrjBuildName} {
-  ::fwfwk::cleanPrj
-  ::fwfwk::cleanOut
+proc ::fwk::cleanProject {PrjBuildName} {
+  ::fwk::cleanPrj
+  ::fwk::cleanOut
 }
 
 # ==============================================================================
-# Removes $::fwfwk::PrjBuildPath files
+# Removes $::fwk::PrjBuildPath files
 # ------------------------------------------------------------------------------
-proc ::fwfwk::cleanPrj {} {
-  ::fwfwk::utils::cleanDir $::fwfwk::PrjBuildPath
+proc ::fwk::cleanPrj {} {
+  ::fwk::utils::cleanDir $::fwk::PrjBuildPath
 }
 
 # ==============================================================================
-# Removes $::fwfwk::$::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName} files
+# Removes $::fwk::$::fwk::ProjectPath/out/${::fwk::PrjBuildName} files
 # ------------------------------------------------------------------------------
-proc ::fwfwk::cleanOut {} {
-  ::fwfwk::utils::cleanDir $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}
+proc ::fwk::cleanOut {} {
+  ::fwk::utils::cleanDir $::fwk::ProjectPath/out/${::fwk::PrjBuildName}
 }
 
 # ==============================================================================
-# Creates $::fwfwk::PrjBuildPath
+# Creates $::fwk::PrjBuildPath
 # ------------------------------------------------------------------------------
-proc ::fwfwk::createPrjDir {} {
-  file mkdir $::fwfwk::PrjBuildPath
+proc ::fwk::createPrjDir {} {
+  file mkdir $::fwk::PrjBuildPath
 }
 
 # ==============================================================================
-# Creates $::fwfwk::$::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}
+# Creates $::fwk::$::fwk::ProjectPath/out/${::fwk::PrjBuildName}
 # ------------------------------------------------------------------------------
-proc ::fwfwk::createOutDir {} {
-  file mkdir $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}
+proc ::fwk::createOutDir {} {
+  file mkdir $::fwk::ProjectPath/out/${::fwk::PrjBuildName}
 }
 
 # ==============================================================================
 # TODO: implement test
-proc ::fwfwk::testProject {} {}
+proc ::fwk::testProject {} {}
 
 # ==============================================================================
 # TODO: implement gui
-proc ::fwfwk::guiProject {} {
+proc ::fwk::guiProject {} {
   puts ""
-  ::fwfwk::printInfo "Running GUI ( $::fwfwk::PrjBuildName ) project ...\n"
-  set ::fwfwk::GuiMode 1
+  ::fwk::printInfo "Running GUI ( $::fwk::PrjBuildName ) project ...\n"
+  set ::fwk::GuiMode 1
 
   # change directory to the current project build
-  cd $::fwfwk::PrjBuildPath
+  cd $::fwk::PrjBuildPath
 
-  if { [info procs ::fwfwk::tool::startProjectGui] > 0 } {
-    ::fwfwk::tool::startProjectGui $::fwfwk::PrjBuildName
+  if { [info procs ::fwk::tool::startProjectGui] > 0 } {
+    ::fwk::tool::startProjectGui $::fwk::PrjBuildName
   }
 
 }
 
-proc ::fwfwk::openSdk {} {
+proc ::fwk::openSdk {} {
   puts ""
-  ::fwfwk::printInfo "Opening SDK ( $::fwfwk::PrjBuildName ) ...\n"
+  ::fwk::printInfo "Opening SDK ( $::fwk::PrjBuildName ) ...\n"
 
   # change directory to the current project build
-  cd $::fwfwk::PrjBuildPath
+  cd $::fwk::PrjBuildPath
 
-  if { [info procs ::fwfwk::tool::openSdk] > 0 } {
-    ::fwfwk::tool::openSdk
+  if { [info procs ::fwk::tool::openSdk] > 0 } {
+    ::fwk::tool::openSdk
   }
 
 }
@@ -824,13 +824,13 @@ proc ::fwfwk::projectVersion {} {
 # executes the code block $script in all defined module namespaces.
 # recursively from last children to parent. The root namespace is $namespace.
 # ------------------------------------------------------------------------------
-proc ::fwfwk::iterateSrcModules {ins script} {
+proc ::fwk::iterateSrcModules {ins script} {
 
   # foreach ins [namespace children $ns] {
-  #   ::fwfwk::iterateSrcModules $ins $script
+  #   ::fwk::iterateSrcModules $ins $script
   # }
-  for {set i [expr {[llength $::fwfwk::SrcNamespacesList]-1}]} {$i>=0} {incr i -1} {
-    set ns [lindex $::fwfwk::SrcNamespacesList $i]
+  for {set i [expr {[llength $::fwk::SrcNamespacesList]-1}]} {$i>=0} {incr i -1} {
+    set ns [lindex $::fwk::SrcNamespacesList $i]
     if { [string match ${ins}* $ns] } {
 
       if { [info exists ${ns}::IsSrcModule] } {
@@ -847,10 +847,10 @@ proc ::fwfwk::iterateSrcModules {ins script} {
   }
 }
 
-proc ::fwfwk::iterateSrcModulesProc { ins procedureName } {
+proc ::fwk::iterateSrcModulesProc { ins procedureName } {
 
-  for {set i [expr {[llength $::fwfwk::SrcNamespacesList]-1}]} {$i>=0} {incr i -1} {
-    set ns [lindex $::fwfwk::SrcNamespacesList $i]
+  for {set i [expr {[llength $::fwk::SrcNamespacesList]-1}]} {$i>=0} {incr i -1} {
+    set ns [lindex $::fwk::SrcNamespacesList $i]
     if { [string match ${ins}* $ns] } {
 
       if { [info exists ${ns}::IsSrcModule] } {
@@ -860,9 +860,9 @@ proc ::fwfwk::iterateSrcModulesProc { ins procedureName } {
         }
 
         if { [info procs ${ns}::setSources] > 0 } {
-          ::fwfwk::printInfo "executing ${ns}::${procedureName}"
+          ::fwk::printInfo "executing ${ns}::${procedureName}"
           set addmsg "{in [subst $${ns}::TclFile]}"
-          set script "::fwfwk::catchHdl ${ns}::${procedureName} ${addmsg}"
+          set script "::fwk::catchHdl ${ns}::${procedureName} ${addmsg}"
           namespace eval $ns $script
         }
         cd $curDir
@@ -871,10 +871,10 @@ proc ::fwfwk::iterateSrcModulesProc { ins procedureName } {
   }
 }
 
-proc ::fwfwk::iterateSrcModulesProc { ins procedureName } {
+proc ::fwk::iterateSrcModulesProc { ins procedureName } {
 
-  for {set i [expr {[llength $::fwfwk::SrcNamespacesList]-1}]} {$i>=0} {incr i -1} {
-    set ns [lindex $::fwfwk::SrcNamespacesList $i]
+  for {set i [expr {[llength $::fwk::SrcNamespacesList]-1}]} {$i>=0} {incr i -1} {
+    set ns [lindex $::fwk::SrcNamespacesList $i]
     if { [string match ${ins}* $ns] } {
 
       if { [info exists ${ns}::IsSrcModule] } {
@@ -883,9 +883,9 @@ proc ::fwfwk::iterateSrcModulesProc { ins procedureName } {
           cd [subst $${ns}::TclPath]
         }
         if { [info procs ${ns}::${procedureName}] > 0 } {
-          ::fwfwk::printInfo "executing ${ns}::${procedureName}"
+          ::fwk::printInfo "executing ${ns}::${procedureName}"
           set addmsg "{in [subst $${ns}::TclFile]}"
-          set script "::fwfwk::catchHdl ${ns}::${procedureName} ${addmsg}"
+          set script "::fwk::catchHdl ${ns}::${procedureName} ${addmsg}"
           namespace eval $ns $script
         }
         cd $curDir
@@ -899,75 +899,75 @@ proc ::fwfwk::iterateSrcModulesProc { ins procedureName } {
 # executes setSources procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setSources {{ns ::fwfwk::src}} {
-  ::fwfwk::iterateSrcModulesProc $ns "setSources"
+proc ::fwk::setSources {{ns ::fwk::src}} {
+  ::fwk::iterateSrcModulesProc $ns "setSources"
 }
 
 # ==============================================================================
 # executes setAddressSpace procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setAddressSpace {{ns ::fwfwk::src}} {
-  ::fwfwk::iterateSrcModulesProc $ns "setAddressSpace"
+proc ::fwk::setAddressSpace {{ns ::fwk::src}} {
+  ::fwk::iterateSrcModulesProc $ns "setAddressSpace"
 }
 
 # ==============================================================================
 ## @brief executes setProperties procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setProperties {{ns ::fwfwk::src}} {
-  ::fwfwk::iterateSrcModulesProc $ns "setProperties"
+proc ::fwk::setProperties {{ns ::fwk::src}} {
+  ::fwk::iterateSrcModulesProc $ns "setProperties"
 }
 
 # ==============================================================================
 ## @brief executes setProperties procedure from all namespacess
 # recursively from last children to parent
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setPrjProperties {{ns ::fwfwk::src}} {
-  ::fwfwk::iterateSrcModulesProc $ns "setPrjProperties"
+proc ::fwk::setPrjProperties {{ns ::fwk::src}} {
+  ::fwk::iterateSrcModulesProc $ns "setPrjProperties"
 }
 
 # ==============================================================================
 ## @brief executes doCreate procedure from all namespacess
 # recursively from last children to parent, run on project create
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doOnCreate {{ns ::fwfwk::src}} {
-  ::fwfwk::iterateSrcModulesProc $ns "doOnCreate"
+proc ::fwk::doOnCreate {{ns ::fwk::src}} {
+  ::fwk::iterateSrcModulesProc $ns "doOnCreate"
 }
 
 # ==============================================================================
 ## @brief executes doOnBuild procedure from all namespacess
 # recursively from last children to parent before tool build starts
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doOnBuild {{ns ::fwfwk::src}} {
-  ::fwfwk::iterateSrcModulesProc $ns "doOnBuild"
+proc ::fwk::doOnBuild {{ns ::fwk::src}} {
+  ::fwk::iterateSrcModulesProc $ns "doOnBuild"
 }
 # ==============================================================================
 ## @brief executes doPostBuild procedure from all namespacess
 # recursively from last children to parent after build
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doPostBuild {{ns ::fwfwk::src}} {
-  ::fwfwk::iterateSrcModulesProc $ns "doPostBuild"
+proc ::fwk::doPostBuild {{ns ::fwk::src}} {
+  ::fwk::iterateSrcModulesProc $ns "doPostBuild"
 }
 
 # ==============================================================================
 ## @brief executes doOnSim procedure from all namespacess
 # recursively from last children to parent before tool build starts
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doOnSim {{ns ::fwfwk::src}} {
-  ::fwfwk::iterateSrcModulesProc $ns "doOnSim"
+proc ::fwk::doOnSim {{ns ::fwk::src}} {
+  ::fwk::iterateSrcModulesProc $ns "doOnSim"
 }
 # ==============================================================================
 ## @brief executes setSim procedure from all namespacess
 # recursively from last children to parent before tool build starts
 # ------------------------------------------------------------------------------
-proc ::fwfwk::setSim {{ns ::fwfwk::src}} {
-  ::fwfwk::iterateSrcModulesProc $ns "setSim"
+proc ::fwk::setSim {{ns ::fwk::src}} {
+  ::fwk::iterateSrcModulesProc $ns "setSim"
 }
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::checkSources {{ns ::} pargs psources} {
+proc ::fwk::checkSources {{ns ::} pargs psources} {
 
   set argsIndex 0
   #set sources {};
@@ -992,9 +992,9 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
     }
   }
 
-  # ::fwfwk::exit if variable does not exist
+  # ::fwk::exit if variable does not exist
   if {![llength [namespace which -variable ${ns}::${srcVarName}]]} {
-    return -code error "# ERROR: ::fwfwk::addSources $args variable does not exist in $ns"
+    return -code error "# ERROR: ::fwk::addSources $args variable does not exist in $ns"
   }
 
   # remove variable name and ns from additional args
@@ -1019,13 +1019,13 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
     set src {}
     set srcPath [file normalize [lindex $srcList 0]];    # first item on the list is the sourceFwkFile file
     set srcType [lindex $srcList 1];    # second item on the list is the sourceFwkFile Type
-    if { $srcType == "" } { set srcType [::fwfwk::utils::getSrcType $srcPath]}
+    if { $srcType == "" } { set srcType [::fwk::utils::getSrcType $srcPath]}
     # check if template type
     set match [regexp {(?i)(.*)_TPL} $srcType totalmatch type]
     # Template processing
     if {1 == $match} {
-      set tplOutFile "[string range [file normalize $srcPath] [string length $::fwfwk::ProjectPath] end]"
-      set tplOutFilePath "${::fwfwk::PrjBuildPath}${tplOutFile}"
+      set tplOutFile "[string range [file normalize $srcPath] [string length $::fwk::ProjectPath] end]"
+      set tplOutFilePath "${::fwk::PrjBuildPath}${tplOutFile}"
       file mkdir [file dirname $tplOutFilePath]
       set context {}
       foreach {key value} [array get ${ns}::Config] {
@@ -1041,15 +1041,15 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
       # Vivado has bundled python which might be in different version then venv
       # pick shell python to run python scripts
       set PYTHON [exec bash -c "which python"]
-      if { [catch {eval exec >&@stdout [list $PYTHON $::fwfwk::Path/fwfwk_jinja2.py $jinjaArgs $srcPath $tplOutFilePath] } resulttext] } {
-        ::fwfwk::printError "Jinja2 template engine failed:"
+      if { [catch {eval exec >&@stdout [list $PYTHON $::fwk::Path/fwk_jinja2.py $jinjaArgs $srcPath $tplOutFilePath] } resulttext] } {
+        ::fwk::printError "Jinja2 template engine failed:"
         puts "jinja2 $jinjaArgs $srcPath\n"
         set einfo $::errorInfo
         set ecode $::errorCode
-        ::fwfwk::printError "\n $einfo"
-        ::fwfwk::exit -2
+        ::fwk::printError "\n $einfo"
+        ::fwk::exit -2
       } else {
-        ::fwfwk::printInfo "Rendered template to $tplOutFilePath"
+        ::fwk::printInfo "Rendered template to $tplOutFilePath"
       }
       lappend src $tplOutFilePath
       lappend src $type
@@ -1063,33 +1063,33 @@ proc ::fwfwk::checkSources {{ns ::} pargs psources} {
     }
     lappend sources $src
   }
-  if { $::fwfwk::ModuleOwnLib } {
+  if { $::fwk::ModuleOwnLib } {
     set args "$args -lib [subst $${ns}::ModuleName]"
   }
 
   array set ::env [array get orig_env]
 
   if { ![llength $sources] } {
-    ::fwfwk::printInfo "::fwfwk::addSources ${ns}::${srcVarName} variable empty\n"
+    ::fwk::printInfo "::fwk::addSources ${ns}::${srcVarName} variable empty\n"
     return 1
   }
 
-  ::fwfwk::printInfo "executing ::fwfwk::addSources in $::fwfwk::ToolType with ${ns}::${srcVarName}"
+  ::fwk::printInfo "executing ::fwk::addSources in $::fwk::ToolType with ${ns}::${srcVarName}"
   return 0
 }
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addSources {{ns ::} args} {
+proc ::fwk::addSources {{ns ::} args} {
 
   set sources {}
 
   # go to namespace tcl file location (sources have relative path to tcl)
   set curDir [pwd]
 
-  if { [::fwfwk::checkSources $ns args sources] } {cd $curDir; return }
+  if { [::fwk::checkSources $ns args sources] } {cd $curDir; return }
 
-  ::fwfwk::tool::addSources $args $sources
+  ::fwk::tool::addSources $args $sources
 
   cd $curDir
 
@@ -1097,33 +1097,33 @@ proc ::fwfwk::addSources {{ns ::} args} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addFwkIp {ModuleName} {
+proc ::fwk::addFwkIp {ModuleName} {
 
-  ::fwfwk::printInfo "executing ::fwfwk::addFwkIp in $::fwfwk::ToolType with ::fwfwk::ip::$ModuleName"
+  ::fwk::printInfo "executing ::fwk::addFwkIp in $::fwk::ToolType with ::fwk::ip::$ModuleName"
 
-  set ipNs ::fwfwk::ip::$ModuleName
+  set ipNs ::fwk::ip::$ModuleName
   set IpName  [subst $${ipNs}::ModuleName]
   set IpVendor  [subst $${ipNs}::Vendor]
   set IpLibrary "fwk"
   set InsName $IpName
   set IpConfig {}
 
-  ::fwfwk::tool::addIp $IpVendor $IpLibrary $IpName $InsName $IpConfig
+  ::fwk::tool::addIp $IpVendor $IpLibrary $IpName $InsName $IpConfig
 
 }
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addGenIPSources {{ns ::} args} {
+proc ::fwk::addGenIPSources {{ns ::} args} {
 
   set sources {}
 
   # go to namespace tcl file location (sources have relative path to tcl)
   set curDir [pwd]
 
-  if { [::fwfwk::checkSources $ns args sources] } { return }
+  if { [::fwk::checkSources $ns args sources] } { return }
 
-  ::fwfwk::tool::addGenIPs $args $sources
+  ::fwk::tool::addGenIPs $args $sources
 
   cd $curDir
 
@@ -1132,36 +1132,36 @@ proc ::fwfwk::addGenIPSources {{ns ::} args} {
 # ==============================================================================
 ## print project info
 # ------------------------------------------------------------------------------
-proc ::fwfwk::printProjectInfo {} {
+proc ::fwk::printProjectInfo {} {
 
-  ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
-  ::fwfwk::utils::cprint "Loaded Configuration:"                 {".*" -fg cyan -style none}
-  ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
-  ::fwfwk::utils::cprint "ProjectName : $::fwfwk::ProjectName "  {"ProjectName" -fg white -style none}
-  ::fwfwk::utils::cprint "ProjectConf : $::fwfwk::ProjectConf "  {"ProjectConf" -fg white -style none}
-  ::fwfwk::utils::cprint "ProjectTcl  : $::fwfwk::ProjectTcl "   {"ProjectTcl"  -fg white -style none}
-  ::fwfwk::utils::cprint "ToolType    : $::fwfwk::ToolType"      {"ToolType"    -fg white -style none}
+  ::fwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
+  ::fwk::utils::cprint "Loaded Configuration:"                 {".*" -fg cyan -style none}
+  ::fwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
+  ::fwk::utils::cprint "ProjectName : $::fwk::ProjectName "  {"ProjectName" -fg white -style none}
+  ::fwk::utils::cprint "ProjectConf : $::fwk::ProjectConf "  {"ProjectConf" -fg white -style none}
+  ::fwk::utils::cprint "ProjectTcl  : $::fwk::ProjectTcl "   {"ProjectTcl"  -fg white -style none}
+  ::fwk::utils::cprint "ToolType    : $::fwk::ToolType"      {"ToolType"    -fg white -style none}
 
   if { [info exists ::env(FWK_HW_FILE)] } {
-    ::fwfwk::utils::cprint "HwFile      : $::fwfwk::HwFile"        {"HwFile" -fg white -style none}
+    ::fwk::utils::cprint "HwFile      : $::fwk::HwFile"        {"HwFile" -fg white -style none}
   }
 
-  ::fwfwk::utils::cprint "....................................." {".*" -fg white -style none}
-  ::fwfwk::utils::cprint "Project Version : $::fwfwk::VerString" {".*" -fg white -style bright }
-  ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
+  ::fwk::utils::cprint "....................................." {".*" -fg white -style none}
+  ::fwk::utils::cprint "Project Version : $::fwk::VerString" {".*" -fg white -style bright }
+  ::fwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
 
 }
 
 # ==============================================================================
 ## returns constant variables in indexed array
 # ------------------------------------------------------------------------------
-proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
+proc ::fwk::parseVhdlConfigFile {ns varName vhdlFile} {
 
   set name {}
   set type {}
   set value {}
 
-  ::fwfwk::printInfo "parsing vhdl configuration file $vhdlFile into ${ns}::${varName}"
+  ::fwk::printInfo "parsing vhdl configuration file $vhdlFile into ${ns}::${varName}"
 
   set curDir [pwd]
   cd [file dirname [file normalize [subst $${ns}::TclFile]]]
@@ -1200,68 +1200,68 @@ proc ::fwfwk::parseVhdlConfigFile {ns varName vhdlFile} {
     array set ${ns}::${varName} [array get Constants]
     return [array get Constants]
     close $Cfg
-  } else { ::fwfwk::printError "::fwfwk::parseVhdlConfigFile cannot open $vhdlFile" ; ::fwfwk::exit -7 }
+  } else { ::fwk::printError "::fwk::parseVhdlConfigFile cannot open $vhdlFile" ; ::fwk::exit -7 }
   return
 }
 
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::listSubmodules {} {
+proc ::fwk::listSubmodules {} {
 
-  ::fwfwk::utils::cprint "         Git Submodules" {".*" -fg cyan -style bright}
-  ::fwfwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
+  ::fwk::utils::cprint "         Git Submodules" {".*" -fg cyan -style bright}
+  ::fwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}
   puts [format "%-*s %-*s %-*s" 30 "Module path" 24 "Version" 24 "on branch"]
-  ::fwfwk::printDivider
-  if {[catch {set gitInfo [exec git -C $::fwfwk::ProjectPath submodule status]} msg]} { return }
+  ::fwk::printDivider
+  if {[catch {set gitInfo [exec git -C $::fwk::ProjectPath submodule status]} msg]} { return }
   foreach {sha modulePath version} $gitInfo {
-    if { ![file exists "$::fwfwk::ProjectPath/$modulePath/.git"] } {
+    if { ![file exists "$::fwk::ProjectPath/$modulePath/.git"] } {
       puts [format "%-*s %-*s %-*s" 30 ${modulePath} 24 "Not Initialized submodule"  24 ""]
       puts "..................................................................."
-      ::fwfwk::printError "Not intilized submodule ${modulePath} run 'git submodule update --init ${modulePath}'"
-      ::fwfwk::exit -1
+      ::fwk::printError "Not intilized submodule ${modulePath} run 'git submodule update --init ${modulePath}'"
+      ::fwk::exit -1
     }
     # puts "$module $version"
-    set branch [exec git -C $::fwfwk::ProjectPath/$modulePath branch --show-current]
+    set branch [exec git -C $::fwk::ProjectPath/$modulePath branch --show-current]
     # if { $branch == "" } { set branch "HEAD detached" }
-    set version [::fwfwk::getSubmoduleVersion $modulePath]
+    set version [::fwk::getSubmoduleVersion $modulePath]
     puts [format "%-*s %-*s %-*s" 30 ${modulePath} 24 ${version} 24 ($branch)]
   }
   # include external libs info
-  if {[info exists ::fwfwk::OsvvmPath] } {
-    if { [string first $::fwfwk::ProjectPath $::fwfwk::OsvvmPath ]} { # include only if not within the project path
-      puts "Include: $::fwfwk::OsvvmPath : "
-      if {[catch {set branch [exec git -C $::fwfwk::OsvvmPath branch --show-current]} msg]} { return }
-      if {[catch {set gitinfo [exec git -C $::fwfwk::OsvvmPath describe --long --tags --first-parent]} msg]} { return }
+  if {[info exists ::fwk::OsvvmPath] } {
+    if { [string first $::fwk::ProjectPath $::fwk::OsvvmPath ]} { # include only if not within the project path
+      puts "Include: $::fwk::OsvvmPath : "
+      if {[catch {set branch [exec git -C $::fwk::OsvvmPath branch --show-current]} msg]} { return }
+      if {[catch {set gitinfo [exec git -C $::fwk::OsvvmPath describe --long --tags --first-parent]} msg]} { return }
       puts [format "%-*s %-*s %-*s" 30 "osvvm" 24 ${gitinfo} 24 ($branch)]
     }
   }
-  ::fwfwk::printDivider
+  ::fwk::printDivider
 #  [format "%-*s %*s %*s %*s %*s %*s %*s %*s %*s" 60 ${putline} 10 ${size} 12 ${address} 12 ${realsize} 6 ${bar} 6 ${width} 6 ${fracbits} 4 ${signed} 4 ${rwAccess}]
 }
 
 
-proc ::fwfwk::getSubmoduleVersion {modulePath} {
+proc ::fwk::getSubmoduleVersion {modulePath} {
 
-  set rc [catch {set gitinfo [exec git -C $::fwfwk::ProjectPath/$modulePath describe --tags --first-parent --dirty]} msg]
+  set rc [catch {set gitinfo [exec git -C $::fwk::ProjectPath/$modulePath describe --tags --first-parent --dirty]} msg]
   if { $rc != 0 } {
     # if no tags use commit count for HEAD
     set VerMajor 0
     set VerMinor 0
     set VerPatch 0
-    set rc [catch {set gitinfo [exec git -C $::fwfwk::ProjectPath/$modulePath rev-list HEAD --count]} msg]
+    set rc [catch {set gitinfo [exec git -C $::fwk::ProjectPath/$modulePath rev-list HEAD --count]} msg]
     if { $rc == 0 } {
       set VerCommits $msg
       set version "0.0.0-$msg"
     } else {
       set VerCommits 0
     }
-    set rc [catch {set gitinfo [exec git -C $::fwfwk::ProjectPath/$modulePath rev-parse --short HEAD]} msg]
+    set rc [catch {set gitinfo [exec git -C $::fwk::ProjectPath/$modulePath rev-parse --short HEAD]} msg]
     if { $rc == 0 } {
       set VerShasum [format %08x 0x$msg]
     } else {
       set VerShasum [format %08x 0]
-      ::fwfwk::printWarning "no Git repository nor commits available to generate version\n"
+      ::fwk::printWarning "no Git repository nor commits available to generate version\n"
     }
     set version "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
   } else {
@@ -1273,7 +1273,7 @@ proc ::fwfwk::getSubmoduleVersion {modulePath} {
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::getVersion {{ns ::fwfwk}} {
+proc ::fwk::getVersion {{ns ::fwk}} {
 
   set now [clock seconds]
   set ${ns}::Timestamp $now
@@ -1281,7 +1281,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   # go to namespace tcl file location (sources have relative path to tcl)
   set curDir [pwd]
   if {[llength [namespace which -variable ${ns}::ProjectPath]]} {
-    # fwfwk namespace is special, we want the version of the project here,
+    # fwk namespace is special, we want the version of the project here,
     # not the fwk version. It is also the only namespace with a ProjectPath
     # variable.
     cd [subst $${ns}::ProjectPath]
@@ -1291,7 +1291,7 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   } else {
     # if no Tcl in namespacess then main namespaces
     # give version of superproject
-    cd $::fwfwk::ProjectPath
+    cd $::fwk::ProjectPath
   }
 
   set VerMajor 0
@@ -1310,10 +1310,10 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
     set match 0
     regexp {(\d+)\.(\d*)[.]*(\d*)[a-zA-Z0-9_]*[-]+(\d*)[-]+g[0-9a-fA-F]+} $msg match VerMajor VerMinor VerPatch VerCommits
     if { $match == 0 } {
-      ::fwfwk::printWarning "NO VERSION. Latest TAG has no minimal semantic versioning <Major.Minor> syntax. e.g. 1.2.0, Only version string set to: $msg";
+      ::fwk::printWarning "NO VERSION. Latest TAG has no minimal semantic versioning <Major.Minor> syntax. e.g. 1.2.0, Only version string set to: $msg";
       set NoSemVer $msg;
       set Semantic 0}
-    if { $VerPatch == "" } { set VerPatch 0;  ::fwfwk::printWarning "Version Tag has no Patch Level. Setting Patch = 0"}
+    if { $VerPatch == "" } { set VerPatch 0;  ::fwk::printWarning "Version Tag has no Patch Level. Setting Patch = 0"}
   }
 
   set rc [catch {set gitinfo [exec git rev-parse --short HEAD]} msg]
@@ -1321,28 +1321,28 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
     set VerShasum [format %08x 0x$msg]
   } else {
     set VerShasum [format %08x 0]
-    ::fwfwk::printWarning "no Git repository nor commits available to generate version\n"
+    ::fwk::printWarning "no Git repository nor commits available to generate version\n"
   }
-  set ::fwfwk::Hostname [info hostname]
-  set ::fwfwk::CI 0
+  set ::fwk::Hostname [info hostname]
+  set ::fwk::CI 0
   if { [info exists ::env(CI)]} {
     if { $::env(CI) == true } {
-      set ::fwfwk::CI 1
-      ::fwfwk::printInfo "Running in CI at $::fwfwk::Hostname"
+      set ::fwk::CI 1
+      ::fwk::printInfo "Running in CI at $::fwk::Hostname"
     }
   }
   # change shasum to inform about CI and not main/master branch
-  if { $::fwfwk::CI == 0} {
+  if { $::fwk::CI == 0} {
     set VerShasum [expr 0x${VerShasum} + 0x20000000]
     set VerShasum [format %08x $VerShasum]
   }
-  set ::fwfwk::Branch ""
+  set ::fwk::Branch ""
   set rc [catch {set gitinfo [exec git branch --show-current ]} msg]
   if { $rc == 0 } {
     if { $msg != "main" && $msg != "master" } {
       set VerShasum [expr 0x${VerShasum} + 0x10000000]
       set VerShasum [format %08x $VerShasum]
-      set ::fwfwk::Branch $msg
+      set ::fwk::Branch $msg
     }
   }
   cd $curDir
@@ -1359,26 +1359,26 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
   set ${ns}::VerHex "[format %02x [subst $${ns}::VerMajor]][format %02x [subst $${ns}::VerMinor]][format %02x [subst $${ns}::VerPatch]][format %02x [subst $${ns}::VerCommits]]"
   set ${ns}::Ver [expr 0x[subst $${ns}::VerHex]]
   # add additiona information to version string
-  if {$::fwfwk::Branch != "" } { # include branch name if not CI
-    regsub -all {/} ${::fwfwk::Branch} {-} subbed
+  if {$::fwk::Branch != "" } { # include branch name if not CI
+    regsub -all {/} ${::fwk::Branch} {-} subbed
     set ${ns}::VerString "[subst $${ns}::VerString]-$subbed"
   }
-  if {$::fwfwk::CI == 0 && ${ns} == "::fwfwk" } {     # include host name if not CI
-    set ${ns}::VerString "[subst $${ns}::VerString]-${::fwfwk::Hostname}"
+  if {$::fwk::CI == 0 && ${ns} == "::fwk" } {     # include host name if not CI
+    set ${ns}::VerString "[subst $${ns}::VerString]-${::fwk::Hostname}"
   }
   # puts " DEBUG: [subst $${ns}::VerString] : [subst $${ns}::VerHex]"
-  if { $ns == "::fwfwk" } {
-    set ::env(FWK_PRJ_VERSION) [format 0x%08x $::fwfwk::Ver]
-    set ::env(FWK_PRJ_SHASUM)  [format 0x%08x $::fwfwk::VerShasum]
-    set ::env(FWK_PRJ_VERSION_COMMITS) "$::fwfwk::VerCommits"
-    set ::env(FWK_PRJ_VERSION_STRING) "$::fwfwk::VerString"
-    set year  [scan [clock format $::fwfwk::Timestamp -format "%y"] %d]
-    set month [scan [clock format $::fwfwk::Timestamp -format "%m"] %d]
-    set day   [scan [clock format $::fwfwk::Timestamp -format "%d"] %d]
-    set hour  [scan [clock format $::fwfwk::Timestamp -format "%H"] %d]
-    set min   [scan [clock format $::fwfwk::Timestamp -format "%M"] %d]
-    set sec   [scan [clock format $::fwfwk::Timestamp -format "%S"] %d]
-    set ::fwfwk::TimestampXilinx [expr \
+  if { $ns == "::fwk" } {
+    set ::env(FWK_PRJ_VERSION) [format 0x%08x $::fwk::Ver]
+    set ::env(FWK_PRJ_SHASUM)  [format 0x%08x $::fwk::VerShasum]
+    set ::env(FWK_PRJ_VERSION_COMMITS) "$::fwk::VerCommits"
+    set ::env(FWK_PRJ_VERSION_STRING) "$::fwk::VerString"
+    set year  [scan [clock format $::fwk::Timestamp -format "%y"] %d]
+    set month [scan [clock format $::fwk::Timestamp -format "%m"] %d]
+    set day   [scan [clock format $::fwk::Timestamp -format "%d"] %d]
+    set hour  [scan [clock format $::fwk::Timestamp -format "%H"] %d]
+    set min   [scan [clock format $::fwk::Timestamp -format "%M"] %d]
+    set sec   [scan [clock format $::fwk::Timestamp -format "%S"] %d]
+    set ::fwk::TimestampXilinx [expr \
                                     {$sec + $min * int(pow(2, 6)) + \
                                        $hour * int(pow(2,12)) + \
                                        $year * int(pow(2,17)) + \
@@ -1390,35 +1390,35 @@ proc ::fwfwk::getVersion {{ns ::fwfwk}} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName} {
+proc ::fwk::genPrjVerFile {{ns ::fwk} fileType fileName} {
 
-  ::fwfwk::getVersion ::fwfwk
+  ::fwk::getVersion ::fwk
 
   switch $fileType {
     VHDL {
 
       set pkgName [file rootname [file tail $fileName]]
 
-      set templateFile [open [file join $::fwfwk::ProjectPath fwk tpl tpl_pkg_prj_version.vhd] r]
+      set templateFile [open [file join $::fwk::ProjectPath fwk tpl tpl_pkg_prj_version.vhd] r]
       set template [read $templateFile]
       close $templateFile
 
       regsub -all {{PKG_NAME}} $template $pkgName subbed
-      regsub -all {{PRJ_VERSION}} $subbed [format %08x $::fwfwk::Ver] subbed
-      regsub -all {{PRJ_TIMESTAMP}} $subbed [format %08x $::fwfwk::Timestamp] subbed
-      regsub -all {{PRJ_SHASUM}} $subbed [format %08x $::fwfwk::VerShasum] subbed
+      regsub -all {{PRJ_VERSION}} $subbed [format %08x $::fwk::Ver] subbed
+      regsub -all {{PRJ_TIMESTAMP}} $subbed [format %08x $::fwk::Timestamp] subbed
+      regsub -all {{PRJ_SHASUM}} $subbed [format %08x $::fwk::VerShasum] subbed
 
       set curDir [pwd]
       cd [subst $${ns}::TclPath]
 
       set verFile [open $fileName w]
-      ::fwfwk::printInfo "Created version file: $fileType $fileName"
+      ::fwk::printInfo "Created version file: $fileType $fileName"
       puts $verFile $subbed
       close $verFile
       cd $curDir
     }
     default {
-      ::fwfwk::printError "::fwfwk::genVerFile not supported fileType: $fileType\n"
+      ::fwk::printError "::fwk::genVerFile not supported fileType: $fileType\n"
     }
   }
 
@@ -1426,16 +1426,16 @@ proc ::fwfwk::genPrjVerFile {{ns ::fwfwk} fileType fileName} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
+proc ::fwk::genModVerFile {{ns} fileType fileName} {
 
-  ::fwfwk::getVersion ${ns}
+  ::fwk::getVersion ${ns}
 
   switch $fileType {
     VHDL {
 
       set pkgName [file rootname [file tail $fileName]]
 
-      set templateFile [open [file join $::fwfwk::ProjectPath fwk tpl tpl_pkg_version.vhd] r]
+      set templateFile [open [file join $::fwk::ProjectPath fwk tpl tpl_pkg_version.vhd] r]
       set template [read $templateFile]
       close $templateFile
 
@@ -1447,22 +1447,22 @@ proc ::fwfwk::genModVerFile {{ns} fileType fileName} {
       cd [subst $${ns}::TclPath]
 
       set verFile [open $fileName w]
-      ::fwfwk::printInfo "Created version file: $fileType $fileName"
+      ::fwk::printInfo "Created version file: $fileType $fileName"
       puts $verFile $subbed
       close $verFile
       cd $curDir
     }
     default {
-      ::fwfwk::printError "::fwfwk::genVerFile not supported fileType: $fileType\n"
+      ::fwk::printError "::fwk::genVerFile not supported fileType: $fileType\n"
     }
   }
 }
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo Arg {Config {}}} {
+proc ::fwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo Arg {Config {}}} {
 
-  if {[catch {upvar ${_AddressSpace} AddressSpace} msg]} {  ::fwfwk::printError $msg; ::fwfwk::exit -1 }
+  if {[catch {upvar ${_AddressSpace} AddressSpace} msg]} {  ::fwk::printError $msg; ::fwk::exit -1 }
   if {[catch {upvar ${Config} Conf} msg]} { exit }
 
   set curDir [pwd]
@@ -1567,9 +1567,9 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
   }
 
   if {[expr ($ParentAddress + $BaseAddress) & $ParentRange & $Range ] > 0} {
-    ::fwfwk::printError "Address to small for a Range: $Range";
+    ::fwk::printError "Address to small for a Range: $Range";
     puts "= ${ns} : $AddressSpace(0,ID) : $Identifier $Type \{ $AddressInfo \} $Arg"
-    ::fwfwk::exit -2;
+    ::fwk::exit -2;
   }
 
   switch -regexp $Type {
@@ -1590,7 +1590,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
       # puts "^ ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg $AccessChannel"
     }
     ARRAY|TREE|INST|INSTANCE { ; # array: append address space array/tree/instance to current address space
-      if {[catch {upvar ${Arg} ArrayToAdd} msg]} { ::fwfwk::printError "in ::fwfwk::addAddressSpace ${ns} :\n$msg"; ::fwfwk::exit -1;}
+      if {[catch {upvar ${Arg} ArrayToAdd} msg]} { ::fwk::printError "in ::fwk::addAddressSpace ${ns} :\n$msg"; ::fwk::exit -1;}
       # decrease if empty array
       if {![info exists ArrayToAdd(1,Name)]} {
         incr AddressSpace(0,ID) -1
@@ -1701,7 +1701,7 @@ proc ::fwfwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo 
 
 # ==============================================================================
 # debug print function
-proc ::fwfwk::printDebug { message } {
+proc ::fwk::printDebug { message } {
   global colorTerminal
   if {$colorTerminal == 0 } {
     set infoMessage "# DEBUG: $message"
@@ -1711,7 +1711,7 @@ proc ::fwfwk::printDebug { message } {
   }
   puts $infoMessage
 }
-proc ::fwfwk::printInfo { message } {
+proc ::fwk::printInfo { message } {
   global colorTerminal
   if {$colorTerminal == 0 } {
     set infoMessage "# INFO: $message"
@@ -1720,9 +1720,9 @@ proc ::fwfwk::printInfo { message } {
     #set infoMessage "\33\[1;37m# INFO: \33\[0m $message"
   }
   puts $infoMessage
-  #::fwfwk::utils::cprint $infoMessage {"# INFO:"  -style bright}
+  #::fwk::utils::cprint $infoMessage {"# INFO:"  -style bright}
 }
-proc ::fwfwk::printInfoMLine { message } {
+proc ::fwk::printInfoMLine { message } {
   global colorTerminal
   if {$colorTerminal == 0 } {
     set infoMessage "# INFO: [lindex $message 0]"
@@ -1734,21 +1734,21 @@ proc ::fwfwk::printInfoMLine { message } {
   foreach msg [lrange $message 1 end] {
     puts $msg
   }
-  #::fwfwk::utils::cprint $infoMessage {"# INFO:"  -style bright}
+  #::fwk::utils::cprint $infoMessage {"# INFO:"  -style bright}
 }
 
-proc ::fwfwk::printSuccess { message } {
+proc ::fwk::printSuccess { message } {
   global colorTerminal
   set infoMessage "# INFO: $message"
   if {$colorTerminal == 0 } {
     puts $infoMessage
   } else {
-    # ::fwfwk::utils::cprint $infoMessage {"(?i)(# INFO:|success|successfull)" -fg green -style bright}
+    # ::fwk::utils::cprint $infoMessage {"(?i)(# INFO:|success|successfull)" -fg green -style bright}
     puts "\033\[1;32m$infoMessage\033\[0m"
   }
 }
 
-proc ::fwfwk::printWarning { message } {
+proc ::fwk::printWarning { message } {
   global colorTerminal
   if {$colorTerminal == 0 } {
     set infoMessage "# WARNING: $message"
@@ -1757,10 +1757,10 @@ proc ::fwfwk::printWarning { message } {
   }
   puts $infoMessage
   # set infoMessage "# WARNING: $message"
-  # ::fwfwk::utils::cprint $infoMessage {"# WARNING:" -fg yellow -style bright}
+  # ::fwk::utils::cprint $infoMessage {"# WARNING:" -fg yellow -style bright}
 }
 
-proc ::fwfwk::printError { message } {
+proc ::fwk::printError { message } {
   global colorTerminal
   if {$colorTerminal == 0 } {
     set infoMessage "# ERROR: $message"
@@ -1769,11 +1769,11 @@ proc ::fwfwk::printError { message } {
   }
   puts $infoMessage
   # set infoMessage "# ERROR: $message"
-  # ::fwfwk::utils::cprint $infoMessage {"# ERROR:" -fg red -style bright}
+  # ::fwk::utils::cprint $infoMessage {"# ERROR:" -fg red -style bright}
 }
 
 
-proc ::fwfwk::printCBM {message} {
+proc ::fwk::printCBM {message} {
   global colorTerminal
   if {$colorTerminal == 0 } {
     set infoMessage $message
@@ -1781,10 +1781,10 @@ proc ::fwfwk::printCBM {message} {
     set infoMessage "\033\[1;38;5;6m${message}\033\[0m"
   }
   puts $infoMessage
-  # ::fwfwk::printc {-fg cyan -style bright} $message
+  # ::fwk::printc {-fg cyan -style bright} $message
 }
 
-proc ::fwfwk::printc {argv message} {
+proc ::fwk::printc {argv message} {
   global colorTerminal
   if {$colorTerminal == 0 } {
     puts $message
@@ -1793,56 +1793,56 @@ proc ::fwfwk::printc {argv message} {
     foreach arg $argv {
       lappend args $arg
     }
-    ::fwfwk::utils::cprint $message $args
+    ::fwk::utils::cprint $message $args
   }
 }
 
-proc ::fwfwk::printDivider {} {
-  ::fwfwk::utils::cprint -------------------------------------------------------------------------------- {".*" -fg cyan -style bright}
+proc ::fwk::printDivider {} {
+  ::fwk::utils::cprint -------------------------------------------------------------------------------- {".*" -fg cyan -style bright}
 }
 
 # This procedure copy a file in the release folder (out).
-# It changes the name to the standard one ${::fwfwk::Appname} keeping the same extension
+# It changes the name to the standard one ${::fwk::Appname} keeping the same extension
 # An optional suffix can be given
-proc ::fwfwk::releaseFile {path {suffix ""}} {
+proc ::fwk::releaseFile {path {suffix ""}} {
 
   if {$suffix != ""} {
     set suffix "_$suffix"
   }
 
   set ext [file extension $path]
-  set releasePath [file join $::fwfwk::ReleasePath $::fwfwk::ReleaseName$suffix$ext]
+  set releasePath [file join $::fwk::ReleasePath $::fwk::ReleaseName$suffix$ext]
 
-  ::fwfwk::printInfo "Releasing $::fwfwk::ReleaseName$suffix$ext"
+  ::fwk::printInfo "Releasing $::fwk::ReleaseName$suffix$ext"
   file copy -force $path $releasePath
 }
 
 # This procedure scans all the namespace instances, fetches the 'Config' variable,
 # Converts it to a JSON string,
-# Runs the Jinja2 using a custom wrapper script (fwfwk_jinja2.py)
+# Runs the Jinja2 using a custom wrapper script (fwk_jinja2.py)
 # Adds the generated file path into the namespace variable "Sources" or "Vhdl"
 # This procedure runs only if namespace has a variable called "addConfigAsHdl"
 # Users can visualize the JSON string as prints on CLI by adding a namespace variable
 # called "printConfigJson"
 
-# This procedure gets called by ::fwfwk namespace at the end of INIT stage and the beginning of
+# This procedure gets called by ::fwk namespace at the end of INIT stage and the beginning of
 # createProject stage.
-proc ::fwfwk::genHdlFromConfig {} {
+proc ::fwk::genHdlFromConfig {} {
 
   proc exportConfig {ns} {
 
     if { [info exist ${ns}::addConfigAsHdl] } { # Check if module wants to export Config as VHDL
         if { [array exists ${ns}::Config] } { # Check if Config variable exists
           set tailName [namespace tail ${ns}]
-          ::fwfwk::printInfo "Found Config parameters for ${tailName} module"
+          ::fwk::printInfo "Found Config parameters for ${tailName} module"
           # Create hdl_config directory inside the PrjBuildPath (if it doesn't exists already)
-          if {![file exists $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.hdl_config]} {
-            file mkdir $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.hdl_config
+          if {![file exists $::fwk::PrjBuildPath/${::fwk::PrjBuildName}.hdl_config]} {
+            file mkdir $::fwk::PrjBuildPath/${::fwk::PrjBuildName}.hdl_config
           }
 
           # Choose the path of the generated code, template and the
-          set hdlConfigPath $::fwfwk::PrjBuildPath/${::fwfwk::PrjBuildName}.hdl_config/pkg_${tailName}_config.vhd
-          set templatePath  ${::fwfwk::ProjectPath}/fwk/tpl/tpl_pkg_module_config.vhd.j2
+          set hdlConfigPath $::fwk::PrjBuildPath/${::fwk::PrjBuildName}.hdl_config/pkg_${tailName}_config.vhd
+          set templatePath  ${::fwk::ProjectPath}/fwk/tpl/tpl_pkg_module_config.vhd.j2
 
           # Construct a JSON data that contains Config parameters
           set jsonData "\{ \"Config\" : \{"
@@ -1878,8 +1878,8 @@ proc ::fwfwk::genHdlFromConfig {} {
           set jsonData [string replace $jsonData end end "\}"]
           # Users can request to see the generated Config JSON to debug or inspect via printConfigJson variable
           if { [info exist ${ns}::printConfigJson] } {
-            set formatted_output [::fwfwk::format_json $jsonData]
-            ::fwfwk::printDebug $formatted_output
+            set formatted_output [::fwk::format_json $jsonData]
+            ::fwk::printDebug $formatted_output
           }
 
           # Append timestamp information to the JSON data that is going to be consumed by jinja
@@ -1891,16 +1891,16 @@ proc ::fwfwk::genHdlFromConfig {} {
           # Unset the Python that comes together with the Tool
           array set orig_env [array get ::env "PYTHON*"]
           array unset ::env "PYTHON*"
-          # Call the fwfwk_jinja2.py script to render the HDL template
+          # Call the fwk_jinja2.py script to render the HDL template
           set PYTHON [exec bash -c "which python"]
-          eval exec >&@stdout [list $PYTHON $::fwfwk::Path/fwfwk_jinja2.py $jsonData $templatePath $hdlConfigPath]
-          # TODO: maybe catch the error and show it with ::fwfwk::printError
+          eval exec >&@stdout [list $PYTHON $::fwk::Path/fwk_jinja2.py $jsonData $templatePath $hdlConfigPath]
+          # TODO: maybe catch the error and show it with ::fwk::printError
 
           # Append the generated VHDL file to the Sources variable of the particular namespace
           # Note how FWK adds the generated file to the default library of the tool by leaving the string empty
           lappend ${ns}::Vhdl [list $hdlConfigPath "VHDL" ""]
           lappend ${ns}::Sources [list $hdlConfigPath "VHDL" ""]
-          ::fwfwk::printInfo "Generated a pkg_${tailName}_config.vhd file and added to the Project"
+          ::fwk::printInfo "Generated a pkg_${tailName}_config.vhd file and added to the Project"
         }
     }
   }
@@ -1914,14 +1914,14 @@ proc ::fwfwk::genHdlFromConfig {} {
     }
   }
 
-  # Start from the ::fwfwk::src namespace and go deeper
-  discoverChildExportConfig ::fwfwk::src
+  # Start from the ::fwk::src namespace and go deeper
+  discoverChildExportConfig ::fwk::src
 }
 
 
 # Takes a JSON string and formats it for better prints
 # param: json_str -> JSON string that Jinja2 template engine consumes.
-proc ::fwfwk::format_json {json_str} {
+proc ::fwk::format_json {json_str} {
     set indent_level 0
     set formatted_json ""
     set in_string 0

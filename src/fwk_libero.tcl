@@ -6,8 +6,8 @@ proc addSources {args srcList} {
   set file_type ""
 
   # parse the library argument
-  set args [::fwfwk::utils::parseArgValue $args "-lib" library]
-  set args [::fwfwk::utils::parseArgValue $args "-type" file_type]
+  set args [::fwk::utils::parseArgValue $args "-lib" library]
+  set args [::fwk::utils::parseArgValue $args "-type" file_type]
 
   if { $library != "" } {
     add_library -library $library
@@ -19,17 +19,17 @@ proc addSources {args srcList} {
     set file_name [lindex $tmp 0]
     if { $library == "" } {
       if {[set result [catch [create_links -$file_type $file_name] resulttext]]} {
-        ::fwfwk::printDivider
-        ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
-        ::fwfwk::printError "create_links failed"
-        ::fwfwk::exit -2
+        ::fwk::printDivider
+        ::fwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
+        ::fwk::printError "create_links failed"
+        ::fwk::exit -2
       }
     } else {
       if {[set result [catch [create_links -$file_type $file_name -library $library] resulttext]]} {
-        ::fwfwk::printDivider
-        ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
-        ::fwfwk::printError "create_links failed"
-        ::fwfwk::exit -2
+        ::fwk::printDivider
+        ::fwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
+        ::fwk::printError "create_links failed"
+        ::fwk::exit -2
       }
     }
   }
@@ -69,14 +69,14 @@ proc cleanProject {} {
 }
 
 proc createProject {} {
-  file delete -force $::fwfwk::PrjBuildName
+  file delete -force $::fwk::PrjBuildName
 
   new_project \
-    -name "$::fwfwk::PrjBuildName" \
-    -location "$::fwfwk::PrjBuildName" \
-    -family $::fwfwk::FamilyType \
-    -die $::fwfwk::Die \
-    -package $::fwfwk::Package \
+    -name "$::fwk::PrjBuildName" \
+    -location "$::fwk::PrjBuildName" \
+    -family $::fwk::FamilyType \
+    -die $::fwk::Die \
+    -package $::fwk::Package \
     -hdl "VHDL"
 
   select_profile -name {Synplify Pro ME}
@@ -85,24 +85,24 @@ proc createProject {} {
 
 proc exportOut {} {
   export_bitstream_file \
-    -file_name ${::fwfwk::src::Top} \
-    -export_dir "$::fwfwk::ProjectPath/out/" \
-    ${::fwfwk::ExportBitstreamFileOptions}
+    -file_name ${::fwk::src::Top} \
+    -export_dir "$::fwk::ProjectPath/out/" \
+    ${::fwk::ExportBitstreamFileOptions}
 
   export_prog_job \
-    -job_file_name ${::fwfwk::src::Top} \
-    -export_dir "$::fwfwk::ProjectPath/out/" \
-    ${::fwfwk::ExportProgJobOptions}
+    -job_file_name ${::fwk::src::Top} \
+    -export_dir "$::fwk::ProjectPath/out/" \
+    ${::fwk::ExportProgJobOptions}
 
   export_pin_reports \
-    -export_dir "$::fwfwk::ProjectPath/out/" \
-    ${::fwfwk::ExportPinReportsOptions}
+    -export_dir "$::fwk::ProjectPath/out/" \
+    ${::fwk::ExportPinReportsOptions}
 }
 
 #proc genAddIP { IpPath } {}
 
 proc openProject {} {
-  open_project -file ./$::fwfwk::PrjBuildName.prjx
+  open_project -file ./$::fwk::PrjBuildName.prjx
 }
 
 proc closeProject {} {

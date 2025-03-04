@@ -18,7 +18,7 @@
 # Contains common utilities for internal use
 # --------------------------------------------------------------------------- #
 
-namespace eval ::fwfwk::utils {
+namespace eval ::fwk::utils {
   # -----------------------------------------------------------------------------
   ## parseArgValue
   # check if $option is present in argsLine. If found, the successive element
@@ -61,7 +61,7 @@ namespace eval ::fwfwk::utils {
   # Clean the files inside a directory additional arguments are not deleted
   # ------------------------------------------------------------------------------
   proc cleanDir { path {KeptFiles ""} } {
-    ::fwfwk::printInfo "Cleaning $path"
+    ::fwk::printInfo "Cleaning $path"
     if {[file exists $path]} {
       set curDir [pwd]
       cd $path
@@ -80,7 +80,7 @@ namespace eval ::fwfwk::utils {
 
 }
 
-proc ::fwfwk::utils::findFiles { baseDir pattern } {
+proc ::fwk::utils::findFiles { baseDir pattern } {
   set dirs [ glob -nocomplain -types d [ file join $baseDir * ] ]
   set files {}
   foreach dir $dirs {
@@ -98,7 +98,7 @@ proc ::fwfwk::utils::findFiles { baseDir pattern } {
 
 #	Implementation of grep based on Tcler's Wiki.
 # return list of matched lines
-proc ::fwfwk::utils::grepFiles {pattern filenames} {
+proc ::fwk::utils::grepFiles {pattern filenames} {
   set result [list]
   foreach filename $filenames {
     set file [open $filename r]
@@ -115,17 +115,17 @@ proc ::fwfwk::utils::grepFiles {pattern filenames} {
 }
 
 ## list all namespaces
-proc ::fwfwk::utils::listns {{parentns ::}} {
+proc ::fwk::utils::listns {{parentns ::}} {
   set result [list]
   foreach ns [namespace children $parentns] {
-    eval lappend result [::fwfwk::utils::listns $ns]
+    eval lappend result [::fwk::utils::listns $ns]
     lappend result $ns
   }
   return $result
 }
 
 # check if docker image with given name/ID exists
-proc ::fwfwk::utils::existsDockerName {dockerName} {
+proc ::fwk::utils::existsDockerName {dockerName} {
   set cmdToRun \
     [list \
        docker inspect --type=image --format=""  \
@@ -139,28 +139,28 @@ proc ::fwfwk::utils::existsDockerName {dockerName} {
 }
 
 # include color grep to print color regexp to console
-namespace eval ::fwfwk::utils::cgrep {
+namespace eval ::fwk::utils::cgrep {
   sourceFwkFile cgrep.tcl
 }
 
-proc ::fwfwk::utils::cgrep {lines args} {
-  ::fwfwk::utils::cgrep::main $lines $args
+proc ::fwk::utils::cgrep {lines args} {
+  ::fwk::utils::cgrep::main $lines $args
 }
 
-proc ::fwfwk::utils::cprint {message argv} {
+proc ::fwk::utils::cprint {message argv} {
   global colorTerminal
   if {$colorTerminal == 0 } {
     puts $message
   } else {
-    set args [::fwfwk::utils::cgrep::process_args $argv]
-    puts [::fwfwk::utils::cgrep::render_line $message \
-            [::fwfwk::utils::cgrep::resequence \
-               [::fwfwk::utils::cgrep::get_matches $message $args]]]
+    set args [::fwk::utils::cgrep::process_args $argv]
+    puts [::fwk::utils::cgrep::render_line $message \
+            [::fwk::utils::cgrep::resequence \
+               [::fwk::utils::cgrep::get_matches $message $args]]]
   }
 }
 
 # gues source type based on source file extention
-proc ::fwfwk::utils::getSrcType {filePath} {
+proc ::fwk::utils::getSrcType {filePath} {
   set ext [file extension $filePath]
   return [string range $ext 1 end]
 }

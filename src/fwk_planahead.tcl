@@ -45,12 +45,12 @@ proc openProject {PrjBuildName} {
   set Prj ${PrjBuildName}.ppr
   if { ! [ file exists $Prj ] } {
     ## project file isn't there, rebuild it.
-    ::fwfwk::printDivider
-    ::fwfwk::printError "Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
-    ::fwfwk::exit -1
+    ::fwk::printDivider
+    ::fwk::printError "Project ${::fwk::PrjBuildName} not found. Use create command to recreate it."
+    ::fwk::exit -1
   }
   if {[set result [catch {open_project $Prj} resulttext]]} {
-    ::fwfwk::printInfo "Project already opened."
+    ::fwk::printInfo "Project already opened."
   }
   update_compile_order -fileset [current_fileset]
 }
@@ -70,7 +70,7 @@ proc addSources {args srcList} {
   set library ""
 
   # parse the library argument
-  set args [::fwfwk::utils::parseArgValue $args "-lib" library]
+  set args [::fwk::utils::parseArgValue $args "-lib" library]
 
   # get file list
   set srcFiles {}
@@ -83,13 +83,13 @@ proc addSources {args srcList} {
     if {[set result [catch {eval add_files $srcFiles} resulttext]]} {
       puts $::errorInfo
       puts "add_files $args $srcFiles"
-      ::fwfwk::exit -2
+      ::fwk::exit -2
     }
   } else {
     if {[set result [catch {eval add_files $args $srcFiles} resulttext]]} {
       puts $::errorInfo
       puts "add_files $args $srcFiles"
-      ::fwfwk::exit -2
+      ::fwk::exit -2
     }
   }
 
@@ -155,16 +155,16 @@ proc buildProject {args} {
   reset_run "impl_1"
   reset_run "synth_1"
 
-  if {[catch { launch_runs synth_1 } resulttext ]} { puts $resulttext; ::fwfwk::exit -1 }
+  if {[catch { launch_runs synth_1 } resulttext ]} { puts $resulttext; ::fwk::exit -1 }
   wait_on_run synth_1
 
   if {[catch { launch_runs impl_1 } resulttext ]} {
     puts "Synth report:"
-    set grepResult [::fwfwk::utils::grepFiles "ERROR:" [glob ${::fwfwk::PrjBuildPath}/${::fwfwk::PrjBuildName}.runs/synth_1/*.srp]]
-    puts [::fwfwk::utils::cgrep $grepResult "ERROR" -fg red -style bright]
+    set grepResult [::fwk::utils::grepFiles "ERROR:" [glob ${::fwk::PrjBuildPath}/${::fwk::PrjBuildName}.runs/synth_1/*.srp]]
+    puts [::fwk::utils::cgrep $grepResult "ERROR" -fg red -style bright]
 
-    puts "$resulttext"; ::fwfwk::exit -1 }
-  if {[catch { wait_on_run impl_1 } resulttext ]} { ::fwfwk::exit -1 }
+    puts "$resulttext"; ::fwk::exit -1 }
+  if {[catch { wait_on_run impl_1 } resulttext ]} { ::fwk::exit -1 }
 
   catch { launch_runs impl_1 -to_step Bitgen }
   wait_on_run [current_run]
@@ -178,10 +178,10 @@ proc exportOut {} {
 
   set top [get_property TOP [current_fileset]]
   set dir [get_property DIRECTORY [current_run]]
-  puts "Copy bit file to: $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit"
-  if {[catch { file copy -force ${dir}/${top}.bit $::fwfwk::ProjectPath/out/${::fwfwk::PrjBuildName}/${::fwfwk::PrjBuildName}_${::fwfwk::VerString}.bit } resulttext ]} {
+  puts "Copy bit file to: $::fwk::ProjectPath/out/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}_${::fwk::VerString}.bit"
+  if {[catch { file copy -force ${dir}/${top}.bit $::fwk::ProjectPath/out/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}_${::fwk::VerString}.bit } resulttext ]} {
     puts "$resulttext";
-    ::fwfwk::exit -1
+    ::fwk::exit -1
   }
 }
 

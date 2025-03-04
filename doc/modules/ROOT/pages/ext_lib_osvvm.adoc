@@ -4,7 +4,7 @@
 
 FWK supports OSVVM library integration. Integration is done over environment variable `FWK_OSVVM_PATH` setting.
 
-FWK integrates VHDL sources under module `::fwfwk::lib:osvvm` namespace as well Tcl scripts procedures under `::osvvm`.
+FWK integrates VHDL sources under module `::fwk::lib:osvvm` namespace as well Tcl scripts procedures under `::osvvm`.
 All the OSVVM Tcl commands should be avaiable from the FWK Tcl's files.
 
 .Clone OSVVM repository
@@ -75,22 +75,22 @@ $ make ghdl ghdl_sim
 
 If from some reason the pre-compiled libraries cannot be used, there is an option to include OSVVM sources in FWK Tcl's.
 
-In any module or project Tcl init procedure set `::fwfwk::lib::osvvm::IncludeModule` variabvle with the list of modules you want to include into the design:
+In any module or project Tcl init procedure set `::fwk::lib::osvvm::IncludeModule` variabvle with the list of modules you want to include into the design:
 
 [source,tcl]
 ----
 proc init {} {
-  set ::fwfwk::lib::osvvm::IncludeModule {osvvm Common DpRam UART Axi4 Axi4Lite Axi4Stream}
+  set ::fwk::lib::osvvm::IncludeModule {osvvm Common DpRam UART Axi4 Axi4Lite Axi4Stream}
 }
 ----
 
-Alternatively you can include each package separately in setSurcess procedure with the `::fwfwk:OsvvmPath` :
+Alternatively you can include each package separately in setSurcess procedure with the `::fwk:OsvvmPath` :
 
 [source,tcl]
 ----
 proc setSources {} {
   variable Sources
-  lappend Sources [list "$::fwfwk:OsvvmPath/osvvm/RandomPkg.vhd" "VHDL 2008" "osvvm"]
+  lappend Sources [list "$::fwk:OsvvmPath/osvvm/RandomPkg.vhd" "VHDL 2008" "osvvm"]
 }
 ----
 

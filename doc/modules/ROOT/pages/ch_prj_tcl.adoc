@@ -1,6 +1,6 @@
 = Project Tcl
 
-This is the main project Tcl. It is sourced at the beginning as a Project module under `::fwfwk::src` namespace.
+This is the main project Tcl. It is sourced at the beginning as a Project module under `::fwk::src` namespace.
 
 Project Tcl file is defined in the configuration file. By default `project.tcl` under `./tcl/` is used.
 
@@ -27,7 +27,7 @@ The main suppose is to set modules Tcl variables with the sources.
 It should not contain tool depended procedures.
 
 IMPORTANT: Sources path should be in relation to the tcl file path. Most often this will be `../hdl/source.vhd` +
-As well `fwk` variables with full path can be used: `${::fwfwk::SrcPath}/path/source.vhd` +
+As well `fwk` variables with full path can be used: `${::fwk::SrcPath}/path/source.vhd` +
 
 `setAddressSpace {}`::
 The `setAddressSpace` procedure should add address space elements to top project address space structure.
@@ -49,7 +49,7 @@ It can contain all the tool depended procedures.
 ----
 # ==============================================================================
 proc init {} {
-  addSrcModule bsp ${::fwfwk::SrcPath}/bsp_name/tcl/main.tcl
+  addSrcModule bsp ${::fwk::SrcPath}/bsp_name/tcl/main.tcl
 }
 
 # ==============================================================================
@@ -62,7 +62,7 @@ proc setSources {} {
 
 # ==============================================================================
 proc setAddressSpace {} {
-  addAddressSpace ::fwfwk::AddressSpace BOARD ARRAY 0x00000000 bsp::AddressSpace
+  addAddressSpace ::fwk::AddressSpace BOARD ARRAY 0x00000000 bsp::AddressSpace
 }
 
 # ==============================================================================

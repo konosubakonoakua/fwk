@@ -33,7 +33,7 @@ module's address space by a `.rdl` file:
 proc setAddressSpace {} {
   variable AddressSpace
 
-  addAddressSpace AddressSpace "mod_a" RDL {} ${::fwfwk::SrcPath}/mod_a/rdl/mod_a.rdl
+  addAddressSpace AddressSpace "mod_a" RDL {} ${::fwk::SrcPath}/mod_a/rdl/mod_a.rdl
 }
 ----
 
@@ -64,7 +64,7 @@ _instantiating_ it.
 
 By writing `variable AddressSpace` this array can be accessed across Tcl
 namespaces by using the namespace prefix, e.g.
-`::fwfwk::src::mod_b::AddressSpace`, or just `mod_b::AddressSpace` if `mod_b`
+`::fwk::src::mod_b::AddressSpace`, or just `mod_b::AddressSpace` if `mod_b`
 is a child namespace of the current namespace.
 
 In the example below, even if 'app_top' is described by a SystemRDL file that
@@ -80,8 +80,8 @@ requires a separate array. Here it is called `AddressSpaceDMA`.
 .`app_top/main.tcl`
 ----
 proc init {} {
-  addSrcModule mod_a $::fwfwk::SrcPath/mod_a/tcl/main.tcl
-  addSrcModule mod_b $::fwfwk::SrcPath/mod_b/tcl/main.tcl
+  addSrcModule mod_a $::fwk::SrcPath/mod_a/tcl/main.tcl
+  addSrcModule mod_b $::fwk::SrcPath/mod_b/tcl/main.tcl
 }
 
 proc setAddressSpace {} {
@@ -104,15 +104,15 @@ mapfile will be generated.
 .`project.tcl`
 ----
 proc init {} {
-  addSrcModule app $::fwfwk::SrcPath/app_top/tcl/main.tcl
-  addSrcModule bsp $::fwfwk::SrcPath/bsp_fmc2zup/tcl/main.tcl
+  addSrcModule app $::fwk::SrcPath/app_top/tcl/main.tcl
+  addSrcModule bsp $::fwk::SrcPath/bsp_fmc2zup/tcl/main.tcl
 }
 
 proc setAddressSpace {} {
-  addAddressSpace {::fwfwk::AddressSpace} "BSP" ARRAY {C0 0x00000000 8M} bsp::AddressSpace
-  addAddressSpace {::fwfwk::AddressSpace} "APP" ARRAY {C0 0x00800000 8M} app::AddressSpace
+  addAddressSpace {::fwk::AddressSpace} "BSP" ARRAY {C0 0x00000000 8M} bsp::AddressSpace
+  addAddressSpace {::fwk::AddressSpace} "APP" ARRAY {C0 0x00800000 8M} app::AddressSpace
 
-  addAddressSpace {::fwfwk::AddressSpace} "DAQ" ARRAY {D0 0x80000000}    app::AddressSpaceDMA <.>
+  addAddressSpace {::fwk::AddressSpace} "DAQ" ARRAY {D0 0x80000000}    app::AddressSpaceDMA <.>
 }
 ----
 <.> Here, `D0` means 'DMA channel 0' and gets translated to 'Channel 13' by fwk for the mapfile

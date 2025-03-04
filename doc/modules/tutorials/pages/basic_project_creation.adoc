@@ -17,7 +17,7 @@ FWK comes with helper shell scripts to let users create a basic folder structure
 Open the terminal and run the command from the project folder (`./demo/`). +
 [source,shell]
 ----
-./fwk/scr/init_fwfwk_prj.sh demo
+./fwk/scr/init_fwk_prj.sh demo
 ----
 
 This shell scripts created several folders namely `cfg`, `doc`, `out`, `prj`, `src` and lastly `tcl`. Next chapter explain each of these folders. It also creates `Makefile` which just points to the start point for FWK commands.
@@ -220,9 +220,9 @@ proc setSim {} {
 }
 ----
 
-Inside the main.tcl, module uses pre-defined `::fwfwk` namespace procedures in order to identify itself to FWK. Chapters below explain the `init`, `setSources` and `doOnCreate` procedure usage on `app_demo` module.
+Inside the main.tcl, module uses pre-defined `::fwk` namespace procedures in order to identify itself to FWK. Chapters below explain the `init`, `setSources` and `doOnCreate` procedure usage on `app_demo` module.
 
-Inside the FWK domain, each module has a variable called `Config` (eg. `::fwfwk::src:app_demo::Config`) . Any module can use this variable to describe it's configuration space. If another module instances `app_demo` module, it should be able to change the parameter space of `app_demo`. This is done on the `project.tcl` side.
+Inside the FWK domain, each module has a variable called `Config` (eg. `::fwk::src:app_demo::Config`) . Any module can use this variable to describe it's configuration space. If another module instances `app_demo` module, it should be able to change the parameter space of `app_demo`. This is done on the `project.tcl` side.
 
 In this `app_demo` module, the parameter `C_RESET_TYPE` gets declared on `init` proc and it gets set a default value of `"SYNC"`. However, `project.tcl` can change this value after it instantiates the `app_demo` module.
 
@@ -241,13 +241,13 @@ There is one last step needed to make sure this new `app_demo` module gets intro
 [source,tcl,title=./tcl/project.tcl]
 ----
 proc init {} {
-  addSrcModule app ${::fwfwk::ProjectPath}/src/app_demo/tcl/main.tcl
+  addSrcModule app ${::fwk::ProjectPath}/src/app_demo/tcl/main.tcl
   set app::Config(C_RESET_TYPE) "ASYNC"
   set app::Config(C_GAIN) 2.0
 }
 ----
 
-`${::fwfwk::ProjectPath}` is already a global variable known by FWK which points to the root directory of the `demo` project folder.
+`${::fwk::ProjectPath}` is already a global variable known by FWK which points to the root directory of the `demo` project folder.
 
 Pay attention how `project.tcl` is now changing the parameter `C_RESET_TYPE` to `ASYNC` and `C_GAIN` to 2.0 after the instantiation. 
 
@@ -272,7 +272,7 @@ Once Config parameters are set, this information can be used inside the HDL logi
 ------------------------------------------------------------------------------
 -- @brief This VHDL package is generated automatically by FWK using Jinja2 Template Engine
 -- Each Module that gets added to the FWK project can have a "Config" variable
--- inside its namespace (eg. ::fwfwk::src:daq)
+-- inside its namespace (eg. ::fwk::src:daq)
 -- FWK takes the Config variable from this namespace and exports it to a HDL file
 -- such that FPGA logic can use these Configuration
 
@@ -372,7 +372,7 @@ The project Tcl file now needs an update:
 ```tcl
 proc init {} {
   # You can also set up Source path (it defaults to src/)
-  set ::fwfwk::SrcPath ${::fwfwk::ProjectPath}/src/sw/
+  set ::fwk::SrcPath ${::fwk::ProjectPath}/src/sw/
 
   addSrcModule hello "../src/sw/hello/user.tcl"
 }

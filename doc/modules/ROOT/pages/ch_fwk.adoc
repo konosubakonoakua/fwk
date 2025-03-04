@@ -34,10 +34,10 @@ Please check <<ch_prj.adoc#ch_fwk_prj_makefile,Project Makefile>>.
 `**main.tcl**`::
 main Tcl file
 
-`**fwfwk.tcl**`::
+`**fwk.tcl**`::
 Tcl with the main framework procedures
 
-`**fwfwk_<ToolType>.tcl**`::
+`**fwk_<ToolType>.tcl**`::
 Tcl with the tool depended procedures
 
 === Project Tcl
@@ -60,8 +60,8 @@ The main flow steps are following:
 * Start `main.tcl` with arguments
 ** Read configuration file
 ** Initialize variables
-** `source fwfwk.tcl`
-** `source fwfwk_<ToolType>.tcl` - tool dependent functions
+** `source fwk.tcl`
+** `source fwk_<ToolType>.tcl` - tool dependent functions
 ** `source project.tcl` - main project Tcl
 ** Run `init {}` from the `project.tcl` +
   `init {}` procedure should define sources modules Tcl +
@@ -85,21 +85,21 @@ Each tool depended procedure has its own namespace.
 
 Each `fwk` module has:
 
-`**::fwfwk**`::
+`**::fwk**`::
 Main firmware framework namespace.
 It is a ROOT of the namespaces tree.
-All the project parameters and variables can be accessed from this namespace e.g. `::fwfwk::ToolType`.
-It provides all generic procedures which are described in <<ch_fwfwk_main_namespace>>.
+All the project parameters and variables can be accessed from this namespace e.g. `::fwk::ToolType`.
+It provides all generic procedures which are described in <<ch_fwk_main_namespace>>.
 
-`**::fwfwk::tool**`::
+`**::fwk::tool**`::
 Namespace with the tool depended variables and procedures. E.g. Vivado or ISE procedures.
-It is the namespace where `fwfwk_<ToolType>.tcl` is loaded.
+It is the namespace where `fwk_<ToolType>.tcl` is loaded.
 
-`**::fwfwk::src**`::
+`**::fwk::src**`::
 The main project namespace. Project Tcl is run under this namespace.
 Collects all the source modules.
 
-`**::fwfwk::src::<module>::<submodule>**`::
+`**::fwk::src::<module>::<submodule>**`::
 Namespace with the sources module variables and procedures.
 If module includes sub-module then module namespace contains sub modules namespaces.
 Module Tcl runs under this namespace.
@@ -107,65 +107,65 @@ Module Tcl runs under this namespace.
 
 .Example namespaces tree
 ----
-::fwfwk
-::fwfwk::src::app
-::fwfwk::src::app::daq
-::fwfwk::src::app::timing
-::fwfwk::src::bsp
-::fwfwk::src::bsp::pcie
-::fwfwk::tool
+::fwk
+::fwk::src::app
+::fwk::src::app::daq
+::fwk::src::app::timing
+::fwk::src::bsp
+::fwk::src::bsp::pcie
+::fwk::tool
 ----
 
-[#ch_fwfwk_main_namespace]
-== ::fwfwk namespace
+[#ch_fwk_main_namespace]
+== ::fwk namespace
 
-`::fwfwk` is the namespace containing main framework procedures and variables.
+`::fwk` is the namespace containing main framework procedures and variables.
 The main variables has been described in <<ch_prj.adoc#ch_fwk_prj_config,Project Configuration>>.
 
-The most important procedures in the `::fwfwk` namespace are presented in this section.
+The most important procedures in the `::fwk` namespace are presented in this section.
 
-IMPORTANT: Many procedures in child namespace have aliases to `::fwfwk` with namespace argument already provided. +
-Check <<ch_fwfwk_src_namespace,Module Aliases>>.
+IMPORTANT: Many procedures in child namespace have aliases to `::fwk` with namespace argument already provided. +
+Check <<ch_fwk_src_namespace,Module Aliases>>.
 
 === Procedures
 
-::fwfwk::addSrcModule {{ns ::} ModuleName TclFile}::
-adds sources module to the fwfwk namespace,
+::fwk::addSrcModule {{ns ::} ModuleName TclFile}::
+adds sources module to the fwk namespace,
 it creates a new namespace under `+{namespace}::{ModuleName}+` with dedicated procedures
 as well sources provided TclFile
 [source,tcl]
 ----
-::fwfwk::addSrcModule ::fwfwk::src::app ModuleName modulepath/tcl/main.tcl
+::fwk::addSrcModule ::fwk::src::app ModuleName modulepath/tcl/main.tcl
 ----
 
-::fwfwk::addSources {{ns ::} SrcVarName -lib LibraryName _opt_args_}::
+::fwk::addSources {{ns ::} SrcVarName -lib LibraryName _opt_args_}::
 adds sources to project in selected namespaces,
 it uses ToolType variable to run tool depended procedure +
 `-lib` [optional] is the library to which sources are added, default is `work`
 [source,tcl]
 ----
-::fwfwk::addSources ::fwfwk::src::app Vhdl -fileset sources_1 -lib work
+::fwk::addSources ::fwk::src::app Vhdl -fileset sources_1 -lib work
 ----
 
-::fwfwk::createNamespacesList {{ns ::}}::
+::fwk::createNamespacesList {{ns ::}}::
 creates namespaces list, it runs recursively init{} procedure from mosules
 
-::fwfwk::loadProjectInfo{}::
+::fwk::loadProjectInfo{}::
 loads project information and configuration form the provided config file cfgFile
 
-::fwfwk::printProjectInfo{}::
+::fwk::printProjectInfo{}::
 prints to output main project settings
 
-::fwfwk::setSources {{ns ::}}::
+::fwk::setSources {{ns ::}}::
 executes recursively `setSources` procedure from all namespacess, last child to top
 
-::fwfwk::setAddressSpace{{ns ::}}::
+::fwk::setAddressSpace{{ns ::}}::
 executes recursively `setAddressSpace` procedure from all namespacess, last child to top
 
-::fwfwk::parseVhdlConfigFile {{ns ::} VarName VhdlFile}::
+::fwk::parseVhdlConfigFile {{ns ::} VarName VhdlFile}::
 parse VHDL config file and creates _VarName_ array with constant values from VHDL file.
 
-::fwfwk::genPrjVerFile {{ns ::} FileType FileName}::
+::fwk::genPrjVerFile {{ns ::} FileType FileName}::
 creates version file with the project version timestamp and shasum +
 superted fileType=VHDL +
 [source,tcl]
@@ -173,7 +173,7 @@ superted fileType=VHDL +
 genPrjVerFile VHDL ../hdl/pkg_prj_version.vhd`
 ----
 
-::fwfwk::genModVerFile {{ns ::} FileType FileName}::
+::fwk::genModVerFile {{ns ::} FileType FileName}::
 creates version file with the source module version +
 superted FileType=VHDL +
 [source,tcl]
@@ -181,28 +181,28 @@ superted FileType=VHDL +
 genModVerFile VHDL ../hdl/pkg_prj_version.vhd
 ----
 
-::fwfwk::addAddressSpace {{ns ::} {&AddressSpace} Name Type BaseAddress Args}::
+::fwk::addAddressSpace {{ns ::} {&AddressSpace} Name Type BaseAddress Args}::
 add address space item to the AddressSpace array.
-There is one automatically created ::fwfwk::AddressSpace variable that can be used. +
+There is one automatically created ::fwk::AddressSpace variable that can be used. +
 [source,tcl]
 ----
-::fwfwk::addAddressSpace ::fwfwk::AddressSpace "BOARD" IBUS 0x00000000 ../hdl/pkg_address_space.vhd
+::fwk::addAddressSpace ::fwk::AddressSpace "BOARD" IBUS 0x00000000 ../hdl/pkg_address_space.vhd
 ----
 
-::fwfwk::releaseFile {path {suffix ""}}::
-copy a file in the artifact directory ($::fwfwk::ReleasePath). The file is renamed to the release name (::fwfwk::ReleaseName) +
+::fwk::releaseFile {path {suffix ""}}::
+copy a file in the artifact directory ($::fwk::ReleasePath). The file is renamed to the release name (::fwk::ReleaseName) +
 while keeping its extension. An additional suffix to the release file can be passed.
 [source,tcl]
 ----
-::fwfwk::releaseFile generated_data.dat
+::fwk::releaseFile generated_data.dat
 ----
 
 === Variables
 
-There is a numer of variables available within fwfwk namespace.
+There is a numer of variables available within fwk namespace.
 All of them are accesible with namspace prefix. Variables names follows *UpperCamelCase* practice.
 ----
-::fwfwk::<VariableName>
+::fwk::<VariableName>
 ----
 
 .Variables
@@ -215,29 +215,29 @@ All of them are accesible with namspace prefix. Variables names follows *UpperCa
 |PrjPath       | returns folder with project builds, by default full path of `./prj/`
 |PrjBuildName  | returns `ProjectName_ConfigName`
 |PrjBuildPath  | path of the current project build, `./prj/ProjectName_ConfigName/`
-|ReleasePath   | artifact directory, `/out/$::fwfwk::PrjBuildName/`
-|ReleaseName   | release name, alias for `${::fwfwk::PrjBuildName}_${::fwfwk::VerString}`
+|ReleasePath   | artifact directory, `/out/$::fwk::PrjBuildName/`
+|ReleaseName   | release name, alias for `${::fwk::PrjBuildName}_${::fwk::VerString}`
 |SrcPath       | path to the sources, by default full path of `./src/`
 |LibPath       | path to the library sources, by default full path of `./src/lib`
 |VerString     | sting with version of module
 |==========================================
 
 
-== ::fwfwk::src::* namespace
+== ::fwk::src::* namespace
 
 When running function inside sources namespace like from module.tcl, you can use aliased procedures.
 
 === Procedures
 
 addSrcModule {ModuleName TclFile}::
-runs `+::fwfwk::addSrcModule ${CurrentNamespace} ...+`
+runs `+::fwk::addSrcModule ${CurrentNamespace} ...+`
 [source,tcl]
 ----
 addModule bsp "src/bsp/tcl/main.tcl"
 ----
 
 addSources {SrcVarName -lib LibraryName _opt_args_}::
-runs `+::fwfwk::addSources ${CurrentNamespace} ...+`
+runs `+::fwk::addSources ${CurrentNamespace} ...+`
 [source,tcl]
 ----
 lappend Vhdl "./source.vhd"
@@ -245,16 +245,16 @@ addSources Vhdl -lib my_lib
 ----
 
 parseVhdlConfigFile {VarName VhdlFile}::
-runs `+::fwfwk::parseVhdlConfigFile ${CurrentNamespace} ...+`
+runs `+::fwk::parseVhdlConfigFile ${CurrentNamespace} ...+`
 
 genModVerFile {FileType FileName}::
-runs `+::fwfwk::genModVerFile ${CurrentNamespace} ...+`
+runs `+::fwk::genModVerFile ${CurrentNamespace} ...+`
 
 genPrjVerFile {FileType FileName}::
-runs `+::fwfwk::genPrjVerFile ${CurrentNamespace} ...+`
+runs `+::fwk::genPrjVerFile ${CurrentNamespace} ...+`
 
 addAddressSpace {{&AddressSpace} Name Type BaseAddress Args}::
-runs `+::fwfwk::addAddressSpace ${CurrentNamespace} ...+`
+runs `+::fwk::addAddressSpace ${CurrentNamespace} ...+`
 
 === Variables
 .Variables
@@ -264,7 +264,7 @@ runs `+::fwfwk::addAddressSpace ${CurrentNamespace} ...+`
 | TclFile   | tcl file name with path included
 |==========================================
 
-== ::fwfwk::utils::xps::* namespace
+== ::fwk::utils::xps::* namespace
 
 Utilities to work with Xilinx XPS .xmp/.mhs/.xml files
 
@@ -278,7 +278,7 @@ a list that contains the path to files to be added to the project. The indices +
 of that list are `Ngc`, `Vhdl` and `Bmm`.
 [source,tcl]
 ----
-array set params [::fwfwk::utils::xps::generateCpuHdl system.xmp $path $device $instance]
+array set params [::fwk::utils::xps::generateCpuHdl system.xmp $path $device $instance]
 
 # source files
 set Vhdl $params(Vhdl)
@@ -361,6 +361,6 @@ To add a cocotb test bench in the tcl project
 [source,tcl]
 ----
 # add the test bench tb_cocotb.py with G_LENGTH=18 and G_WIDTH=8 as generic
-# parameters of the "::fwfwk::Top" DUT.
-lappend ::fwfwk::SimTop {../sim/tb_cocotb.py G_LENGTH 18 G_WIDTH 8}
+# parameters of the "::fwk::Top" DUT.
+lappend ::fwk::SimTop {../sim/tb_cocotb.py G_LENGTH 18 G_WIDTH 8}
 ----

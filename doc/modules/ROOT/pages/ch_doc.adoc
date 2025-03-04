@@ -131,10 +131,10 @@ If you have already docker installed. Just install images with two commands:
 
 .Antora
 ----
-docker pull fwfwk/doc-antora
+docker pull fwk/doc-antora
 ----
 
 .AsciiDoctor
 ----
-docker pull fwfwk/doc-asciidoctor
+docker pull fwk/doc-asciidoctor
 ----

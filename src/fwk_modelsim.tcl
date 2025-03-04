@@ -56,21 +56,21 @@ proc compileSources {} {
     set srcType  [lindex $element 1]
     set srcLib   [lindex $element 2]
 
-    ::fwfwk::printInfo "Compiling ${srcFile} Into ${srcLib} library"
+    ::fwk::printInfo "Compiling ${srcFile} Into ${srcLib} library"
 
     set srcLib [string tolower $srcLib]
     vlib $srcLib
     vmap work $srcLib
 
     if { [catch { set file_mod_time [file mtime $srcFile] } resulttext] } {
-      ::fwfwk::printError $resulttext; ::fwfwk::exit -2 }
+      ::fwk::printError $resulttext; ::fwk::exit -2 }
     if { $last_compile_time < $file_mod_time } {
       if { $srcType == "VHDL" || $srcType == "vhd" } {
-        if { [catch { vcom -reportprogress 300 +acc $srcFile} resulttext] } { ::fwfwk::exit -2 } ; # VHDL design source
+        if { [catch { vcom -reportprogress 300 +acc $srcFile} resulttext] } { ::fwk::exit -2 } ; # VHDL design source
       } elseif { $srcType == "VHDL 2008" || $srcType == "vhd08"} {
-        if { [catch { vcom -2008 -reportprogress 300 +acc $srcFile} resulttext] } { ::fwfwk::exit -2 } ; # VHDL 2008 design source
+        if { [catch { vcom -2008 -reportprogress 300 +acc $srcFile} resulttext] } { ::fwk::exit -2 } ; # VHDL 2008 design source
       } else {
-        if { [catch { vlog -reportprogress 300 +acc $srcFile } resulttext] } { ::fwfwk::exit -2 } ; # Verilog/System Verilog design source
+        if { [catch { vlog -reportprogress 300 +acc $srcFile } resulttext] } { ::fwk::exit -2 } ; # Verilog/System Verilog design source
       }
     }
   }
@@ -112,7 +112,7 @@ proc addSources {args srcList} {
 
   # parse the library argument
   set library ""
-  set args [::fwfwk::utils::parseArgValue $args "-lib" library]
+  set args [::fwk::utils::parseArgValue $args "-lib" library]
 
   foreach src $srcList {
     set srcFile [lindex $src 0]
@@ -148,14 +148,14 @@ proc simProject {} {
   lappend varg -t
   lappend varg 1ps
 
-  foreach lib $::fwfwk::src::SimLibs {
+  foreach lib $::fwk::src::SimLibs {
     lappend varg -L
     lappend varg $lib
   }
   lappend varg -lib
   lappend varg work
 
-  foreach top ${::fwfwk::src::SimTop} {
+  foreach top ${::fwk::src::SimTop} {
     lappend varg $top
   }
 
@@ -166,27 +166,27 @@ proc simProject {} {
   view wave
 
   set customWaveTcl 0
-  if { [info exists ::fwfwk::src::SimWaveTcl]} {
-    if { [file exists $::fwfwk::src::SimWaveTcl] } {
+  if { [info exists ::fwk::src::SimWaveTcl]} {
+    if { [file exists $::fwk::src::SimWaveTcl] } {
       set customWaveTcl 1
-      sourceFwkFile $::fwfwk::src::SimWaveTcl
+      sourceFwkFile $::fwk::src::SimWaveTcl
     }
   }
 
   if { $customWaveTcl == 0 } {
-    ::fwfwk::printWarning "No ::fwfwk::src::SimWaveTcl variable defined or file does not exist"
-    ::fwfwk::printWarning "Using default Wave loging: all recursive."
+    ::fwk::printWarning "No ::fwk::src::SimWaveTcl variable defined or file does not exist"
+    ::fwk::printWarning "Using default Wave loging: all recursive."
 
     log -r *
 
     ## Set color scheme.
-    #  Use ModelSim's color scheme if ::fwfwk::src::SimColorsMsim is set to true
-    if { [info exists ::fwfwk::src::SimColorsMsim] && $::fwfwk::src::SimColorsMsim } {
+    #  Use ModelSim's color scheme if ::fwk::src::SimColorsMsim is set to true
+    if { [info exists ::fwk::src::SimColorsMsim] && $::fwk::src::SimColorsMsim } {
       set UseFwkColors false
-      ::fwfwk::printInfo "Variable ::fwfwk::src::SimColorsMsim is set. Will use ModelSim's color scheme."
+      ::fwk::printInfo "Variable ::fwk::src::SimColorsMsim is set. Will use ModelSim's color scheme."
     } else {
       set UseFwkColors true
-      ::fwfwk::printInfo "Variable ::fwfwk::src::SimColorsMsim is not set."
+      ::fwk::printInfo "Variable ::fwk::src::SimColorsMsim is not set."
 
       # Load fwk's default color scheme
       # (this also initialises the global variable ColorScheme)
@@ -194,15 +194,15 @@ proc simProject {} {
 
       # Set user colors, if they have been specified
       # (this will overwrite the default colors that have been previously set in variable ColorScheme)
-      if {[info exists ::fwfwk::src::SimColorsUsr]} {
-        ::fwfwk::printInfo "Variable ::fwfwk::src::SimColorsUsr is set. Will apply the user's color scheme."
+      if {[info exists ::fwk::src::SimColorsUsr]} {
+        ::fwk::printInfo "Variable ::fwk::src::SimColorsUsr is set. Will apply the user's color scheme."
         setUsrColors
       } else {
-        ::fwfwk::printInfo "Variable ::fwfwk::src::SimColorsUsr is not set. Will use the fwk's default color scheme."
+        ::fwk::printInfo "Variable ::fwk::src::SimColorsUsr is not set. Will use the fwk's default color scheme."
       }
     }
 
-    foreach top ${::fwfwk::src::SimTop} {
+    foreach top ${::fwk::src::SimTop} {
       if {[string compare -nocase $top "glbl"] != 0} {
         addWaveGroupRecursive $top
       }
@@ -228,9 +228,9 @@ proc simProject {} {
 
   }
 
-  ::fwfwk::printCBM "== RUN SIMULATION =="
-  if {[info exists ::fwfwk::src::SimTime]} {
-    run $::fwfwk::src::SimTime
+  ::fwk::printCBM "== RUN SIMULATION =="
+  if {[info exists ::fwk::src::SimTime]} {
+    run $::fwk::src::SimTime
   } else {
     run 1000ns
   }
@@ -238,12 +238,12 @@ proc simProject {} {
   WaveRestoreZoom {0 ps} [eval simtime]
 
   # Get performance-related statistics about elaboration and simulation
-  ::fwfwk::printCBM "\n== SIMULATION STATS =="
+  ::fwk::printCBM "\n== SIMULATION STATS =="
   echo "------------------------------------------------------------"
   echo [simstats]
   echo "------------------------------------------------------------\n"
 
-  ::fwfwk::printInfo "Simulation transcript : [transcript path]\n"
+  ::fwk::printInfo "Simulation transcript : [transcript path]\n"
 }
 
 # ==============================================================================
@@ -312,23 +312,23 @@ proc addWaveGroupRecursive { top_instance_path } {
     set macro_signals    {}
 
     # REGEXP for signal grouping. Can be set by user. If not set, use default ones.
-    if {![info exists ::fwfwk::src::SimWaveRegexPin] } {set ::fwfwk::src::SimWaveRegexPin  "(?i)(^pi_|^p_i_)" }
-    if {![info exists ::fwfwk::src::SimWaveRegexPout]} {set ::fwfwk::src::SimWaveRegexPout "(?i)(^po_|^p_o_)" }
-    if {![info exists ::fwfwk::src::SimWaveRegexPio] } {set ::fwfwk::src::SimWaveRegexPio  "(?i)(^pio_|^p_io_)" }
-    if {![info exists ::fwfwk::src::SimWaveRegexSig] } {set ::fwfwk::src::SimWaveRegexSig  "(?i)(^l+_|^ls_|^s_|^sig_)" }
+    if {![info exists ::fwk::src::SimWaveRegexPin] } {set ::fwk::src::SimWaveRegexPin  "(?i)(^pi_|^p_i_)" }
+    if {![info exists ::fwk::src::SimWaveRegexPout]} {set ::fwk::src::SimWaveRegexPout "(?i)(^po_|^p_o_)" }
+    if {![info exists ::fwk::src::SimWaveRegexPio] } {set ::fwk::src::SimWaveRegexPio  "(?i)(^pio_|^p_io_)" }
+    if {![info exists ::fwk::src::SimWaveRegexSig] } {set ::fwk::src::SimWaveRegexSig  "(?i)(^l+_|^ls_|^s_|^sig_)" }
 
     foreach signal $signal_list {
       # Get signal name (with no path)
       set signal_name     [lrange [split $signal "/"] end end]
 
       # Group signals based on signal name style
-      if {[regexp $::fwfwk::src::SimWaveRegexPin $signal_name]} {
+      if {[regexp $::fwk::src::SimWaveRegexPin $signal_name]} {
         lappend input_signals $signal
-      } elseif {[regexp $::fwfwk::src::SimWaveRegexPout $signal_name]} {
+      } elseif {[regexp $::fwk::src::SimWaveRegexPout $signal_name]} {
         lappend output_signals $signal;
-      } elseif {[regexp $::fwfwk::src::SimWaveRegexPio $signal_name]} {
+      } elseif {[regexp $::fwk::src::SimWaveRegexPio $signal_name]} {
         lappend inout_signals $signal
-      } elseif {[regexp $::fwfwk::src::SimWaveRegexSig $signal_name]} {
+      } elseif {[regexp $::fwk::src::SimWaveRegexSig $signal_name]} {
         lappend local_signals $signal
       } else {                                                                  ;# macro signals
         lappend macro_signals $signal
@@ -461,9 +461,9 @@ proc loadDefaultColorScheme {} {
 proc setUsrColors {} {
   variable ColorScheme
 
-  if { [llength $::fwfwk::src::SimColorsUsr] != 0 } {
+  if { [llength $::fwk::src::SimColorsUsr] != 0 } {
     # Loop the nested lists
-    foreach item $::fwfwk::src::SimColorsUsr {
+    foreach item $::fwk::src::SimColorsUsr {
       # Check format of the received nested list
       if {[llength $item] == 3} {
         set signalType  [string tolower [lindex $item 0]]
@@ -474,19 +474,19 @@ proc setUsrColors {} {
           # Change only the colors of I/O, local and macro signals
           if {[string first "rsrv_" $signalType] == -1} {
             dict set ColorScheme $signalType [list $wave_color $name_color]
-            ::fwfwk::printInfo "Applied the following user colors for $signalType signals : $wave_color (wave color) and $name_color (name color)."
+            ::fwk::printInfo "Applied the following user colors for $signalType signals : $wave_color (wave color) and $name_color (name color)."
           } else {
-            ::fwfwk::printWarning "Changing the default color scheme for signal states 'X', 'Z' and 'U' is not permitted. Will ignore the input request ($item)."
+            ::fwk::printWarning "Changing the default color scheme for signal states 'X', 'Z' and 'U' is not permitted. Will ignore the input request ($item)."
           }
         } else {
-          ::fwfwk::printWarning "Found invalid signal type: $signalType in input list <$item>. Will ignore these user settings."
+          ::fwk::printWarning "Found invalid signal type: $signalType in input list <$item>. Will ignore these user settings."
         }
       } else {
-        ::fwfwk::printWarning "Found wrong format of input color list ($item). Will ignore these user settings."
+        ::fwk::printWarning "Found wrong format of input color list ($item). Will ignore these user settings."
       }
     }
   } else {
-    ::fwfwk::printWarning "Variable ::fwfwk::src::SimColorsUsr is empty! Will use the fwk's default color scheme."
+    ::fwk::printWarning "Variable ::fwk::src::SimColorsUsr is empty! Will use the fwk's default color scheme."
   }
 
   ### puts "\n-- ColorScheme : [llength $ColorScheme] : $ColorScheme"

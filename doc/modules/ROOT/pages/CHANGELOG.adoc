@@ -82,7 +82,7 @@ Full set of changes: link:https://gitlab.desy.de/fpgafw/fwk/-/compare/0.11.0...3
 === Refactorings
 
 * (version): mark non CI and non main branch build in shasum
-* move vivado specific procedures into fwfwk_vivado
+* move vivado specific procedures into fwk_vivado
 
 === Others
 
@@ -105,8 +105,8 @@ Full set of changes: link:https://gitlab.desy.de/fpgafw/fwk/-/compare/0.10.0\...
 * template engine added, check doc->template_engine.adoc
 * include desyrdl generated address space .h files in appguru projects
 * (yocto): option to disable DOCKER
-* YOCTO integration into FWK, uses docker fwfwk/yocto:<release>
-* add ::fwfwk::GuiMode True flag when in GUI
+* YOCTO integration into FWK, uses docker fwk/yocto:<release>
+* add ::fwk::GuiMode True flag when in GUI
 
 === Fixes
 
@@ -150,7 +150,7 @@ Full set of changes: link:https://gitlab.desy.de/fpgafw/fwk/-/compare/0.9.3\...0
 
 * update DesyRDL with Regfile support
 * merged map file feature
-* fwfwk::reinit and fwfwk::addr::generate wrapper procedures
+* fwk::reinit and fwk::addr::generate wrapper procedures
 
 === Fixes
 
@@ -200,9 +200,9 @@ Full set of changes: link:https://gitlab.desy.de/fpgafw/fwk/-/compare/0.9.1\...0
 * add workaround to allow the execution of the 'psf2Edward' command by planahead
 * do not call tool if empty sources variable, print warning
 * (version): handle leading 0s in version tag number
-* (doc): use fwfwk/doc-asciidoctor docker name
+* (doc): use fwk/doc-asciidoctor docker name
 * (addr): create empty Config key, fix copy of config to new node
-* (osvvm): create ::fwfwk::lib namespace also in case no path osvvm
+* (osvvm): create ::fwk::lib namespace also in case no path osvvm
 * (versioning): proper regexp for shasum
 
 === Performance improvements
@@ -368,7 +368,7 @@ Full set of changes: link:https://gitlab.desy.de/fpgafw/fwk/-/compare/0.7.1\...0
 === Others
 
 * (xsdk): add cleanProject procedure
-* (fwfwk): include doPostBuild .srec
+* (fwk): include doPostBuild .srec
 * (2dd13f5): correction to vivado run satuses
 * desyrdl bump
 * (ea74207): proper/improved ea74207 fix

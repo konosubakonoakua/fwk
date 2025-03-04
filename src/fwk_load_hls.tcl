@@ -26,19 +26,19 @@ set commonArgs "-c $::env(cfgFile) -t vitis_hls --colorterm $::env(COLORTERM) --
 
 switch $env(hls_target) {
   "vitis_hls"   {
-    ::fwfwk::catchHdl "::fwfwk::main init create $commonArgs"
+    ::fwk::catchHdl "::fwk::main init create $commonArgs"
   }
   "vitis_hls_sim" {
-    ::fwfwk::catchHdl "::fwfwk::main init simulate $commonArgs"
+    ::fwk::catchHdl "::fwk::main init simulate $commonArgs"
   }
   "vitis_hls_build" {
-    ::fwfwk::catchHdl "::fwfwk::main init create build $commonArgs"
+    ::fwk::catchHdl "::fwk::main init create build $commonArgs"
   }
   "vitis_hls_synth" {
-    ::fwfwk::catchHdl "::fwfwk::main init create synth $commonArgs"
+    ::fwk::catchHdl "::fwk::main init create synth $commonArgs"
   }
   "vitis_hls_gui" {
-    ::fwfwk::catchHdl "::fwfwk::main init gui $commonArgs"
+    ::fwk::catchHdl "::fwk::main init gui $commonArgs"
   }
   default  {
     puts "Unrecognized command"

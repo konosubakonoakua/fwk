@@ -38,11 +38,11 @@ proc cleanProject {PrjBuildName} {
 proc createProject {PrjBuildName} {
   set version [getToolVersion]
   if {[set result [catch {eval project new $PrjBuildName} resulttext]]} {
-    ::fwfwk::printDivider
-    ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
-    ::fwfwk::printError "Project creation failed with Xilinx ISE ver: $version."
-    ::fwfwk::printError "Probably no Xilinx ISE in the path or wrong xtclsh used (run: which xtclsh)."
-    ::fwfwk::exit -2
+    ::fwk::printDivider
+    ::fwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
+    ::fwk::printError "Project creation failed with Xilinx ISE ver: $version."
+    ::fwk::printError "Probably no Xilinx ISE in the path or wrong xtclsh used (run: which xtclsh)."
+    ::fwk::exit -2
   }
   openProject $PrjBuildName
 }
@@ -63,9 +63,9 @@ proc openProject {PrjBuildName} {
   set Prj ${PrjBuildName}.xise
   if { ! [ file exists $Prj ] } {
     ## project file isn't there, rebuild it.
-    ::fwfwk::printDivider
-    ::fwfwk::printError "ERROR: ! Project ${::fwfwk::PrjBuildName} not found. Use create command to recreate it."
-    ::fwfwk::exit -1
+    ::fwk::printDivider
+    ::fwk::printError "ERROR: ! Project ${::fwk::PrjBuildName} not found. Use create command to recreate it."
+    ::fwk::exit -1
   }
   project open $Prj
 }
@@ -88,18 +88,18 @@ proc addSources {args srcList} {
   foreach library $libList {
     if { "" != $library } {
       if {[catch { lib_vhdl get $library name } resulttext ]} {
-        ::fwfwk::printInfo "Creating library: $library"
+        ::fwk::printInfo "Creating library: $library"
         lib_vhdl new $library
       }
     }
   }
 
   # parse the library argument
-  set args [::fwfwk::utils::parseArgValue $args "-lib" libraryArg]
+  set args [::fwk::utils::parseArgValue $args "-lib" libraryArg]
 
   if { "" != $libraryArg } {
     if {[catch { lib_vhdl get $libraryArg name } resulttext ]} {
-      ::fwfwk::printInfo "Creating library: $libraryArg"
+      ::fwk::printInfo "Creating library: $libraryArg"
       lib_vhdl new $libraryArg
     }
   }
@@ -119,10 +119,10 @@ proc addSources {args srcList} {
       }
     }
     if {[set result [catch {eval xfile add $srcPath $largs} resulttext]]} {
-      ::fwfwk::printDivider
-      ::fwfwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
-      ::fwfwk::printError "xfile failed"
-      ::fwfwk::exit -2
+      ::fwk::printDivider
+      ::fwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
+      ::fwk::printError "xfile failed"
+      ::fwk::exit -2
     }
 
   }
@@ -135,37 +135,37 @@ proc buildProject {args} {
   # ------------------------------------------------------------------
   # compilation
   set task "Generate Programming File"
-  ::fwfwk::printInfo "# Running '$task'"
+  ::fwk::printInfo "# Running '$task'"
 
   set result [ process run "$task" ]
   # check process status (and result)
   set tskstatus [ process get $task status ]
-  ::fwfwk::printInfo "Task '$task' Status: $tskstatus , result: $result"
+  ::fwk::printInfo "Task '$task' Status: $tskstatus , result: $result"
   # if { ( ( $status != "up_to_date" ) && } -- problem with multiple project on the same source
   if { $tskstatus == "errors" || \
       $tskstatus == "never_run" || \
       ! $result  } {
-    ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed, check run output for details"
-    ::fwfwk::exit -1
+    ::fwk::printError "$::fwk::PrjBuildName $task run failed, check run output for details"
+    ::fwk::exit -1
   }
   # ERROR check. check if other process were successful in case generate is out of date ?
   if { $tskstatus == "out_of_date" } {
     set tskstatus [ process get "Synthesize" status ]
     if { $tskstatus == "errors" } {
-      ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed because of XST process, check output for details. !\n"
-      ::fwfwk::exit -1 }
+      ::fwk::printError "$::fwk::PrjBuildName $task run failed because of XST process, check output for details. !\n"
+      ::fwk::exit -1 }
     set tskstatus [ process get "Translate" status ]
     if { $tskstatus == "errors" } {
-      ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed because of Translate process, check output for details. !\n"
-      ::fwfwk::exit -1 }
+      ::fwk::printError "$::fwk::PrjBuildName $task run failed because of Translate process, check output for details. !\n"
+      ::fwk::exit -1 }
     set tskstatus [ process get "Map" status ]
     if { $tskstatus == "errors" } {
-      ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed because of Map process, check output for details. !\n"
-      ::fwfwk::exit -1 }
+      ::fwk::printError "$::fwk::PrjBuildName $task run failed because of Map process, check output for details. !\n"
+      ::fwk::exit -1 }
     set tskstatus [ process get "Place & Route" status ]
     if { $tskstatus == "errors" } {
-      ::fwfwk::printError "$::fwfwk::PrjBuildName $task run failed because of Place & Route process, check output for details. !\n"
-      ::fwfwk::exit -1 }
+      ::fwk::printError "$::fwk::PrjBuildName $task run failed because of Place & Route process, check output for details. !\n"
+      ::fwk::exit -1 }
   }
   # ------------------------------------------------------------------
   variable Top [ project get top ]
@@ -175,21 +175,21 @@ proc buildProject {args} {
 proc exportOut {} {
   variable Top
 
-  if {[info exists ::fwfwk::HwFile]} {
-    ::releaseFile $::fwfwk::HwFile
+  if {[info exists ::fwk::HwFile]} {
+    ::releaseFile $::fwk::HwFile
   }
 
   # Check if Bit File exists in Build directory
-  if {[file exists $::fwfwk::PrjBuildPath/${Top}.bit]} {
+  if {[file exists $::fwk::PrjBuildPath/${Top}.bit]} {
     set Extension "bit"
   # Check if JEDEC File exists in Build directory (for CPLDs)
-  } elseif {[file exists $::fwfwk::PrjBuildPath/${Top}.jed]} {
+  } elseif {[file exists $::fwk::PrjBuildPath/${Top}.jed]} {
     set Extension "jed"
   }
 
-  ::fwfwk::releaseFile $::fwfwk::PrjBuildPath/${Top}.$Extension
-  ::fwfwk::printDivider
-  ::fwfwk::printInfo "$Extension file: $Top.$Extension moved to $::fwfwk::ReleasePath/$::fwfwk::ReleaseName.$Extension\n"
+  ::fwk::releaseFile $::fwk::PrjBuildPath/${Top}.$Extension
+  ::fwk::printDivider
+  ::fwk::printInfo "$Extension file: $Top.$Extension moved to $::fwk::ReleasePath/$::fwk::ReleaseName.$Extension\n"
 
 }
 
@@ -205,14 +205,14 @@ proc genAddIP { IpPath } {
   set IpPath [file normalize $IpPath]
   set ipCoreName [file rootname [file tail $IpPath]]
   set ipCoreFile [file tail $IpPath]
-  set ipCorePath $::fwfwk::PrjBuildPath/ipcores
+  set ipCorePath $::fwk::PrjBuildPath/ipcores
 
   if {[file exists "$ipCorePath/${ipCoreName}/${ipCoreName}.ngc"] } {
-    ::fwfwk::printInfo "adding IP core ${ipCoreName} generated netlist\n $ipCorePath/${ipCoreName}/${ipCoreName}.ngc"
+    ::fwk::printInfo "adding IP core ${ipCoreName} generated netlist\n $ipCorePath/${ipCoreName}/${ipCoreName}.ngc"
     xfile add "${ipCorePath}/${ipCoreName}/${ipCoreName}.ngc"
 
   } else {
-    ::fwfwk::printInfo "Regenerating core: $ipCoreName"
+    ::fwk::printInfo "Regenerating core: $ipCoreName"
     set CurrDir [pwd]
     #create IP folder if does not exist
     if {![file exists $ipCorePath ]} {file mkdir $ipCorePath}
@@ -229,7 +229,7 @@ proc genAddIP { IpPath } {
     cd $CurrDir
 
     xfile add "${ipCorePath}/${ipCoreName}/${ipCoreName}.ngc"
-    ::fwfwk::printInfo "regeneration of $ipCoreName  is done !\n"
+    ::fwk::printInfo "regeneration of $ipCoreName  is done !\n"
 
   }
 }
@@ -258,7 +258,7 @@ proc findRtfPath { relativePath } {
 proc genReport {PrjBuildName} {
 
   # change directory to the current project build
-  cd $::fwfwk::PrjBuildPath
+  cd $::fwk::PrjBuildPath
 
   openProject $PrjBuildName
   variable Top [ project get top ]

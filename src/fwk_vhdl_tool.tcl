@@ -26,8 +26,8 @@ variable LibList {}
 
 # ==============================================================================
 proc cleanProject {PrjBuildName} {
-  if { [file exists ${::fwfwk::ProjectPath}/vhdltool-config.yaml] } {
-    file delete -force ${::fwfwk::ProjectPath}/vhdltool-config.yaml
+  if { [file exists ${::fwk::ProjectPath}/vhdltool-config.yaml] } {
+    file delete -force ${::fwk::ProjectPath}/vhdltool-config.yaml
   }
 }
 
@@ -35,8 +35,8 @@ proc cleanProject {PrjBuildName} {
 proc createProject {PrjBuildName} {
 
   # set to include all OSVVM libs
-  if {[info exists ::fwfwk::OsvvmPath] } {
-    set ::fwfwk::lib::osvvm::IncludeModule {osvvm Common DpRam UART Axi4 Axi4Lite Axi4Stream}
+  if {[info exists ::fwk::OsvvmPath] } {
+    set ::fwk::lib::osvvm::IncludeModule {osvvm Common DpRam UART Axi4 Axi4Lite Axi4Stream}
   }
 
 }
@@ -47,7 +47,7 @@ proc closeProject {} {}
 # ==============================================================================
 proc saveProject {} {
   variable SourcesArray
-  set toolYamlFile [open ${::fwfwk::ProjectPath}/vhdltool-config.yaml w]
+  set toolYamlFile [open ${::fwk::ProjectPath}/vhdltool-config.yaml w]
 
   puts $toolYamlFile "Libraries:"
 
@@ -140,7 +140,7 @@ proc addSources {args srcList} {
 
   # parse the library argument
   set library ""
-  set args [::fwfwk::utils::parseArgValue $args "-lib" library]
+  set args [::fwk::utils::parseArgValue $args "-lib" library]
 
   foreach src $srcList {
     # Currently Rust HDL supports VHDL only

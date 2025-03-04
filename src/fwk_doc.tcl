@@ -17,33 +17,33 @@
 # FPGA firmware framework script handling documentation generation
 # --------------------------------------------------------------------------- #
 
-namespace eval ::fwfwk::doc {
-  variable pdfThemeDir ${::fwfwk::ProjectPath}/fwk/tpl/doc
+namespace eval ::fwk::doc {
+  variable pdfThemeDir ${::fwk::ProjectPath}/fwk/tpl/doc
   variable pdfTheme "fwk"
 }
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doc::main {args} {
+proc ::fwk::doc::main {args} {
 
   set docTypes [lindex $args 0]
 
   # check if project do is properly initialized and create initial files if needed
-  ::fwfwk::doc::initPrjDoc
+  ::fwk::doc::initPrjDoc
 
   foreach type $docTypes {
     puts "type: $type"
     switch $type {
       antora {
-        ::fwfwk::doc::genAntoraPlaybook
-        ::fwfwk::doc::genAntora
+        ::fwk::doc::genAntoraPlaybook
+        ::fwk::doc::genAntora
       }
       pdf {
-        ::fwfwk::doc::genPdf
+        ::fwk::doc::genPdf
       }
       adoc {
-        ::fwfwk::addr::main {adoc}
-        ::fwfwk::doc::genAdocReg
+        ::fwk::addr::main {adoc}
+        ::fwk::doc::genAdocReg
       }
       default {
         puts "No doc type specyfied"
@@ -52,25 +52,25 @@ proc ::fwfwk::doc::main {args} {
 
   }
 }
-proc ::fwfwk::doc::initPrjDoc {} {
+proc ::fwk::doc::initPrjDoc {} {
 
-  if {![file exists ${::fwfwk::ProjectPath}/doc/antora.yml]} {
-    set fileH [open ${::fwfwk::ProjectPath}/doc/antora.yml w]
-    puts $fileH "name: ${::fwfwk::ProjectName}"
-    puts $fileH "title: ${::fwfwk::ProjectName}"
+  if {![file exists ${::fwk::ProjectPath}/doc/antora.yml]} {
+    set fileH [open ${::fwk::ProjectPath}/doc/antora.yml w]
+    puts $fileH "name: ${::fwk::ProjectName}"
+    puts $fileH "title: ${::fwk::ProjectName}"
     puts $fileH "version: ~"
     puts $fileH "start_page: index.adoc"
     close $fileH
   }
-  if {![file exists ${::fwfwk::ProjectPath}/doc/modules/ROOT/pages]} { file mkdir ${::fwfwk::ProjectPath}/doc/modules/ROOT/pages}
+  if {![file exists ${::fwk::ProjectPath}/doc/modules/ROOT/pages]} { file mkdir ${::fwk::ProjectPath}/doc/modules/ROOT/pages}
 
-  if {![file exists ${::fwfwk::ProjectPath}/doc/modules/ROOT/pages/index.adoc]} {
-    set fileH [open ${::fwfwk::ProjectPath}/doc/modules/ROOT/pages/index.adoc w]
-    puts $fileH "= Project ${::fwfwk::ProjectName} documentation"
+  if {![file exists ${::fwk::ProjectPath}/doc/modules/ROOT/pages/index.adoc]} {
+    set fileH [open ${::fwk::ProjectPath}/doc/modules/ROOT/pages/index.adoc w]
+    puts $fileH "= Project ${::fwk::ProjectName} documentation"
     close $fileH
   }
-  if {![file exists ${::fwfwk::ProjectPath}/doc/main.adoc]} {
-    set fileH [open ${::fwfwk::ProjectPath}/doc/main.adoc w]
+  if {![file exists ${::fwk::ProjectPath}/doc/main.adoc]} {
+    set fileH [open ${::fwk::ProjectPath}/doc/main.adoc w]
     puts $fileH "include::modules/ROOT/pages/index.adoc[]"
     close $fileH
   }
@@ -78,19 +78,19 @@ proc ::fwfwk::doc::initPrjDoc {} {
 }
 
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doc::genPdf {args} {
-  ::fwfwk::printDivider
-  ::fwfwk::printInfo "Generating PDF using asciidoctor-pdf:"
-  set mainAdocFile ${::fwfwk::ProjectPath}/doc/main.adoc
+proc ::fwk::doc::genPdf {args} {
+  ::fwk::printDivider
+  ::fwk::printInfo "Generating PDF using asciidoctor-pdf:"
+  set mainAdocFile ${::fwk::ProjectPath}/doc/main.adoc
   set cmdToRun \
     [list \
        asciidoctor-pdf \
        -r asciidoctor-diagram \
        -r asciidoctor-mathematical \
        -a mathematical-format=svg \
-       -a pdf-themesdir=${::fwfwk::ProjectPath}/fwk/tpl/doc \
+       -a pdf-themesdir=${::fwk::ProjectPath}/fwk/tpl/doc \
        -a pdf-theme=fwk \
-       -o ${::fwfwk::ProjectPath}/out/${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}.pdf \
+       -o ${::fwk::ProjectPath}/out/${::fwk::ProjectName}_${::fwk::ProjectConf}.pdf \
        $mainAdocFile \
        -a toc \
        -a stem \
@@ -101,9 +101,9 @@ proc ::fwfwk::doc::genPdf {args} {
        -a title-page \
        -a source-highlighter=rouge \
        -a rouge-style=base26.dark \
-       -a ProjectName=${::fwfwk::ProjectName} \
-       -a ProjectConf=${::fwfwk::ProjectConf} \
-       -a ProjectVersion=${::fwfwk::VerString} \
+       -a ProjectName=${::fwk::ProjectName} \
+       -a ProjectConf=${::fwk::ProjectConf} \
+       -a ProjectVersion=${::fwk::VerString} \
        ]
   puts $cmdToRun
   puts ">>> "
@@ -114,26 +114,26 @@ proc ::fwfwk::doc::genPdf {args} {
   set cmdToRunDocker \
     [list \
        docker run -u $user \
-       -v ${::fwfwk::ProjectPath}:/${::fwfwk::ProjectPath} -w ${::fwfwk::ProjectPath} --rm \
+       -v ${::fwk::ProjectPath}:/${::fwk::ProjectPath} -w ${::fwk::ProjectPath} --rm \
        -t $dockerImageName ]
 
   set cmdToRunDocker [concat $cmdToRunDocker $cmdToRun]
-  if { [::fwfwk::utils::existsDockerName $dockerImageName]} {
-    ::fwfwk::printInfo "Found Docker image, generating pdf using $dockerImageName image:"
+  if { [::fwk::utils::existsDockerName $dockerImageName]} {
+    ::fwk::printInfo "Found Docker image, generating pdf using $dockerImageName image:"
     if { [catch { eval exec $cmdToRunDocker >@stdout } resulttext] } { puts $resulttext }
   } else {
     if { [catch { eval exec $cmdToRun >@stdout } resulttext] } { puts $resulttext }
   }
   puts ">>>"
-  puts "file://${::fwfwk::ProjectPath}/out/${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}.pdf\n"
+  puts "file://${::fwk::ProjectPath}/out/${::fwk::ProjectName}_${::fwk::ProjectConf}.pdf\n"
 }
 
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doc::genAntora {args} {
-  ::fwfwk::printDivider
-  ::fwfwk::printInfo "Generating static HTML and PDF using Antora:"
+proc ::fwk::doc::genAntora {args} {
+  ::fwk::printDivider
+  ::fwk::printInfo "Generating static HTML and PDF using Antora:"
   puts ">>> "
-  set AntoraPlaybookFile ${::fwfwk::PrjBuildPath}/antora_playbook.yml
+  set AntoraPlaybookFile ${::fwk::PrjBuildPath}/antora_playbook.yml
 
   set dockerImageName "fwfwk/doc-antora"
   set user [exec id -u]
@@ -145,35 +145,35 @@ proc ::fwfwk::doc::genAntora {args} {
   set cmdToRunDocker \
     [list \
        docker run -u $user \
-       -v ${::fwfwk::ProjectPath}:/${::fwfwk::ProjectPath} -w ${::fwfwk::ProjectPath} --rm \
+       -v ${::fwk::ProjectPath}:/${::fwk::ProjectPath} -w ${::fwk::ProjectPath} --rm \
        -t $dockerImageName ]
   set cmdToRunDocker [concat $cmdToRunDocker $cmdToRun]
 
-  if { [::fwfwk::utils::existsDockerName $dockerImageName]} {
-    ::fwfwk::printInfo "Found Docker image, generating antora using $dockerImageName image:"
+  if { [::fwk::utils::existsDockerName $dockerImageName]} {
+    ::fwk::printInfo "Found Docker image, generating antora using $dockerImageName image:"
     if { [catch { eval exec $cmdToRunDocker >@stdout } resulttext] } { puts $resulttext }
   } else {
     if { [catch { eval exec $cmdToRun >@stdout } resulttext] } { puts $resulttext }
   }
   puts ">>>"
   puts "Genrated Anrtora PDF file."
-  puts "file://${::fwfwk::ProjectPath}/out/${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}/doc/pdf/"
+  puts "file://${::fwk::ProjectPath}/out/${::fwk::ProjectName}_${::fwk::ProjectConf}/doc/pdf/"
   puts ">>>"
 }
 
 
 # ------------------------------------------------------------------------------
-proc ::fwfwk::doc::genAntoraPlaybook {} {
+proc ::fwk::doc::genAntoraPlaybook {} {
 
-  set AntoraPlaybookFile ${::fwfwk::PrjBuildPath}/antora_playbook.yml
+  set AntoraPlaybookFile ${::fwk::PrjBuildPath}/antora_playbook.yml
   set antoraPlaybook [open $AntoraPlaybookFile w]
 
   puts $antoraPlaybook "runtime:"
-  puts $antoraPlaybook "  cache_dir: ${::fwfwk::PrjBuildPath}/.antoracache"
+  puts $antoraPlaybook "  cache_dir: ${::fwk::PrjBuildPath}/.antoracache"
   puts $antoraPlaybook "site:"
-  puts $antoraPlaybook "  title: ${::fwfwk::ProjectName}_${::fwfwk::ProjectConf} ${::fwfwk::VerString}"
+  puts $antoraPlaybook "  title: ${::fwk::ProjectName}_${::fwk::ProjectConf} ${::fwk::VerString}"
   puts $antoraPlaybook "  url: /"
-  puts $antoraPlaybook "  start_page: ${::fwfwk::ProjectName}::index.adoc"
+  puts $antoraPlaybook "  start_page: ${::fwk::ProjectName}::index.adoc"
   puts $antoraPlaybook "asciidoc:"
   puts $antoraPlaybook "  attributes:"
   puts $antoraPlaybook "    idprefix: ''"
@@ -188,9 +188,9 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
   puts $antoraPlaybook "    hide-uri-scheme: '@'"
   puts $antoraPlaybook "    icons: font"
   puts $antoraPlaybook "    xrefstyle: short"
-  puts $antoraPlaybook "    ProjectName: ${::fwfwk::ProjectName}"
-  puts $antoraPlaybook "    ProjectConf: ${::fwfwk::ProjectConf}"
-  puts $antoraPlaybook "    ProjectVersion: ${::fwfwk::VerString}"
+  puts $antoraPlaybook "    ProjectName: ${::fwk::ProjectName}"
+  puts $antoraPlaybook "    ProjectConf: ${::fwk::ProjectConf}"
+  puts $antoraPlaybook "    ProjectVersion: ${::fwk::VerString}"
   puts $antoraPlaybook "  extensions:"
   puts $antoraPlaybook "    - asciidoctor-kroki"
   puts $antoraPlaybook "    - '@djencks/asciidoctor-mathjax'"
@@ -203,23 +203,19 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
   puts $antoraPlaybook "  bundle:"
   puts $antoraPlaybook "    url: https://gitlab.com/antora/antora-ui-default/-/jobs/artifacts/HEAD/raw/build/ui-bundle.zip?job=bundle-stable"
   puts $antoraPlaybook "    snapshot: true"
-  puts $antoraPlaybook "  supplemental_files: ${::fwfwk::ProjectPath}/fwk/tpl/doc/antora_ui"
+  puts $antoraPlaybook "  supplemental_files: ${::fwk::ProjectPath}/fwk/tpl/doc/antora_ui"
   puts $antoraPlaybook "output:"
-  puts $antoraPlaybook "  dir: ${::fwfwk::ProjectPath}/out/${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}/doc/html"
+  puts $antoraPlaybook "  dir: ${::fwk::ProjectPath}/out/${::fwk::ProjectName}_${::fwk::ProjectConf}/doc/html"
   puts $antoraPlaybook "content:"
   puts $antoraPlaybook "  sources:"
-  puts $antoraPlaybook "    - url: ${::fwfwk::ProjectPath}"
+  puts $antoraPlaybook "    - url: ${::fwk::ProjectPath}"
   puts $antoraPlaybook "      branches: HEAD"
   # puts $antoraPlaybook "      start_path: doc"
   puts $antoraPlaybook "      start_paths:"
   puts $antoraPlaybook "      - doc"
 
-  #set nl [::fwfwk::createNamespacesList ::fwfwk::src]
-  # Collect source modules
-  set srcModules [::fwfwk::utils::listns ::fwfwk::src]
-  # Collect IP modules
-  set ipModules [::fwfwk::utils::listns ::fwfwk::ip]
-
+  #set nl [::fwk::createNamespacesList ::fwk::src]
+  set nl [::fwk::utils::listns ::fwk::src]
   set modPaths {}
   
   # Process source modules
@@ -243,9 +239,8 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
 
   # Iterate through each unique module path
   foreach modPath $smodPaths {
-    ::fwfwk::printInfo ">> Processing module at path: $modPath"
-
-    set repoPathLen [string length ${::fwfwk::ProjectPath}]
+    puts "Adding repo of $module"
+    set repoPathLen [string length ${::fwk::ProjectPath}]
     set start_path "[string range $modPath [expr {$repoPathLen+1}] end]/doc"
     set antoraPath "$modPath/doc/antora.yml"
 
@@ -260,7 +255,7 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
 
   close $antoraPlaybook
 
-  set AntoraPlaybookFile ${::fwfwk::PrjBuildPath}/antora-assembler.yml
+  set AntoraPlaybookFile ${::fwk::PrjBuildPath}/antora-assembler.yml
   set antoraPlaybook [open $AntoraPlaybookFile w]
   puts $antoraPlaybook "root_level: 0"
   puts $antoraPlaybook "component_versions: '*'"
@@ -279,30 +274,30 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
   puts $antoraPlaybook "    text-align: justify"
   puts $antoraPlaybook "    source-highlighter: rouge"
   puts $antoraPlaybook "    rouge-style: base26.dark"
-  puts $antoraPlaybook "    ProjectName: ${::fwfwk::ProjectName}"
-  puts $antoraPlaybook "    ProjectConf: ${::fwfwk::ProjectConf}"
-  puts $antoraPlaybook "    ProjectVersion: ${::fwfwk::VerString}"
-  puts $antoraPlaybook "    pdf-themesdir: ${::fwfwk::doc::pdfThemeDir}"
-  puts $antoraPlaybook "    pdf-theme: ${::fwfwk::doc::pdfTheme}"
+  puts $antoraPlaybook "    ProjectName: ${::fwk::ProjectName}"
+  puts $antoraPlaybook "    ProjectConf: ${::fwk::ProjectConf}"
+  puts $antoraPlaybook "    ProjectVersion: ${::fwk::VerString}"
+  puts $antoraPlaybook "    pdf-themesdir: ${::fwk::doc::pdfThemeDir}"
+  puts $antoraPlaybook "    pdf-theme: ${::fwk::doc::pdfTheme}"
   puts $antoraPlaybook "    mathematical-format: svg"
   puts $antoraPlaybook "build:"
   puts $antoraPlaybook "  command: asciidoctor-pdf -r asciidoctor-mathematical -r asciidoctor-kroki"
-  puts $antoraPlaybook "  dir: ${::fwfwk::ProjectPath}/out/${::fwfwk::ProjectName}_${::fwfwk::ProjectConf}/doc/pdf"
+  puts $antoraPlaybook "  dir: ${::fwk::ProjectPath}/out/${::fwk::ProjectName}_${::fwk::ProjectConf}/doc/pdf"
 
   close $antoraPlaybook
 }
 
 
-proc ::fwfwk::doc::genAdocReg {} {
+proc ::fwk::doc::genAdocReg {} {
 
   #
-  set topFile [open $::fwfwk::addr::ArtifactsPath/adoc/addressmap.adoc w]
+  set topFile [open $::fwk::addr::ArtifactsPath/adoc/addressmap.adoc w]
   puts $topFile "= Address Space"
   puts $topFile ":toc:"
   puts $topFile ":page-toclevels: 4"
   puts $topFile "\n\n"
   puts $topFile "== Tree"
-  dict for {accessChannel nodes} $::fwfwk::AddressSpaceChDict {
+  dict for {accessChannel nodes} $::fwk::AddressSpaceChDict {
     puts $topFile ".Address Tree $accessChannel "
     puts $topFile "\[plantuml, format=svg\]"
     puts $topFile "...."
@@ -326,7 +321,7 @@ proc ::fwfwk::doc::genAdocReg {} {
     puts $topFile "@endmindmap"
     puts $topFile "...."
   }
-  dict for {accessChannel nodes} $::fwfwk::AddressSpaceChDict {
+  dict for {accessChannel nodes} $::fwk::AddressSpaceChDict {
     # puts $topFile "\nxref:ch_${accessChannel}_address_map.adoc\[Access channel $accessChannel\]\n"
     puts $topFile "\ninclude::ch_${accessChannel}_address_map.adoc\[Access channel $accessChannel,leveloffset=1\]\n"
     foreach nodeId [dict keys $nodes] {
@@ -335,8 +330,8 @@ proc ::fwfwk::doc::genAdocReg {} {
 
   close $topFile
 
-  dict for {accessChannel nodes} $::fwfwk::AddressSpaceChDict {
-    set chFile [open $::fwfwk::addr::ArtifactsPath/adoc/ch_${accessChannel}_address_map.adoc w]
+  dict for {accessChannel nodes} $::fwk::AddressSpaceChDict {
+    set chFile [open $::fwk::addr::ArtifactsPath/adoc/ch_${accessChannel}_address_map.adoc w]
     puts $chFile "= Access channel $accessChannel\n"
     foreach nodeId [dict keys $nodes] {
       set instanceName [dict get $nodes $nodeId Id]
@@ -350,8 +345,8 @@ proc ::fwfwk::doc::genAdocReg {} {
     }
     close $chFile
   }
-  if {![file exists $::fwfwk::ProjectPath/doc/modules/addressmap_$::fwfwk::ProjectConf/pages ]} {
-    file mkdir $::fwfwk::ProjectPath/doc/modules/addressmap_$::fwfwk::ProjectConf/pages}
-  file delete -force $::fwfwk::ProjectPath/doc/modules/addressmap_$::fwfwk::ProjectConf/pages
-  file copy -force $::fwfwk::addr::ArtifactsPath/adoc/ $::fwfwk::ProjectPath/doc/modules/addressmap_$::fwfwk::ProjectConf/pages
+  if {![file exists $::fwk::ProjectPath/doc/modules/addressmap_$::fwk::ProjectConf/pages ]} {
+    file mkdir $::fwk::ProjectPath/doc/modules/addressmap_$::fwk::ProjectConf/pages}
+  file delete -force $::fwk::ProjectPath/doc/modules/addressmap_$::fwk::ProjectConf/pages
+  file copy -force $::fwk::addr::ArtifactsPath/adoc/ $::fwk::ProjectPath/doc/modules/addressmap_$::fwk::ProjectConf/pages
 }

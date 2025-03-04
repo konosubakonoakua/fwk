@@ -82,7 +82,7 @@ TCLSH := $(shell which tclsh)
 endif
 $(info TCL shell: $(TCLSH))
 
-ifneq (,$(wildcard ./src/fwfwk.tcl))
+ifneq (,$(wildcard ./src/fwk.tcl))
 $(error $(WRONGPATH_MSG))
 endif
 
@@ -496,14 +496,14 @@ vitis_gui:
 vitis_hls:
 	$(MKDIR_P) prj/${ProjectName}_${ProjectConf}/csim
 	export hls_target=vitis_hls; \
-	vitis_hls ./fwk/src/fwfwk_load_hls.tcl
+	vitis_hls ./fwk/src/fwk_load_hls.tcl
 	@echo -e "\n\033[1;36m== cmake (csim) project ==\033[0m"
 	@cd prj/${ProjectName}_${ProjectConf}/csim && cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON ../
 	@ln -fs prj/${ProjectName}_${ProjectConf}/csim/compile_commands.json .
 
 vitis_hls_sim:
 	export hls_target=vitis_hls_sim; \
-	$(TCLSH) ./fwk/src/fwfwk_load_hls.tcl
+	$(TCLSH) ./fwk/src/fwk_load_hls.tcl
 
 vitis_hls_csim:
 	@echo -e "\n\033[1;36m== Compile ==\033[0m"
@@ -513,11 +513,11 @@ vitis_hls_csim:
 
 vitis_hls_synth:
 	export hls_target=vitis_hls_synth; \
-	vitis_hls ./fwk/src/fwfwk_load_hls.tcl
+	vitis_hls ./fwk/src/fwk_load_hls.tcl
 
 vitis_hls_build:
 	export hls_target=vitis_hls_build; \
-	vitis_hls ./fwk/src/fwfwk_load_hls.tcl
+	vitis_hls ./fwk/src/fwk_load_hls.tcl
 
 vitis_hls_gui:
 	cd prj/${ProjectName}_${ProjectConf}; \

@@ -20,7 +20,7 @@
 # ==============================================================================
 proc createProject {PrjBuildName} {
 
-  ::fwfwk::printInfo "Creating library: work"
+  ::fwk::printInfo "Creating library: work"
   variable Libraries
   lappend Libraries work
   variable Vhdl_work ""
@@ -45,12 +45,12 @@ proc saveProject {} {
   variable Verilog
   variable UseVhdl2008
 
-  if {[info exists ::fwfwk::TopLanguage] == 0} {
-    set ::fwfwk::TopLanguage vhdl
+  if {[info exists ::fwk::TopLanguage] == 0} {
+    set ::fwk::TopLanguage vhdl
   }
 
-  if {[info exists ::fwfwk::Simulator] == 0} {
-    set ::fwfwk::Simulator ghdl
+  if {[info exists ::fwk::Simulator] == 0} {
+    set ::fwk::Simulator ghdl
   }
 
   foreach library $Libraries {
@@ -60,31 +60,31 @@ proc saveProject {} {
   set idx [lsearch $Libraries "work"]
   set Libraries [lreplace $Libraries $idx $idx]
 
-  ::fwfwk::printDivider
-  ::fwfwk::printInfo "Saving project information"
-  ::fwfwk::printDivider
+  ::fwk::printDivider
+  ::fwk::printInfo "Saving project information"
+  ::fwk::printDivider
 
-  set fp_tests [open [file join $::fwfwk::WorkspacePath test_list.txt] "w"]
+  set fp_tests [open [file join $::fwk::WorkspacePath test_list.txt] "w"]
 
-  foreach test $::fwfwk::src::SimTop {
+  foreach test $::fwk::src::SimTop {
 
 
     set test_filename [file tail [lindex $test 0]]
     set test_module [file rootname $test_filename]
     set makefile_name Makefile_$test_module
 
-    file delete -force [file join $::fwfwk::WorkspacePath $test_filename]
-    file link -symbolic [file join $::fwfwk::WorkspacePath $test_filename] [lindex $test 0]
+    file delete -force [file join $::fwk::WorkspacePath $test_filename]
+    file link -symbolic [file join $::fwk::WorkspacePath $test_filename] [lindex $test 0]
 
-    ::fwfwk::printInfo "Generating $makefile_name"
+    ::fwk::printInfo "Generating $makefile_name"
 
     puts $fp_tests "$makefile_name [lindex $test]"
 
-    set fp [open [file join $::fwfwk::WorkspacePath $makefile_name] "w"]
-    puts $fp "TOPLEVEL_LANG = $::fwfwk::TopLanguage"
+    set fp [open [file join $::fwk::WorkspacePath $makefile_name] "w"]
+    puts $fp "TOPLEVEL_LANG = $::fwk::TopLanguage"
     puts $fp "MODULE = $test_module"
-    puts $fp "TOPLEVEL = $::fwfwk::src::Top"
-    puts $fp "SIM = $::fwfwk::Simulator"
+    puts $fp "TOPLEVEL = $::fwk::src::Top"
+    puts $fp "SIM = $::fwk::Simulator"
     puts $fp "VERILOG_SOURCES += $Verilog"
     puts $fp "VHDL_SOURCES += $Vhdl_work"
 
@@ -100,7 +100,7 @@ proc saveProject {} {
       puts $fp [genericParamGenerator [lrange $test 1 end]]
     }
 
-    if {$::fwfwk::TopLanguage == "vhdl"} {
+    if {$::fwk::TopLanguage == "vhdl"} {
       puts $fp ""
       if {$UseVhdl2008} {
         puts $fp "ifeq (\$(SIM),ghdl)"
@@ -130,7 +130,7 @@ proc saveProject {} {
       puts $fp ""
     }
 
-    if {$::fwfwk::TopLanguage == "verilog"} {
+    if {$::fwk::TopLanguage == "verilog"} {
       puts $fp "ifneq (\$(filter \$(SIM),riviera activehdl),)"
       puts $fp "    COMPILE_ARGS += -sv2k12"
       puts $fp "endif"
@@ -151,44 +151,44 @@ proc genericParamGenerator {genericParams} {
   set makefile_sep ""
   set makefile_end ""
 
-  if {$::fwfwk::TopLanguage == "verilog"} {
-    if {[lsearch -exact {icarus} $::fwfwk::Simulator] >= 0} {
+  if {$::fwk::TopLanguage == "verilog"} {
+    if {[lsearch -exact {icarus} $::fwk::Simulator] >= 0} {
       set makefile_var "COMPILE_ARGS"
-      set makefile_flag "-P${::fwfwk::src::Top}."
+      set makefile_flag "-P${::fwk::src::Top}."
       set makefile_sep "="
       set makefile_end ""
-    } elseif {[lsearch -exact {questa modelsim riviera activehdl nvc} $::fwfwk::Simulator] >= 0} {
+    } elseif {[lsearch -exact {questa modelsim riviera activehdl} $::fwk::Simulator] >= 0} {
       set makefile_var "SIM_ARGS"
       set makefile_flag "-g"
       set makefile_sep "="
       set makefile_end ""
-    } elseif {[lsearch -exact {vcs} $::fwfwk::Simulator] >= 0} {
+    } elseif {[lsearch -exact {vcs} $::fwk::Simulator] >= 0} {
       set makefile_var "COMPILE_ARGS"
-      set makefile_flag "-pvalue+${::fwfwk::src::Top}/"
+      set makefile_flag "-pvalue+${::fwk::src::Top}/"
       set makefile_sep "="
       set makefile_end ""
-    } elseif {[lsearch -exact {verilator} $::fwfwk::Simulator] >= 0} {
+    } elseif {[lsearch -exact {verilator} $::fwk::Simulator] >= 0} {
       set makefile_var "COMPILE_ARGS"
       set makefile_flag "-G"
       set makefile_sep "="
       set makefile_end ""
-    } elseif {[lsearch -exact {ius xcelium} $::fwfwk::Simulator] >= 0} {
+    } elseif {[lsearch -exact {ius xcelium} $::fwk::Simulator] >= 0} {
       set makefile_var "EXTRA_ARGS"
-      set makefile_flag "-defparam \"${::fwfwk::src::Top}."
+      set makefile_flag "-defparam \"${::fwk::src::Top}."
       set makefile_sep "="
       set makefile_end "\""
     }
   }
 
-  if {$::fwfwk::TopLanguage == "vhdl"} {
-    if {[lsearch -exact {ghdl questa modelsim riviera activehdl nvc} $::fwfwk::Simulator] >= 0} {
+  if {$::fwk::TopLanguage == "vhdl"} {
+    if {[lsearch -exact {ghdl questa modelsim riviera activehdl} $::fwk::Simulator] >= 0} {
       set makefile_var "SIM_ARGS"
       set makefile_flag "-g"
       set makefile_sep "="
       set makefile_end ""
-    } elseif {[lsearch -exact {ius xcelium} $::fwfwk::Simulator] >= 0} {
+    } elseif {[lsearch -exact {ius xcelium} $::fwk::Simulator] >= 0} {
       set makefile_var "SIM_ARGS"
-      set makefile_flag "-generic \"${::fwfwk::src::Top}:"
+      set makefile_flag "-generic \"${::fwk::src::Top}:"
       set makefile_sep "=>"
       set makefile_end "\""
     }
@@ -214,11 +214,11 @@ proc addSources {args srcList} {
   set libraryArg "work"
 
   # parse the library argument
-  set args [::fwfwk::utils::parseArgValue $args "-lib" libraryArg]
+  set args [::fwk::utils::parseArgValue $args "-lib" libraryArg]
 
   if { "" != $libraryArg } {
     if {[lsearch -exact $Libraries $libraryArg] < 0} {
-      ::fwfwk::printInfo "Creating library: $libraryArg"
+      ::fwk::printInfo "Creating library: $libraryArg"
       lappend Libraries $libraryArg
     }
 
@@ -244,7 +244,7 @@ proc addSources {args srcList} {
         set library [lindex $src 2]
 
         if {[lsearch -exact $Libraries $library] < 0} {
-          ::fwfwk::printInfo "Creating library: $library"
+          ::fwk::printInfo "Creating library: $library"
           lappend Libraries $library
         }
 
@@ -256,8 +256,8 @@ proc addSources {args srcList} {
     } elseif {[file extension $filename] == ".v"} {
       lappend Verilog [file normalize $filename]
     } else {
-      ::fwfwk::printError "Not recognized file extension of [file normalize $filename]"
-      ::fwfwk::exit -1
+      ::fwk::printError "Not recognized file extension of [file normalize $filename]"
+      ::fwk::exit -1
     }
   }
 }
@@ -266,32 +266,32 @@ proc addSources {args srcList} {
 proc simProject {} {
 
   set curDir [pwd]
-  cd $::fwfwk::WorkspacePath
+  cd $::fwk::WorkspacePath
 
   set fp_tests [open test_list.txt "r"]
   foreach makefile [split [read $fp_tests] "\n"] {
 
     if {[file exists [lindex $makefile 0]]} {
 
-      ::fwfwk::printCBM "\n> Running [lindex $makefile 0]\n"
-      ::fwfwk::printInfo "FILE: [lindex $makefile 1]"
+      ::fwk::printCBM "\n> Running [lindex $makefile 0]\n"
+      ::fwk::printInfo "FILE: [lindex $makefile 1]"
 
       set test_name [string map {Makefile_ ""} [lindex $makefile 0]]
 
       exec make -f [lindex $makefile 0] >&@stdout
 
       if {[file exists results.xml]} {
-        ::fwfwk::releaseFile results.xml $test_name
+        ::fwk::releaseFile results.xml $test_name
         file copy -force results.xml $test_name.xml
       }
 
       if {[file exists dump.vcd]} {
-        ::fwfwk::releaseFile dump.vcd $test_name
+        ::fwk::releaseFile dump.vcd $test_name
         file copy -force dump.vcd $test_name.vcd
       }
 
       if {[file exists dump.ghw]} {
-        ::fwfwk::releaseFile dump.ghw $test_name
+        ::fwk::releaseFile dump.ghw $test_name
         file copy -force dump.ghw $test_name.ghw
       }
 

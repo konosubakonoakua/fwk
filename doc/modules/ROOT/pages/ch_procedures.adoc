@@ -27,7 +27,7 @@
 
 `addSources`::
   Description:::
-    Calls the tool-specific `::fwfwk::tool::addSources` with the provided list
+    Calls the tool-specific `::fwk::tool::addSources` with the provided list
     of arguments. Typically this is a list of source file paths and optionally
     a target file set, library or language variant
   Parameters:::

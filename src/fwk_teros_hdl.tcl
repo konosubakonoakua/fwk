@@ -6,15 +6,16 @@
 #       /_____/_____//____/  /_/                   \_/ \_/ \_/                #
 #                                                                             #
 # --------------------------------------------------------------------------- #
-# @copyright Copyright 2021 DESY
+# @copyright Copyright 2023 DESY
 # SPDX-License-Identifier: Apache-2.0
 # --------------------------------------------------------------------------- #
-# @date 2021-03-17
+# @date 2023-09-12
 # @author Lukasz Butkowski  <lukasz.butkowski@desy.de>
+# @author Imre Pechan       <Imre.Pechan@extern.sckcen.be>
 # --------------------------------------------------------------------------- #
 # @brief
 # Part of DESY FPGA Firmware Framework (fwk)
-# Contains procedures for rust_hdl tool
+# Contains procedures for teros_hdl tool
 # --------------------------------------------------------------------------- #
 
 
@@ -27,8 +28,8 @@ variable LibList {}
 
 # ==============================================================================
 proc cleanProject {PrjBuildName} {
-  if { [file exists ${::fwfwk::ProjectPath}/vhdl_ls.toml] } {
-    file delete -force ${::fwfwk::ProjectPath}/vhdl_ls.toml
+  if { [file exists ${::fwk::ProjectPath}/teros_proj.yml] } {
+    file delete -force ${::fwk::ProjectPath}/teros_proj.yml
   }
 }
 
@@ -36,8 +37,8 @@ proc cleanProject {PrjBuildName} {
 proc createProject {PrjBuildName} {
 
   # set to include all OSVVM libs
-  if {[info exists ::fwfwk::OsvvmPath] } {
-    set ::fwfwk::lib::osvvm::IncludeModule {osvvm Common DpRam UART Axi4 Axi4Lite Axi4Stream}
+  if {[info exists ::fwk::OsvvmPath] } {
+    set ::fwk::lib::osvvm::IncludeModule {osvvm Common DpRam UART Axi4 Axi4Lite Axi4Stream}
   }
 
 }
@@ -46,22 +47,41 @@ proc createProject {PrjBuildName} {
 # ==============================================================================
 proc saveProject {} {
   variable SourcesArray
-  set rustTomlFile [open ${::fwfwk::ProjectPath}/vhdl_ls.toml w]
-
-  puts $rustTomlFile "\[libraries\]"
+  set terosYmlFile [open ${::fwk::ProjectPath}/teros_proj.yml w]
 
   addToolLibraries
 
+  puts $terosYmlFile "name: ${::fwk::ProjectName}"
+  puts $terosYmlFile "files:"
+
   foreach { lib sourcess } [ array get SourcesArray ] {
-    puts $rustTomlFile "${lib}.files = \["
 
     foreach src $sourcess {
-      puts $rustTomlFile "\'$src\',"
+      puts $terosYmlFile "  - name: \"$src\""
+      # file type is resolved automatically by Teros HDL
+      # puts $terosYmlFile "    file_type: \"vhdlSource-2008\""
+      puts $terosYmlFile "    is_include_file: false"
+      puts $terosYmlFile "    include_path: \"\""
+      puts $terosYmlFile "    logical_name: ${lib}"
+
+      # look for topmodule if it was specified
+      if {[info exists ::fwk::src::Top]} {
+        if {[string first ${::fwk::src::Top} $src] != -1} {
+          set toplevel $src
+        }
+      }
     }
-    puts $rustTomlFile "\]"
   }
-  close $rustTomlFile
-  puts "-- created vhdl_ls.toml file in project root"
+
+  # add toplevel if it was found
+  if {[info exists toplevel]} {
+    puts $terosYmlFile "toplevel: \"$toplevel\""
+  } else {
+    puts "-- Warning: Top module not found for Teros HDL"
+  }
+
+  close $terosYmlFile
+  puts "-- Created teros_proj.yml file in project root"
 }
 
 # ==============================================================================
@@ -89,8 +109,6 @@ proc addToolLibraries {} {
       lappend SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
     }
   }
-
-
 }
 
 # ==============================================================================
@@ -102,21 +120,18 @@ proc addSources {args srcList} {
 
   # parse the library argument
   set library ""
-  set args [::fwfwk::utils::parseArgValue $args "-lib" library]
+  set args [::fwk::utils::parseArgValue $args "-lib" library]
 
   foreach src $srcList {
-    # Currently Rust HDL supports VHDL only
     set srcFile [lindex $src 0]
     set srcLib  [lindex $src 2]
-    set ext [file extension $srcFile]
-    if { $ext == ".vhd" } {
-      if { $srcLib != ""} {   # use file library
-        lappend SourcesArray($srcLib) $srcFile
-      } elseif { $library != ""} { # -lib if no file provided
-        lappend SourcesArray($library) $srcFile
-      } else { # use default tool library
-        lappend SourcesArray($defLibrary) $srcFile
-      }
+
+    if { $srcLib != ""} {   # use file library
+      lappend SourcesArray($srcLib) $srcFile
+    } elseif { $library != ""} { # -lib if no file provided
+      lappend SourcesArray($library) $srcFile
+    } else { # use default tool library
+      lappend SourcesArray($defLibrary) $srcFile
     }
   }
 
@@ -125,7 +140,7 @@ proc addSources {args srcList} {
 # ==============================================================================
 # dummy
 # ==============================================================================
-proc addGenIPs { args sources} {}
+proc addGenIPs {args sources} {}
 
 # ==============================================================================
 proc closeProject {} {}

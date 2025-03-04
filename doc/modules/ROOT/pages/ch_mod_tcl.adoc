@@ -1,7 +1,7 @@
 = Module Tcl
 
 This is the main module Tcl.
-It is sourced under `::fwfwk::src::<ModuleName>` namespace when added with the  `addSrcModule {}` procedure.
+It is sourced under `::fwk::src::<ModuleName>` namespace when added with the  `addSrcModule {}` procedure.
 
 IMPORTANT: Module Tcl should contain defined procedures which are called by the `fwk` dependently on the task run. +
 Required procedures are listed in <<procedures>> section.
@@ -9,8 +9,8 @@ Required procedures are listed in <<procedures>> section.
 Each procedure inside the module Tcl is included to the module namespace.
 Also each variable created inside module Tcl is available under module namespace.
 
- ::fwfwk::src::<moduleNamespaceName>::<procedureName>
- ::fwfwk::src::<moduleNamespaceName>::<VariableName>
+ ::fwk::src::<moduleNamespaceName>::<procedureName>
+ ::fwk::src::<moduleNamespaceName>::<VariableName>
 
 == Procedures
 
@@ -43,7 +43,7 @@ Example below shows how can higher level can influence the Config parameter afte
 [source,tcl,title=./tcl/higher_level.tcl]
 ----
 proc init {} {
-  addSrcModule lower_layer ${::fwfwk::ProjectPath}/src/app_demo/tcl/main.tcl
+  addSrcModule lower_layer ${::fwk::ProjectPath}/src/app_demo/tcl/main.tcl
   set lower_layer::Config(C_RESET_TYPE) "ASYNC"
 }
 ----
@@ -54,7 +54,7 @@ If higher level needs to influence the Config parameter before the init state ru
 ----
 proc init {} {
   set lower_layer_Config [dict create C_RESET_TYPE "ASYNC"]
-  addSrcModule lower_layer ${::fwfwk::ProjectPath}/src/app_demo/tcl/main.tcl $lower_layer_Config
+  addSrcModule lower_layer ${::fwk::ProjectPath}/src/app_demo/tcl/main.tcl $lower_layer_Config
 }
 ----
 
@@ -64,7 +64,7 @@ The main suppose is to set modules Tcl variables with the sources.
 It should not contain tool depended procedures.
 
 IMPORTANT: Sources path should be in relation to the tcl file path. Most often this will be `../hdl/source.vhd` +
-As well `fwk` variables with full path can be used: `${::fwfwk::SrcPath}/path/source.vhd` +
+As well `fwk` variables with full path can be used: `${::fwk::SrcPath}/path/source.vhd` +
 
 
 `setAddressSpace {}`::
@@ -84,11 +84,11 @@ Additionally all the main framework procedures are aliased to be available insid
 
 Instead of full syntax:
 
- ::fwfwk::addModule ::fwfwk::src::app modulename src/mod/modulename/tcl/main.tcl
+ ::fwk::addModule ::fwk::src::app modulename src/mod/modulename/tcl/main.tcl
 
 or
 
- ::fwfwk::addModule [namespace current] modulename src/mod/modulename/tcl/main.tcl
+ ::fwk::addModule [namespace current] modulename src/mod/modulename/tcl/main.tcl
 
 You can run:
 
@@ -102,7 +102,7 @@ You can run:
 # ==============================================================================
 proc init {} {
   variable Mode "A"
-  addSrcModule bsp ${::fwfwk::SrcPath}/sub_module/tcl/main.tcl
+  addSrcModule bsp ${::fwk::SrcPath}/sub_module/tcl/main.tcl
 }
 
 # ==============================================================================

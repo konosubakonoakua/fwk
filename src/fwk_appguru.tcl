@@ -24,7 +24,7 @@ proc testProject {} {
 # ==============================================================================
 proc cleanProject {PrjBuildName} {
   # delete existing project files if existing
-  set curFile "${::fwfwk::PrjBuildPath}"
+  set curFile "${::fwk::PrjBuildPath}"
   if { [ file exists $curFile ] } {
     file delete -force $curFile
   }
@@ -38,45 +38,45 @@ proc createProject {PrjBuildName} {
   variable HeaderDirectories ""
   variable AppguruFlags
 
-  if {![info exists ::fwfwk::CFlags]} {
-    namespace eval ::fwfwk {
+  if {![info exists ::fwk::CFlags]} {
+    namespace eval ::fwk {
       variable CFlags ""
     }
   }
 
-  if {![info exists ::fwfwk::AccessChannel]} {
-    namespace eval ::fwfwk {
+  if {![info exists ::fwk::AccessChannel]} {
+    namespace eval ::fwk {
       variable AccessChannel "C8"
     }
   }
 
 
-  if {[info exists ::fwfwk::AppguruFlags]} {
-    set AppguruFlags $::fwfwk::AppguruFlags
+  if {[info exists ::fwk::AppguruFlags]} {
+    set AppguruFlags $::fwk::AppguruFlags
   } else {
     set AppguruFlags [list]
   }
 
-  ::fwfwk::printInfo "Creating a Project for Appguru"
+  ::fwk::printInfo "Creating a Project for Appguru"
 
-  variable verStringSub "\$\{VerString\} $::fwfwk::VerString"
+  variable verStringSub "\$\{VerString\} $::fwk::VerString"
 
-  set HwFile  [glob [string map $verStringSub $::fwfwk::HwFile]]
-  set BitFile [glob [string map $verStringSub $::fwfwk::BitFile]]
-  set MemFile [glob [string map $verStringSub $::fwfwk::MemFile]]
+  set HwFile  [glob [string map $verStringSub $::fwk::HwFile]]
+  set BitFile [glob [string map $verStringSub $::fwk::BitFile]]
+  set MemFile [glob [string map $verStringSub $::fwk::MemFile]]
 
-  ::fwfwk::printDivider
-  ::fwfwk::printInfo "Project path : ${::fwfwk::WorkspacePath}"
-  ::fwfwk::printInfo "Platform name  : ${::fwfwk::PlatformName}"
-  ::fwfwk::printInfo "HW file: $HwFile"
-  ::fwfwk::printInfo "Mem file: $MemFile"
-  ::fwfwk::printInfo "Bit file: $BitFile"
-  ::fwfwk::printDivider
+  ::fwk::printDivider
+  ::fwk::printInfo "Project path : ${::fwk::WorkspacePath}"
+  ::fwk::printInfo "Platform name  : ${::fwk::PlatformName}"
+  ::fwk::printInfo "HW file: $HwFile"
+  ::fwk::printInfo "Mem file: $MemFile"
+  ::fwk::printInfo "Bit file: $BitFile"
+  ::fwk::printDivider
 
   # --------------------------------------------------------
   # creating the BSP support
 
-  ::fwfwk::utils::xps::generateCpuSwBsp $HwFile $::fwfwk::WorkspacePath $AppguruFlags
+  ::fwk::utils::xps::generateCpuSwBsp $HwFile $::fwk::WorkspacePath $AppguruFlags
 
 }
 
@@ -91,19 +91,19 @@ proc closeProject {} {}
 proc saveProject {} {
 
   variable HeaderDirectories
-  variable ElfName $::fwfwk::ReleaseName.elf
+  variable ElfName $::fwk::ReleaseName.elf
   variable ElfPath
-  set ElfPath [file join $::fwfwk::WorkspacePath $ElfName]
+  set ElfPath [file join $::fwk::WorkspacePath $ElfName]
 
-  if {![file exists $::fwfwk::addr::ArtifactsPath/h]} {
-    file mkdir $::fwfwk::addr::ArtifactsPath/h
+  if {![file exists $::fwk::addr::ArtifactsPath/h]} {
+    file mkdir $::fwk::addr::ArtifactsPath/h
   }
 
-  lappend HeaderDirectories -I$::fwfwk::addr::ArtifactsPath/h
+  lappend HeaderDirectories -I$::fwk::addr::ArtifactsPath/h
 
-  set fp [open [file join $::fwfwk::WorkspacePath compile.sh] "w"]
+  set fp [open [file join $::fwk::WorkspacePath compile.sh] "w"]
   puts $fp "#!/usr/bin/env sh"
-  puts $fp "make EXEC=$::fwfwk::ReleaseName.elf CFLAGS=\"$HeaderDirectories $::fwfwk::CFlags -DACCESS_CHANNEL_$::fwfwk::AccessChannel\""
+  puts $fp "make EXEC=$::fwk::ReleaseName.elf CFLAGS=\"$HeaderDirectories $::fwk::CFlags -DACCESS_CHANNEL_$::fwk::AccessChannel\""
   close $fp
 
 }
@@ -120,19 +120,19 @@ proc addSources {args srcList} {
       set type [lindex $src 1]
       if { $type == "includes"} {
         lappend HeaderDirectories "-I[file normalize $path]"
-        ::fwfwk::printInfo "Includes dir added: [file normalize $path]"
+        ::fwk::printInfo "Includes dir added: [file normalize $path]"
       } elseif { $type == "sources" } {
         set CSrcs [concat $CSrcs [glob -nocomplain -directory $path *.c]]
         set CSrcs [concat $CSrcs [glob -nocomplain -directory $path *.S]]
         set CSrcs [concat $CSrcs [glob -nocomplain -directory $path *.s]]
-        ::fwfwk::printInfo "Source dir added: $path"
+        ::fwk::printInfo "Source dir added: $path"
       # FWK tries to automatically add type by looking at the file extension
       # if user gave addSources without explicity specifying the type
       } elseif {$type == "h" || $type == "c" } {
         lappend CSrcs $path
       } else {
-        ::fwfwk::printError "type $type not recognized"
-        ::fwfwk::exit -1
+        ::fwk::printError "type $type not recognized"
+        ::fwk::exit -1
       }
     } else {
       lappend CSrcs $src
@@ -140,25 +140,25 @@ proc addSources {args srcList} {
   }
 
   foreach csrc $CSrcs {
-    file delete -force [file join $::fwfwk::WorkspacePath [file tail $csrc]]
-    file link -symbolic [file join $::fwfwk::WorkspacePath [file tail $csrc]] $csrc
+    file delete -force [file join $::fwk::WorkspacePath [file tail $csrc]]
+    file link -symbolic [file join $::fwk::WorkspacePath [file tail $csrc]] $csrc
   }
 }
 
 # ==============================================================================
 proc buildProject {args} {
 
-  variable ElfName $::fwfwk::ReleaseName.elf
+  variable ElfName $::fwk::ReleaseName.elf
   variable ElfPath
-  set ElfPath [file join $::fwfwk::WorkspacePath $ElfName]
+  set ElfPath [file join $::fwk::WorkspacePath $ElfName]
 
-  ::fwfwk::printDivider
-  ::fwfwk::printInfo "Compiling $::fwfwk::ReleaseName.elf"
-  ::fwfwk::printDivider
+  ::fwk::printDivider
+  ::fwk::printInfo "Compiling $::fwk::ReleaseName.elf"
+  ::fwk::printDivider
 
   set CurDir [pwd]
 
-  cd $::fwfwk::WorkspacePath
+  cd $::fwk::WorkspacePath
 
   exec 2>stderr_compile bash compile.sh
 
@@ -175,18 +175,18 @@ proc exportOut {} {
   set CurDir [pwd]
   cd ..
 
-  variable verStringSub "\$\{VerString\} $::fwfwk::VerString"
-  set MemFile [glob [string map $verStringSub $::fwfwk::MemFile]]
-  set BitFile [glob [string map $verStringSub $::fwfwk::BitFile]]
+  variable verStringSub "\$\{VerString\} $::fwk::VerString"
+  set MemFile [glob [string map $verStringSub $::fwk::MemFile]]
+  set BitFile [glob [string map $verStringSub $::fwk::BitFile]]
 
-  ::fwfwk::releaseFile $ElfPath
+  ::fwk::releaseFile $ElfPath
 
-  ::fwfwk::printDivider
-  ::fwfwk::printInfo "Generating ${::fwfwk::ReleaseName}.bit"
-  ::fwfwk::printDivider
+  ::fwk::printDivider
+  ::fwk::printInfo "Generating ${::fwk::ReleaseName}.bit"
+  ::fwk::printDivider
 
-  set ReleasedBit [file join ${::fwfwk::ReleasePath} ${::fwfwk::ReleaseName}.bit]
-  set stderr_data2mem $::fwfwk::PrjBuildPath/stderr_data2mem
+  set ReleasedBit [file join ${::fwk::ReleasePath} ${::fwk::ReleaseName}.bit]
+  set stderr_data2mem $::fwk::PrjBuildPath/stderr_data2mem
   exec 2>$stderr_data2mem data2mem -bm $MemFile -bt $BitFile -bd $ElfPath -o b $ReleasedBit
 
   cd $CurDir
