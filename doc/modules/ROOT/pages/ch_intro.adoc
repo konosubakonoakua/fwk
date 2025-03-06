@@ -38,19 +38,19 @@ The list of the vendor tools supported by `fwk` is given in the <<fwk_vendor_too
 |===
 | Tool Name        | Support               | Type
 
-| Xilinx Vivado    | yes                   | Synthesis
-| Xilinx ISE       | yes                   | Synthesis
-| Xilinx PlanAhead | yes                   | Synthesis
-| Xilinx Vitis     | initial (in progress) | Processor support
-| Xilinx XSDK      | initial (in progress) | Processor support
-| Xilinx Appguru   | yes                   | Processor support
-| cocotb           | yes                   | Simulation
-| GDHL             | yes                   | Simulation
-| VHDL LS          | yes                   | Error check
-| VHDL Tool        | yes                   | Syntax check
-| MG ModelSim      | no (planned)          | Simulation
-| Intel Quartus    | no (planned)          | Synthesis
-| Microchip Libero | yes                   | Synthesis
+| Xilinx Vivado      | yes                   | Synthesis
+| Xilinx ISE         | yes                   | Synthesis
+| Xilinx PlanAhead   | yes                   | Synthesis
+| Xilinx Vitis       | initial (in progress) | Processor support
+| Xilinx XSDK        | initial (in progress) | Processor support
+| Xilinx Appguru     | yes                   | Processor support
+| cocotb             | yes                   | Simulation
+| GDHL               | yes                   | Simulation
+| VHDL LS (rust_hdl) | yes                   | Error check
+| VHDL Tool          | yes                   | Syntax check
+| MG ModelSim        | yes                   | Simulation
+| Intel Quartus      | no (planned)          | Synthesis
+| Microchip Libero   | yes                   | Synthesis
 |===
 
 [#ch_fwk_lib_supp]
