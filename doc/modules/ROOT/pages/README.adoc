@@ -1,12 +1,8 @@
 [#README]
 = FPGA Firmware Framework README
-ifndef::env-site[]
-:maindocumentationlink: link:./doc/main.adoc[doc]
-endif::env-site[]
-ifdef::env-site[]
-:maindocumentationlink: xref:fwk:ROOT:index.adoc[doc]
-endif::env-site[]
 
+:maindocumentationlink: https://fpgafw.pages.desy.de/docs-pub/fwk/index.html[Documentation]
+:exampleproject: https://gitlab.desy.de/fpgafw/projects/example/desyrdl_example[Example Design]
 
 The main repository containing framework for the FPGA firmware projects.
 
@@ -16,7 +12,8 @@ which should consist of other components like board support package
 
 Firmware Framework (FWK) is based on Tcl scripts which are executed by the HDL tool.
 
-Detailed documentation is placed in  **{maindocumentationlink}** .
+Detailed documentation is placed in doc folder and published under **{maindocumentationlink}** . +
+Please also check one of the example projects: **{exampleproject}** .
 
 == Getting started
 
