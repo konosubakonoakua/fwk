@@ -42,6 +42,7 @@ YOCTO_ENV := docker run --rm \
 -e DISPLAY=$(DISPLAY) \
 -e SSH_AUTH_SOCK \
 -w ${FWK_TOPDIR} \
+--userns=host \
 $(shell echo ${FWK_DOCKER_EXTRA_ARGS}) \
 ${DOCKER_INT} fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG) \
 --source $(FWK_YOCTO_DIR)/bitbake_env.sh \
