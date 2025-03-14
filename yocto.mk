@@ -38,9 +38,9 @@ YOCTO_ENV := docker run --rm \
 -v ${FWK_TOPDIR}:${FWK_TOPDIR} \
 -v ${HOME}/.ssh:/home/${USERNAME}/.ssh \
 -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
--v ${SSH_AUTH_SOCK}:${SSH_AUTH_SOCK} \
+$(if ${SSH_AUTH_SOCK},-v ${SSH_AUTH_SOCK}:${SSH_AUTH_SOCK}) \
+$(if ${SSH_AUTH_SOCK},-e SSH_AUTH_SOCK) \
 -e DISPLAY=$(DISPLAY) \
--e SSH_AUTH_SOCK \
 -w ${FWK_TOPDIR} \
 --userns=host \
 $(shell echo ${FWK_DOCKER_EXTRA_ARGS}) \
