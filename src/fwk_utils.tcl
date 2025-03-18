@@ -148,8 +148,8 @@ proc ::fwk::utils::cgrep {lines args} {
 }
 
 proc ::fwk::utils::cprint {message argv} {
-  global colorTerminal
-  if {$colorTerminal == 0 } {
+  global ColorTerminal
+  if {$ColorTerminal == 0 } {
     puts $message
   } else {
     set args [::fwk::utils::cgrep::process_args $argv]

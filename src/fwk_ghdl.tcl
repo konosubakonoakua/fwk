@@ -70,6 +70,8 @@ proc saveProject {} {
     set GHDL "ghdl"
   }
 
+  set synthLib $defLibrary
+  set ghdlFlags ""
   # sort array and create sorted list
   foreach {key value} [array get SourcesArray] {
     set curId  [lindex [split $key ,] 0]
@@ -277,14 +279,14 @@ proc saveProject {} {
       puts $CMakeListFile "  COMMAND ${GHDL} -r --workdir=${::fwk::PrjBuildPath} $test $simStopTime --assert-level=error --wave=${test}.ghw --vcd=${test}.vcd"
       puts $CMakeListFile ")"
     }
+    set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $test totalmatch synthLib top]
   }
 
   puts $CMakeListFile "add_custom_target(${::fwk::ProjectName}_${::fwk::ProjectConf}_elab DEPENDS \$\{TEST_EX\})"
 
-  set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $test totalmatch synthLib top]
-  if { $match == 0 } {
-    set synthLib $defLibrary
-  }
+  # if { $match == 0 } {
+  #   set synthLib $defLibrary
+  # }
   # puts $CMakeListFile "add_custom_target(${::fwk::src::Top}_synth COMMAND ghdl -e -fsynopsys $ghdlFlags $ghdlLibDirOpt --work=${synthLib} --workdir=${::fwk::PrjBuildPath}/${synthLib} $::fwk::src::Top DEPENDS $depLibs)"
   puts $CMakeListFile "add_custom_target(${::fwk::ProjectName}_${::fwk::ProjectConf}_synth"
   puts $CMakeListFile "  COMMAND ${GHDL} --synth $ghdlFlags --work=${synthLib} --workdir=${::fwk::PrjBuildPath}/${synthLib} $::fwk::src::Top > ${::fwk::src::Top}_synth.vhd"
@@ -338,19 +340,14 @@ proc addToolLibraries {} {
 }
 
 # ==============================================================================
-proc addSources {args srcList} {
+proc addSources {srcDictList} {
   variable SourcesArray
-  variable defLibrary
 
-  # parse the library argument
-  set library ""
-  set args [::fwk::utils::parseArgValue $args "-lib" library]
-
-  foreach src $srcList {
+  foreach srcDict $srcDictList {
     # Currently GHDL HDL supports VHDL only
-    set srcFile [lindex $src 0]
-    set srcType [lindex $src 1]
-    set srcLib  [lindex $src 2]
+    set srcFile [dict get $srcDict File]
+    set srcType [dict get $srcDict Type]
+    set srcLib  [dict get $srcDict Library]
     if {$srcType == "PYTHONPATH" && $::fwk::CoSimTool == "cocotb" } {
       if { [info exists ::env(PYTHONPATH)] } {
         set ::env(PYTHONPATH) "${srcFile}:$::env(PYTHONPATH)"
@@ -360,16 +357,8 @@ proc addSources {args srcList} {
     }
     set ext [file extension $srcFile]
     if { $ext == ".vhd" } {
-      if { $srcLib != ""} { # use file library
-        set idx [findLibIndex $srcLib]
-        lappend SourcesArray($idx,$srcLib) $srcFile
-      } elseif { $library != ""} { # -lib arg default library
-        set idx [findLibIndex $library]
-        lappend SourcesArray($idx,$library) $srcFile
-      } else { # use default tool library
-        set idx [findLibIndex $defLibrary]
-        lappend SourcesArray($idx,$defLibrary) $srcFile
-      }
+      set idx [findLibIndex $srcLib]
+      lappend SourcesArray($idx,$srcLib) $srcFile
     }
   }
 }

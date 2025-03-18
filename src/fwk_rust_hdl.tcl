@@ -94,26 +94,21 @@ proc addToolLibraries {} {
 }
 
 # ==============================================================================
-proc addSources {args srcList} {
+proc addSources {srcDictList} {
   variable SourcesArray
 
   # default library work
   set defLibrary defaultlib
 
-  # parse the library argument
-  set library ""
-  set args [::fwk::utils::parseArgValue $args "-lib" library]
-
-  foreach src $srcList {
+  foreach srcDict $srcDictList {
     # Currently Rust HDL supports VHDL only
-    set srcFile [lindex $src 0]
-    set srcLib  [lindex $src 2]
+    set srcFile [dict get $srcDict File]
+    # set srcType [dict get $srcDict Type]
+    set srcLib  [dict get $srcDict Library]
     set ext [file extension $srcFile]
     if { $ext == ".vhd" } {
       if { $srcLib != ""} {   # use file library
         lappend SourcesArray($srcLib) $srcFile
-      } elseif { $library != ""} { # -lib if no file provided
-        lappend SourcesArray($library) $srcFile
       } else { # use default tool library
         lappend SourcesArray($defLibrary) $srcFile
       }

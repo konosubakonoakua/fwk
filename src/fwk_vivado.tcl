@@ -97,148 +97,138 @@ proc closeProject {} {
 proc saveProject {} {}
 
 # ==============================================================================
-proc addSources {args srcList} {
-
-  # default library work
-  set library ""
-
-  # parse the library argument
-  set args [::fwk::utils::parseArgValue $args "-lib" library]
+proc addSources {srcDictList} {
 
   # get file list
   set srcFiles {}
-  foreach srcFile $srcList  {
-    lappend srcFiles [lindex $srcFile 0]
+  foreach srcDict $srcDictList {
+    lappend srcFiles [dict get $srcDict File]
   }
 
   # Suppress the [filemgmt 56-12] Warning which clutters the output for not much benefit:
   # [filemgmt 56-12] xxx cannot be added to the project because it already exists in the project, skipping this file
   set_msg_config -id {[filemgmt 56-12]} -limit 0
 
-  # add files
-  if { $args == "" } {
-    if {[set result [catch {eval add_files $srcFiles} resulttext]]} {
-      ::fwk::printDivider
-      ::fwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
-      ::fwk::printError "add_files failed"
-      ::fwk::exit -2
-    }
-  } else {
-    if {[set result [catch {eval add_files $args $srcFiles} resulttext]]} {
-      ::fwk::printDivider
-      ::fwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
-      ::fwk::printError "add_files failed"
-      ::fwk::exit -2
-    }
+  # add files # TODO: optional tool args key
+  # if { $args == "" } {
+  if {[set result [catch {eval add_files $srcFiles} resulttext]]} {
+    ::fwk::printDivider
+    ::fwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
+    ::fwk::printError "Vivado `add_files` failed"
+    ::fwk::exit -2
   }
+  # } else {
+  #   if {[set result [catch {eval add_files $args $srcFiles} resulttext]]} {
+  #     ::fwk::printDivider
+  #     ::fwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
+  #     ::fwk::printError "add_files failed"
+  #     ::fwk::exit -2
+  #   }
+  # }
 
   # set files properties
-  foreach srcItem $srcList  {
-    set srcFile   [lindex $srcItem 0]
-    set srcType   [lindex $srcItem 1]
-    set srcLib    [lindex $srcItem 2]
-    set usedIn    [lindex $srcItem 3]
-    set procOrder [lindex $srcItem 4]
+  foreach srcDict $srcDictList {
+    set srcFile   [dict get $srcDict File]
+    set srcType   [dict get $srcDict Type]
+    set srcLib    [dict get $srcDict Library]
+    # optional keys
+    set usedIn ""
+    set fileset ""
+    set procOrder ""
+    if {[dict exists $srcDict UsedIn]} {
+      set usedIn    [dict get $srcDict UsedIn] }
+    if {[dict exists $srcDict ProcOrder]} {
+      set procOrder [dict get $srcDict ProcOrder] }
+    if {[dict exists $srcDict Fileset]} {
+      set fileset   [dict get $srcDict Fileset] }
     # support upper and lower case in the list or different format
     switch -regexp [string tolower $srcType] {
-      "^vhdl?$" {
+      "^vhdl?\$" {
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
-        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
-        } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
+        set_property LIBRARY $srcLib [get_files $srcFile]
         if { $usedIn != "" } {
           if {[string compare -nocase $usedIn "simulation"] == 0} {
             # remove the sim file from 'sources_1' to place it in proper simulation fileset
             remove_files $srcFile
             # add file to sim fileset (if $srcLib is set, create corresponding fileset; otherwise use the default sim_1)
-            if { $srcLib != "" }    {
-              create_fileset -simset -quiet $srcLib
-              add_files -fileset $srcLib -norecurse $srcFile
-            } elseif { $library != "" } {
-              create_fileset -simset -quiet $library
-              add_files -fileset $library -norecurse $srcFile
+            if { $fileset != "" }    {
+              create_fileset -simset -quiet $fileset
+              add_files -fileset $fileset -norecurse $srcFile
             } else {
               add_files -fileset sim_1 -norecurse $srcFile
             }
+            set_property LIBRARY $srcLib [get_files $srcFile]
           }
           set_property FILE_TYPE "VHDL" [get_files $srcFile]
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
-      "^vhdl? ?(20)?08$" {
+      "?vhdl? ?(20)?08\$" {
         set_property FILE_TYPE "VHDL 2008" [get_files $srcFile]
-        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
-        } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
+        set_property LIBRARY $srcLib [get_files $srcFile]
         if { $usedIn != "" } {
           if {[string compare -nocase $usedIn "simulation"] == 0} {
             # remove the sim file from 'sources_1' to place it in proper simulation fileset
             remove_files $srcFile
             # add file to sim fileset (if $srcLib is set, create corresponding fileset; otherwise use the default sim_1)
-            if { $srcLib != "" }    {
-              create_fileset -simset -quiet $srcLib
-              add_files -fileset $srcLib -norecurse $srcFile
-            } elseif { $library != "" } {
-              create_fileset -simset -quiet $library
-              add_files -fileset $library -norecurse $srcFile
+            if { $fileset != "" }    {
+              create_fileset -simset -quiet $fileset
+              add_files -fileset $fileset -norecurse $srcFile
             } else {
               add_files -fileset sim_1 -norecurse $srcFile
             }
+            set_property LIBRARY $srcLib [get_files $srcFile]
           }
           set_property FILE_TYPE "VHDL 2008" [get_files $srcFile]
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
-      "^v(erilog)?$" {
+      "^v(erilog)?\$" {
         set_property FILE_TYPE "Verilog" [get_files $srcFile]
-        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
-        } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
+        set_property LIBRARY $srcLib [get_files $srcFile]
         if { $usedIn != "" } {
           if {[string compare -nocase $usedIn "simulation"] == 0} {
             # remove the sim file from 'sources_1' to place it in proper simulation fileset
             remove_files $srcFile
             # add file to sim fileset (if $srcLib is set, create corresponding fileset; otherwise use the default sim_1)
-            if { $srcLib != "" }    {
-              create_fileset -simset -quiet $srcLib
-              add_files -fileset $srcLib -norecurse $srcFile
-            } elseif { $library != "" } {
-              create_fileset -simset -quiet $library
-              add_files -fileset $library -norecurse $srcFile
+            if { $fileset != "" }    {
+              create_fileset -simset -quiet $fileset
+              add_files -fileset $fileset -norecurse $srcFile
             } else {
               add_files -fileset sim_1 -norecurse $srcFile
             }
+            set_property LIBRARY $srcLib [get_files $srcFile]
           }
           set_property FILE_TYPE "Verilog" [get_files $srcFile]
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
-      "^systemverilog|^sv$" {
+      "^systemverilog|^sv\$" {
         set_property FILE_TYPE "SystemVerilog" [get_files $srcFile]
-        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
-        } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
+        set_property LIBRARY $srcLib [get_files $srcFile]
         if { $usedIn != "" } {
           if {[string compare -nocase $usedIn "simulation"] == 0} {
             # remove the sim file from 'sources_1' to place it in proper simulation fileset
             remove_files $srcFile
             # add file to sim fileset (if $srcLib is set, create corresponding fileset; otherwise use the default sim_1)
-            if { $srcLib != "" }    {
-              create_fileset -simset -quiet $srcLib
-              add_files -fileset $srcLib -norecurse $srcFile
-            } elseif { $library != "" } {
-              create_fileset -simset -quiet $library
-              add_files -fileset $library -norecurse $srcFile
+            if { $fileset != "" }    {
+              create_fileset -simset -quiet $fileset
+              add_files -fileset $fileset -norecurse $srcFile
             } else {
               add_files -fileset sim_1 -norecurse $srcFile
             }
+            set_property LIBRARY $srcLib [get_files $srcFile]
           }
           set_property FILE_TYPE "SystemVerilog" [get_files $srcFile]
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
-      "^xdc$" {
+      "^xdc\$" {
         remove_files $srcFile;
-        # add file to constraints fileset (if $srcLib is set, create corresponding fileset; otherwise use the default constrs_1)
-        if { $srcLib != "" }    {
-          create_fileset -constrset -quiet $srcLib
-          add_files -fileset $srcLib -norecurse $srcFile
+        # add file to constraints fileset (if $fileset is set, create corresponding fileset; otherwise use the default constrs_1)
+        if { $fileset != "" }    {
+          create_fileset -constrset -quiet $fileset
+          add_files -fileset $fileset -norecurse $srcFile
         } else {
           add_files -fileset constrs_1 -norecurse $srcFile
         }
@@ -246,12 +236,12 @@ proc addSources {args srcList} {
         if { $usedIn    != "" } { set_property USED_IN          $usedIn    [get_files $srcFile] }
         if { $procOrder != "" } { set_property PROCESSING_ORDER $procOrder [get_files $srcFile] }
       }
-      "^tcl_cstr$" {
+      "^tcl_cstr\$" {
         remove_files $srcFile;
         # add file to constraints fileset (if $srcLib is set, create corresponding fileset; otherwise use the default constrs_1)
-        if { $srcLib != "" }    {
-          create_fileset -constrset -quiet $srcLib
-          add_files -fileset $srcLib -norecurse $srcFile
+        if { $fileset != "" }    {
+          create_fileset -constrset -quiet $fileset
+          add_files -fileset $fileset -norecurse $srcFile
         } else {
           add_files -fileset constrs_1 -norecurse $srcFile
         }
@@ -259,14 +249,17 @@ proc addSources {args srcList} {
         if { $usedIn    != "" } { set_property USED_IN          $usedIn    [get_files $srcFile] }
         if { $procOrder != "" } { set_property PROCESSING_ORDER $procOrder [get_files $srcFile] }
       }
-      "^tcl$" {
+      "^tcl\$" {
         # first remove the Tcl script from 'sources_1' to place it in proper utils fileset
         remove_files $srcFile
         # add script to utils_1 fileset and set file properties
-        add_files -fileset utils_1 -norecurse $srcFile
+        if { $fileset != "" }    {
+          create_fileset -quiet $fileset
+          add_files -fileset $fileset -norecurse $srcFile
+        } else {
+          add_files -fileset utils_1 -norecurse $srcFile
+        }
         set_property FILE_TYPE "TCL" [get_files $srcFile]
-        if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
-        } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
         # if it's a 'pre/post step' hook script, then set the corresponding run property
         switch [string tolower $usedIn] {
           "synth.pre"                 { set_property STEPS.SYNTH_DESIGN.TCL.PRE                 [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -synthesis]];      set_property USED_IN "synthesis"      [get_files $srcFile]  }

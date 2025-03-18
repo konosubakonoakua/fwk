@@ -20,21 +20,19 @@
 
 namespace eval ::fwk {}
 
-global executionFolder
-global colorTerminal
-global hls_Headers
+global ExecutionPath
+global ColorTerminal
 global Exit
 set Exit 0
-set colorTerminal 0
+set ColorTerminal 0
 
 # -----------------------------------------------------------------------------
 # main
 proc ::fwk::main {args} {
 
-  global colorTerminal
-  global hls_Headers
-  global scriptFolder
-  global executionFolder
+  global ColorTerminal
+  global ScriptPath
+  global ExecutionPath
   global Exit
 
   # set lang to be used
@@ -43,14 +41,15 @@ proc ::fwk::main {args} {
   set ::env(LC_ALL) "en_US.UTF-8"
 
   set dispScriptFile [file normalize [info script]]
-  set scriptFolder [file dirname $dispScriptFile]
-  set executionFolder [pwd]
+  set ScriptPath [file dirname $dispScriptFile]
+  set ExecutionPath [pwd]
 
-  set ::fwk::GuiMode 0;       # default no gui
-  set ::fwk::ShellMode 0;     # default no shell
-  set ::fwk::ModuleOwnLib 0;  # default Modules in common default libraries
+  set ::fwk::GuiMode 0 ;       # default no gui
+  set ::fwk::ShellMode 0 ;     # default no shell
 
-  # if rexecuting, Path already exist:
+  set ::fwk::ModuleOwnLib 0 ;  # default Modules in common default libraries
+
+  # if rerun on reinit, Path already exist, just cd
   if {[info exists ::fwk::ProjectPath] } {
     cd $::fwk::ProjectPath/fwk/src
   } else {
@@ -58,10 +57,11 @@ proc ::fwk::main {args} {
     # puts "root: [file tail $dispScriptFile]"
     if { [file tail $dispScriptFile] == "vsim"} {
       set args [lrange [lindex $args end] 2 end]
+      # redefine exit procedure for Modelsim
       proc ::fwk::exit {{arg}} { if { $arg != "" } {quit -code $arg} else {quit}}
       cd fwk/src
     } else {
-      cd $scriptFolder
+      cd $ScriptPath
     }
 
     # set absolute path of the current project
@@ -92,18 +92,15 @@ proc ::fwk::main {args} {
   # sourceFwkFile fwk doc library
   sourceFwkFile fwk_doc.tcl
 
-  # sourceFwkFile xps specific utils library
-  sourceFwkFile fwk_utils_xps.tcl
-
   # default variables settings
   set taskoption ""
-  set addressType ""
   set toolType ""
+  set AddressType ""
   set Exit 0
-  set configFile "../../cfg/default.cfg"
+  set ConfigFile "../../cfg/default.cfg"
 
   # get noexit option arg
-  set args [::fwk::utils::parseArgValue $args "--colorterm" colorTerminal]
+  set args [::fwk::utils::parseArgValue $args "--colorterm" ColorTerminal]
 
   ::fwk::printDivider
   puts ""
@@ -136,16 +133,18 @@ proc ::fwk::main {args} {
   set ::fwk::ExitMode $Exit
 
   # get project config file arg
-  set args [::fwk::utils::parseArgValue $args "-c" configFile]
+  set args [::fwk::utils::parseArgValue $args "-c" ConfigFile]
 
   # get tool
   set args [::fwk::utils::parseArgValue $args "-t" toolType]
 
-  ::fwk::loadProjectInfo $configFile
+  ::fwk::loadProjectInfo $ConfigFile
 
   if { $toolType != $::fwk::ToolType && $toolType != "" } {
-    ::fwk::printWarning "overwriting default tool type with $toolType\n"
-    set ::fwk::ToolType $toolType }
+    ::fwk::printWarning "Overwriting configuration tool type with $toolType\n"
+    set ::fwk::ToolType $toolType
+    unset toolType
+  }
 
   # sourceFwkFile the tool backend
   ::fwk::printInfo "Sourcing  fwk_${::fwk::ToolType}.tcl"
@@ -186,7 +185,7 @@ proc ::fwk::main {args} {
   if { $Exit == 1 } {
     puts "Exiting tool..."
     if { [file tail $dispScriptFile] == "vsim"} {quit -sim}; # when vsim quit simulation first
-    cd $executionFolder
+    cd $ExecutionPath
     exit $runResult
   }
 
@@ -225,12 +224,17 @@ proc ::fwk::run { args } {
         if { [namespace exists ::fwk::ip] } { namespace delete ::fwk::ip }
         if { [namespace exists ::fwk::lib] } { namespace delete ::fwk::lib }
         ::fwk::printCBM "\n== INIT =="
-        if { [info exists ::fwk::OsvvmPath]} {
-          ::fwk::addSrcModule ::fwk::lib osvvm ./lib_osvvm.tcl
-        } else {                # evaluate and create empty namespace
+        # if { [info exists ::fwk::OsvvmPath]} {
+        #   ::fwk::addModule ::fwk::lib osvvm ./lib_osvvm.tcl
+        # } else {                # evaluate and create empty namespace
           namespace eval ::fwk::lib {}
-        }
-        ::fwk::addSrcModule ::fwk src $::fwk::ProjectTcl
+        # }
+        ::fwk::addModule ::fwk::src [dict create \
+                            InstanceName "" \
+                            File $::fwk::ProjectTcl \
+                            Type "Project" \
+                           ]
+
         ::fwk::genSrcTree
       }
       "addr"   {
@@ -260,7 +264,7 @@ proc ::fwk::run { args } {
   return 0
 }
 
-# rerun main init with all
+# rerun main init with all under tool shell
 proc ::fwk::reinit {} {
   set currPath [pwd]
   cd $::fwk::ProjectPath
