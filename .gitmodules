@@ -1,4 +1,4 @@
 [submodule "desyrdl"]
 	path = tls/desyrdl
-	url = git@gitlab.desy.de:fpgafw/tools/desyrdl.git
+	url = https://gitlab.desy.de/fpgafw/tools/desyrdl.git
         branch = main
