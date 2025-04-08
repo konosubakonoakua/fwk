@@ -637,7 +637,7 @@ proc openSdk {} {
 #! export HW and bit file to out folder
 proc simProject {} {
 
-  Create Project from  "Running the simulation: $::fwfwk::src::SimTop with Simulation Time: $::fwfwk::src::SimTime"
+  ::fwfwk::printInfo "Running the simulation: ${::fwfwk::src::SimTop} with Simulation Time: ${::fwfwk::src::SimTime}"
   update_compile_order -fileset sim_1
   set_property top $::fwfwk::src::SimTop [get_filesets sim_1]
   set_property -name {xsim.simulate.runtime} -value $::fwfwk::src::SimTime -objects [get_filesets sim_1]
