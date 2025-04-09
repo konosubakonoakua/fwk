@@ -12,8 +12,45 @@
 SHELL = /bin/bash -c
 COLORTERM = 1
 
+ifeq (${COLORTERM},1)
+	# Text Colors
+	COLOR_BLACK = "\033[0;30m"
+	COLOR_RED = "\033[0;31m"
+	COLOR_GREEN = "\033[0;32m"
+	COLOR_YELLOW = "\033[0;33m"
+	COLOR_BLUE = "\033[0;34m"
+	COLOR_MAGENTA = "\033[0;35m"
+	COLOR_CYAN = "\033[0;36m"
+	COLOR_WHITE = "\033[0;37m"
+	COLOR_RESET = "\033[0m"
+else
+	# Text Colors
+	COLOR_BLACK = ""
+	COLOR_RED = ""
+	COLOR_GREEN = ""
+	COLOR_YELLOW = ""
+	COLOR_BLUE = ""
+	COLOR_MAGENTA = ""
+	COLOR_CYAN = ""
+	COLOR_WHITE = ""
+	COLOR_RESET = ""
+endif
+
 # FWK_TOPDIR := $(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 FWK_TOPDIR := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
+
+# python packages installed with "make env" and "make env_dev"
+FWK_PIP_VERSION ?= ">=25.0,<25.1"
+FWK_JINJA2_CLI_VERSION ?= "==0.8.*"
+FWK_CMAKE_VERSION ?= "==3.31.*"
+FWK_COCOTB_VERSION ?= "==1.9.*"
+FWK_COCOTBEXT_AXI_VERSION ?= "==0.1.*"
+FWK_COCOTBEXT_SPI_VERSION ?= "==0.5.*"
+FWK_PYUVM_VERSION ?= "==3.0.*"
+FWK_PYTEST_VERSION ?= "==8.3.*"
+FWK_NUMPY_VERSION ?= "==2.0.*"
+FWK_SCIPY_VERSION ?= "==1.13.*"
+FWK_MATPLOTLIB_VERSION ?= "==3.9.*"
 
 .PHONY: config install install_dev env env_dev
 
@@ -167,29 +204,51 @@ ${ProjectFolder}:
 # ----------------------------------------------------------------------------
 # Install all dependencies in local environment
 $(VIRTUAL_ENV):
+	@echo -e ${COLOR_GREEN}\\n\# INFO: Creating python virtual environment in $(VENV_NAME)
+	@echo -e ${COLOR_RESET}
 	python3 -m venv $(VIRTUAL_ENV)
   export BASH_ENV=$(VIRTUAL_ENV)/bin/activate
 
 install: env
 install_dev: env_dev
 
+# ----------------------------------------------------------------------------
+# Install build tools. Required to generate firmware projects
 env: $(VIRTUAL_ENV)
-	pip install pip --upgrade
-	pip install jinja2-cli
+	@echo -e ${COLOR_GREEN}\\n\# INFO: Installing python packages:${COLOR_CYAN}
+	@echo -e \\tpip${FWK_PIP_VERSION}
+	@echo -e \\tjinja2-cli${FWK_JINJA2_CLI_VERSION}
+	@echo -e ${COLOR_RESET}
+
+	pip install pip${FWK_PIP_VERSION}
+	pip install jinja2-cli${FWK_JINJA2_VERSION}
 	pip install -e fwk/tls/desyrdl
 
 
 # ----------------------------------------------------------------------------
 # Install development tools. Not required to build firmware projects
 env_dev: env
-	pip install cocotb
-	pip install cocotbext-axi
-	pip install cocotbext-spi
-	pip install pyuvm
-	pip install pytest
-	pip install numpy
-	pip install scipy
-	pip install matplotlib
+	@echo -e ${COLOR_GREEN}\\n\# INFO: Installing development python packages:${COLOR_CYAN}
+	@echo -e \\tcmake${FWK_CMAKE_VERSION}
+	@echo -e \\tcocotb${FWK_COCOTB_VERSION}
+	@echo -e \\tcocotbext-axi${FWK_COCOTBEXT_AXI_VERSION}
+	@echo -e \\tcocotbext-spi${FWK_COCOTBEXT_SPI_VERSION}
+	@echo -e \\tpyuvm${FWK_PYUVM_VERSION}
+	@echo -e \\tpytest${FWK_PYTEST_VERSION}
+	@echo -e \\tnumpy${FWK_NUMPY_VERSION}
+	@echo -e \\tscipy${FWK_SCIPY_VERSION}
+	@echo -e \\tmatplotlib${FWK_MATPLOTLIB_VERSION}
+	@echo -e ${COLOR_RESET}
+
+	pip install cmake${FWK_CMAKE_VERSION}
+	pip install cocotb${FWK_COCOTB_VERSION}
+	pip install cocotbext-axi${FWK_COCOTBEXT_AXI_VERSION}
+	pip install cocotbext-spi${FWK_COCOTBEXT_SPI_VERSION}
+	pip install pyuvm${FWK_PYUVM_VERSION}
+	pip install pytest${FWK_PYTEST_VERSION}
+	pip install numpy${FWK_NUMPY_VERSION}
+	pip install scipy${FWK_SCIPY_VERSION}
+	pip install matplotlib${FWK_MATPLOTLIB_VERSION}
 
 # ----------------------------------------------------------------------------
 # Tool independent generic commands
