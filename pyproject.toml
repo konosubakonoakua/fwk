@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fwk"
+dynamic = ["version"]
+description = "FPGA Firmware Framework (FWK)"
+# readme =  {file = "README.md" , content-type = "text/markdown"}
+requires-python = ">=3.8"
+license = {text = "Apache-2.0"}
+keywords = ["FPGA", "EDA"]
+authors = [
+  { name="MSK DESY", email="msk-firmware@desy.de" },
+  { name="Lukasz Butkowski", email="lukasz.butkowski@desy.de" },
+]
+dependencies = [
+  "desyrdl>= 1.4.0",
+  "jinja2>=3.0",
+]
+
+[project.scripts]
+fwk = "fwk.src.fwk:main"
+
+# hatch tool settings
+[tool.hatch.version]
+path = "src/__init__.py"
+
+[[tool.hatch.envs.all.matrix]]
+python = ["3.8", "3.9", "3.10", "3.11", "3.12"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["./"]
+
+[tool.hatch.build.targets.wheel.sources]
+"" = "fwk"
+
+
+[project.optional-dependencies]
+all = [
+    "cmake==3.31.*",
+    "cocotb==1.9.*",
+    "cocotbext-axi==0.1.*",
+    "cocotbext-spi==0.5.*",
+    "pyuvm==3.0.*",
+    "pytest==8.3.*",
+    "numpy==2.0.*",
+    "scipy==1.13.*",
+    "matplotlib==3.9.*"
+]
