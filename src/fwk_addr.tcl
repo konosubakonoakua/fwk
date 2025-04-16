@@ -18,6 +18,8 @@
 # FPGA firmware framework script handling address generation
 # --------------------------------------------------------------------------- #
 
+
+
 namespace eval ::fwk::addr {
   variable ArtifactsPath
   variable TypesToGen {vhdl map}; # by default generate all
@@ -28,84 +30,353 @@ namespace eval ::fwk::addr {
   variable MapMergeChs {0 1 2 3 4 5 13 14 15 16}; # Default
 }
 
-proc ::fwk::addr::generate { {types {} } } {
-  if { $types == {} } {
-    ::fwk::printInfo "::fwk::addr::generate No argument provided, using TypesToGen variable"
-    ::fwk::printInfo "TypesToGen: $::fwk::addr::TypesToGen"
-    ::fwk::addr::main $::fwk::addr::TypesToGen
-  } else {
-    ::fwk::printInfo "::fwk::addr::generate Generating: $types"
-    ::fwk::addr::main $types
-  }
+# namespace with addtess space tree proceudres
+namespace eval ::fwk::addr::tree {
 
-}
-# ==============================================================================
-# ------------------------------------------------------------------------------
-proc ::fwk::addr::main {args} {
-  variable ArtifactsPath
-  variable TypesToGen
-  variable TypesToAdd
-  variable AddressSpace
-
-  variable NameSpace
-  # decode argument list
-  set AddrType      [lindex $args 0]
-  set AddressSpace  [lindex $args 1]
-  set ProjectName   [lindex $args 2]
-  if {$AddressSpace==""} {set AddressSpace ::fwk::AddressSpace}
-  if {![info exists $AddressSpace]} { ::fwk::printError "Variable does not exists: $AddressSpace"; ::fwk::exit -1}
-  if {$ProjectName==""} {set ProjectName $::fwk::PrjBuildName}
-
-  # clear address space before recreating it
-  array unset ::fwk::AddressSpace *
-  set ::fwk::AddressSpaceDict   {}
-  set ::fwk::AddressSpaceChDict {}
-  set ::fwk::RdlFiles {}
-
-
-  # set Artifacts Path
-  set ArtifactsPath $::fwk::PrjPath/${ProjectName}/${ProjectName}.desyrdl
-  # initialize ::fwk::AddressSpace by adding PROJECT node
-  ::fwk::addAddressSpace ::fwk ::fwk::AddressSpace $::fwk::ProjectName PROJECT 0 ""
-
-  set NameSpace     [namespace qualifiers ${AddressSpace}]
-  set NameSpaceTail [namespace tail ${NameSpace}]
-
-  # iterate over tree
-  ::fwk::setAddressSpace ${NameSpace}
-
-  if {"::fwk::AddressSpace" != ${AddressSpace}} {
-    if {[info exists ${AddressSpace}] && [llength [array get ${AddressSpace}]] > 0} {
-      ::fwk::addAddressSpace ::fwk ::fwk::AddressSpace $NameSpaceTail ARRAY {} ${AddressSpace}
-    } else {
-      ::fwk::printWarning "AddressSpace array empty or does not exists: ${AddressSpace}"
+  # ------------------------------------------------------------
+  proc init_tree {tree_} {
+    upvar 1 $tree_ tree
+    # intialize if tree empty,
+    if {! [dict exists $tree NodeIndex]} {
+      dict set tree NodeIndex -1
+    }
+    if {! [dict exists $tree Channels]} {
+      dict set tree Channels {}
+    }
+    if {! [dict exists $tree Nodes]} {
+      dict set tree Nodes {}
     }
   }
-  # foreach {key value} [array get ::fwk::AddressSpace] {
-  #   puts "$key:$value"
-  # }
-  # gen and print address tree
-  ::fwk::addr::genAddrTree
 
-  # generate address dictionaries
-  ::fwk::addr::genAddrDict
-
-  # --------------------------------------------------------
-  # Artifacts
-  if {![file exists $ArtifactsPath]} { file mkdir $ArtifactsPath }
-  # generate RDL files - address space database
-  ::fwk::addr::genRdlFiles
-
-  variable ::fwk::src::DesyRdlSrc {}
-
-  # generate output if an argument provided
-  if { $AddrType != "" } {
-    set TypesToGen $AddrType
-    ::fwk::addr::genAddrSrc
+  # ------------------------------------------------------------
+  proc generate_node_indx {tree_} {
+    upvar 1 $tree_ tree
+    set counter [dict get $tree NodeIndex]
+    incr counter
+    dict set tree NodeIndex $counter
+    return "$counter"
   }
 
-  return 0
+  # ------------------------------------------------------------
+  proc find_node_by_name {tree name {channel 0}} {
+    foreach node_id [dict keys [dict get $tree Nodes]] {
+      if { [dict get $tree Nodes $node_id Channel] == $channel && \
+           [dict get $tree Nodes $node_id Name] eq $name} {
+        return $node_id
+      }
+    }
+    return ""
+  }
+
+  # ------------------------------------------------------------
+  proc find_node_by_id {tree id {channel 0}} {
+    foreach node_id [dict keys [dict get $tree Nodes]] {
+      if { [dict get $tree Nodes $node_id Channel] == $channel && \
+           [dict get $tree Nodes $node_id Id] eq $id } {
+        return $node_id
+      }
+    }
+    return ""
+  }
+
+  # ------------------------------------------------------------
+  proc add_node {tree_ node} {
+    upvar 1 $tree_ tree
+    set indx [generate_node_indx tree]
+    set channel [dict get $node Channel]
+    set parent_id [dict get $node Parent]
+    if { $parent_id eq ""} {
+      # check if root node exist for this channel
+      # only one root allowed in channel
+      if { [dict exists $tree Channels $channel]} {
+        ::fwk::printError "Only one root node allowed per access channel.\n\
+ Channel $channel has already a root node: [dict get $tree Channels $channel].\n\
+ Please change Channel or Parent name for the node:\n \{$node\}\n"
+        ::fwk::exit -1
+      }
+      dict set tree Channels $channel RootNode $indx
+      set parent_indx ""
+    } else {
+      set parent_indx [find_node_by_id $tree $parent_id]
+      set channel [dict get $tree Nodes $parent_indx Channel]
+    }
+    dict set node Channel $channel
+    dict set node ParentIndx $parent_indx
+    dict set node Children {}
+    dict set tree Nodes $indx $node
+    return $indx
+  }
+
+
+  # ------------------------------------------------------------
+  proc add_child {tree_ node} {
+    upvar 1 $tree_ tree
+    set parent_id [dict get $node Parent]
+    set parent_indx [find_node_by_id $tree $parent_id]
+    if {![dict exists $tree Nodes $parent_indx]} {
+      ::fwk::printError "Parent node $parent_id ($parent_indx) does not exist in the tree."
+      ::fwk::exit -1
+    }
+    set child_indx [add_node tree $node]
+    dict set tree Nodes $parent_indx Children $child_indx [dict get $tree Nodes $child_indx Id]
+  }
+
+  # ------------------------------------------------------------
+  proc add_subtree {tree_ parent_id subtree} {
+    upvar 1 $tree_ tree
+    set parent_indx [find_node_by_id $tree $parent_id]
+    if {![dict exists $tree Nodes $parent_indx]} {
+      ::fwk::printError "Parent node $parent_id ($parent_indx) does not exist in the tree."
+      ::fwk::exit -1
+    }
+    set new_indx_offset [generate_node_indx tree]
+    # update nodes indexes
+    dict for {node_indx node} [dict get $subtree Nodes] {
+      set children {}
+      dict for {child_id child} [dict get $node Children] {
+        set new_child_id [expr {$child_id + $new_indx_offset}]
+        dict set children $new_child_id $child
+      }
+
+      set new_indx [expr {$node_indx + $new_indx_offset}]
+      set prev_parent_indx [dict get $subtree Nodes $node_indx ParentIndx]
+      dict set tree Nodes $new_indx $node
+      dict set tree Nodes $new_indx Children $children
+      if {$prev_parent_indx != ""} {
+        set new_parent_indx [expr {$prev_parent_indx + $new_indx_offset}]
+        dict set tree Nodes $new_indx ParentIndx $new_parent_indx
+      }
+    }
+    # update parents
+    dict for {channel_id channel} [dict get $subtree Channels] {
+      set root_id [dict get $channel RootNode]
+      # TODO : ad channel mapping feature
+      set new_subtree_root_id [expr {$root_id + $new_indx_offset}]
+      if { $channel_id == $root_id } {
+        dict set tree Nodes $parent_indx Children $new_subtree_root_id [dict get $subtree Nodes $root_id Id]
+        dict set tree Nodes $new_subtree_root_id ParentIndx $parent_indx
+      } else {
+        # if different channel add check if other root exists for channel add to it or create new root
+        if { ![dict exists $subtree Channels $channel_id]} {
+          dict set tree Channels $channel_id RootNode $new_subtree_root_id
+        } else {
+          set parent_indx [dict get $tree Channels $channel_id RootNode]
+          dict set tree Nodes $parent_indx Children $new_subtree_root_id [dict get $subtree Nodes $root_id Id]
+          dict set tree Nodes $new_subtree_root_id ParentIndx $parent_indx
+        }
+      }
+    }
+    # update tree index count
+    dict set tree NodeIndex $new_indx
+
+  }
+
+  proc print_tree_recursive {tree_ node_indx level} {
+    upvar 1 $tree_ tree
+    set node [dict get $tree Nodes $node_indx]
+    # puts "[string repeat " " $level]+- [dict get $node Id] ([dict get $node Id]) [dict get $node Type]: [dict get $node Channel]"
+    set indent [expr {$level + 3}]
+    set curAddrDepth [expr {20-$level}]
+    puts [format "%*s- %-*s %*s %*s %s" \
+            ${indent} "+-"  \
+            46 "[dict get $node Id] ([dict get $node Id])" \
+            ${curAddrDepth} [dict get $node Address] \
+            18 [dict get $node Size] [dict get $node Channel]]
+    foreach child_id [dict keys [dict get $node Children]] {
+      print_tree_recursive tree $child_id [expr {$level + 1}]
+    }
+  }
+
+  proc print_tree {tree_} {
+    upvar 1 $tree_ tree
+    dict for {channel_id channel} [dict get $tree Channels] {
+      set root_indx [dict get $channel RootNode]
+      puts "Channel $channel_id"
+      print_tree_recursive tree $root_indx 0
+    }
+  }
+
+  namespace export init_tree
+  namespace export add_node
+  namespace export add_child
+  namespace export add_subtree
+  namespace export print_tree
 }
+
+namespace eval ::fwk::addr {
+
+  proc constructTree {tree_} {
+    upvar 1 $tree_ tree
+    dict for {indx node} [dict get $tree Nodes] {
+      # module contains a separate tree - merge
+      if { [dict get $node Type] == "module" } {
+        set ns "[dict get $node Ns]::[dict get $node Id]"
+        puts "${ns}::AddressSpace"
+        constructTree ${ns}::AddressSpace
+        ::fwk::addr::tree::add_subtree tree [dict get $node Id] [subst $${ns}::AddressSpace]
+      }
+
+    }
+  }
+
+  proc decodeAddress {address_data} {
+    set match [regexp {([0-9]+)([GMk]+)} $address_data val num unit]
+    if {$match == 1} {
+      if { $unit == "k" } { set unitMul 1024 }
+      if { $unit == "M" } { set unitMul 1048576 } ; # 1024*1024
+      if { $unit == "G" } { set unitMul 1073741824 } ; # 1024*1024*1024
+      set address_data [format "0x%08X" [expr {$num * $unitMul - 1 }] ]
+    }
+    return $address_data
+  }
+  # ------------------------------------------------------------------------------
+  # allows to invoko main address space generateion
+  proc ::fwk::addr::generate { {types {} } } {
+    if { $types == {} } {
+      ::fwk::printInfo "::fwk::addr::generate No argument provided, using TypesToGen variable"
+      ::fwk::printInfo "TypesToGen: $::fwk::addr::TypesToGen"
+      ::fwk::addr::main $::fwk::addr::TypesToGen
+    } else {
+      ::fwk::printInfo "::fwk::addr::generate Generating: $types"
+      ::fwk::addr::main $types
+    }
+  }
+
+  # ------------------------------------------------------------------------------
+  proc main {args} {
+    # decode and check arguments
+    set addrType      [lindex $args 0]
+    set addressSpace  [lindex $args 1]
+    set projectName   [lindex $args 2]
+
+    if { $addressSpace == "" } {
+      upvar 0 ::fwk::src::AddressSpace AddressSpace
+    } else {
+      upvar 0 $addressSpace AddressSpace
+    }
+    if {$projectName==""} {set projectName $::fwk::PrjBuildName}
+
+    # -------------------------------------------------------
+    ::fwk::printInfo "Iterate over address space trees and merge"
+
+    constructTree AddressSpace
+
+    ::fwk::printDivider
+    ::fwk::printInfo "Constructed address space tree under ::fwk::AddressSpace"
+
+    ::fwk::addr::tree::print_tree AddressSpace
+
+    # --------------------------------------------------------
+    # Artifacts
+    set artifactsPath ${::fwk::PrjPath}/${projectName}/${projectName}.desyrdl
+    if {![file exists $artifactsPath]} { file mkdir $artifactsPath }
+
+    # generate RDL files - address space database
+    ::fwk::addr::gen_rdl_files
+
+    variable ::fwk::src::DesyRdlSrc {}
+
+    # generate output if an argument provided
+    # if { $AddrType != "" } {
+    #   set TypesToGen $AddrType
+
+    #   ::fwk::addr::genAddrSrc
+    # }
+
+  return 0
+  }
+
+  # ------------------------------------------------------------------------------
+  proc gen_rdl_files {} {
+  }
+  # ------------------------------------------------------------------------------
+  namespace export main
+  namespace export generate
+  namespace export decodeAddress
+}
+
+# proc ::fwk::addr::generate { {types {} } } {
+#   if { $types == {} } {
+#     ::fwk::printInfo "::fwk::addr::generate No argument provided, using TypesToGen variable"
+#     ::fwk::printInfo "TypesToGen: $::fwk::addr::TypesToGen"
+#     ::fwk::addr::main $::fwk::addr::TypesToGen
+#   } else {
+#     ::fwk::printInfo "::fwk::addr::generate Generating: $types"
+#     ::fwk::addr::main $types
+#   }
+
+# }
+# ==============================================================================
+# ------------------------------------------------------------------------------
+# proc ::fwk::addr::main {args} {
+#   constructTree ::fwk::src::AddressSpace
+
+# }
+# proc ::fwk::addr::main_legacy {args} {
+#   variable ArtifactsPath
+#   variable TypesToGen
+#   variable TypesToAdd
+#   variable AddressSpace
+
+#   variable NameSpace
+#   # decode argument list
+#   set AddrType      [lindex $args 0]
+#   set AddressSpace  [lindex $args 1]
+#   set ProjectName   [lindex $args 2]
+#   if {$AddressSpace==""} {set AddressSpace ::fwk::AddressSpace}
+#   if {![info exists $AddressSpace]} { ::fwk::printError "Variable does not exists: $AddressSpace"; ::fwk::exit -1}
+#   if {$ProjectName==""} {set ProjectName $::fwk::PrjBuildName}
+
+#   # clear address space before recreating it
+#   array unset ::fwk::AddressSpace *
+#   set ::fwk::AddressSpaceDict   {}
+#   set ::fwk::AddressSpaceChDict {}
+#   set ::fwk::RdlFiles {}
+
+
+#   # set Artifacts Path
+#   set ArtifactsPath $::fwk::PrjPath/${ProjectName}/${ProjectName}.desyrdl
+#   # initialize ::fwk::AddressSpace by adding PROJECT node
+#   ::fwk::addAddressSpace ::fwk ::fwk::AddressSpace $::fwk::ProjectName PROJECT 0 ""
+
+#   set NameSpace     [namespace qualifiers ${AddressSpace}]
+#   set NameSpaceTail [namespace tail ${NameSpace}]
+
+#   # iterate over tree
+#   ::fwk::setAddressSpace ${NameSpace}
+
+#   if {"::fwk::AddressSpace" != ${AddressSpace}} {
+#     if {[info exists ${AddressSpace}] && [llength [array get ${AddressSpace}]] > 0} {
+#       ::fwk::addAddressSpace ::fwk ::fwk::AddressSpace $NameSpaceTail ARRAY {} ${AddressSpace}
+#     } else {
+#       ::fwk::printWarning "AddressSpace array empty or does not exists: ${AddressSpace}"
+#     }
+#   }
+#   # foreach {key value} [array get ::fwk::AddressSpace] {
+#   #   puts "$key:$value"
+#   # }
+#   # gen and print address tree
+#   ::fwk::addr::genAddrTree
+
+#   # generate address dictionaries
+#   ::fwk::addr::genAddrDict
+
+#   # --------------------------------------------------------
+#   # Artifacts
+#   if {![file exists $ArtifactsPath]} { file mkdir $ArtifactsPath }
+#   # generate RDL files - address space database
+#   ::fwk::addr::genRdlFiles
+
+#   variable ::fwk::src::DesyRdlSrc {}
+
+#   # generate output if an argument provided
+#   if { $AddrType != "" } {
+#     set TypesToGen $AddrType
+#     ::fwk::addr::genAddrSrc
+#   }
+
+#   return 0
+# }
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwk::addr::genAddrSrc {} {
@@ -116,6 +387,8 @@ proc ::fwk::addr::genAddrSrc {} {
 
   ::fwk::addr::runDesyRdl $TypesToGen
 
+  # process generated File by DesyRDL
+  # DesyRDL generates ouput per 1 access channel - one root - merge channels if needed
   # select output file, next use in-out converter
   foreach type $TypesToGen {
     switch $type {
@@ -282,159 +555,7 @@ proc ::fwk::addr::addAddrSrc {} {
   }
 }
 
-# ==============================================================================
-# ------------------------------------------------------------------------------
-proc ::fwk::addr::getParentName {idx Separator} {
 
-  set ParentID   $::fwk::AddressSpace($idx,Parent)
-  if { $ParentID > 0} {
-    set NewParentName [::fwk::addr::getParentName $ParentID $Separator]
-    set ParentName $::fwk::AddressSpace($ParentID,Name)
-    if {$::fwk::AddressSpace($ParentID,Type) != "PROJECT"} {
-      if { $NewParentName == "" } {
-        set ParentName "$ParentName"
-      } else {
-        set ParentName "$NewParentName$Separator$ParentName"
-      }
-      return $ParentName
-    } else {
-      return ""
-    }
-  } else {
-    return ""
-  }
-
-}
-
-# ==============================================================================
-# ------------------------------------------------------------------------------
-proc ::fwk::addr::genAddrTree {} {
-  ::fwk::printDivider
-  # create Depth key
-  set tree [list]
-  lappend tree "Address Space Tree:"
-  set ::fwk::AddressSpace(0,Depth) 0
-  for {set idx 1} {$idx <= $::fwk::AddressSpace(0,ID)} {incr idx} {
-    set ::fwk::AddressSpace($idx,Depth) 0
-  }
-  # sort array
-  foreach {key value} [array get ::fwk::AddressSpace] {
-    set curId  [lindex [split $key ,] 0]
-    set curKey [lindex [split $key ,] 1]
-    lappend la [list  $curId $curKey $value]
-  }
-  set las [lsort -integer -index 0  $la]
-  # calculate depth for each node
-  foreach ele $las {
-    set curId  [lindex  $ele 0]
-    set curKey [lindex  $ele 1]
-    # puts "$curId,$curKey: $::fwk::AddressSpace($curId,$curKey)"
-    if { $curKey == "Parent" } {
-      set parentId $::fwk::AddressSpace($curId,Parent)
-      set parentDepth $::fwk::AddressSpace($parentId,Depth)
-      set curDepth [expr {$parentDepth +1}]
-      set ::fwk::AddressSpace($curId,Depth) $curDepth
-    }
-  }
-  # make sure each node has an access channel
-  set ::fwk::AddressSpace(0,AccessChannel) 0
-  set ::fwk::AddressSpace(1,AccessChannel) 0
-  # print tree
-  foreach ele $las {
-    set curId  [lindex  $ele 0]; # 
-    set curKey [lindex  $ele 1]
-    #puts "$curId,$curKey: $::fwk::AddressSpace($curId,$curKey)"
-    if { $curKey == "Name" } {
-      set curDepth [ expr {$::fwk::AddressSpace($curId,Depth) *2}]
-      set curName $::fwk::AddressSpace($curId,Name)
-      set curIdentifier $::fwk::AddressSpace($curId,Id)
-      set curAddr [format "0x%08x" $::fwk::AddressSpace($curId,BaseAddress)]
-      set curRange [format "0x%08x" $::fwk::AddressSpace($curId,AddressRange)]
-      set curCH $::fwk::AddressSpace($curId,AccessChannel)
-      set curNum $::fwk::AddressSpace($curId,Num)
-      set curAddrDepth [expr {20-$curDepth}]
-      set name "${curIdentifier}\[$curNum\] (${curName})"
-      #puts "$::fwk::AddressSpace($curId,Parent) -> $::fwk::AddressSpace($curId,Depth) -> $curId [lindex $ele 1]"
-      # ::fwk::printInfo [format "%*s- %-*s %*s %*s %s" ${curDepth} "+-"  46 ${name} ${curAddrDepth} ${curAddr} 18 ${curRange} ${curCH}]
-      lappend tree [format "%*s- %-*s %*s %*s %s" ${curDepth} "+-"  46 ${name} ${curAddrDepth} ${curAddr} 18 ${curRange} ${curCH}]
-    }
-  }
-  ::fwk::printInfoMLine $tree
-}
-
-# ==============================================================================
-# ------------------------------------------------------------------------------
-proc ::fwk::addr::genAddrDict {} {
-
-  if {$::fwk::AddressSpace(0,ID) < 2} {return}; # empty list, just top node and project
-
-  # sort array
-  foreach {key value} [array get ::fwk::AddressSpace] {
-    set curId  [lindex [split $key ,] 0]
-    set curKey [lindex [split $key ,] 1]
-    lappend la [list  $curId $curKey $value]
-  }
-  set las [lsort -integer -index 0  $la]
-
-  # make this a nested dict without INIT (curId==0) and PROJECT (curId==1):
-  foreach ele $las {
-    set curId  [lindex  $ele 0]
-    set curKey [lindex  $ele 1]
-    set curVal [lindex  $ele 2]
-    # create a nested dict
-    # the key-value pair is curId and [dict create $curKey $curVal]
-    if { $curId > 1 } {
-      # puts "$curId $curKey $curVal"
-      dict set ::fwk::AddressSpaceDict $curId $curKey $curVal
-    }
-  }
-
-  dict for {id content} $::fwk::AddressSpaceDict {
-    set curParent           [dict get $content Parent]
-    set curAccessChannel    [decodeAccessChannel [dict get $content AccessChannel]]
-    set AccessChannelExists [dict exists $::fwk::AddressSpaceChDict $curAccessChannel]
-
-    # puts "$id $content"
-    # If the parent was PROJECT then we shouldn't compare the access channels,
-    # the node is at the top now and will get a new parent later on.
-    if {$curParent == 1} {
-      set AccessChannelsEqual 0
-    } else {
-      set parentAccessChannel [decodeAccessChannel [dict get $::fwk::AddressSpaceDict $curParent AccessChannel]]
-      set AccessChannelsEqual [expr {$curAccessChannel eq $parentAccessChannel}]
-    }
-
-    # add this node to the corresponding access channel
-    dict set AccessChannels $curAccessChannel $id $content
-
-    # if the direct parent had a different access channel, move it directly under top
-    if [expr {!$AccessChannelsEqual}] {
-     dict set AccessChannels $curAccessChannel $id Parent 1
-    }
-  }
-
-  # give each access channel a new top
-  foreach ch [dict keys $AccessChannels] {
-    # set NodesInChannel [dict size [dict get $AccessChannels $ch]]
-    dict set AccessChannels $ch 1 Name ch${ch}_top
-    dict set AccessChannels $ch 1 AccessChannel ${ch}
-    dict set AccessChannels $ch 1 Type TOP
-    dict set AccessChannels $ch 1 BaseAddress 0
-    dict set AccessChannels $ch 1 Num ""
-    dict set AccessChannels $ch 1 Parent 0 ; # make it easier to iterate over the dict
-    dict set AccessChannels $ch 1 Arg ""
-    dict set AccessChannels $ch 1 Depth ""
-    dict set AccessChannels $ch 1 Id ""
-    dict set AccessChannels $ch 1 Config ""
-  }
-
-  # the top is at the end now, so sort each channel by ID again
-  dict for {ch nodes} $AccessChannels {
-    foreach node [lsort -integer [dict keys $nodes]] {
-      dict set ::fwk::AddressSpaceChDict $ch $node [dict get $nodes $node]
-    }
-  }
-}
 
 # ==============================================================================
 # ------------------------------------------------------------------------------

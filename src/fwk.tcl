@@ -54,10 +54,11 @@ namespace eval ::fwk {
 
   variable IpFlow 0
 
-  array set AddressSpace {}
-  set AddressSpaceDict   {}
-  set AddressSpaceChDict {}
-  set RdlFiles {}
+  # array set AddressSpace {}
+  # set AddressSpace   {}
+  # set AddressSpaceDict   {}
+  # set AddressSpaceChDict {}
+  # set RdlFiles {}
 
   variable SimTop {}
   variable SimTime {}
@@ -99,7 +100,7 @@ namespace eval ::fwk {
   proc setProperties {{ns ::}} {}
 
   # ==============================================================================
-  ## addSourcess:: add sources to project in selected namespaces
+  ## addSources:: add sources to project in selected namespaces
   #   it uses ToolType variable to run tool depended procedure
   # Argument:
   #   namespaces - namespace where the list of sources is located
@@ -116,7 +117,7 @@ namespace eval ::fwk {
 
   proc genPrjVerFile {{ns} fileType fileName} {}
   proc genModVerFile {{ns} fileType fileName} {}
-  proc addAddressSpace {{ns} {_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
+  # proc addAddressSpace {{ns} {_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 
   # ==============================================================================
   ##   create a list of available namespaces under ::fwk::NamespacesList
@@ -174,7 +175,7 @@ proc parseVhdlConfigFile {varName vhdlFile} {}
 proc getVersion {} {}
 proc genModVerFile {fileType fileName} {}
 proc genPrjVerFile {fileType fileName} {}
-proc addAddressSpace {{_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
+# proc addAddressSpace {{_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 
 # ==============================================================================
 # ==============================================================================
@@ -244,7 +245,8 @@ proc ::fwk::addModule {ns ModuleDict} {
     variable Ver
     variable Timestamp
 
-    array set AddressSpace {}
+    # array set AddressSpace {}
+    variable AddressSpace {}
 
     set CurrentNamespace [namespace current]
     set InstanceName [namespace tail $CurrentNamespace]
@@ -867,8 +869,8 @@ proc ::fwk::setSim {{ns ::fwk::src}} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwk::addSource {ns SrcDict} {
-  ::fwk::printDebug "${ns}::addSource \{${SrcDict}\}"
+proc ::fwk::addSource {ns srcDict} {
+  ::fwk::printDebug "${ns}::addSource \{${srcDict}\}"
 
   # --------------------------------------------------
   # check keys
@@ -886,46 +888,54 @@ proc ::fwk::addSource {ns SrcDict} {
        Virt \
        ToolArgs
     }
-  set keys [dict keys $SrcDict]
+  set keys [dict keys $srcDict]
   foreach key $keys {
     if {[lsearch -exact ${sourceKeysList} $key] <0 } {
       ::fwk::printError "In $ns not valid key: $key\n
-      addSource \{$SrcDict\}\n"
+      addSource \{$srcDict\}\n"
       puts "Valid keys: ${sourceKeysList}"
       ::fwk::exit -1
     }
   }
+  # check if virtual file - do not run glob
+  # e.g. does not exist at the addSource time
+  set virtual 0
+  if { [dict exists $srcDict Virt]  &&  [dict get $srcDict Virt]} { set vurtual 1 }
   # --------------------------------------------------
   # Check File and Path Key and resolve glob expresion
-  if { [dict exists $SrcDict File ]} { ; # File key
-    if {[catch { set curFiles [glob -types f [dict get $SrcDict File]] } resulttext ]} {
-      ::fwk::printError "In $ns source file does not exist:\n
-      addSource \{$SrcDict\} \n
+  if { [dict exists $srcDict File ] } { ; # File key
+    if { $virtual == 0 } {
+      if {[catch { set curFiles [glob -types f [dict get $srcDict File]] } resulttext ]} {
+        ::fwk::printError "In $ns source file does not exist:\n
+      addSource \{$srcDict\} \n
       Note: add `Virt True` key to bypass glob check and path normalization.\n"
-      ::fwk::exit -1
+        ::fwk::exit -1
+      }
     }
-  } elseif {[dict exists $SrcDict Path ]} { ; # Path key
-    if {[catch { set curFiles [glob -types d [dict get $SrcDict Path]] } resulttext ]} {
-      ::fwk::printError "In $ns source file does not exist:\n
-      addSource \{$SrcDict\} \n
+  } elseif { [dict exists $srcDict Path ] } { ; # Path key
+    if { $virtual == 0 } {
+      if {[catch { set curFiles [glob -types d [dict get $srcDict Path]] } resulttext ]} {
+        ::fwk::printError "In $ns source file does not exist:\n
+      addSource \{$srcDict\} \n
       Note: add `Virt True` key to bypass glob check and path normalization.\n"
       ::fwk::exit -1
+      }
     }
   } else { ; # error
-    ::fwk::printError "No 'File' or 'Path' key in \n\{${SrcDict}\}"
+    ::fwk::printError "No 'File' or 'Path' key in \n\{${srcDict}\}"
     ::fwk::exit -2
   }
 
   # --------------------------------------------------
   # Library: if not defined, default library is the ns name same as InstnaceName
-  if { ![dict exists $SrcDict Library] } {
-    dict set SrcDict Library [subst $${ns}::InstanceName]
+  if { ![dict exists $srcDict Library] } {
+    dict set srcDict Library [subst $${ns}::InstanceName]
   }
 
   # --------------------------------------------------
   # Template: if template key exist change path and add do template list
   set template 0
-  if { [dict exists $SrcDict Template] } {
+  if { [dict exists $srcDict Template] } {
     set template 1
   }
 
@@ -934,11 +944,11 @@ proc ::fwk::addSource {ns SrcDict} {
   # and add to Sources list or Template list
   foreach src $curFiles {
     set srcPath [file normalize $src]
-    set tmpDict [dict replace $SrcDict File $srcPath]
+    set tmpDict [dict replace $srcDict File $srcPath]
     if { $template } {
 
-      if { [dict exists $SrcDict Out] } {
-        set tplOutFilePath [file normalize [dict exists $SrcDict Out]]
+      if { [dict exists $srcDict Out] } {
+        set tplOutFilePath [file normalize [dict exists $srcDict Out]]
       } else {
         set tplOutFile "[string range [file normalize $srcPath] [string length $::fwk::ProjectPath] end]"
         set tplOutFilePath ${::fwk::PrjBuildPath}${tplOutFile}
@@ -1315,13 +1325,13 @@ proc ::fwk::getVersion {{ns ::fwk}} {
     set hour  [scan [clock format $::fwk::Timestamp -format "%H"] %d]
     set min   [scan [clock format $::fwk::Timestamp -format "%M"] %d]
     set sec   [scan [clock format $::fwk::Timestamp -format "%S"] %d]
-    set ::fwk::TimestampXilinx [expr \
-                                    {$sec + $min * int(pow(2, 6)) + \
-                                       $hour * int(pow(2,12)) + \
-                                       $year * int(pow(2,17)) + \
-                                       $month * int(pow(2,23)) + \
-                                       $day * int(pow(2,27))}]
-
+    set ::fwk::TimestampXilinx [expr { \
+                                         $sec + $min * int(pow(2, 6)) + \
+                                         $hour * int(pow(2, 12)) + \
+                                         $year * int(pow(2, 17)) + \
+                                         $month * int(pow(2, 23)) + \
+                                         $day * int(pow(2, 27)) \
+                                      }] ;
   }
 }
 
@@ -1343,7 +1353,7 @@ proc ::fwk::genPrjVerFile {{ns ::fwk} fileType fileName} {
       regsub -all {{PKG_NAME}} $template $pkgName subbed
       regsub -all {{PRJ_VERSION}} $subbed [format %08x $::fwk::Ver] subbed
       regsub -all {{PRJ_TIMESTAMP}} $subbed [format %08x $::fwk::Timestamp] subbed
-      regsub -all {{PRJ_SHASUM}} $subbed [format %08x $::fwk::VerShasum] subbed
+      regsub -all {{PRJ_SHASUM}} $sub bed [format %08x $::fwk::VerShasum] subbed
 
       set curDir [pwd]
       cd [subst $${ns}::TclPath]
@@ -1392,12 +1402,116 @@ proc ::fwk::genModVerFile {{ns} fileType fileName} {
     default {
       ::fwk::printError "::fwk::genVerFile not supported fileType: $fileType\n"
     }
-  }
+  } w/
 }
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
-proc ::fwk::addAddressSpace {{ns} {_AddressSpace} Identifier Type AddressInfo Arg {Config {}}} {
+# add a not the the address space tree  in given namepsace, fixed tree variable AddressSpace
+# checks keys
+proc ::fwk::addAddressSpace {ns argDict} {
+
+  # --------------------------------------------------
+  # check keys
+  set keysList \
+    {\
+       Type \
+       Id \
+       Name \
+       File \
+       Parent \
+       Channel \
+       Address \
+       Size \
+       Count \
+    }
+  set keys [dict keys $argDict]
+  foreach key $keys {
+    if {[lsearch -exact ${keysList} $key] <0 } {
+      ::fwk::printError "In $ns not valid key: $key\n
+      addAddresSpace \{$argDict\}\n"
+      puts "Valid keys: ${keysList}"
+      ::fwk::exit -1
+    }
+  }
+  #key Id madnatory
+  if { ![dict exists $argDict Id] } {
+    ::fwk::printError "${ns}::addAddressSpace Key Id is mandatory.\n\
+     Node: \{$argDict\}"
+    ::fwk::exit -1
+  }
+
+  # normalize file path
+  if { [dict exists $argDict File ]} { ; # File key
+    if {[catch { set curFiles [glob -types f [dict get $argDict File]] } resulttext ]} {
+      ::fwk::printError "In $ns address space file does not exist:\n
+      addAddresSpace \{$argDict\}"
+      ::fwk::exit -1
+    }
+  }
+  if { ![dict exists $argDict Parent] } {
+    dict set argDict Parent ""
+  }
+  if { ![ dict exists $argDict Channel] } {
+    dict set argDict Channel 0
+  }
+
+  # If no default instance name given, Id becomes default instance name
+  if { ![dict exists $argDict Name] } {
+    dict set argDict Name [dict get $argDict Id]
+  }
+
+  if { ![dict exists $argDict Address] } {
+    dict set argDict Address 0x00000000
+  } else {
+    dict set argDict Address [::fwk::addr::decodeAddress [dict get $argDict Address]]
+  }
+
+  if { ![dict exists $argDict Size] } {
+    if {[dict get $argDict Address] != 0} {
+      # set Range automatically based on address - binary shift operation
+      set address [dict get $argDict Address]
+      set size 0
+      for {set idx 0} { $idx < 32 } { incr idx } {
+        set bit [expr {($address>>$idx) & 1}]
+        if { $bit == 0 } {
+          set Range [expr {$size + int(pow(2,$idx))}]
+        } else {break;}
+      }
+    } else {
+      dict set argDict Size 0xFFFFFFFFFFFFFFFF
+    }
+  } else {
+    dict set argDict Address [::fwk::addr::decodeAddress [dict get $argDict Address]]
+  }
+  # set node namespace/module
+  dict set argDict Ns $ns
+
+  # --------------------------------------------------------
+  # Add node to the tree
+
+  # create local variable - write back in the end if all success
+  # variable tree
+  # set tree [dict get [subst $${ns}::AddressSpace]]
+
+  ::fwk::addr::tree::init_tree ${ns}::AddressSpace
+#   set id [dict get $argDict Id]
+#   # check parent key
+#   # if not set check channel and assign parent as channel or 0
+  set parent [dict get $argDict Parent]
+
+  if { [dict get $argDict Parent] == "" } {
+    ::fwk::addr::tree::add_node ${ns}::AddressSpace $argDict
+  } else {
+    ::fwk::addr::tree::add_child ${ns}::AddressSpace $argDict
+  }
+
+}
+
+
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwk::addAddressSpaceLegacy {{ns} {_AddressSpace} Identifier Type AddressInfo Arg {Config {}}} {
 
   if {[catch {upvar ${_AddressSpace} AddressSpace} msg]} {  ::fwk::printError $msg; ::fwk::exit -1 }
   if {[catch {upvar ${Config} Conf} msg]} { exit }
