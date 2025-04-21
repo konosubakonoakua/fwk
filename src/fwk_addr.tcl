@@ -97,7 +97,7 @@ namespace eval ::fwk::addr::tree {
       dict set tree Channels $channel RootNode $indx
       set parent_indx ""
     } else {
-      set parent_indx [find_node_by_id $tree $parent_id]
+      set parent_indx [find_node_by_id $tree $parent_id $channel]
       set channel [dict get $tree Nodes $parent_indx Channel]
     }
     dict set node Channel $channel
@@ -107,68 +107,68 @@ namespace eval ::fwk::addr::tree {
     return $indx
   }
 
-
+  proc add_root_node {tree_ node} {
+    upvar 1 $tree_ tree
+    set channel [dict get $node Channel]
+    if {![dict exists $tree Channels $channel]} {
+      dict set chnode Type "top"
+      dict set chnode Id   "ch${channel}_top"
+      dict set chnode Name "ch${channel}_top"
+      dict set chnode Parent ""
+      dict set chnode Channel $channel
+      dict set chnode Address 0
+      dict set chnode Size 0xFFFFFFFFFFFFFFFF
+      add_node tree $chnode
+    }
+    return "ch${channel}_top"
+  }
   # ------------------------------------------------------------
   proc add_child {tree_ node} {
     upvar 1 $tree_ tree
     set parent_id [dict get $node Parent]
-    set parent_indx [find_node_by_id $tree $parent_id]
+    set channel [dict get $node Channel]
+    set parent_indx [find_node_by_id $tree $parent_id $channel]
+    # puts $tree
     if {![dict exists $tree Nodes $parent_indx]} {
-      ::fwk::printError "Parent node $parent_id ($parent_indx) does not exist in the tree."
+      ::fwk::printError "Parent node $parent_id ($parent_indx) does not exist in the tree channel $channel.\nNode: \{$node\}"
       ::fwk::exit -1
     }
     set child_indx [add_node tree $node]
-    dict set tree Nodes $parent_indx Children $child_indx [dict get $tree Nodes $child_indx Id]
+    dict set tree Nodes $parent_indx Children $child_indx [dict get $tree Nodes $child_indx Name]
+    return $child_indx
   }
 
   # ------------------------------------------------------------
-  proc add_subtree {tree_ parent_id subtree} {
+  proc add_subtree {tree_ parent_indx subtree root_indx} {
     upvar 1 $tree_ tree
-    set parent_indx [find_node_by_id $tree $parent_id]
+    # set parent_indx [find_node_by_id $tree $parent_id]
     if {![dict exists $tree Nodes $parent_indx]} {
-      ::fwk::printError "Parent node $parent_id ($parent_indx) does not exist in the tree."
+      ::fwk::printError "add_subtree: Parent node ($parent_indx) does not exist in the tree."
       ::fwk::exit -1
     }
-    set new_indx_offset [generate_node_indx tree]
-    # update nodes indexes
-    dict for {node_indx node} [dict get $subtree Nodes] {
-      set children {}
-      dict for {child_id child} [dict get $node Children] {
-        set new_child_id [expr {$child_id + $new_indx_offset}]
-        dict set children $new_child_id $child
-      }
+    # set subtree_local [dict get $subtree]
 
-      set new_indx [expr {$node_indx + $new_indx_offset}]
-      set prev_parent_indx [dict get $subtree Nodes $node_indx ParentIndx]
-      dict set tree Nodes $new_indx $node
-      dict set tree Nodes $new_indx Children $children
-      if {$prev_parent_indx != ""} {
-        set new_parent_indx [expr {$prev_parent_indx + $new_indx_offset}]
-        dict set tree Nodes $new_indx ParentIndx $new_parent_indx
+    proc copy_node {tree_ parent_indx subtree_ node_indx} {
+      upvar 1 $tree_ tree
+      upvar 1 $subtree_ subtree
+      set node [dict get $subtree Nodes $node_indx]
+      if {[dict get $node Type] != "top"} {
+        dict set node Parent [dict get $tree Nodes $parent_indx Id]
+        dict set node Channel [dict get $tree Nodes $parent_indx Channel]
+        # puts [dict get $subtree Nodes $node_indx]1
+        set parent_indx [add_child tree $node]
+        puts "ading node $node_indx : [dict get $node Id] : [dict get $node Name] - [dict get $node Channel] to [dict get $tree Ns] [dict get $tree Nodes $parent_indx Id]"
+      }
+      set parent_id [dict get $tree Nodes $parent_indx Id]
+      set parent_channel [dict get $tree Nodes $parent_indx Channel]
+      dict for {child_indx child} [dict get $node Children] {
+        # dict set subtree Nodes $child_indx Parent $parent_id
+        # dict set subtree Nodes $child_indx Channel $parent_channel
+        copy_node tree $parent_indx subtree $child_indx
       }
     }
-    # update parents
-    dict for {channel_id channel} [dict get $subtree Channels] {
-      set root_id [dict get $channel RootNode]
-      # TODO : ad channel mapping feature
-      set new_subtree_root_id [expr {$root_id + $new_indx_offset}]
-      if { $channel_id == $root_id } {
-        dict set tree Nodes $parent_indx Children $new_subtree_root_id [dict get $subtree Nodes $root_id Id]
-        dict set tree Nodes $new_subtree_root_id ParentIndx $parent_indx
-      } else {
-        # if different channel add check if other root exists for channel add to it or create new root
-        if { ![dict exists $subtree Channels $channel_id]} {
-          dict set tree Channels $channel_id RootNode $new_subtree_root_id
-        } else {
-          set parent_indx [dict get $tree Channels $channel_id RootNode]
-          dict set tree Nodes $parent_indx Children $new_subtree_root_id [dict get $subtree Nodes $root_id Id]
-          dict set tree Nodes $new_subtree_root_id ParentIndx $parent_indx
-        }
-      }
-    }
-    # update tree index count
-    dict set tree NodeIndex $new_indx
 
+    copy_node tree $parent_indx subtree $root_indx
   }
 
   proc print_tree_recursive {tree_ node_indx level} {
@@ -198,26 +198,13 @@ namespace eval ::fwk::addr::tree {
 
   namespace export init_tree
   namespace export add_node
+  namespace export add_root_node
   namespace export add_child
   namespace export add_subtree
   namespace export print_tree
 }
 
 namespace eval ::fwk::addr {
-
-  proc constructTree {tree_} {
-    upvar 1 $tree_ tree
-    dict for {indx node} [dict get $tree Nodes] {
-      # module contains a separate tree - merge
-      if { [dict get $node Type] == "module" } {
-        set ns "[dict get $node Ns]::[dict get $node Id]"
-        puts "${ns}::AddressSpace"
-        constructTree ${ns}::AddressSpace
-        ::fwk::addr::tree::add_subtree tree [dict get $node Id] [subst $${ns}::AddressSpace]
-      }
-
-    }
-  }
 
   proc decodeAddress {address_data} {
     set match [regexp {([0-9]+)([GMk]+)} $address_data val num unit]
@@ -259,20 +246,22 @@ namespace eval ::fwk::addr {
     # -------------------------------------------------------
     ::fwk::printInfo "Iterate over address space trees and merge"
 
-    constructTree AddressSpace
+    # constructTree AddressSpace
 
     ::fwk::printDivider
     ::fwk::printInfo "Constructed address space tree under ::fwk::AddressSpace"
 
+    # package require dicttool
     ::fwk::addr::tree::print_tree AddressSpace
-
+    # puts [dict print $AddressSpace]
     # --------------------------------------------------------
     # Artifacts
     set artifactsPath ${::fwk::PrjPath}/${projectName}/${projectName}.desyrdl
     if {![file exists $artifactsPath]} { file mkdir $artifactsPath }
 
     # generate RDL files - address space database
-    ::fwk::addr::gen_rdl_files
+    ::fwk::addr::gen_rdl_files AddressSpace $artifactsPath
+
 
     variable ::fwk::src::DesyRdlSrc {}
 
@@ -287,7 +276,45 @@ namespace eval ::fwk::addr {
   }
 
   # ------------------------------------------------------------------------------
-  proc gen_rdl_files {} {
+  proc gen_rdl_files {tree_ artifactsPath} {
+    upvar 1 $tree_ tree
+
+    ::fwk::printDivider
+    ::fwk::printInfo "Generating Rdl files:"
+
+    set rdlFilesPath ${artifactsPath}/rdl
+    if {![file exists $rdlFilesPath]} { file mkdir $rdlFilesPath }
+    ::fwk::utils::cleanDir $rdlFilesPath
+
+    dict for {channel_id channel_data} [dict get $tree Channels] {
+      # direcotry per channel
+      set chRdlFilePath ${rdlFilesPath}/${channel_id}
+      file mkdir $chRdlFilePath
+
+      proc gen_rdl_for_node {tree node_indx path} {
+        set node [dict get $tree Nodes $node_indx]
+        set nodeInstanceName [dict get $node Name]
+        set nodeId [dict get $node Name]
+        set filePath ${path}/${nodeInstanceName}
+        set fileName "${filePath}/${nodeId}"
+        file mkdir $filePath
+        switch [string tolower [dict get $node Type]] {
+          rdl {
+            file copy -force [file normalize [dict get $node File]] $fileName
+          }
+          top {
+            genRdlForTopNode $tree $node $rdl_file
+          }
+        }
+
+
+      }
+    }
+
+  }
+
+  proc genRdlForTopNode {tree node_indx rdl_file} {
+    
   }
   # ------------------------------------------------------------------------------
   namespace export main
