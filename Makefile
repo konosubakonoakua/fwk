@@ -46,6 +46,8 @@ FWK_CMAKE_VERSION ?= "==3.31.*"
 FWK_COCOTB_VERSION ?= "==1.9.*"
 FWK_COCOTBEXT_AXI_VERSION ?= "==0.1.*"
 FWK_COCOTBEXT_SPI_VERSION ?= "==0.5.*"
+FWK_COCOTB_COVERAGE_VERSION ?= "==1.2.*"
+FWK_DEBUGPY_VERSION ?= "==1.8.*"
 FWK_PYUVM_VERSION ?= "==3.0.*"
 FWK_PYTEST_VERSION ?= "==8.3.*"
 FWK_NUMPY_VERSION ?= "==2.0.*"
@@ -244,6 +246,8 @@ env_dev: env
 	pip install cocotb${FWK_COCOTB_VERSION}
 	pip install cocotbext-axi${FWK_COCOTBEXT_AXI_VERSION}
 	pip install cocotbext-spi${FWK_COCOTBEXT_SPI_VERSION}
+	pip install cocotb-coverage${FWK_COCOTB_COVERAGE_VERSION}
+	pip install debugpy${FWK_DEBUGPY_VERSION}
 	pip install pyuvm${FWK_PYUVM_VERSION}
 	pip install pytest${FWK_PYTEST_VERSION}
 	pip install numpy${FWK_NUMPY_VERSION}
