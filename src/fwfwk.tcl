@@ -1841,10 +1841,12 @@ proc ::fwfwk::genHdlFromConfig {} {
                 # list_C_2D_PARAMETER": [7 ,6 ,5 ,4 ,3 ,2 ,1 ,0 ]
 
               } else { # Simple key-value pair or single-element list
-                  # Checking if user placed a string value inside a Config variable
+                  # Checking if user placed a string, integer or real values for the Config Parameter
                   # If yes, we attach "string_" prefix to the JSON data that feed into the Jinja engine
                   if {![string is integer -strict $value] && ![string is double -strict $value] && [string length $value] > 0} {
                     append jsonData "\"string_$key\": \"$value\" ,"
+                  } elseif {![string is integer -strict $value] && [string is double -strict $value] && [string length $value] > 0} {
+                    append jsonData "\"real_$key\": \"$value\" ,"
                   } else {
                     append jsonData "\"$key\": \"$value\" ,"
                   }

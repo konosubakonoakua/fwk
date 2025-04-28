@@ -46,6 +46,11 @@ package pkg_{{ moduleName }}_config is
 
   constant {{ key[7:] }} : string := {{ modified_parameter }};
 
+      {%- elif key.startswith('real_') -%}
+        {%- set modified_parameter = value %}
+
+  constant {{ key[5:] }} : real := {{ modified_parameter }};
+
     {%- else -%}
         {%- set modified_parameter = value %}
 
