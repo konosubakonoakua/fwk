@@ -1555,246 +1555,6 @@ proc ::fwk::addAddressSpace {ns argDict} {
 }
 
 
-# ==============================================================================
-# ------------------------------------------------------------------------------
-# proc ::fwk::addAddressSpaceLegacy {{ns} {_AddressSpace} Identifier Type AddressInfo Arg {Config {}}} {
-
-#   if {[catch {upvar ${_AddressSpace} AddressSpace} msg]} {  ::fwk::printError $msg; ::fwk::exit -1 }
-#   if {[catch {upvar ${Config} Conf} msg]} { exit }
-
-#   set curDir [pwd]
-#   if {[info exists ${ns}::TclPath]} { cd [subst $${ns}::TclPath] }
-
-#   # puts "============================="
-#   # puts "========= addAddressSpace : $Name $Type $BaseAddress $Args"
-#   # foreach {key value} [array get AddressSpace ] {
-#   #   puts "$key, $value"
-#   # }
-
-#   # ----------------------------------------------------------------------------
-#   # address information in a few options
-#   # 1. AccessMode@BaseAddress&Range - AccessMode@BaseAddress&Range, AccessMode@BaseAddress
-#   # 2. {AccessMode BaseAddress Range}, {BaseAddress Range}, {AccessMode BaseAddress}
-#   set addrInfoLen [llength $AddressInfo]
-
-#   set AccessChannel {}
-#   set BaseAddress 0
-#   set Range 0xFFFFFFFFFFFFFFFF
-
-#   if { $addrInfoLen == 1 } {
-#     set match [regexp {([A-Z0-9]*)\@+([xXA-Fa-f0-9GMk]*)\&+([xXA-Fa-f0-9GMk]*)} $AddressInfo val AccessChannel BaseAddress Range]
-#     if { $match == 0 } {
-#       set match [regexp {([xXA-Fa-f0-9GMk]*)\&+([xXA-Fa-f0-9GMk]*)} $AddressInfo val BaseAddress Range]
-#       if { $match == 0 } {
-#         set match [regexp {([A-Z0-9]*)\@+([xXA-Fa-f0-9GMk]*)} $AddressInfo val AccessChannel BaseAddress]
-#         if { $match == 0 } {
-#           set match [regexp {([xXA-Fa-f0-9GMk]*)} $AddressInfo val BaseAddress ]
-#         }
-#         # set Range automatically based on address- binary shift operation
-#         set Range 0
-#         for {set idx 0} { $idx < 32 } { incr idx } {
-#           if { [expr {($BaseAddress>>$idx) & 1}] == 0 } {
-#             set Range [expr {$Range + int(pow(2,$idx))}]
-#           } else {break;}
-#         }
-#       }
-#     }
-#   } elseif { $addrInfoLen == 3 } {
-#     set AccessChannel [lindex $AddressInfo 0]
-#     set BaseAddress   [lindex $AddressInfo 1]
-#     set Range         [lindex $AddressInfo 2]
-#   } elseif { $addrInfoLen == 2 } {
-#     set match [regexp {^([A-D]+)([0-9]+)} [lindex $AddressInfo 0] val mode ch]
-#     if { $match == "1" } {
-#       set AccessChannel   [lindex $AddressInfo 0]
-#       set BaseAddress     [lindex $AddressInfo 1]
-#       set Range           [expr {$BaseAddress -1}]
-#     } else {
-#       set BaseAddress   [lindex $AddressInfo 0]
-#       set Range         [lindex $AddressInfo 1]
-#     }
-#   }
-
-#   # decode Address and Range if given with  unit prefix e.g. 2M
-#   set match [regexp {([0-9]+)([GMk]+)} $Range val num unit]
-#   if {$match == 1} {
-#     if { $unit == "k" } { set unitMul 1024 }
-#     if { $unit == "M" } { set unitMul 1048576 } ; # 1024*1024
-#     if { $unit == "G" } { set unitMul 1073741824 } ; # 1024*1024*1024
-#     set Range [format "0x%08X" [expr {$num * $unitMul - 1 }] ]
-#   }
-#   set match [regexp {([0-9]+)([GMk]+)} $BaseAddress val num unit]
-#   if {$match == 1} {
-#     if { $unit == "k" } { set unitMul 1024 }
-#     if { $unit == "M" } { set unitMul 1048576 } ; # 1024*1024
-#     if { $unit == "G" } { set unitMul 1073741824 } ; # 1024*1024*1024
-#     set BaseAddress [format "0x%08X" [expr {$num * $unitMul - 1 }] ]
-#   }
-#   # ----------------------------------------------------------------------------
-#   # number of address space items -
-#   # "" just this one do not count items and do not replicate
-#   # 1,2,... replicate address spaces
-#   # decoded with Identifier
-#   set Num        [lindex $Identifier 1]
-#   set Identifier [lindex $Identifier 0]
-
-#   # ----------------------------------------------------------------------------
-
-#   # puts "+ $AccessChannel $BaseAddress $Range"
-#   # check if address space has items
-#   # if not initialize parent 0 and first ID=1
-#   if {![info exists AddressSpace(0,ID)]} {
-#     set id 1
-#     set Parent 0
-#     set AddressSpace(0,ID) 1
-#     set ParentAddress 0
-#     set ParentRange 0xFFFFFFFFFFFFFFFF
-#     set ParentAccCH  0
-#     set ParentNum    0
-#   } else {
-#     set Parent 1
-#     # set ParentId      $AddressSpace(1,Id)
-#     # set ParentName    $AddressSpace(1,Name)
-#     set ParentAddress $AddressSpace(1,BaseAddress)
-#     set ParentRange   $AddressSpace(1,AddressRange)
-#     set ParentAccCH   $AddressSpace(1,AccessChannel)
-#     set ParentNum     $AddressSpace(1,Num)
-#     incr AddressSpace(0,ID)
-#     set id $AddressSpace(0,ID)
-#   }
-
-#   if {[expr ($ParentAddress + $BaseAddress) & $ParentRange & $Range ] > 0} {
-#     ::fwk::printError "Address to small for a Range: $Range";
-#     puts "= ${ns} : $AddressSpace(0,ID) : $Identifier $Type \{ $AddressInfo \} $Arg"
-#     ::fwk::exit -2;
-#   }
-
-#   switch -regexp $Type {
-#     TOP|INIT|INTERCONNECT|PROJECT {
-#       array unset AddressSpace
-#       set id 1
-#       set Parent 0
-#       set AddressSpace(0,ID) 1
-#       set AddressSpace($id,Parent) $Parent
-#       set AddressSpace($id,Id)   $Identifier
-#       set AddressSpace($id,Name) $Identifier
-#       set AddressSpace($id,Type) $Type
-#       set AddressSpace($id,BaseAddress)   $BaseAddress
-#       set AddressSpace($id,AddressRange)  $Range
-#       set AddressSpace($id,AccessChannel) $AccessChannel
-#       set AddressSpace($id,Config)        {}
-#       set AddressSpace($id,Num)           $Num
-#       # puts "^ ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg $AccessChannel"
-#     }
-#     ARRAY|TREE|INST|INSTANCE { ; # array: append address space array/tree/instance to current address space
-#       if {[catch {upvar ${Arg} ArrayToAdd} msg]} { ::fwk::printError "in ::fwk::addAddressSpace ${ns} :\n$msg"; ::fwk::exit -1;}
-#       # decrease if empty array
-#       if {![info exists ArrayToAdd(1,Name)]} {
-#         incr AddressSpace(0,ID) -1
-#         set procName [info level -1]
-#         set body [info body $procName]
-#         set lineNr 0
-#         foreach line [split [info body $procName] "\n"] {
-#           incr lineNr
-#           if {[regexp "$Identifier.*$Type.*$Arg" $line] } {
-#             break
-#           }
-#         }
-#         puts "in [subst $${ns}::TclFile]"
-#         set errInfo "in procedure \"[info level -1]\" line $lineNr"
-#         error "Array ${Arg} empty or does not exists.\nin [subst $${ns}::TclFile]" $errInfo "FWK ADDR EMPTY"
-#       }
-#       foreach {key data} [array get ArrayToAdd] {
-#         set curId  [lindex [split $key ,] 0]
-#         set curKey [lindex [split $key ,] 1]
-#         set newId [expr {$curId + $id - 1}]
-#         if { $curKey == "Parent" } {
-#           if { $data == 0} { set newParent $curId
-#           } else {set newParent [expr {$data+$id-1}] }
-#           set AddressSpace($newId,$curKey) $newParent
-#         } elseif { $curKey == "BaseAddress" } {
-#           set AddressSpace($newId,$curKey) [expr {$data + $ParentAddress + $BaseAddress}]
-#           #set AddressSpace($newId,$curKey) [expr {$data  +$BaseAddress}]
-
-#         } elseif { $curKey == "ID" } {
-#           set AddressSpace(0,ID) [expr {$data+$id-1}]
-#           # if {$curId != 0} {
-#           #   unset AddressSpace($newId,ID)
-#           # }
-#         } elseif { $curKey == "Id" } { # address space Identifier
-#           if { $curId == 1 && $Identifier != "" } {
-#             set AddressSpace($newId,Id)    $Identifier
-#           } else {
-#             set AddressSpace($newId,Id) $ArrayToAdd($curId,Id)
-#           }
-
-#         } elseif { $curKey == "Config" } {
-#           if { [info exists Conf] } {
-#             foreach {key data} $ArrayToAdd($curId,Config) {
-#               set tmpvars($key) $data
-#             }
-#             foreach {key newdata} [array get Conf] { # update variables with conf provided with array (parent)
-#               set tmpvars($key) $newdata
-#             }
-#             set AddressSpace($newId,Config) [array get tmpvars]
-#           } else {
-#             set AddressSpace($newId,Config) $ArrayToAdd($curId,Config)
-#           }
-#         } elseif { $curKey == "AddressRange" } {
-#           set AddressSpace($newId,AddressRange) [expr {$Range & $data}]
-#         } elseif { $curKey == "AccessChannel" } {
-#           if {$AccessChannel == "" && $ArrayToAdd($curId,AccessChannel) == "" } { # overwrite with parent when others not provided
-#             set AddressSpace($newId,AccessChannel) $ParentAccCH
-#           } elseif { $AccessChannel == ""} { # do not overwrite access channel if not provided
-#             set AddressSpace($newId,AccessChannel) $ArrayToAdd($curId,AccessChannel)
-#           } else {
-#             set AddressSpace($newId,AccessChannel) $AccessChannel
-#           }
-#         } elseif { $curKey == "Num" } {
-#           set AddressSpace($newId,Num) $Num
-#         } else {
-#           set AddressSpace($newId,$curKey) $data
-#         }
-#         #puts "AddressSpace($newId,$curKey) $data"
-#       }
-#      # puts "- ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg $AccessChannel"
-#     }
-#     default {
-#       #puts "= ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Range $Arg"
-#       set AddressSpace($id,Parent) $Parent
-#       set AddressSpace($id,Id)   $Identifier
-#       set AddressSpace($id,Name) $Identifier
-#       set AddressSpace($id,Type) $Type
-#       set AddressSpace($id,BaseAddress) $BaseAddress
-#       set AddressSpace($id,AddressRange) $Range
-#       set AddressSpace($id,AccessChannel) $AccessChannel
-#       set AddressSpace($id,Num) $Num
-#       if { [file exists $Arg] } { # if argument is a file normalize path
-#         set Arg [file normalize $Arg]
-#       }
-#       set AddressSpace($id,Arg) $Arg
-#       set AddressSpace($id,Config) {}
-
-#       if { [info exists ${ns}::Config] } {
-#         # "array get" doesn't preserve order, so apply new ordering
-#         set tmp [array get ${ns}::Config]
-#         foreach key [lsort [dict keys $tmp]] {
-#           dict set ConfVars $key [dict get $tmp $key]
-#         }
-#         set AddressSpace($id,Config) $ConfVars
-#       }
-
-#     }
-#   }
-
-#   # puts "!!AddAddr: ${ns} : $AddressSpace(0,ID) : $Identifier $Type $BaseAddress $Arg $AccessChannel"
-#   # foreach {key value} [array get AddressSpace] {
-#   #   lappend la "$key:$value"
-#   # }
-#   # puts [join [lsort $la] \n]
-
-#   cd $curDir
-# }
 
 # ==============================================================================
 # debug print function
@@ -1898,6 +1658,7 @@ proc ::fwk::printc {argv message} {
 proc ::fwk::printDivider {} {
   ::fwk::utils::cprint -------------------------------------------------------------------------------- {".*" -fg cyan -style bright}
 }
+################################################################################
 
 # This procedure copy a file in the release folder (out).
 # It changes the name to the standard one ${::fwk::Appname} keeping the same extension
@@ -2026,39 +1787,43 @@ proc ::fwk::format_json {json_str} {
 
     foreach char [split $json_str ""] {
         switch -exact -- $char {
-            "{" {
-                append formatted_json "\n[string repeat "\t" $indent_level]$char\n"
-                incr indent_level
+          "\{" {
+            set indentation [string repeat "\t" $indent_level]
+            append formatted_json "\n${indentation}${char}\n"
+            incr indent_level
+          }
+          "\}" {
+            incr indent_level -1
+            set indentation [string repeat "\t" $indent_level]
+            append formatted_json "\n${indentation}${char}\n"
+          }
+          "\[" {
+            append formatted_json $char
+            incr indent_level
+          }
+          "\]" {
+            incr indent_level -1
+            set indentation [string repeat "\t" $indent_level]
+            append formatted_json "\n${indentation}${char}\n"
+          }
+          "," {
+            set indentation [string repeat "\t" $indent_level]
+            append formatted_json "${char}\n${indentation}"
+          }
+          ":" {
+            append formatted_json " $char "
+          }
+          "\"" {
+            append formatted_json $char
+            set in_string [expr {!$in_string}]
+          }
+          default {
+            if {$in_string} {
+              append formatted_json $char
+            } else {
+              append formatted_json [string trim $char]
             }
-            "}" {
-                incr indent_level -1
-                append formatted_json "\n[string repeat "\t" $indent_level]$char"
-            }
-            "[" {
-                append formatted_json $char
-                incr indent_level
-            }
-            "]" {
-                incr indent_level -1
-                append formatted_json "\n[string repeat "\t" $indent_level]$char"
-            }
-            "," {
-                append formatted_json "$char\n[string repeat "\t" $indent_level]"
-            }
-            ":" {
-                append formatted_json " $char "
-            }
-            "\"" {
-                append formatted_json $char
-                set in_string [expr {!$in_string}]
-            }
-            default {
-                if {$in_string} {
-                    append formatted_json $char
-                } else {
-                    append formatted_json [string trim $char]
-                }
-            }
+          }
         }
     }
 
