@@ -98,7 +98,7 @@ proc addToolLibraries {} {
   if { [info exists ::env(XILINX_VIVADO)] } {
     set path "$::env(XILINX_VIVADO)/data/verilog/src"
     if { [file exists $path]} {
-      lappend SourcesList [list $path/glbl.v "Verilog" work]
+      lappend SourcesList [list $path/glbl.v "Verilog" "defaultlib"]
     }
   }
 }
