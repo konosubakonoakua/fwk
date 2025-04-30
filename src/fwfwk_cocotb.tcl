@@ -25,6 +25,7 @@ proc createProject {PrjBuildName} {
   lappend Libraries work
   variable Vhdl_work ""
   variable Verilog ""
+  variable UseVhdl2008 0
 }
 
 # ==============================================================================
@@ -42,6 +43,7 @@ proc saveProject {} {
 
   variable Libraries
   variable Verilog
+  variable UseVhdl2008
 
   if {[info exists ::fwfwk::TopLanguage] == 0} {
     set ::fwfwk::TopLanguage vhdl
@@ -100,12 +102,31 @@ proc saveProject {} {
 
     if {$::fwfwk::TopLanguage == "vhdl"} {
       puts $fp ""
-      puts $fp "ifeq (\$(SIM),ghdl)"
-      puts $fp "  EXTRA_ARGS += --std=93"
-      puts $fp "  SIM_ARGS += --wave=dump.ghw --vcd=dump.vcd"
-      puts $fp "else ifneq (\$(filter \$(SIM),questa modelsim riviera activehdl),)"
-      puts $fp "  COMPILE_ARGS += -93"
-      puts $fp "endif"
+      if {$UseVhdl2008} {
+        puts $fp "ifeq (\$(SIM),ghdl)"
+        puts $fp "    EXTRA_ARGS += --std=08"
+        puts $fp "    SIM_ARGS += --wave=dump.ghw --vcd=dump.vcd"
+        puts $fp "else ifeq (\$(SIM),nvc)"
+        puts $fp "    EXTRA_ARGS += --std=08"
+        puts $fp "    SIM_ARGS += --wave=dump.fst"
+        puts $fp "else ifneq (\$(filter \$(SIM),ius xcelium),)"
+        puts $fp "    COMPILE_ARGS += -v200x"
+        puts $fp "else ifneq (\$(filter \$(SIM),questa modelsim riviera activehdl),)"
+        puts $fp "    COMPILE_ARGS += -2008"
+        puts $fp "endif"
+      } else { 
+        puts $fp "ifeq (\$(SIM),ghdl)"
+        puts $fp "    EXTRA_ARGS += --std=93"
+        puts $fp "    SIM_ARGS += --wave=dump.ghw --vcd=dump.vcd"
+        puts $fp "else ifeq (\$(SIM),nvc)"
+        puts $fp "    EXTRA_ARGS += --std=93"
+        puts $fp "    SIM_ARGS += --wave=dump.fst"
+        puts $fp "else ifneq (\$(filter \$(SIM),ius xcelium),)"
+        puts $fp "    COMPILE_ARGS += -v93"
+        puts $fp "else ifneq (\$(filter \$(SIM),questa modelsim riviera activehdl),)"
+        puts $fp "    COMPILE_ARGS += -93"
+        puts $fp "endif"
+      }
       puts $fp ""
     }
 
@@ -136,7 +157,7 @@ proc genericParamGenerator {genericParams} {
       set makefile_flag "-P${::fwfwk::src::Top}."
       set makefile_sep "="
       set makefile_end ""
-    } elseif {[lsearch -exact {questa modelsim riviera activehdl} $::fwfwk::Simulator] >= 0} {
+    } elseif {[lsearch -exact {questa modelsim riviera activehdl nvc} $::fwfwk::Simulator] >= 0} {
       set makefile_var "SIM_ARGS"
       set makefile_flag "-g"
       set makefile_sep "="
@@ -160,7 +181,7 @@ proc genericParamGenerator {genericParams} {
   }
 
   if {$::fwfwk::TopLanguage == "vhdl"} {
-    if {[lsearch -exact {ghdl questa modelsim riviera activehdl} $::fwfwk::Simulator] >= 0} {
+    if {[lsearch -exact {ghdl questa modelsim riviera activehdl nvc} $::fwfwk::Simulator] >= 0} {
       set makefile_var "SIM_ARGS"
       set makefile_flag "-g"
       set makefile_sep "="
@@ -187,6 +208,7 @@ proc addSources {args srcList} {
 
   variable Libraries
   variable Verilog
+  variable UseVhdl2008
 
   # default library work
   set libraryArg "work"
@@ -208,6 +230,13 @@ proc addSources {args srcList} {
 
   foreach src $srcList  {
     set filename [lindex $src 0]
+    set sourceType [lindex $src 1]
+
+    if {[regexp -nocase "^vhdl? ?(20)08$" $sourceType] && !($UseVhdl2008)} {
+      ::fwfwk::printInfo "Detected VHDL 2008 source. Setting the simulator accordingly" 
+      set UseVhdl2008 1
+    }
+
     if {[file extension $filename] == ".vhd"} {
       if {[llength $src] == 1 || [llength [lindex $src 2]] == 0} {
         lappend Vhdl_$libraryArg [file normalize $filename]
@@ -264,6 +293,11 @@ proc simProject {} {
       if {[file exists dump.ghw]} {
         ::fwfwk::releaseFile dump.ghw $test_name
         file copy -force dump.ghw $test_name.ghw
+      }
+
+      if {[file exists dump.fst]} {
+        ::fwfwk::releaseFile dump.fst $test_name
+        file copy -force dump.fst $test_name.fst
       }
     }
   }
