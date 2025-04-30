@@ -539,21 +539,25 @@ proc ::fwk::createProject {} {
   ::fwk::doOnCreate ::fwk::lib
 
   ::fwk::printDivider
-  ::fwk::printCBM "== ADD SOURCES =="
-
-  ::fwk::addSourcesRec
-  # ::fwk::addSources ::fwk::src
-  # ::fwk::addSources ::fwk::lib
+  ::fwk::printCBM "== PROC TEMPLATES =="
+  ::fwk::procTemplatesRec
 
   # Convert Config variables to HDL Package using Jinja2 templating engine
   ::fwk::genHdlFromConfig
 
   ::fwk::printDivider
   ::fwk::printCBM "== GEN/ADD ADDRESS SPACE =="
-  # if { $::fwk::addr::TypesToGen != {} } {
-  # ::fwk::addr::main $::fwk::addr::TypesToGen
-  # ::fwk::addr::addAddrSrc
-  # } else { puts "Noting to generate set in ::fwk::addr::TypesToGen" }
+  if { $::fwk::addr::TypesToGen != {} } {
+    ::fwk::addr::main $::fwk::addr::TypesToGen
+    ::fwk::addr::addAddrSrc
+    ::fwk::addSources ::fwk::addr
+  } else { puts "Noting to generate set in ::fwk::addr::TypesToGen" }
+
+  ::fwk::printDivider
+  ::fwk::printCBM "== ADD SOURCES =="
+
+  ::fwk::addSourcesRec
+
 
   ::fwk::printDivider
   ::fwk::printCBM "== DO POST CREATE =="
@@ -897,6 +901,9 @@ proc ::fwk::addSource {ns srcDict} {
       ::fwk::exit -1
     }
   }
+
+  # TODO : add source Types veryfication
+
   # check if virtual file - do not run glob
   # e.g. does not exist at the addSource time
   set virtual 0
@@ -974,7 +981,7 @@ proc ::fwk::addSource {ns srcDict} {
 proc ::fwk::addSources {ns} {
   ::fwk::printInfo "Adding ${ns}::Sources"
   if { [llength [subst $${ns}::Sources]] == 0} {
-    ::fwk::printWarning "Sources list empty"
+    ::fwk::printWarning "In ${ns} Sources list empty"
     return
   }
   ::fwk::tool::addSources [subst $${ns}::Sources]
@@ -1402,7 +1409,7 @@ proc ::fwk::genModVerFile {{ns} fileType fileName} {
     default {
       ::fwk::printError "::fwk::genVerFile not supported fileType: $fileType\n"
     }
-  } w/
+  }
 }
 
 # ==============================================================================
@@ -1444,11 +1451,12 @@ proc ::fwk::addAddressSpace {ns argDict} {
 
   # normalize file path
   if { [dict exists $argDict File ]} { ; # File key
-    if {[catch { set curFiles [glob -types f [dict get $argDict File]] } resulttext ]} {
+    if {[catch { set curFile [glob -types f [dict get $argDict File]] } resulttext ]} {
       ::fwk::printError "In $ns address space file does not exist:\n
       addAddresSpace \{$argDict\}"
       ::fwk::exit -1
     }
+    dict set argDict File [file normalize $curFile]
   }
   if { ![dict exists $argDict Parent] } {
     dict set argDict Parent ""
@@ -1464,6 +1472,9 @@ proc ::fwk::addAddressSpace {ns argDict} {
     dict unset argDict ChannelSel
   }
 
+  if { ![dict exists $argDict Countj] } {
+    dict set argDict Count 0
+  }
   # If no default instance name given, Id becomes default instance name
   if { ![dict exists $argDict Name] } {
     dict set argDict Name [dict get $argDict Id]
@@ -1501,26 +1512,44 @@ proc ::fwk::addAddressSpace {ns argDict} {
 
   ::fwk::addr::tree::init_tree ${ns}::AddressSpace
   # namespace qualifiers 
-  puts   [namespace qualifiers ${ns}::AddressSpace]
+  puts [namespace qualifiers ${ns}::AddressSpace]
   dict set ${ns}::AddressSpace Ns $ns
   # check parent key
   # if not set check channel and assign parent as channel or 0
-  set parent [dict get $argDict Parent]
+  set parent_id [dict get $argDict Parent]
 
-  if { [dict get $argDict Parent] == "" } {
+  if { $parent_id == "" } {
     set parent_id [::fwk::addr::tree::add_root_node ${ns}::AddressSpace $argDict]
     dict set argDict Parent $parent_id
   }
 
-  set indx [::fwk::addr::tree::add_child ${ns}::AddressSpace $argDict]
 
   # package require dicttool
   # puts [dict print [subst $${ns}::AddressSpace]]
+
+  # if type is module - merge trees.
+  # o not add module but copy all its childrens with the optional instance name change
   if {[dict get $argDict Type] == "module" } {
+    set parent_indx [::fwk::addr::tree::find_node_by_id [subst $${ns}::AddressSpace] $parent_id [dict get $argDict Channel]]
+    if { $parent_indx < 0} {
+      ::fwk::printError "Cannot find Parent \"$parent_id\" for node \n \{$argDict\}"
+      ::fwk::exit -1
+    }
     set subtree_ns "[dict get $argDict Ns]::[dict get $argDict Id]"
-    puts "Add module in ${ns}::AddressSpace module "
-    set subtree_root_indx [dict get [subst $${subtree_ns}::AddressSpace] Channels $channel_sel RootNode]
-    ::fwk::addr::tree::add_subtree ${ns}::AddressSpace $indx [subst $${subtree_ns}::AddressSpace] $subtree_root_indx
+    set subtree [subst $${subtree_ns}::AddressSpace]
+    # puts "Add module in ${ns}::AddressSpace module "
+    set subtree_root_indx [dict get $subtree Channels $channel_sel RootNode]
+    set childrenNumber [llength [dict keys [dict get $subtree Nodes $subtree_root_indx Children]]]
+    # copy each of child - change instance name if only one child - else use default
+    foreach child_indx [dict keys [dict get $subtree Nodes $subtree_root_indx Children]] {
+      if {${childrenNumber} == 1 } {
+        dict set subtree Nodes $child_indx Name [dict get $argDict Name]
+      }
+      ::fwk::addr::tree::add_subtree ${ns}::AddressSpace $parent_indx $subtree $child_indx
+    }
+  } else {
+    # if no module just add child
+    set indx [::fwk::addr::tree::add_child ${ns}::AddressSpace $argDict]
   }
 
 }

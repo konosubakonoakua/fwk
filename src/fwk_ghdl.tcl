@@ -349,10 +349,12 @@ proc addSources {srcDictList} {
     set srcType [dict get $srcDict Type]
     set srcLib  [dict get $srcDict Library]
     if {$srcType == "PYTHONPATH" && $::fwk::CoSimTool == "cocotb" } {
+      set srcPath [dict get $srcDict Path]
+      puts "----- addiong python path\n$srcPath"
       if { [info exists ::env(PYTHONPATH)] } {
-        set ::env(PYTHONPATH) "${srcFile}:$::env(PYTHONPATH)"
+        set ::env(PYTHONPATH) "${srcPath}:$::env(PYTHONPATH)"
       } else {
-        set ::env(PYTHONPATH) ${srcFile}
+        set ::env(PYTHONPATH) ${srcPath}
       }
     }
     set ext [file extension $srcFile]
