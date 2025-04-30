@@ -241,6 +241,7 @@ There is one last step needed to make sure this new `app_demo` module gets intro
 proc init {} {
   addSrcModule app ${::fwfwk::ProjectPath}/src/app_demo/tcl/main.tcl
   set app::Config(C_RESET_TYPE) "ASYNC"
+  set app::Config(C_GAIN) 2.0
 }
 ----
 
@@ -291,6 +292,8 @@ package pkg_app_demo_config is
   constant C_PRJ_TIMESTAMP : natural := 1727797323;
 
   constant C_RESET_TYPE : string := "ASYNC";
+
+  constant C_GAIN : real := 2.0;
 
   constant C_PRJ_SHASUM : natural := 16#20000000#;
 
