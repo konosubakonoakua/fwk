@@ -192,6 +192,8 @@ proc init {} {
 
   # Setting default value for Reset Type
   set Config(C_RESET_TYPE) "SYNC"
+  set Config(C_GAIN) 3.0
+
 }
 
 # ==============================================================================
@@ -247,11 +249,11 @@ proc init {} {
 
 `${::fwfwk::ProjectPath}` is already a global variable known by FWK which points to the root directory of the `demo` project folder.
 
-Pay attention how `project.tcl` is now changing the parameter `C_RESET_TYPE` to `ASYNC` after the instantiation. 
+Pay attention how `project.tcl` is now changing the parameter `C_RESET_TYPE` to `ASYNC` and `C_GAIN` to 2.0 after the instantiation. 
 
 == Using Config variable inside the HDL
 
-Once `C_RESET_TYPE` is set, this information can be used inside the HDL logic. After the `init` stage completes, FWK will export all module's Config parameter as a synthesizable VHDL code. Below is the generated `pkg_app_demo_config.vhd` file:
+Once Config parameters are set, this information can be used inside the HDL logic. After the `init` stage completes, FWK will export all module's Config parameter as a synthesizable VHDL code. Below is the generated `pkg_app_demo_config.vhd` file:
 
 [source=vhdl,title=./prj/demo_default/demo_default.hdl_config/pkg_app_demo_config.vhd]
 ----
