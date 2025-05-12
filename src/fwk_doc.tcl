@@ -71,7 +71,7 @@ proc ::fwk::doc::initPrjDoc {} {
   }
   if {![file exists ${::fwk::ProjectPath}/doc/main.adoc]} {
     set fileH [open ${::fwk::ProjectPath}/doc/main.adoc w]
-    puts $fileH "include::modules/ROOT/pages/index.adoc[]"
+    puts $fileH "include::modules/ROOT/pages/index.adoc\[\]"
     close $fileH
   }
 
@@ -290,6 +290,17 @@ proc ::fwk::doc::genAntoraPlaybook {} {
 
 proc ::fwk::doc::genAdocReg {} {
 
+  proc puts_tree_recurs {tree node_indx level topFile} {
+    set node [dict get $tree Nodes $node_indx]
+    set id [dict get $tree Nodes $node_indx Name]
+    set instanceName [dict get $tree Nodes $node_indx Name]
+
+    puts $topFile "[string repeat * $level] ${instanceName} ($id)"
+
+    foreach child_id [dict keys [dict get $node Children]] {
+      puts_tree_recurs $tree $child_id [expr {$level + 1}] $topFile
+    }
+  }
   #
   set topFile [open $::fwk::addr::ArtifactsPath/adoc/addressmap.adoc w]
   puts $topFile "= Address Space"
@@ -297,8 +308,10 @@ proc ::fwk::doc::genAdocReg {} {
   puts $topFile ":page-toclevels: 4"
   puts $topFile "\n\n"
   puts $topFile "== Tree"
-  dict for {accessChannel nodes} $::fwk::AddressSpaceChDict {
-    puts $topFile ".Address Tree $accessChannel "
+
+  dict for {channel_id channel} [dict get ${::fwk::src::AddressSpace} Channels] {
+    set root_indx [dict get $channel RootNode]
+    puts $topFile ".Address Tree ${channel_id} "
     puts $topFile "\[plantuml, format=svg\]"
     puts $topFile "...."
     puts $topFile "@startmindmap"
@@ -309,40 +322,48 @@ proc ::fwk::doc::genAdocReg {} {
     puts $topFile "skinparam usecaseBorderThickness 0.4"
     puts $topFile "skinparam defaultFontSize 12"
     puts $topFile "skinparam rectangleBorderThickness 1"
-    puts $topFile "* Access channel $accessChannel"
-    foreach nodeId [dict keys $nodes] {
-      set instanceName [dict get $nodes $nodeId Id]
-      set name [dict get $nodes $nodeId Name]
-      set depth [expr [dict get $nodes $nodeId Depth] + 0 ]
-      if { $instanceName != "" } {
-        puts $topFile "[string repeat * $depth] ${instanceName} ($name)"
-      }
-    }
+    puts $topFile "* Access channel ${channel_id}"
+
+    puts_tree_recurs ${::fwk::src::AddressSpace} $root_indx 1 $topFile
+
     puts $topFile "@endmindmap"
     puts $topFile "...."
   }
-  dict for {accessChannel nodes} $::fwk::AddressSpaceChDict {
+
+  dict for {channel_id channel} [dict get ${::fwk::src::AddressSpace} Channels] {
     # puts $topFile "\nxref:ch_${accessChannel}_address_map.adoc\[Access channel $accessChannel\]\n"
-    puts $topFile "\ninclude::ch_${accessChannel}_address_map.adoc\[Access channel $accessChannel,leveloffset=1\]\n"
-    foreach nodeId [dict keys $nodes] {
-    }
+    puts $topFile "\ninclude::ch_${channel_id}_address_map.adoc\[Access channel $channel,leveloffset=1\]\n"
   }
 
   close $topFile
 
-  dict for {accessChannel nodes} $::fwk::AddressSpaceChDict {
-    set chFile [open $::fwk::addr::ArtifactsPath/adoc/ch_${accessChannel}_address_map.adoc w]
-    puts $chFile "= Access channel $accessChannel\n"
-    foreach nodeId [dict keys $nodes] {
-      set instanceName [dict get $nodes $nodeId Id]
-      set depth [expr [dict get $nodes $nodeId Depth] - 1 ]
-      # set depth [dict get $nodes $nodeId Depth]
-      # if virtual top do not palce in doc
-      if { $instanceName != "" } {
-        puts $chFile "include::addrmap_${instanceName}.adoc\[leveloffset=\+$depth]\n"
-      }
+  proc puts_module_recurs {tree node_indx level chFile} {
+    set node [dict get $tree Nodes $node_indx]
+    set id [dict get $tree Nodes $node_indx Name]
+    set instanceName [dict get $tree Nodes $node_indx Name]
 
+    puts $chFile "include::addrmap_${instanceName}.adoc\[leveloffset=\+$level]\n"
+
+    foreach child_id [dict keys [dict get $node Children]] {
+      puts_module_recurs $tree $child_id [expr {$level + 1}] $chFile
     }
+  }
+  dict for {channel_id channel} [dict get ${::fwk::src::AddressSpace} Channels] {
+    set chFile [open [file join $::fwk::addr::ArtifactsPath adoc ch_${channel_id}_address_map.adoc] w]
+
+    puts $chFile "= Access channel $channel_id\n"
+    set root_indx [dict get $channel RootNode]
+    puts_module_recurs ${::fwk::src::AddressSpace} $root_indx 1 $chFile
+    # foreach nodeId [dict keys $nodes] {
+    #   set instanceName [dict get $nodes $nodeId Id]
+    #   set depth [expr [dict get $nodes $nodeId Depth] - 1 ]
+    #   # set depth [dict get $nodes $nodeId Depth]
+    #   # if virtual top do not palce in doc
+    #   if { $instanceName != "" } {
+    #     puts $chFile "include::addrmap_${instanceName}.adoc\[leveloffset=\+$depth]\n"
+    #   }
+
+    # }
     close $chFile
   }
   if {![file exists $::fwk::ProjectPath/doc/modules/addressmap_$::fwk::ProjectConf/pages ]} {
