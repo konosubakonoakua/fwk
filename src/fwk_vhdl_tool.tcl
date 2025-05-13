@@ -109,9 +109,8 @@ proc addToolLibraries {} {
   variable SourcesArray
   set path ''
 
-  # Xilinx ISE
   if { [info exists ::env(XILINX)] } {
-    set path "$::env(XILINX)/vhdl/src"
+    set path [file join $::env(XILINX) vhdl src]
     if { [file exists $path]} {
       lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
       lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
@@ -121,7 +120,7 @@ proc addToolLibraries {} {
 
   # Xilinx Vivado
   if { [info exists ::env(XILINX_VIVADO)] } {
-    set path "$::env(XILINX_VIVADO)/data/vhdl/src"
+    set path [file join $::env(XILINX_VIVADO) data vhdl src]
     if { [file exists $path]} {
       lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
       lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
@@ -130,33 +129,20 @@ proc addToolLibraries {} {
   }
 
 }
-
 # ==============================================================================
-proc addSources {args srcList} {
+proc addSources {srcDictList} {
   variable SourcesArray
 
-  # default library work
-  set defLibrary defaultlib
-
-  # parse the library argument
-  set library ""
-  set args [::fwk::utils::parseArgValue $args "-lib" library]
-
-  foreach src $srcList {
+  foreach srcDict $srcDictList {
     # Currently Rust HDL supports VHDL only
-    set srcFile [lindex $src 0]
-    set srcLib  [lindex $src 2]
-    set ext [file extension $srcFile]
-    if { $ext == ".vhd" } {
-      if { $library != ""} {    # -lib arg higher prio
-        lappend SourcesArray($library) $srcFile
-      } elseif { $srcLib != ""} { # if no -lib use file library
-        lappend SourcesArray($srcLib) $srcFile
-      } else { # use default tool library
-        lappend SourcesArray($defLibrary) $srcFile
-      }
+    set srcFile [dict get $srcDict File]
+    set srcType [dict get $srcDict Type]
+    set srcLib  [dict get $srcDict Library]
+    if { $srcType == "vhdl" ||  $srcType == "vhdl2008" } {
+      lappend SourcesArray($srcLib) $srcFile
     }
   }
+
 }
 
 # ==============================================================================

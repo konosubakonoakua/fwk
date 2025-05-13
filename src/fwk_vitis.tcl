@@ -164,44 +164,39 @@ proc closeProject {} {
 proc saveProject {} {}
 
 # ==============================================================================
-proc addSources {args srcList} {
+proc addSources {srcDictList} {
 
-  foreach src $srcList {
-    set path [lindex $src 0]
-    set type [lindex $src 1]
+  foreach srcDict $srcDictList {
+    if { ![dict exists $srcDict Path] } {
+      ::fwk::printError "fwk can only add directories of files to a Vitis project, not single files. Path keys does not exist:\n$\{$srcDict\}"
+      ::fwk::exit -1
+    }
+    set path [dict get $srcDict Path]
+    set type [dict get $srcDict Type]
 
-    set appDir ${::fwk::WorkspacePath}/${::fwk::AppName}
-    set absPath [file normalize $path]
+    set appDir [file join ${::fwk::WorkspacePath} ${::fwk::AppName}]
 
     if { $type == "includes"} {
-      if { ![file isdirectory $path] } {
-        ::fwk::printError "fwk can only add directories of include files to a Vitis project, not single files. Cannot add $path."
-        ::fwk::exit -1
-      }
-      app config -name ${::fwk::AppName} include-path $absPath
+      app config -name ${::fwk::AppName} include-path $path
 
     } elseif { $type == "sources"} {
-      if { ![file isdirectory $path] } {
-        ::fwk::printError "fwk can only add directories of source files to a Vitis project, not single files. Cannot add $path."
-        ::fwk::exit -1
-      }
 
       # we want a symlink that replicates the source path relative to ::fwk::SrcPath
       set len1 [string length $::fwk::SrcPath]
-      set len2 [string length $absPath]
-      set srcSubdirPath [string range $absPath $len1 $len2]
+      set len2 [string length $path]
+      set srcSubdirPath [string range $path $len1 $len2]
 
-      set targetDir $appDir/src/$srcSubdirPath
+      set targetDir [file join $appDir src $srcSubdirPath]
 
       # make sure parent folder exists before creating the symlink
       file mkdir [file dirname $targetDir]
-      file link -symbolic $targetDir $absPath
+      file link -symbolic $targetDir $path
 
     } elseif { $type == "linker-script"} {
       # The application project is created with the "Empty Application" template.
       # This template includes a generated linker script.
       # Replace it with a symlink at the same location.
-      file link -symbolic $appDir/src/[file tail $path] $absPath
+      file link -symbolic [file join $appDir src [file tail $path]] $path
     }
 
   }

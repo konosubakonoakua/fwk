@@ -1,36 +1,41 @@
-#proc addGenIPs { args sources} {}
+## -------------------------------------------------------------------------- #
+#           ____  _____________  __                                           #
+#          / __ \/ ____/ ___/\ \/ /                 _   _   _                 #
+#         / / / / __/  \__ \  \  /                 / \ / \ / \                #
+#        / /_/ / /___ ___/ /  / /               = ( M | S | K )=              #
+#       /_____/_____//____/  /_/                   \_/ \_/ \_/                #
+#                                                                             #
+# --------------------------------------------------------------------------- #
+# @copyright Copyright 2023 DESY
+# SPDX-License-Identifier: Apache-2.0
+# --------------------------------------------------------------------------- #
+# @date 2023-05-09
+# @author Pascal Grafe
+# --------------------------------------------------------------------------- #
+# @brief#
+# Part of DESY FPGA Firmware Framework (fwk)
+# contains procedures for Microsemi Libero creation and buidl
+# --------------------------------------------------------------------------- #
 
-proc addSources {args srcList} {
-  # default library work
-  set library ""
-  set file_type ""
+proc addSources {srcDictList} {
 
-  # parse the library argument
-  set args [::fwk::utils::parseArgValue $args "-lib" library]
-  set args [::fwk::utils::parseArgValue $args "-type" file_type]
+  foreach srcDict $srcDictList {
+    set srcFile   [dict get $srcDict File]
+    set srcType   [dict get $srcDict Type]
+    set srcLib    [dict get $srcDict Library]
+    if { $srcType == "vhdl" | \
+           $srcType == "vhdl2008" | \
+           $srcType == "sv" | \
+           $srcType == "verilog"} {
+      set srcType hdl_source
+    }
+    add_library -library $srcLib
 
-  if { $library != "" } {
-    add_library -library $library
-  }
-  if { $file_type == "" } {
-    set file_type hdl_source
-  }
-  foreach tmp $srcList {
-    set file_name [lindex $tmp 0]
-    if { $library == "" } {
-      if {[set result [catch [create_links -$file_type $file_name] resulttext]]} {
-        ::fwk::printDivider
-        ::fwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
-        ::fwk::printError "create_links failed"
-        ::fwk::exit -2
-      }
-    } else {
-      if {[set result [catch [create_links -$file_type $file_name -library $library] resulttext]]} {
-        ::fwk::printDivider
-        ::fwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
-        ::fwk::printError "create_links failed"
-        ::fwk::exit -2
-      }
+    if {[set result [catch [create_links -$srcType $srcFile -library $srcLib] resulttext]]} {
+      ::fwk::printDivider
+      ::fwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
+      ::fwk::printError "Create_links failed for: $srcFile"
+      ::fwk::exit -2
     }
   }
 }

@@ -163,7 +163,7 @@ proc addSources {srcDictList} {
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
-      "?vhdl? ?(20)?08\$" {
+      "^vhdl? ?(20)?08\$" {
         set_property FILE_TYPE "VHDL 2008" [get_files $srcFile]
         set_property LIBRARY $srcLib [get_files $srcFile]
         if { $usedIn != "" } {
@@ -280,6 +280,14 @@ proc addSources {srcDictList} {
           "write_bitstream.post"      { set_property STEPS.WRITE_BITSTREAM.TCL.POST             [get_files $srcFile -of [get_fileset utils_1]] [get_runs [current_run -implementation]]; set_property USED_IN "write_bitstream" [get_files $srcFile] }
           default                     { ::fwk::printWarning "Found unknown 'Tcl hook' type '$usedIn' for script $srcFile. Will keep the file in utils_1 fileset, but will not set any 'pre/post step' property." }
         }
+      }
+      "vivado_bd" {
+        set script "source -notrace $srcFile"
+        uplevel $script
+      }
+      "vivado_tcl" {
+        set script "source -notrace $srcFile"
+        uplevel $script
       }
       default {
         #do nothing

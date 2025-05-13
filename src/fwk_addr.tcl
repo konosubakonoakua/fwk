@@ -80,25 +80,18 @@ namespace eval ::fwk::addr {
     # generate RDL files - address space database
     ::fwk::addr::rdl::genRdlFiles AddressSpace $ArtifactsPath
 
-    ::fwk::printInfo "List of .rdl files in project:"
-    dict for {accessChannel files} $::fwk::addr::RdlFiles {
-      ::fwk::printInfo "Access Channel $accessChannel:"
-      dict for {nodeId filename} $files {
-        set filename [string replace $filename 0 [expr {[string length ${::fwk::ProjectPath}/]-1}]]
-        ::fwk::printInfo "  $nodeId : $filename"
-      }
-    }
+
 
     variable ::fwk::src::DesyRdlSrc {}
 
     # generate output if an argument provided
     if { $addrType != "" } {
-      set TypesToGen $addrType
+      set ::fwk::addr::TypesToGen $addrType
 
       ::fwk::addr::genAddrSrc
     }
 
-  return 0
+    return 0
   }
 
   # ------------------------------------------------------------------------------
@@ -115,6 +108,21 @@ proc ::fwk::addr::genAddrSrc {} {
   variable MapMergeChs
 
   ::fwk::addr::runDesyRdl $TypesToGen
+
+  ::fwk::printInfo "List of .rdl files in project:"
+  dict for {accessChannel files} $::fwk::addr::RdlFiles {
+    ::fwk::printInfo "Access Channel $accessChannel:"
+    set rdlListFile [open [file join ${::fwk::PrjBuildPath} rdl_file_list_ch${accessChannel}.txt] w]
+    set nodeIds [dict keys $files]
+    set revNodeIds [lreverse $nodeIds]
+    foreach nodeId $revNodeIds {
+      set filename [dict get $files $nodeId]
+      puts $rdlListFile $filename
+      set filename [string replace $filename 0 [expr {[string length ${::fwk::ProjectPath}/]-1}]]
+      ::fwk::printInfo "  $nodeId : $filename"
+    }
+    close $rdlListFile
+  }
 
   # process generated File by DesyRDL
   # DesyRDL generates ouput per 1 access channel - one root - merge channels if needed
@@ -253,11 +261,12 @@ proc ::fwk::addr::addAddrSrc {} {
       switch $typeToAdd {
         vhdl {
           ::fwk::printInfo "Adding address space $TypesToAdd files to project workspace"
-          set libsDirs [glob -type d -nocomplain -directory [file join $ArtifactsPath "vhdl"] *]
+          # use file as it have proper order of hierarcy
+          set file [open [file join $ArtifactsPath "gen_files_vhdl.txt"] r]
 
-          foreach libDir $libsDirs {
-            set library [file tail $libDir]
-            ::fwk::addSource ::fwk::addr [dict create File [file join $libDir *] Library $library Type "vhdl"]
+          while { [gets $file line] >= 0 } {
+            set library [file tail [file dirname $line]]
+            ::fwk::addSource ::fwk::addr [dict create File $line Library $library Type "vhdl"]
           }
         }
         cocotb {
@@ -333,10 +342,22 @@ proc ::fwk::addr::runDesyRdl {outType} {
       ::fwk::exit -2
     }
 
-    set fp [open $ArtifactsPath/desyrdl.log "w"]
+    set fp [open [file join $ArtifactsPath desyrdl.log ] "w"]
     puts $fp $resulttext
     close $fp
 
+    #get desyrdl rd libraries and add them to rdl list
+    if { [catch { eval exec "desyrdl-config --lib-dir" } resulttext] } {
+      ::fwk::printError "DesyRdl failed:"
+      ::fwk::exit -2
+    }
+
+    set libraries [glob -nocomplain [file join $resulttext *]]
+    set lastId [lindex [dict get $::fwk::addr::RdlFiles $accessChannel] end-1]
+    foreach libFile $libraries {
+      incr lastId
+      dict set ::fwk::addr::RdlFiles $accessChannel $lastId $libFile
+    }
     array set ::env [array get orig_env]
   }
   ::fwk::printDivider

@@ -36,7 +36,7 @@ proc cleanProject {PrjBuildName} {
 # ==============================================================================
 proc createProject {PrjBuildName} {
   variable SourcesList
-  set SourcessArray {}
+  # set SourcessArray {}
 
   addToolLibraries
 }
@@ -50,11 +50,11 @@ proc compileSources {} {
   variable SourcesList
   variable last_compile_time
 
-  foreach element $SourcesList {
-    # set curId    [lindex $element 0]
-    set srcFile  [lindex $element 0]
-    set srcType  [lindex $element 1]
-    set srcLib   [lindex $element 2]
+  foreach srcDict $SourcesList {
+    # Currently GHDL HDL supports VHDL only
+    set srcFile [dict get $srcDict File]
+    set srcType [dict get $srcDict Type]
+    set srcLib  [dict get $srcDict Library]
 
     ::fwk::printInfo "Compiling ${srcFile} Into ${srcLib} library"
 
@@ -65,9 +65,9 @@ proc compileSources {} {
     if { [catch { set file_mod_time [file mtime $srcFile] } resulttext] } {
       ::fwk::printError $resulttext; ::fwk::exit -2 }
     if { $last_compile_time < $file_mod_time } {
-      if { $srcType == "VHDL" || $srcType == "vhd" } {
+      if { $srcType == "vhdl" } {
         if { [catch { vcom -reportprogress 300 +acc $srcFile} resulttext] } { ::fwk::exit -2 } ; # VHDL design source
-      } elseif { $srcType == "VHDL 2008" || $srcType == "vhd08"} {
+      } elseif { $srcType == "vhdl2008"} {
         if { [catch { vcom -2008 -reportprogress 300 +acc $srcFile} resulttext] } { ::fwk::exit -2 } ; # VHDL 2008 design source
       } else {
         if { [catch { vlog -reportprogress 300 +acc $srcFile } resulttext] } { ::fwk::exit -2 } ; # Verilog/System Verilog design source
@@ -104,38 +104,10 @@ proc addToolLibraries {} {
 }
 
 # ==============================================================================
-proc addSources {args srcList} {
+proc addSources {srcDictList} {
   variable SourcesList
-
-  # default library work
-  set defLibrary defaultlib
-
-  # parse the library argument
-  set library ""
-  set args [::fwk::utils::parseArgValue $args "-lib" library]
-
-  foreach src $srcList {
-    set srcFile [lindex $src 0]
-    set srcType [lindex $src 1]
-    set srcLib  [lindex $src 2]
-    set ext [file extension $srcFile]
-
-    # assign type based on extention if missing
-    if {$srcType==""} {
-      if { $ext == ".vhd"} {set srcType "VHDL"}; # Default is VHDL - 93
-      if { $ext == ".v"}   {set srcType "Verilog"}
-      if { $ext == ".sv"}  {set srcType "System Verilog"}
-    }
-    # append sourceFwkFile to the list
-    if { $ext == ".vhd" | $ext == ".v" | $ext == ".sv"} {
-      if { $srcLib != ""} { #  use file library
-        lappend SourcesList [list $srcFile $srcType $srcLib]
-      } elseif { $library != ""} {    # -lib if no file library
-        lappend SourcesList [list $srcFile $srcType $library]
-      } else { # use default tool library
-        lappend SourcesList [list $srcFile $srcType $defLibrary]
-      }
-    }
+  foreach srcDict $srcDictList {
+    lappend SourcesList $srcDict
   }
 }
 

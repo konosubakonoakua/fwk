@@ -182,17 +182,24 @@ proc genPrjVerFile {fileType fileName} {}
 proc ::fwk::addModule {ns ModuleDict} {
 
   #check keys
-  set InstanceName [dict get $ModuleDict InstanceName]
+  set InstanceNs [dict get $ModuleDict InstanceName]
+
+  # clear instance ns used to create namsepace in case pf project
+  if { [dict exists $ModuleDict Type]} {
+    if {[dict get $ModuleDict Type] == "Project" } {
+      set InstanceNs ""
+    }
+  }
   set TclFile [dict get $ModuleDict File]
 
-  ::fwk::printInfo "Creating namespace ${ns}::${InstanceName}"
+  ::fwk::printInfo "Creating namespace ${ns}::${InstanceNs}"
 
-  if { [namespace exists ${ns}::${InstanceName}] } {
-    ::fwk::printError "namespace ${ns}::${InstanceName} already exists, please add Module with instance name: ${InstanceName} only ones."
+  if { [namespace exists ${ns}::${InstanceNs}] } {
+    ::fwk::printError "namespace ${ns}::${InstanceNs} already exists, please add Module with instance name: ${InstanceNs} only ones."
     ::fwk::exit -2
   }
 
-  lappend ::fwk::SrcNamespacesList ${ns}::${InstanceName}
+  lappend ::fwk::SrcNamespacesList ${ns}::${InstanceNs}
 
   # check if Tcl file exist before creating new namespace
   # set tclfile to temp to be accessible for created namespace
@@ -211,19 +218,19 @@ proc ::fwk::addModule {ns ModuleDict} {
     if { [ file isfile $TclFile ] } {
       set ::fwk::tmpTclPath [file normalize $TclFile ]
     } else {
-      ::fwk::printError "${ns}::${InstanceName} cannot open Tcl file, namespace not created\n"
+      ::fwk::printError "${ns}::${InstanceNs} cannot open Tcl file, namespace not created\n"
       ::fwk::exit -2
     }
     cd $curDir
   }
 
   # Save the Configuration parameters inside fwk namespace 
-  # such that we can influence the ${ns}::${InstanceName} namespace
+  # such that we can influence the ${ns}::${InstanceNs} namespace
   # set ::fwk::tmpModConfVars $ConfigVars
   set ::fwk::tmpModuleDict $ModuleDict
 
   # create namespace for the module
-  namespace eval ${ns}::${InstanceName} {
+  namespace eval ${ns}::${InstanceNs} {
     variable IsSrcModule 1
 
     variable Name ""
@@ -248,13 +255,23 @@ proc ::fwk::addModule {ns ModuleDict} {
     # array set AddressSpace {}
     variable AddressSpace {}
 
+    set InstanceName [dict get $::fwk::tmpModuleDict InstanceName]
     set CurrentNamespace [namespace current]
-    set InstanceName [namespace tail $CurrentNamespace]
     set NsLevel [expr {[llength [split $CurrentNamespace "::"]]/2 - 1}]
 
     # aliases to ::fwk function to be available in new namespace
     interp alias {}  ${CurrentNamespace}::addModule {} ::fwk::addModule ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addSource {} ::fwk::addSource ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addTemplate {} ::fwk::addTemplate ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addAddressSpace {} ::fwk::addAddressSpace ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::setTop {} ::fwk::setTop ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::getTop {} ::fwk::getTop ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::setName {} ::fwk::setName ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::setConfig {} ::fwk::setConfig ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::getConfig {} ::fwk::getConfig ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::setInfo {} ::fwk::setInfo ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::getInfo {} ::fwk::getInfo ${CurrentNamespace}
+
     interp alias {}  ${CurrentNamespace}::addSources {} ::fwk::addSources ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::procTemplates {} ::fwk::procTemplates ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addFwkIp {} ::fwk::addFwkIp
@@ -263,7 +280,6 @@ proc ::fwk::addModule {ns ModuleDict} {
     interp alias {}  ${CurrentNamespace}::getVersion {} ::fwk::getVersion ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::genModVerFile {} ::fwk::genModVerFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::genPrjVerFile {} ::fwk::genPrjVerFile ${CurrentNamespace}
-    interp alias {}  ${CurrentNamespace}::addAddressSpace {} ::fwk::addAddressSpace ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::genHdlFromConfig {} ::fwk::genHdlFromConfig ${CurrentNamespace}
 
     # sourceFwkFile module tcl file, check absolute and relative path
@@ -289,7 +305,7 @@ proc ::fwk::addModule {ns ModuleDict} {
     set Config(C_PRJ_SHASUM)    $::fwk::VerShasum
     set Config(C_PRJ_TIMESTAMP) $::fwk::Timestamp
 
-    # Inject the Config parameters inside the namespace BEFORE 
+    # Inject the Config parameters inside the namespace BEFORE
     # running the init proc of a module in order to make sure
     # higher level namespace can influence the init Config parameters.
     if { [llength [namespace which ${CurrentNamespace}::doOnInit]] } {
@@ -470,8 +486,9 @@ proc ::fwk::genSrcTree {} {
     set depth [subst $${ele}::NsLevel]
     set curDepth [expr {$depth *2}]
     set curName [lindex [split ${ele} ::] end]
+    set instName [subst $${ele}::InstanceName]
     # ::fwk::printInfo [format "%*s- %-*s" ${curDepth} "+"  24 ${curName}]
-    lappend tree [format "%*s- %-*s" ${curDepth} "+"  24 ${curName}]
+    lappend tree [format "%*s- %-*s %*s" ${curDepth} "+"  24 ${instName} 36 ${ele}]
   }
   ::fwk::printInfoMLine $tree
 }
@@ -873,6 +890,96 @@ proc ::fwk::setSim {{ns ::fwk::src}} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
+proc ::fwk::setConfig {ns args} {
+  dict for {key value} [dict get $args] {
+    set ${ns}::Config($key) $value
+  }
+
+}
+proc ::fwk::getConfig {ns {arg ""}} {
+  if { $arg == ""} {
+    return [array get ${ns}::Config]
+  } else {
+    return [subst $${ns}::Config($arg)]
+  }
+}
+proc ::fwk::setInfo {ns args} {
+  dict for {key value} [dict get $args] {
+    set ${ns}::Info($key) $value
+  }
+
+}
+proc ::fwk::getInfo {ns {arg ""}} {
+  if { $arg == ""} {
+    return [array get ${ns}::Info]
+  } else {
+    return [subst $${ns}::Info($arg)]
+  }
+}
+
+proc ::fwk::setName {ns arg} {
+  set ${ns}::Name $arg
+
+}
+proc ::fwk::getName {ns {arg ""}} {
+    return [subst $${ns}::Name]
+}
+
+proc ::fwk::setTop {ns arg} {
+  set ${ns}::Top $arg
+
+}
+proc ::fwk::getTop {ns {arg ""}} {
+    return [subst $${ns}::Top]
+}
+
+# ==============================================================================
+# ------------------------------------------------------------------------------
+# this is just wrapper for addSource,
+# share almost all the functionalieites template handling just small part
+proc ::fwk::addTemplate {ns srcDict} {
+  # --------------------------------------------------
+  # check keys
+  set sourceKeysList \
+    {\
+       File \
+       Type \
+       Library \
+       OutType \
+       Out \
+       UsedIn \
+       ProcOrder \
+       Fileset \
+       Virt \
+       ToolArgs
+    }
+  set keys [dict keys $srcDict]
+  foreach key $keys {
+    if {[lsearch -exact ${sourceKeysList} $key] <0 } {
+      ::fwk::printError "In $ns not valid key: $key\n
+      addSource \{$srcDict\}\n"
+      puts "Valid keys: ${sourceKeysList}"
+      ::fwk::exit -1
+    }
+  }
+  if { ![dict exists $srcDict Type] } {
+    ::fwk::printError "No template Type prvided, e.g. Type \"jinja2\" in $ns : \{$srcDict\}"
+    ::fwk::exit -1
+  }
+  if { ![dict exists $srcDict OutType] } {
+    ::fwk::printError "No template OutType prvided, e.g. OutType \"vhdl\" in $ns : \{$srcDict\}"
+    ::fwk::exit -1
+  }
+  # map keys into add sources,
+  # Type  goes into Template
+  # OutType goes into Type
+  dict set srcDict Template [dict get $srcDict Type]
+  dict set srcDict Type [dict get $srcDict OutType]
+  dict unset srcDict OutType
+
+  ::fwk::addSource $ns $srcDict
+}
+
 proc ::fwk::addSource {ns srcDict} {
   ::fwk::printDebug "${ns}::addSource \{${srcDict}\}"
 
@@ -934,6 +1041,13 @@ proc ::fwk::addSource {ns srcDict} {
   }
 
   # --------------------------------------------------
+  # guess type based of ile extention if not provided
+  if { ![dict exists $srcDict Type] } {
+    set type ""
+  } else {
+    set type [dict get $srcDict Type]
+  }
+  # --------------------------------------------------
   # Library: if not defined, default library is the ns name same as InstnaceName
   if { ![dict exists $srcDict Library] } {
     dict set srcDict Library [subst $${ns}::InstanceName]
@@ -952,6 +1066,9 @@ proc ::fwk::addSource {ns srcDict} {
   foreach src $curFiles {
     set srcPath [file normalize $src]
     set tmpDict [dict replace $srcDict File $srcPath]
+    # if template add it to template list and outsource to source list
+    dict set tmpDict Type [::fwk::utils::setSrcType $type $srcPath]
+
     if { $template } {
 
       if { [dict exists $srcDict Out] } {
@@ -1509,10 +1626,8 @@ proc ::fwk::addAddressSpace {ns argDict} {
   # --------------------------------------------------------
   # Add node to the tree
   # ceck and init tree
-
   ::fwk::addr::tree::init_tree ${ns}::AddressSpace
-  # namespace qualifiers 
-  puts [namespace qualifiers ${ns}::AddressSpace]
+
   dict set ${ns}::AddressSpace Ns $ns
   # check parent key
   # if not set check channel and assign parent as channel or 0
@@ -1522,10 +1637,6 @@ proc ::fwk::addAddressSpace {ns argDict} {
     set parent_id [::fwk::addr::tree::add_root_node ${ns}::AddressSpace $argDict]
     dict set argDict Parent $parent_id
   }
-
-
-  # package require dicttool
-  # puts [dict print [subst $${ns}::AddressSpace]]
 
   # if type is module - merge trees.
   # o not add module but copy all its childrens with the optional instance name change

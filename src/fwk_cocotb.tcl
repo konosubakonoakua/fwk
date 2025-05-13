@@ -211,7 +211,7 @@ proc addSources {args srcList} {
   variable UseVhdl2008
 
   # default library work
-  set libraryArg "work"
+  set libraryArg $::fwk::DefLibrarys
 
   # parse the library argument
   set args [::fwk::utils::parseArgValue $args "-lib" libraryArg]

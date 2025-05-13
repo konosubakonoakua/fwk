@@ -107,7 +107,7 @@ proc saveProject {} {
     "vhdl" {
       set Flags [linsert $Flags 0 "--std=93c"]
     }
-    "vhdl 2008" {
+    "vhdl2008" {
       set Flags [linsert $Flags 0 "--std=08"]
     }
     default {
@@ -170,7 +170,6 @@ proc saveProject {} {
     set depsList [split $depsList "\n"]
     set target ""
     set tdep ""
-    
     foreach dep $depsList {
       regexp  {(.*): (.*)} $dep totalmatch target tdep
       if { $target != ""} {
@@ -348,7 +347,7 @@ proc addSources {srcDictList} {
     set srcFile [dict get $srcDict File]
     set srcType [dict get $srcDict Type]
     set srcLib  [dict get $srcDict Library]
-    if {$srcType == "PYTHONPATH" && $::fwk::CoSimTool == "cocotb" } {
+    if {$srcType == "python_path" && $::fwk::CoSimTool == "cocotb" } {
       set srcPath [dict get $srcDict Path]
       puts "----- addiong python path\n$srcPath"
       if { [info exists ::env(PYTHONPATH)] } {
@@ -357,8 +356,7 @@ proc addSources {srcDictList} {
         set ::env(PYTHONPATH) ${srcPath}
       }
     }
-    set ext [file extension $srcFile]
-    if { $ext == ".vhd" } {
+    if { $srcType == "vhdl" ||  $srcType == "vhdl2008" } {
       set idx [findLibIndex $srcLib]
       lappend SourcesArray($idx,$srcLib) $srcFile
     }

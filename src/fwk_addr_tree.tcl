@@ -147,7 +147,7 @@ namespace eval ::fwk::addr::tree {
         dict set node Parent [dict get $tree Nodes $parent_indx Id]
         dict set node Channel [dict get $tree Nodes $parent_indx Channel]
         set parent_indx [add_child tree $node]
-        puts "ading node $node_indx : [dict get $node Id] : [dict get $node Name] - [dict get $node Channel] to [dict get $tree Ns] [dict get $tree Nodes $parent_indx Id]"
+        # puts "ading node $node_indx : [dict get $node Id] : [dict get $node Name] - [dict get $node Channel] to [dict get $tree Ns] [dict get $tree Nodes $parent_indx Id]"
       }
 
       set parent_id [dict get $tree Nodes $parent_indx Id]

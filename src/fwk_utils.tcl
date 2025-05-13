@@ -164,3 +164,62 @@ proc ::fwk::utils::getSrcType {filePath} {
   set ext [file extension $filePath]
   return [string range $ext 1 end]
 }
+
+# unify source type string for all tools
+proc ::fwk::utils::setSrcType {type filePath} {
+
+  if { $type == "" } {
+    set type [::fwk::utils::getSrcType ${filePath}]
+  }
+  # improve with the type lists/enumerations
+  switch -regexp [string tolower $type] {
+    "^vhdl?\$" {
+      return "vhdl"
+    }
+    "^vhdl? ?(20)?08\$" {
+      return "vhdl2008"
+    }
+    "^v(erilog)?\$" {
+      return "verilog"
+    }
+    "^systemverilog|^sv\$" {
+      return "sv"
+    }
+    "^xdc\$" {
+      return "xdc"
+    }
+    "^ucf\$" {
+      return "ucf"
+    }
+    "^tcl_?cstr\$" {
+      # tcl as constrain file
+      return "tcl_cstr"
+    }
+    "^tcl\$" {
+      return "tcl"
+    }
+    "^vivadotcl\$" {
+      return "vivado_tcl"
+    }
+    "^vivadobd\$" {
+      return "vivado_bd"
+    }
+    "pythonpath" {
+      return "python_path"
+    }
+    "sources" {
+      return "sources"
+    }
+    "headers|includes" {
+      return "includes"
+    }
+    default {
+      #do nothing
+      # TODO: create list of all suppored file and add checking
+      # for now just return if no check is needed
+      return [string tolower $type]
+      # ::fwk::printError "Not known file type by FWK:\nType $type\nFile $filePath"
+      # ::fwk::exit -1
+    }
+  }
+}

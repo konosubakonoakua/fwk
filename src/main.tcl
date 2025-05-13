@@ -77,7 +77,7 @@ proc ::fwk::main {args} {
   set TclVersion [info patchlevel]
   set match [regexp {(\d+)\.(\d+).(\d+)} $TclVersion totalmach TclMajor TclMinor TclPatch]
   if { "$TclMajor.$TclMinor" == "8.4" } {
-    sourceFwkFile $::fwk::Path/dict.tcl
+    sourceFwkFile [file join $::fwk::Path dict.tcl]
   }
 
   # sourceFwkFile main framework
@@ -147,17 +147,19 @@ proc ::fwk::main {args} {
   }
 
   # sourceFwkFile the tool backend
-  ::fwk::printInfo "Sourcing  fwk_${::fwk::ToolType}.tcl"
-  if { [file exists ${::fwk::Path}/fwk_${::fwk::ToolType}.tcl] } {
+  if { [file exists [file join ${::fwk::Path} fwk_${::fwk::ToolType}.tcl]] } {
+    ::fwk::printInfo "Sourcing  fwk_${::fwk::ToolType}.tcl"
     namespace eval ::fwk::tool {
       # indicates whether the tool has tool-specific procedures
       variable SetPrjProperties 1
-      sourceFwkFile ${::fwk::Path}/fwk_${::fwk::ToolType}.tcl
+      sourceFwkFile [file join ${::fwk::Path} fwk_${::fwk::ToolType}.tcl]
       namespace export createProject buildProject postBuildProject cleanProject
       namespace export genAddIP exportOut addSources
     }
   } else {
-    ::fwk::printWarning "no tool fwk_${::fwk::ToolType}.tcl backend found.\n"
+    if { $::fwk::ToolType != "shell" } { ; # shell dummy tool
+      ::fwk::printWarning "no tool fwk_${::fwk::ToolType}.tcl backend found.\n"
+    }
   }
 
   # sourceFwkFile optional libraries if proper variables set
@@ -229,11 +231,12 @@ proc ::fwk::run { args } {
         # } else {                # evaluate and create empty namespace
           namespace eval ::fwk::lib {}
         # }
-        ::fwk::addModule ::fwk::src [dict create \
-                            InstanceName "" \
-                            File $::fwk::ProjectTcl \
-                            Type "Project" \
-                           ]
+        ::fwk::addModule ::fwk::src \
+          [dict create \
+             InstanceName $::fwk::ProjectName \
+             File $::fwk::ProjectTcl \
+             Type "Project" \
+            ]
 
         ::fwk::genSrcTree
       }
