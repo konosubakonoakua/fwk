@@ -23,6 +23,7 @@ namespace eval ::fwfwk::addr {
   variable TypesToGen {vhdl map}; # by default generate all
   variable TypesToAdd {}
   variable UserLibraryDirs {}
+  variable UserTemplateDir
   variable MapMergeThr 256
   variable MapMergeChs {0 1 2 3 4 5 13 14 15 16}; # Default
 }
@@ -721,6 +722,7 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
   variable ArtifactsPath
   variable TypesToAdd
   variable UserLibraryDirs
+  variable UserTemplateDir
 
   set outPath [file join $ArtifactsPath]
   file mkdir $outPath
@@ -754,6 +756,9 @@ proc ::fwfwk::addr::runDesyRdl {outType} {
       foreach userLibDir ${::fwfwk::addr::UserLibraryDirs} {
         set cmdToRun "$cmdToRun $userLibDir"
       }
+    }
+    if [info exists UserTemplateDir] {
+      set cmdToRun "$cmdToRun -t $UserTemplateDir"
     }
 
     # puts [exec bash -c $cmdToRun]
