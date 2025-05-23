@@ -286,12 +286,28 @@ proc sourceFwkFile { sourceFile } {
   }
 }
 
-proc ::fwk::exit { exitCode } {
+proc ::fwk::exit { exitCode {msg ""}} {
+  if {  $exitCode == 0 } {
+    if { $msg != "" } {
+      ::fwk::printInfo $msg
+    }
+    ::fwk::printInfo "Exit code $exitCode"
+
+  } else {
+    if { $msg != "" } {
+      ::fwk::printError $msg
+    }
+    ::fwk::printError "Exit code $exitCode"
+
+  }
   if { $::fwk::ExitMode == 1 } {
     ::exit $exitCode
   } else {
-    ::fwk::printError "Exit code $exitCode"
-    return -code error "Process Failed"
+    if { $exitCode == 0 } {
+      return 0
+    } else {
+      return -code error "Process Failed"
+    }
   }
 }
 
