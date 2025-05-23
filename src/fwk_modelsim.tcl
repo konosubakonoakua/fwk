@@ -6,10 +6,10 @@
 #       /_____/_____//____/  /_/                   \_/ \_/ \_/                #
 #                                                                             #
 # --------------------------------------------------------------------------- #
-# @copyright Copyright 2021-2022 DESY
+# @copyright Copyright 2021-2025 DESY
 # SPDX-License-Identifier: Apache-2.0
 # --------------------------------------------------------------------------- #
-# @date 2022-07-01
+# @date 2025-05-23
 # @author Lukasz Butkowski <lukasz.butkowski@desy.de>
 # @author Victor Andrei <victor.andrei@desy.de>
 # --------------------------------------------------------------------------- #
@@ -28,6 +28,8 @@ variable last_compile_time 0
 
 variable ColorScheme
 variable UseFwkColors  true
+
+variable TestTypes {"hdl" "cocotb"}
 
 # ==============================================================================
 proc cleanProject {PrjBuildName} {
@@ -129,14 +131,25 @@ proc addSources {srcDictList} {
 
 # ==============================================================================
 proc simProject {testCases} {
+  variable TestTypes
   variable ColorScheme
   variable UseFwkColors
 
   foreach test $testCases {
+    set name [dict get $test Name]
     set top [dict get $test Top]
     set type [dict get $test Type]
     set simLibs [dict get $test Libraries]
     set varg {}
+
+    # filter tests
+    if {[info exists ::env(FWK_TESTS)]} {
+      if {![regexp -nocase $::env(FWK_TESTS) $name match]} {
+        continue }}
+    if {[lsearch -exact $TestTypes $type] == -1 } {
+      ::fwk::printInfo "Skiping test \{$test\} - not suported type $type"
+      continue } ; # only hdl and cocotb types
+
     lappend varg -t
     lappend varg 1ps
 
@@ -144,18 +157,8 @@ proc simProject {testCases} {
       lappend varg -L
       lappend varg $lib
     }
-
-    # lappend varg -lib
-    # lappend varg work
     if {$type == "cocotb" } {
 
-      # if { [file exists pythonpath]} {
-      #   set pythonEnvFile [open pythonpath r]
-      #   set ::env(PYTHONPATH) [read $pythonEnvFile]
-      #   close $pythonEnvFile
-      # }
-
-      puts "=== ==\n$::env(PYTHONPATH)"
       set cmdToRun "cocotb-config --lib-name-path fli questa"
       if { [catch { eval exec "$cmdToRun" } cocotblibPath] } {::fwk::exit -2 "cocotb failed: ${cocotblibPath}."}
       set cmdToRun "cocotb-config --libpython"
@@ -172,7 +175,6 @@ proc simProject {testCases} {
       set ::env(TOPLEVEL) $top
       set ::env(TOPLEVEL_LANG) vhdl
       set ::env(LIBPYTHON_LOC) $cocotblibPy
-      # set ::env(PYTHONPATH) $::env(PYTHONPATH)
       set ::env(COCOTB_ANSI_OUTPUT) 1
     }
 

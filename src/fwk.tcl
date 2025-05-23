@@ -735,6 +735,57 @@ proc ::fwk::createOutDir {} {
 proc ::fwk::testProject {} {}
 
 # ==============================================================================
+proc ::fwk::testsPrint {{testCases ::fwk::src::Tests}} {
+
+  puts "+[string repeat - 14]+[string repeat - 10]+[string repeat - 56]+"
+  puts [format "| %-*s | %-*s | %-*s |"  12 "Name" 8 "Type" 54 "Top (Module)"]
+  puts "+[string repeat - 14]+[string repeat - 10]+[string repeat - 56]+"
+
+  foreach test $::fwk::src::Tests {
+    set name [dict get $test Name]
+    if {[info exists ::env(FWK_TESTS)]} {
+      if {![regexp -nocase $::env(FWK_TESTS) $name match]} {
+        continue }}
+
+    if {[dict exists $test Module]} {
+      set top "[dict get $test Top] ([dict get $test Module])"
+    } else {
+      set top "[dict get $test Top]"
+    }
+
+    puts [format "| %-*s | %-*s | %-*s |"  \
+            12 $name \
+            8 [dict get $test Type] \
+            54 $top \
+           ]
+  }
+  puts "+[string repeat - 14]+[string repeat - 10]+[string repeat - 56]+\n"
+
+}
+proc ::fwk::testInfo {} {
+  # print all tests
+  if {$::fwk::ToolType == "shell"} {
+    ::fwk::printCBM "\n== TEST CASES IN TOP =="
+    ::fwk::printInfo "Test for all tools. To get tests for a tool type run e.g. make ghdl_test_info"
+    ::fwk::testsPrint
+  } else {
+    if { ![info exists ::fwk::tool::TestTypes] } {
+      ::fwk::printError "No test types suported by $::fwk::ToolType backend."
+    } else {
+      ::fwk::printCBM "\n== TEST CASES FOR $::fwk::ToolType =="
+      set tests {}
+      foreach test ${::fwk::src::Tests} {
+        set type [dict get $test Type]
+        if {[lsearch -exact $::fwk::tool::TestTypes $type] == -1 } {
+          break} ; # only hdl and cocotb types
+        lappend tests $test
+      }
+      ::fwk::testsPrint $tests
+    }
+  }
+}
+
+# ==============================================================================
 # TODO: implement gui
 proc ::fwk::guiProject {} {
   puts ""

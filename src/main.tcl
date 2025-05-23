@@ -256,6 +256,7 @@ proc ::fwk::run { args } {
       "synth"     { ::fwk::synthProject }
       "clean"     { ::fwk::cleanProject $::fwk::PrjBuildName }
       "test"      { ::fwk::testProject }
+      "test_info" { ::fwk::testInfo }
       "gui"       { ::fwk::guiProject }
       "sdk"       { ::fwk::openSdk }
       default  {

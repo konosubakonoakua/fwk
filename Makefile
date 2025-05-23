@@ -190,8 +190,15 @@ endif
 endif
 
 
+# ----------------------------------------------------------------------------
 # include pythonpath if exists
 -include prj/${ProjectName}_${ProjectConf}/pythonpath.env
+
+# ----------------------------------------------------------------------------
+# test cases
+ifdef FWK_TESTS
+GHDL_TESTS=-R ${FWK_TESTS}
+endif
 
 # ----------------------------------------------------------------------------
 # export all makefile variables to child processes
@@ -288,6 +295,9 @@ version: config
 
 init: config
 	$(TCLSH) ./fwk/src/main.tcl init -c ${cfgFile} -t shell --colorterm ${COLORTERM} --exit
+
+test_info: config
+	$(TCLSH) ./fwk/src/main.tcl init test_info -c ${cfgFile} -t shell --colorterm ${COLORTERM} --exit
 
 map: config
 	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a map -t shell --colorterm ${COLORTERM} --exit
@@ -435,6 +445,9 @@ ghdl : config
 	@cmake -S  prj/${ProjectName}_${ProjectConf}/ -B  prj/${ProjectName}_${ProjectConf}/
 # @cd prj/${ProjectName}_${ProjectConf}/ && cmake  ./
 
+ghdl_test_info : config
+	$(TCLSH) ./fwk/src/main.tcl init test_info -c ${cfgFile} -t ghdl --exit --colorterm ${COLORTERM}
+
 ghdl_sim : config
 	@echo -e "\n\033[1;36m== GHDL SIM ==\033[0m"
 	@echo -e "Run simulation of project in: prj/${ProjectName}_${ProjectConf}"
@@ -442,8 +455,7 @@ ghdl_sim : config
 	@$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s ${ProjectName}_${ProjectConf}_elab
 	@echo -e "\n\033[1;36m== GHDL RUN ==\033[0m"
   # @env CTEST_OUTPUT_ON_FAILURE=TRUE # not needed when --verbose flag is active, will duplicate log
-	@$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s test ARGS="--verbose"
-	cp prj/${ProjectName}_${ProjectConf}/results.xml out/${ProjectName}_${ProjectConf}/results.xml
+	@$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s test ARGS="--verbose ${GHDL_TESTS}"
 
 # @cmake --build prj/${ProjectName}_${ProjectConf}/ -t ${ProjectName}_${ProjectConf}_elab
 # @ctest --test-dir prj/${ProjectName}_${ProjectConf}/ --verbose
@@ -463,6 +475,9 @@ modelsim_gui : config
 modelsim_sim : config
 	@echo -e "\n\033[1;36m== MODELSIM SIM ==\033[0m"
 	vsim -c -appendlog -logfile prj/${ProjectName}_${ProjectConf}/modelsim.log -do "do ./fwk/src/main.tcl init simulate -c ${cfgFile} -t modelsim --exit --colorterm ${COLORTERM}"
+
+modelsim_test_info : config
+	$(TCLSH) ./fwk/src/main.tcl init test_info -c ${cfgFile} -t modelsim --exit --colorterm ${COLORTERM}
 
 modelsim_clean:
 	$(TCLSH) ./fwk/src/main.tcl clean -c ${cfgFile} -t modelsim

@@ -26,6 +26,8 @@ namespace eval ::fwk::tool {
   variable defLibrary "defaultlib"
   # default tool flags
   variable Flags {-fsynopsys -fexplicit}
+  variable TestTypes {"hdl" "cocotb"}
+
 }
 
 # ==============================================================================
@@ -51,6 +53,7 @@ proc closeProject {} {}
 # ==============================================================================
 proc saveProject {} {
   variable defLibrary
+  variable TestTypes
 
   # ghdl uses Tcl just to crate cmake file sim is run using make
   # no tcl in sum process, all set sim commands should be here
@@ -238,8 +241,7 @@ proc saveProject {} {
     set testName [dict get $test Name]
     set top  [dict get $test Top]
     set type [dict get $test Type]
-    set suppTypes {"hdl" "cocotb"}
-    if {[lsearch -exact $suppTypes $type] == -1 } {
+    if {[lsearch -exact $TestTypes $type] == -1 } {
       ::fwk::printInfo "Skiping test \{$test\} - not suported type $type"
       break} ; # only hdl and cocotb types
 
@@ -402,7 +404,6 @@ proc findLibIndex {library} {
 proc simProject {} {
 
 }
-
 
 # ==============================================================================
 # dummy
