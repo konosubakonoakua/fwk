@@ -218,7 +218,7 @@ proc ::fwk::addr::genAddrSrc {} {
       h {
         # ::fwk::addr::runDesyRdl h
         # copy h per access channel
-        foreach accessChannel [dict keys $::fwk::RdlFiles] {
+        foreach accessChannel [dict keys $::fwk::addr::RdlFiles] {
           set tmpHPath [file join $ArtifactsPath h]
           set fileName [file join $::fwk::ProjectPath/out/${::fwk::PrjBuildName} ${::fwk::PrjBuildName}_${::fwk::VerString}_ch${accessChannel}.h]
           set hfile [open $fileName w]
