@@ -190,6 +190,8 @@ endif
 endif
 
 
+# include pythonpath if exists
+-include prj/${ProjectName}_${ProjectConf}/pythonpath.env
 
 # ----------------------------------------------------------------------------
 # export all makefile variables to child processes

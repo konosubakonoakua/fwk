@@ -50,32 +50,48 @@ proc compileSources {} {
   variable SourcesList
   variable last_compile_time
 
+
   foreach srcDict $SourcesList {
     # Currently GHDL HDL supports VHDL only
     set srcFile [dict get $srcDict File]
     set srcType [dict get $srcDict Type]
     set srcLib  [dict get $srcDict Library]
 
-    ::fwk::printInfo "Compiling ${srcFile} Into ${srcLib} library"
+    if {$srcType == "python_path" } {
+      set srcPath [dict get $srcDict Path]
+      # puts "----- addiong python path\n$srcPath"
+      if { [info exists ::env(PYTHONPATH)] } {
+        set ::env(PYTHONPATH) "${srcPath}:$::env(PYTHONPATH)"
+      } else {
+        set ::env(PYTHONPATH) ${srcPath}
+      }
+      continue
+    }
 
-    set srcLib [string tolower $srcLib]
-    vlib $srcLib
-    vmap work $srcLib
+    ::fwk::printInfo "Compiling ${srcFile} Into ${srcLib} library"
 
     if { [catch { set file_mod_time [file mtime $srcFile] } resulttext] } {
       ::fwk::printError $resulttext; ::fwk::exit -2 }
     if { $last_compile_time < $file_mod_time } {
       if { $srcType == "vhdl" } {
-        if { [catch { vcom -reportprogress 300 +acc $srcFile} resulttext] } { ::fwk::exit -2 } ; # VHDL design source
+        vlib $srcLib
+        if { [catch { vcom -reportprogress 300 +acc $srcFile -work $srcLib} resulttext] } { ::fwk::exit -2 } ; # VHDL design source
       } elseif { $srcType == "vhdl2008"} {
-        if { [catch { vcom -2008 -reportprogress 300 +acc $srcFile} resulttext] } { ::fwk::exit -2 } ; # VHDL 2008 design source
-      } else {
-        if { [catch { vlog -reportprogress 300 +acc $srcFile } resulttext] } { ::fwk::exit -2 } ; # Verilog/System Verilog design source
+        vlib $srcLib
+        if { [catch { vcom -2008 -reportprogress 300 +acc $srcFile -work $srcLib} resulttext] } { ::fwk::exit -2 } ; # VHDL 2008 design source
+      } elseif { $srcType == "sv" || $srcType == "verilog"} {
+        vlib $srcLib
+        if { [catch { vlog -reportprogress 300 +acc $srcFile -work $srcLib} resulttext] } { ::fwk::exit -2 } ; # Verilog/System Verilog design source
       }
     }
   }
 
   set last_compile_time [clock seconds]
+
+  # Dump python path for file so it can be used in simulation
+  set pythonEnvFile [open puthonpath.env w]
+  puts $pythonEnvFile "PYTHONPATH=$::env(PYTHONPATH)"
+  close $pythonEnvFile
 }
 
 # ==============================================================================
@@ -112,110 +128,140 @@ proc addSources {srcDictList} {
 }
 
 # ==============================================================================
-proc simProject {} {
+proc simProject {testCases} {
   variable ColorScheme
   variable UseFwkColors
 
-  set varg {}
-  lappend varg -t
-  lappend varg 1ps
+  foreach test $testCases {
+    set top [dict get $test Top]
+    set type [dict get $test Type]
+    set simLibs [dict get $test Libraries]
+    set varg {}
+    lappend varg -t
+    lappend varg 1ps
 
-  foreach lib $::fwk::src::SimLibs {
-    lappend varg -L
-    lappend varg $lib
-  }
-  lappend varg -lib
-  lappend varg work
-
-  foreach top ${::fwk::src::SimTop} {
-    lappend varg $top
-  }
-
-  eval vsim $varg
-
-  view structure
-  view signals
-  view wave
-
-  set customWaveTcl 0
-  if { [info exists ::fwk::src::SimWaveTcl]} {
-    if { [file exists $::fwk::src::SimWaveTcl] } {
-      set customWaveTcl 1
-      sourceFwkFile $::fwk::src::SimWaveTcl
+    foreach lib $simLibs {
+      lappend varg -L
+      lappend varg $lib
     }
-  }
 
-  if { $customWaveTcl == 0 } {
-    ::fwk::printWarning "No ::fwk::src::SimWaveTcl variable defined or file does not exist"
-    ::fwk::printWarning "Using default Wave loging: all recursive."
+    # lappend varg -lib
+    # lappend varg work
+    if {$type == "cocotb" } {
 
-    log -r *
+      # if { [file exists pythonpath]} {
+      #   set pythonEnvFile [open pythonpath r]
+      #   set ::env(PYTHONPATH) [read $pythonEnvFile]
+      #   close $pythonEnvFile
+      # }
 
-    ## Set color scheme.
-    #  Use ModelSim's color scheme if ::fwk::src::SimColorsMsim is set to true
-    if { [info exists ::fwk::src::SimColorsMsim] && $::fwk::src::SimColorsMsim } {
-      set UseFwkColors false
-      ::fwk::printInfo "Variable ::fwk::src::SimColorsMsim is set. Will use ModelSim's color scheme."
-    } else {
-      set UseFwkColors true
-      ::fwk::printInfo "Variable ::fwk::src::SimColorsMsim is not set."
+      puts "=== ==\n$::env(PYTHONPATH)"
+      set cmdToRun "cocotb-config --lib-name-path fli questa"
+      if { [catch { eval exec "$cmdToRun" } cocotblibPath] } {::fwk::exit -2 "cocotb failed: ${cocotblibPath}."}
+      set cmdToRun "cocotb-config --libpython"
+      if { [catch { eval exec "$cmdToRun" } cocotblibPy] } {::fwk::exit -2 "cocotb failed: ${cocotblibPy}."}
+      set cmdToRun "cocotb-config --lib-name-path vpi questa"
+      if { [catch { eval exec "$cmdToRun" } cocotblibVpi] } {::fwk::exit -2 "cocotb failed: ${cocotblibVpi}."}
+      set ::env(GPI_EXTRA) "${cocotblibVpi}:cocotbvpi_entry_point"
 
-      # Load fwk's default color scheme
-      # (this also initialises the global variable ColorScheme)
-      loadDefaultColorScheme
+      set cosimArg [list -foreign "cocotb_init ${cocotblibPath}"]
+      set varg [concat $varg $cosimArg]
 
-      # Set user colors, if they have been specified
-      # (this will overwrite the default colors that have been previously set in variable ColorScheme)
-      if {[info exists ::fwk::src::SimColorsUsr]} {
-        ::fwk::printInfo "Variable ::fwk::src::SimColorsUsr is set. Will apply the user's color scheme."
-        setUsrColors
-      } else {
-        ::fwk::printInfo "Variable ::fwk::src::SimColorsUsr is not set. Will use the fwk's default color scheme."
+      set module [dict get $test Module]
+      set ::env(MODULE) $module
+      set ::env(TOPLEVEL) $top
+      set ::env(TOPLEVEL_LANG) vhdl
+      set ::env(LIBPYTHON_LOC) $cocotblibPy
+      # set ::env(PYTHONPATH) $::env(PYTHONPATH)
+      set ::env(COCOTB_ANSI_OUTPUT) 1
+    }
+
+    lappend varg $top
+    eval vsim $varg
+
+    view structure
+    view signals
+    view wave
+
+    set customWaveTcl 0
+    if { [info exists ::fwk::src::SimWaveTcl]} {
+      if { [file exists $::fwk::src::SimWaveTcl] } {
+        set customWaveTcl 1
+        sourceFwkFile $::fwk::src::SimWaveTcl
       }
     }
 
-    foreach top ${::fwk::src::SimTop} {
+    if { $customWaveTcl == 0 } {
+      ::fwk::printWarning "No ::fwk::src::SimWaveTcl variable defined or file does not exist"
+      ::fwk::printWarning "Using default Wave loging: all recursive."
+
+      log -r *
+
+      ## Set color scheme.
+      #  Use ModelSim's color scheme if ::fwk::src::SimColorsMsim is set to true
+      if { [info exists ::fwk::src::SimColorsMsim] && $::fwk::src::SimColorsMsim } {
+        set UseFwkColors false
+        ::fwk::printInfo "Variable ::fwk::src::SimColorsMsim is set. Will use ModelSim's color scheme."
+      } else {
+        set UseFwkColors true
+        ::fwk::printInfo "Variable ::fwk::src::SimColorsMsim is not set."
+
+        # Load fwk's default color scheme
+        # (this also initialises the global variable ColorScheme)
+        loadDefaultColorScheme
+
+        # Set user colors, if they have been specified
+        # (this will overwrite the default colors that have been previously set in variable ColorScheme)
+        if {[info exists ::fwk::src::SimColorsUsr]} {
+          ::fwk::printInfo "Variable ::fwk::src::SimColorsUsr is set. Will apply the user's color scheme."
+          setUsrColors
+        } else {
+          ::fwk::printInfo "Variable ::fwk::src::SimColorsUsr is not set. Will use the fwk's default color scheme."
+        }
+      }
+
       if {[string compare -nocase $top "glbl"] != 0} {
         addWaveGroupRecursive $top
       }
+
+      wave refresh
+
+      quietly wave cursor active 1
+      configure wave -namecolwidth 200
+      configure wave -valuecolwidth 100
+      configure wave -justifyvalue left
+      configure wave -signalnamewidth 1
+      configure wave -snapdistance 10
+      configure wave -datasetprefix 0
+      configure wave -rowmargin 4
+      configure wave -childrowmargin 2
+      configure wave -gridoffset 0
+      configure wave -gridperiod 1
+      configure wave -griddelta 40
+      configure wave -timeline 0
+      configure wave -timelineunits ns
+      update
+
     }
 
-    wave refresh
+    ::fwk::printCBM "== RUN SIMULATION =="
+    set simStopTime ""
+    if {[dict exists $test Time]} {
+      run [dict get $test Time]
+    } else {
+      run 1000ns
+    }
 
-    quietly wave cursor active 1
-    configure wave -namecolwidth 200
-    configure wave -valuecolwidth 100
-    configure wave -justifyvalue left
-    configure wave -signalnamewidth 1
-    configure wave -snapdistance 10
-    configure wave -datasetprefix 0
-    configure wave -rowmargin 4
-    configure wave -childrowmargin 2
-    configure wave -gridoffset 0
-    configure wave -gridperiod 1
-    configure wave -griddelta 40
-    configure wave -timeline 0
-    configure wave -timelineunits ns
-    update
+    WaveRestoreZoom {0 ps} [eval simtime]
 
+    # Get performance-related statistics about elaboration and simulation
+    ::fwk::printCBM "\n== SIMULATION STATS =="
+    echo "------------------------------------------------------------"
+    echo [simstats]
+    echo "------------------------------------------------------------\n"
+
+    ::fwk::printInfo "Simulation transcript : [transcript path]\n"
   }
-
-  ::fwk::printCBM "== RUN SIMULATION =="
-  if {[info exists ::fwk::src::SimTime]} {
-    run $::fwk::src::SimTime
-  } else {
-    run 1000ns
-  }
-
-  WaveRestoreZoom {0 ps} [eval simtime]
-
-  # Get performance-related statistics about elaboration and simulation
-  ::fwk::printCBM "\n== SIMULATION STATS =="
-  echo "------------------------------------------------------------"
-  echo [simstats]
-  echo "------------------------------------------------------------\n"
-
-  ::fwk::printInfo "Simulation transcript : [transcript path]\n"
 }
 
 # ==============================================================================

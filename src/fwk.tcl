@@ -30,7 +30,6 @@ namespace eval ::fwk {
   variable ProjectName
   variable ProjectConf
   variable ToolType
-  variable CoSimTool ""
 
   variable PrjPath
   variable PrjBuildName
@@ -54,17 +53,9 @@ namespace eval ::fwk {
 
   variable IpFlow 0
 
-  # array set AddressSpace {}
-  # set AddressSpace   {}
-  # set AddressSpaceDict   {}
-  # set AddressSpaceChDict {}
-  # set RdlFiles {}
-
-  variable SimTop {}
-  variable SimTime {}
   # ==============================================================================
   ## @brief
-  # addFwModule {ns InstanceName TclFile}
+  # addModule {ns ModuleDict}
   #   adds firmware module to the fwk namespace
   #   creates a new namespace under ::fwk::src::{InstanceName} with dedicated procedures
   #   as well sources provided module TclFile
@@ -236,8 +227,11 @@ proc ::fwk::addModule {ns ModuleDict} {
     variable Name ""
     variable Info
     variable Config
+    variable Top ""
     variable Sources {}
     variable Templates {}
+    variable AddressSpace {}
+    variable Tests {}
 
     variable Path ""
     variable CurrentNamespace {}
@@ -252,8 +246,6 @@ proc ::fwk::addModule {ns ModuleDict} {
     variable Ver
     variable Timestamp
 
-    # array set AddressSpace {}
-    variable AddressSpace {}
 
     set InstanceName [dict get $::fwk::tmpModuleDict InstanceName]
     set CurrentNamespace [namespace current]
@@ -271,6 +263,7 @@ proc ::fwk::addModule {ns ModuleDict} {
     interp alias {}  ${CurrentNamespace}::getConfig {} ::fwk::getConfig ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::setInfo {} ::fwk::setInfo ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::getInfo {} ::fwk::getInfo ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addTest {} ::fwk::addTest ${CurrentNamespace}
 
     interp alias {}  ${CurrentNamespace}::addSources {} ::fwk::addSources ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::procTemplates {} ::fwk::procTemplates ${CurrentNamespace}
@@ -424,13 +417,14 @@ proc ::fwk::loadProjectInfo {cfgFile} {
   }
 
   set ::fwk::PrjBuildName ${::fwk::ProjectName}_${::fwk::ProjectConf}
+
   set ::fwk::PrjPath      [file join $::fwk::ProjectPath prj]
   set ::fwk::PrjBuildPath [file join $::fwk::PrjPath $::fwk::PrjBuildName]
   set ::fwk::PrjCmpPath   [file join $::fwk::PrjBuildPath compiled_res]
   set ::fwk::WorkspacePath $::fwk::PrjBuildPath
   set ::fwk::PlatformName  ${::fwk::ProjectName}_platform
-  set ::fwk::IpRepoPath    ${::fwk::PrjBuildPath}/ip_repo
-  set ::fwk::HlsIpRepoPath ${::fwk::PrjPath}/hls_ip_repo
+  set ::fwk::IpRepoPath    [file join ${::fwk::PrjBuildPath} ip_repo]
+  set ::fwk::HlsIpRepoPath [file join ${::fwk::PrjPath} hls_ip_repo]
 
   if { [info exists ::env(FWK_HW_FILE)] } {
 
@@ -677,7 +671,7 @@ proc ::fwk::simulateProject {} {
   ::fwk::setSim
 
   ::fwk::printCBM "== SIMULATE =="
-  ::fwk::tool::simProject
+  ::fwk::tool::simProject $::fwk::src::Tests
 
   # # execute doOnBuild
   # ::fwk::doOnSim
@@ -1110,6 +1104,64 @@ proc ::fwk::addSourcesRec {{ns ::fwk::src}} {
 
 # ==============================================================================
 # ------------------------------------------------------------------------------
+proc ::fwk::addTest {ns testCase} {
+  ::fwk::printDebug "${ns}::addTest \{${testCase}\}"
+
+  # --------------------------------------------------
+  # check keys
+  set testCaseKeyList \
+    {\
+       Name \
+       Desc \
+       Top \
+       Type \
+       Time \
+       Module \
+       Generics \
+       Libraries \
+       ToolArgs
+    }
+  set keys [dict keys $testCase]
+  foreach key $keys {
+    if {[lsearch -exact ${testCaseKeyList} $key] <0 } {
+      ::fwk::printError "In $ns not valid key: $key\n
+      addSource \{$testCase\}\n"
+      puts "Valid keys: ${testCaseKeyList}"
+      ::fwk::exit -1
+    }
+  }
+  if { ![dict exists $testCase Type] } {
+    ::fwk::printError "No Test Type provided, Types: hdl, cocotb, vunit in $ns : \{$testCase\}"
+    ::fwk::exit -1
+  }
+  # check type: hdl, cocotb, vunit
+  set type [dict get $testCase Type]
+  set typeList {"hdl" "cocotb" "vunit"}
+  foreach allowedType $typeList {
+    if {[lsearch -exact ${testCaseKeyList} $key] <0 } {
+      ::fwk::printError "In $ns not valid test Type:  \{$testCase\}"
+      ::fwk::exit -1
+    }
+  }
+  if { $type == "cocotb" } { ; # check if module key exists in case of cocotb
+    if { ![dict exists $testCase Module] } {
+      ::fwk::printError "No python `Module` name provided for 'cocotb' test: \{$testCase\}"
+      ::fwk::exit -1
+    }
+  }
+
+  if { ![dict exists $testCase Generics] } {
+    dict set testCase Generics {}
+  }
+  if { ![dict exists $testCase Libraries] } {
+    dict set testCase Libraries ""
+  }
+
+  lappend ${ns}::Tests $testCase
+
+}
+# ==============================================================================
+# ------------------------------------------------------------------------------
 proc ::fwk::procTemplates {ns} {
   ::fwk::printInfo "Processing Templates ${ns}::Templates"
 
@@ -1477,7 +1529,7 @@ proc ::fwk::genPrjVerFile {{ns ::fwk} fileType fileName} {
       regsub -all {{PKG_NAME}} $template $pkgName subbed
       regsub -all {{PRJ_VERSION}} $subbed [format %08x $::fwk::Ver] subbed
       regsub -all {{PRJ_TIMESTAMP}} $subbed [format %08x $::fwk::Timestamp] subbed
-      regsub -all {{PRJ_SHASUM}} $sub bed [format %08x $::fwk::VerShasum] subbed
+      regsub -all {{PRJ_SHASUM}} $subbed [format %08x $::fwk::VerShasum] subbed
 
       set curDir [pwd]
       cd [subst $${ns}::TclPath]
