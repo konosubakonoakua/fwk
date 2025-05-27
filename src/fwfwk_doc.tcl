@@ -221,20 +221,20 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
   set ipModules [::fwfwk::utils::listns ::fwfwk::ip]
 
   set modPaths {}
-
+  
   # Process source modules
   foreach module $srcModules {
     set modPath [subst $${module}::Path]
-    puts ">> Found source module: $module"
-    puts "   Resolved path: $modPath"
+    ::fwfwk::printInfo ">> Found source module: $module"
+    ::fwfwk::printInfo "   Resolved path: $modPath"
     lappend modPaths $modPath
   }
 
   # Process IP modules
   foreach module $ipModules {
     set modPath [subst $${module}::Path]
-    puts ">> Found IP module: $module"
-    puts "   Resolved path: $modPath"
+    ::fwfwk::printInfo ">> Found IP module: $module"
+    ::fwfwk::printInfo "   Resolved path: $modPath"
     lappend modPaths $modPath
   }
 
@@ -243,18 +243,18 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
 
   # Iterate through each unique module path
   foreach modPath $smodPaths {
-    puts ">> Processing module at path: $modPath"
+    ::fwfwk::printInfo ">> Processing module at path: $modPath"
 
     set repoPathLen [string length ${::fwfwk::ProjectPath}]
     set start_path "[string range $modPath [expr {$repoPathLen+1}] end]/doc"
     set antoraPath "$modPath/doc/antora.yml"
 
-    puts "   Checking for: $antoraPath"
+    ::fwfwk::printInfo "   Checking for: $antoraPath"
     if {[file exists $antoraPath]} {
-      puts "   ✓ Found antora.yml — adding $start_path to playbook"
+      ::fwfwk::printInfo "   ✓ Found antora.yml — adding $start_path to playbook"
       puts $antoraPlaybook "      - $start_path"
     } else {
-      puts "   ✗ No antora.yml found — skipping"
+      ::fwfwk::printInfo "   ✗ No antora.yml found — skipping"
     }
   }
 
