@@ -215,21 +215,47 @@ proc ::fwfwk::doc::genAntoraPlaybook {} {
   puts $antoraPlaybook "      - doc"
 
   #set nl [::fwfwk::createNamespacesList ::fwfwk::src]
-  set nl [::fwfwk::utils::listns ::fwfwk::src]
+  # Collect source modules
+  set srcModules [::fwfwk::utils::listns ::fwfwk::src]
+  # Collect IP modules
+  set ipModules [::fwfwk::utils::listns ::fwfwk::ip]
+
   set modPaths {}
-  foreach module $nl {
-    lappend modPaths [subst $${module}::Path ]
+
+  # Process source modules
+  foreach module $srcModules {
+    set modPath [subst $${module}::Path]
+    puts ">> Found source module: $module"
+    puts "   Resolved path: $modPath"
+    lappend modPaths $modPath
   }
+
+  # Process IP modules
+  foreach module $ipModules {
+    set modPath [subst $${module}::Path]
+    puts ">> Found IP module: $module"
+    puts "   Resolved path: $modPath"
+    lappend modPaths $modPath
+  }
+
+  # Remove duplicates and sort
   set smodPaths [lsort -unique $modPaths]
 
+  # Iterate through each unique module path
   foreach modPath $smodPaths {
-    puts "Adding repo of $module"
+    puts ">> Processing module at path: $modPath"
+
     set repoPathLen [string length ${::fwfwk::ProjectPath}]
     set start_path "[string range $modPath [expr {$repoPathLen+1}] end]/doc"
-    if {[file exists $modPath/doc/antora.yml]} {
-      puts $antoraPlaybook "      - $start_path"
-    }
+    set antoraPath "$modPath/doc/antora.yml"
 
+    puts "   Checking for: $antoraPath"
+    if {[file exists $antoraPath]} {
+      puts "   ✓ Found antora.yml — adding $start_path to playbook"
+      puts $antoraPlaybook "      - $start_path"
+    } else {
+      puts "   ✗ No antora.yml found — skipping"
+    }
   }
 
   close $antoraPlaybook
@@ -329,4 +355,3 @@ proc ::fwfwk::doc::genAdocReg {} {
   file delete -force $::fwfwk::ProjectPath/doc/modules/addressmap_$::fwfwk::ProjectConf/pages
   file copy -force $::fwfwk::addr::ArtifactsPath/adoc/ $::fwfwk::ProjectPath/doc/modules/addressmap_$::fwfwk::ProjectConf/pages
 }
-
