@@ -214,8 +214,10 @@ proc ::fwk::addModule {ns ModuleDict} {
     }
     cd $curDir
   }
+  # add modules to IP namespace if packageing needed
+  namespace eval ::fwk::ip {}
 
-  # Save the Configuration parameters inside fwk namespace 
+  # Save the Configuration parameters inside fwk namespace
   # such that we can influence the ${ns}::${InstanceNs} namespace
   # set ::fwk::tmpModConfVars $ConfigVars
   set ::fwk::tmpModuleDict $ModuleDict
@@ -1015,14 +1017,48 @@ proc ::fwk::addTemplate {ns srcDict} {
     ::fwk::printError "No template OutType prvided, e.g. OutType \"vhdl\" in $ns : \{$srcDict\}"
     ::fwk::exit -1
   }
-  # map keys into add sources,
-  # Type  goes into Template
-  # OutType goes into Type
-  dict set srcDict Template [dict get $srcDict Type]
-  dict set srcDict Type [dict get $srcDict OutType]
-  dict unset srcDict OutType
+  set virtual 0
+  if { [dict exists $srcDict Virt]  &&  [dict get $srcDict Virt]} { set vurtual 1 }
 
-  ::fwk::addSource $ns $srcDict
+  if { $virtual == 0 } {
+    if {[catch { set curFiles [glob -types f [dict get $srcDict File]] } resulttext ]} {
+      ::fwk::printError "In $ns source file does not exist:\n
+      addSource \{$srcDict\} \n
+                Note: add `Virt True` key to bypass glob check and path normalization.\n"
+      ::fwk::exit -1
+    }
+  }
+  # --------------------------------------------------
+  # for each element on the glob list copy other dict keys
+  # and add to Sources list or Template list
+  foreach src $curFiles {
+    set srcPath [file normalize $src]
+    set tmpDict [dict replace $srcDict File $srcPath]
+    # dict set tmpDict Type [::fwk::utils::setSrcType $type $srcPath]
+
+    if { [dict exists $srcDict Out] } {
+      set tplOutFilePath [file normalize [dict exists $srcDict Out]]
+    } else {
+      set tplOutFile "[string range [file normalize $srcPath] [string length $::fwk::ProjectPath] end]"
+      set tplOutFilePath ${::fwk::PrjBuildPath}${tplOutFile}
+    }
+
+    dict set tmpDict OutType [::fwk::utils::setSrcType [dict get $tmpDict OutType] $srcPath]
+    dict set tmpDict Out $tplOutFilePath
+    lappend ${ns}::Templates $tmpDict
+
+    dict set tmpDict Template [dict get $srcDict Type]
+    dict set tmpDict Type [dict get $srcDict OutType]
+    dict set tmpDict In $srcPath
+    dict unset tmpDict OutType
+    # dict remove $tmpDict Template
+    dict unset tmpDict Out
+    dict set tmpDict File $tplOutFilePath
+    # lappend ${ns}::Sources $tmpDict
+
+    ::fwk::addSource $ns $tmpDict
+  }
+
 }
 
 proc ::fwk::addSource {ns srcDict} {
@@ -1038,6 +1074,7 @@ proc ::fwk::addSource {ns srcDict} {
        Library \
        Template \
        Out \
+       In \
        UsedIn \
        ProcOrder \
        Fileset \
@@ -1114,27 +1151,8 @@ proc ::fwk::addSource {ns srcDict} {
     # if template add it to template list and outsource to source list
     dict set tmpDict Type [::fwk::utils::setSrcType $type $srcPath]
 
-    if { $template } {
+    lappend ${ns}::Sources $tmpDict
 
-      if { [dict exists $srcDict Out] } {
-        set tplOutFilePath [file normalize [dict exists $srcDict Out]]
-      } else {
-        set tplOutFile "[string range [file normalize $srcPath] [string length $::fwk::ProjectPath] end]"
-        set tplOutFilePath ${::fwk::PrjBuildPath}${tplOutFile}
-      }
-
-      dict set tmpDict Out $tplOutFilePath
-      lappend ${ns}::Templates $tmpDict
-
-      dict remove $tmpDict Template
-      dict remove $tmpDict Out
-      dict set tmpDict File $tplOutFilePath
-      lappend ${ns}::Sources $tmpDict
-
-    } else { # no tempalte
-      lappend ${ns}::Sources $tmpDict
-
-    }
   }
 
 }
@@ -1223,7 +1241,7 @@ proc ::fwk::procTemplates {ns} {
     set outFile [dict get $templateDict Out]
 
     file mkdir [file dirname $outFile]
-    switch [string tolower [dict get $templateDict Template]] {
+    switch [string tolower [dict get $templateDict Type]] {
       "jinja2" {
         # create json type context
         set context {}
@@ -1731,7 +1749,6 @@ proc ::fwk::addAddressSpace {ns argDict} {
   # ceck and init tree
   ::fwk::addr::tree::init_tree ${ns}::AddressSpace
 
-  dict set ${ns}::AddressSpace Ns $ns
   # check parent key
   # if not set check channel and assign parent as channel or 0
   set parent_id [dict get $argDict Parent]

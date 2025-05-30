@@ -29,6 +29,7 @@ namespace eval ::fwk::addr {
   variable UserTemplateDir
   variable MapMergeThr 256
   variable MapMergeChs {0 1 2 3 4 5 13 14 15 16}; # Default
+  variable Sources {}
 }
 
 # namespace with addtess space tree proceudres

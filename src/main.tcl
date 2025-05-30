@@ -44,6 +44,8 @@ proc ::fwk::main {args} {
   set ScriptPath [file dirname $dispScriptFile]
   set ExecutionPath [pwd]
 
+  lappend ::auto_path [file join $ScriptPath tcllib2.0]
+
   set ::fwk::GuiMode 0 ;       # default no gui
   set ::fwk::ShellMode 0 ;     # default no shell
 
@@ -84,6 +86,7 @@ proc ::fwk::main {args} {
   sourceFwkFile fwk.tcl
 
   # sourceFwkFile fwk utils library
+  sourceFwkFile fwk_json.tcl
   sourceFwkFile fwk_utils.tcl
 
   # sourceFwkFile fwk address library
@@ -264,6 +267,8 @@ proc ::fwk::run { args } {
         return -1
       }
     }
+    # update json after each step
+    ::fwk::json::exportProjectJson
   }
   return 0
 }
