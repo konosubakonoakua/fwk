@@ -39,6 +39,7 @@ namespace eval ::fwk {
 
   variable SrcPath
 #  variable LibPath
+  variable TopLanguage "vhdl"
   variable DefLibrary "deflibrary"
 
   variable NamespacesList {}
@@ -673,7 +674,7 @@ proc ::fwk::simulateProject {} {
   ::fwk::setSim
 
   ::fwk::printCBM "== SIMULATE =="
-  ::fwk::tool::simProject $::fwk::src::Tests
+  ::fwk::tool::simProject [::fwk::testInfo]
 
   # # execute doOnBuild
   # ::fwk::doOnSim
@@ -737,18 +738,16 @@ proc ::fwk::createOutDir {} {
 proc ::fwk::testProject {} {}
 
 # ==============================================================================
-proc ::fwk::testsPrint {{testCases ::fwk::src::Tests}} {
+proc ::fwk::testsPrint {{testCases ""}} {
 
   puts "+[string repeat - 14]+[string repeat - 10]+[string repeat - 56]+"
   puts [format "| %-*s | %-*s | %-*s |"  12 "Name" 8 "Type" 54 "Top (Module)"]
   puts "+[string repeat - 14]+[string repeat - 10]+[string repeat - 56]+"
 
-  foreach test $::fwk::src::Tests {
-    set name [dict get $test Name]
-    if {[info exists ::env(FWK_TESTS)]} {
-      if {![regexp -nocase $::env(FWK_TESTS) $name match]} {
-        continue }}
+  if { $testCases == ""} { set testCases $::fwk::src::Tests}
 
+  foreach test $testCases {
+    set name [dict get $test Name]
     if {[dict exists $test Module]} {
       set top "[dict get $test Top] ([dict get $test Module])"
     } else {
@@ -766,25 +765,32 @@ proc ::fwk::testsPrint {{testCases ::fwk::src::Tests}} {
 }
 proc ::fwk::testInfo {} {
   # print all tests
+  set tests {}
   if {$::fwk::ToolType == "shell"} {
     ::fwk::printCBM "\n== TEST CASES IN TOP =="
     ::fwk::printInfo "Test for all tools. To get tests for a tool type run e.g. make ghdl_test_info"
     ::fwk::testsPrint
+    set tests $::fwk::src::Tests
   } else {
     if { ![info exists ::fwk::tool::TestTypes] } {
       ::fwk::printError "No test types suported by $::fwk::ToolType backend."
     } else {
       ::fwk::printCBM "\n== TEST CASES FOR $::fwk::ToolType =="
-      set tests {}
       foreach test ${::fwk::src::Tests} {
+        set name [dict get $test Name]
+        if {[info exists ::env(FWK_TESTS)]} {
+          if {![regexp -nocase $::env(FWK_TESTS) $name match]} {
+            puts "$name $::env(FWK_TESTS)"
+            continue }}
         set type [dict get $test Type]
         if {[lsearch -exact $::fwk::tool::TestTypes $type] == -1 } {
-          break} ; # only hdl and cocotb types
+          continue } ; # only hdl and cocotb types
         lappend tests $test
       }
       ::fwk::testsPrint $tests
     }
   }
+  return $tests
 }
 
 # ==============================================================================
@@ -1021,7 +1027,7 @@ proc ::fwk::addTemplate {ns srcDict} {
   if { [dict exists $srcDict Virt]  &&  [dict get $srcDict Virt]} { set vurtual 1 }
 
   if { $virtual == 0 } {
-    if {[catch { set curFiles [glob -types f [dict get $srcDict File]] } resulttext ]} {
+    if {[catch { set curFiles [lsort -dictionary [glob -types f [dict get $srcDict File]]] } resulttext ]} {
       ::fwk::printError "In $ns source file does not exist:\n
       addSource \{$srcDict\} \n
                 Note: add `Virt True` key to bypass glob check and path normalization.\n"
@@ -1050,6 +1056,7 @@ proc ::fwk::addTemplate {ns srcDict} {
     dict set tmpDict Template [dict get $srcDict Type]
     dict set tmpDict Type [dict get $srcDict OutType]
     dict set tmpDict In $srcPath
+    dict set tmpDict Virt true
     dict unset tmpDict OutType
     # dict remove $tmpDict Template
     dict unset tmpDict Out
@@ -1096,26 +1103,31 @@ proc ::fwk::addSource {ns srcDict} {
   # check if virtual file - do not run glob
   # e.g. does not exist at the addSource time
   set virtual 0
-  if { [dict exists $srcDict Virt]  &&  [dict get $srcDict Virt]} { set vurtual 1 }
+  if { [dict exists $srcDict Virt]} {
+    set virtual [dict get $srcDict Virt] }
   # --------------------------------------------------
   # Check File and Path Key and resolve glob expresion
   if { [dict exists $srcDict File ] } { ; # File key
     if { $virtual == 0 } {
-      if {[catch { set curFiles [glob -types f [dict get $srcDict File]] } resulttext ]} {
+      if {[catch { set curFiles [lsort -dictionary  [glob -types f [dict get $srcDict File]]] } resulttext ]} {
+        ::fwk::printError "In $ns source file does not exist:\n
+      addSource \{$srcDict\} \n
+      Note: add `Virt true` key to bypass glob check and path normalization.\n"
+        ::fwk::exit -1
+      }
+    } else {
+      set curFiles [dict get $srcDict File]
+    }
+  } elseif { [dict exists $srcDict Path ] } { ; # Path key
+    if { $virtual == 0 } {
+      if {[catch { set curFiles [lsort -dictionary [glob -types d [dict get $srcDict Path]]] } resulttext ]} {
         ::fwk::printError "In $ns source file does not exist:\n
       addSource \{$srcDict\} \n
       Note: add `Virt True` key to bypass glob check and path normalization.\n"
         ::fwk::exit -1
       }
-    }
-  } elseif { [dict exists $srcDict Path ] } { ; # Path key
-    if { $virtual == 0 } {
-      if {[catch { set curFiles [glob -types d [dict get $srcDict Path]] } resulttext ]} {
-        ::fwk::printError "In $ns source file does not exist:\n
-      addSource \{$srcDict\} \n
-      Note: add `Virt True` key to bypass glob check and path normalization.\n"
-      ::fwk::exit -1
-      }
+    } else {
+      set curFiles [dict get $srcDict Path]
     }
   } else { ; # error
     ::fwk::printError "No 'File' or 'Path' key in \n\{${srcDict}\}"
@@ -1689,7 +1701,7 @@ proc ::fwk::addAddressSpace {ns argDict} {
 
   # normalize file path
   if { [dict exists $argDict File ]} { ; # File key
-    if {[catch { set curFile [glob -types f [dict get $argDict File]] } resulttext ]} {
+    if {[catch { set curFile [lsort -dictionary [glob -types f [dict get $argDict File]]] } resulttext ]} {
       ::fwk::printError "In $ns address space file does not exist:\n
       addAddresSpace \{$argDict\}"
       ::fwk::exit -1

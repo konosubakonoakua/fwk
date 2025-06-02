@@ -19,7 +19,27 @@
 
 package require json::write
 
-namespace eval ::fwk::json {}
+namespace eval ::fwk::json {
+
+  variable keyMap {}
+
+  # -----------------------------------
+  # default keys map for dict to json conversion
+  dict set keyMap Name      string
+  dict set keyMap Type      string
+  dict set keyMap UsedIn    string
+  dict set keyMap Desc      string
+  dict set keyMap Parent    string
+  dict set keyMap Libraries string
+  dict set keyMap Library   string
+
+  dict set keyMap Config    array
+  dict set keyMap ToolArgs  array
+  dict set keyMap Generics  array
+  dict set keyMap Sources   dictlist
+  dict set keyMap Templates dictlist
+
+}
 
 proc ::fwk::json::dict2json { mydict {keyMap {}} {last 0} } {
 
@@ -128,24 +148,10 @@ proc ::fwk::json::exportProjectJson {} {
   }
   dict set JsonDict AddressSpace $::fwk::src::AddressSpace
 
-  # -----------------------------------
-  # keys map for dict to json conversion
-  dict set keyMap Name      string
-  dict set keyMap Type      string
-  dict set keyMap UsedIn    string
-  dict set keyMap Desc      string
-  dict set keyMap Parent    string
-  dict set keyMap Libraries string
-  dict set keyMap Library   string
-
-  dict set keyMap Config    array
-  dict set keyMap ToolArgs  array
-  dict set keyMap Generics  array
-  dict set keyMap Sources   dictlist
-  dict set keyMap Templates dictlist
 
   # -----------------------------------
   # convert and save json to file
+  variable keyMap
   set jsonFile [open [file join $::fwk::PrjBuildPath $::fwk::PrjBuildName.json] w]
   puts $jsonFile [dict2json $JsonDict $keyMap]
   # puts $jsonFile [::fwk::utils::dict2json $JsonDict]

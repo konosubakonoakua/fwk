@@ -189,11 +189,6 @@ $(error XILINX_HLS is not defined! Please consider adding the path to "../Xilinx
 endif
 endif
 
-
-# ----------------------------------------------------------------------------
-# include pythonpath if exists
--include prj/${ProjectName}_${ProjectConf}/pythonpath.env
-
 # ----------------------------------------------------------------------------
 # test cases
 ifdef FWK_TESTS
@@ -281,6 +276,10 @@ postbuild: config $(ToolType)_postbuild
 
 sim: config $(ToolType)_sim
 
+test: config $(ToolType)_sim
+
+tests_tool_info: config $(ToolType)_test_info
+
 csim: config $(ToolType)_csim
 
 clean: config $(ToolType)_clean
@@ -296,7 +295,7 @@ version: config
 init: config
 	$(TCLSH) ./fwk/src/main.tcl init -c ${cfgFile} -t shell --colorterm ${COLORTERM} --exit
 
-test_info: config
+tests: config
 	$(TCLSH) ./fwk/src/main.tcl init test_info -c ${cfgFile} -t shell --colorterm ${COLORTERM} --exit
 
 map: config
