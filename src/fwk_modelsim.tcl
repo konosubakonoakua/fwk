@@ -31,6 +31,8 @@ variable UseFwkColors  true
 
 variable TestTypes {"hdl" "cocotb"}
 
+variable PythonPath {}
+
 # ==============================================================================
 proc cleanProject {PrjBuildName} {
 }
@@ -38,7 +40,6 @@ proc cleanProject {PrjBuildName} {
 # ==============================================================================
 proc createProject {PrjBuildName} {
   variable SourcesList
-  # set SourcessArray {}
 
   addToolLibraries
 }
@@ -49,6 +50,7 @@ proc buildProject {args} {
 
 # ==============================================================================
 proc compileSources {} {
+  variable PythonPath
   variable SourcesList
   variable last_compile_time
 
@@ -57,16 +59,12 @@ proc compileSources {} {
     # Currently GHDL HDL supports VHDL only
     set srcFile [dict get $srcDict File]
     set srcType [dict get $srcDict Type]
-    set srcLib  [dict get $srcDict Library]
+    set srcLib [string tolower [dict get $srcDict Library]]
 
     if {$srcType == "python_path" } {
       set srcPath [dict get $srcDict Path]
       # puts "----- addiong python path\n$srcPath"
-      if { [info exists ::env(PYTHONPATH)] } {
-        set ::env(PYTHONPATH) "${srcPath}:$::env(PYTHONPATH)"
-      } else {
-        set ::env(PYTHONPATH) ${srcPath}
-      }
+      lappend PythonPath ${srcPath}
       continue
     }
 
@@ -90,10 +88,19 @@ proc compileSources {} {
 
   set last_compile_time [clock seconds]
 
+  variable PythonPath
+  if { [info exists ::env(PYTHONPATH)] } {
+    set ::env(PYTHONPATH) "[join $PythonPath :]:$::env(PYTHONPATH)"
+  } else {
+    set ::env(PYTHONPATH) [join $PythonPath :]
+  }
+
   # Dump python path for file so it can be used in simulation
-  set pythonEnvFile [open puthonpath.env w]
-  puts $pythonEnvFile "PYTHONPATH=$::env(PYTHONPATH)"
+  set pythonEnvFile [open pythonpath.env w]
+  # : in the end to remove '\n' character when readback, bug?
+  puts $pythonEnvFile "$::env(PYTHONPATH):"
   close $pythonEnvFile
+
 }
 
 # ==============================================================================
@@ -116,7 +123,7 @@ proc addToolLibraries {} {
   if { [info exists ::env(XILINX_VIVADO)] } {
     set path "$::env(XILINX_VIVADO)/data/verilog/src"
     if { [file exists $path]} {
-      lappend SourcesList [list $path/glbl.v "Verilog" "defaultlib"]
+      lappend SourcesList [list $path/glbl.v "Verilog" $::fwk::DefLibrary]
     }
   }
 }
@@ -135,27 +142,24 @@ proc simProject {testCases} {
   variable ColorScheme
   variable UseFwkColors
 
+  set buildenv [open pythonpath.env r]
+  set variable [read -nonewline $buildenv]
+  close $buildenv
+  set ::env(PYTHONPATH) $variable
+
   foreach test $testCases {
     set name [dict get $test Name]
-    set top [dict get $test Top]
+    set top [string tolower [dict get $test Top]]
     set type [dict get $test Type]
     set simLibs [dict get $test Libraries]
     set varg {}
-
-    # filter tests
-    if {[info exists ::env(FWK_TESTS)]} {
-      if {![regexp -nocase $::env(FWK_TESTS) $name match]} {
-        continue }}
-    if {[lsearch -exact $TestTypes $type] == -1 } {
-      ::fwk::printInfo "Skiping test \{$test\} - not suported type $type"
-      continue } ; # only hdl and cocotb types
 
     lappend varg -t
     lappend varg 1ps
 
     foreach lib $simLibs {
       lappend varg -L
-      lappend varg $lib
+      lappend varg [string tolower $lib]
     }
     if {$type == "cocotb" } {
 
@@ -179,7 +183,9 @@ proc simProject {testCases} {
     }
 
     lappend varg $top
-    eval vsim $varg
+
+    ::fwk::printInfo "vsim $varg"
+    vsim {*}$varg
 
     view structure
     view signals
