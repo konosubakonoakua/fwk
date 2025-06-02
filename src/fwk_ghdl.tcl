@@ -209,15 +209,18 @@ proc saveProject {} {
     # set CMakeLibListFile [open ${workDir}/CMakeLists.txt w]
     # puts $CMakeLibListFile "cmake_minimum_required(VERSION 3.3)"
     # Set the project name
+    set outFiles {}
 
     foreach src $sourcess {
       set srcPath  [lindex $src 0]
+      set srcArgs  [lindex $src 1]
+      set ghdlFlags [concat $ghdlFlags $srcArgs ]
       set fileName [file rootname [file tail $srcPath]]
       set outFile "${workDir}/$fileName.o"
       if {[lsearch -index 0 $dependences $outFile] >= 0} {
+        if {[lsearch $outFiles $outFile] >= 0} {continue; }
         lappend outFiles $outFile
         set deps [lindex [lsearch -index 0 -inline $dependences $outFile] 1]
-        lappend outFileList $outFile
         puts $CMakeListFile "list (APPEND \"$outVarName\" \"$outFile\" )"
         puts $CMakeListFile "list (APPEND \"OUT_FILES\" \"$outFile\" )"
         puts $CMakeListFile "add_custom_command("
@@ -243,11 +246,11 @@ proc saveProject {} {
     set type [dict get $test Type]
     if {[lsearch -exact $TestTypes $type] == -1 } {
       ::fwk::printInfo "Skiping test \{$test\} - not suported type $type"
-      break} ; # only hdl and cocotb types
+      continue} ; # only hdl and cocotb types
 
-    set flags ""
+    set simFlags ""
     if {[dict exists $test ToolArgs ghdl]} {
-      set flags [dict get $test ToolArgs ghdl]
+      set simFlags [dict get $test ToolArgs ghdl]
     }
 
     set simStopTime ""
@@ -259,7 +262,6 @@ proc saveProject {} {
     if {[dict exists $test Generics]} {
       set generics [dict get $test Generics]
     }
-    puts "=== $generics : $test"
     set ghdlGenerics ""
     foreach {generic value} $generics {
       set ghdlGenerics "${ghdlGenerics} -g${generic}=${value}"
@@ -288,7 +290,7 @@ proc saveProject {} {
       if { [catch { eval exec "$cmdToRun" } cocotblibPy] } {::fwk::printError "cocotb failed: ${cocotblibPy}."; ::fwk::exit -2}
       puts $CMakeListFile "message(STATUS \"Test case: ${module} ${generics}\")"
       puts $CMakeListFile "add_test(NAME $testName"
-      puts $CMakeListFile "  COMMAND ${GHDL} -r --workdir=${::fwk::PrjBuildPath} ${top} ${ghdlGenerics} --assert-level=error --wave=${testName}.ghw --vcd=${testName}.vcd --vpi=$cocotblibPath"
+      puts $CMakeListFile "  COMMAND ${GHDL} -r $ghdlFlags --workdir=${::fwk::PrjBuildPath} ${top} ${ghdlGenerics} ${simFlags} --assert-level=error --wave=${testName}.ghw --vcd=${testName}.vcd --vpi=$cocotblibPath"
       puts $CMakeListFile ")"
       puts $CMakeListFile "set_tests_properties($testName PROPERTIES ENVIRONMENT \"MODULE=$module;TOPLEVEL=$top;TOPLEVEL_LANG=vhdl;LIBPYTHON_LOC=$cocotblibPy;PYTHONPATH=$::env(PYTHONPATH);COCOTB_ANSI_OUTPUT=1\")"
       # Using PASS_REGULAR_EXPRESSION ensures that we detect early failures that prevents cocotb
@@ -298,7 +300,7 @@ proc saveProject {} {
         puts $CMakeListFile "set_tests_properties($testName PROPERTIES ATTACHED_FILES result.xml)"
     } else {
       puts $CMakeListFile "add_test(NAME $testName"
-      puts $CMakeListFile "  COMMAND ${GHDL} -r --workdir=${::fwk::PrjBuildPath} $top ${ghdlGenerics} $simStopTime --assert-level=error --wave=${testName}.ghw --vcd=${testName}.vcd"
+      puts $CMakeListFile "  COMMAND ${GHDL} -r $ghdlFlags --workdir=${::fwk::PrjBuildPath} $top ${ghdlGenerics} $simStopTime ${simFlags} --assert-level=error --wave=${testName}.ghw --vcd=${testName}.vcd"
       puts $CMakeListFile ")"
     }
     set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $test totalmatch synthLib top]
@@ -370,6 +372,10 @@ proc addSources {srcDictList} {
     set srcFile [dict get $srcDict File]
     set srcType [dict get $srcDict Type]
     set srcLib  [dict get $srcDict Library]
+    set srcArgs ""
+    if {[dict exists $srcDict ToolArgs ghdl]} {
+      set srcArgs [dict get $srcDict ToolArgs ghdl]
+    }
     if {$srcType == "python_path" } {
       set srcPath [dict get $srcDict Path]
       puts "----- addiong python path\n$srcPath"
@@ -381,7 +387,7 @@ proc addSources {srcDictList} {
     }
     if { $srcType == "vhdl" ||  $srcType == "vhdl2008" } {
       set idx [findLibIndex $srcLib]
-      lappend SourcesArray($idx,$srcLib) $srcFile
+      lappend SourcesArray($idx,$srcLib) [list $srcFile $srcArgs]
     }
   }
 }
