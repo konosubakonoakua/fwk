@@ -17,15 +17,19 @@
 # cocotb simulation backend
 # --------------------------------------------------------------------------- #
 
-# ==============================================================================
-proc createProject {PrjBuildName} {
-
-  ::fwk::printInfo "Creating library: work"
-  variable Libraries
-  lappend Libraries work
-  variable Vhdl_work ""
+namespace eval ::fwk::tool {
+  # default tool flags
+  variable Libraries {}
   variable Verilog ""
   variable UseVhdl2008 0
+
+  variable TestTypes {"cocotb"}
+  variable PythonPath {}
+
+}
+# ==============================================================================
+proc createProject {PrjBuildName} {
+  file delete -force pythonpath.env
 }
 
 # ==============================================================================
@@ -36,14 +40,20 @@ proc buildProject {args} {
 proc openProject {PrjBuildName} {}
 
 # ==============================================================================
-proc closeProject {} {}
+proc closeProject {} {
+}
 
 # ==============================================================================
 proc saveProject {} {
+  variable TestTypes
 
   variable Libraries
   variable Verilog
   variable UseVhdl2008
+
+  foreach library $Libraries {
+    variable Vhdl_$library
+  }
 
   if {[info exists ::fwk::TopLanguage] == 0} {
     set ::fwk::TopLanguage vhdl
@@ -53,40 +63,48 @@ proc saveProject {} {
     set ::fwk::Simulator ghdl
   }
 
-  foreach library $Libraries {
-    variable Vhdl_$library
-  }
-
-  set idx [lsearch $Libraries "work"]
-  set Libraries [lreplace $Libraries $idx $idx]
-
   ::fwk::printDivider
   ::fwk::printInfo "Saving project information"
   ::fwk::printDivider
 
-  set fp_tests [open [file join $::fwk::WorkspacePath test_list.txt] "w"]
+  foreach test ${::fwk::src::Tests} {
+    set testName [dict get $test Name]
+    set top  [dict get $test Top]
+    set type [dict get $test Type]
 
-  foreach test $::fwk::src::SimTop {
+    if {[lsearch -exact $TestTypes $type] == -1 } {
+      ::fwk::printInfo "Skiping test \{$test\} - not suported type $type"
+      continue } ; # only hdl and cocotb types
 
+    set test_module [dict get $test Module]
+    set generics ""
+    if {[dict exists $test Generics]} {
+      set generics [dict get $test Generics]
+    }
 
-    set test_filename [file tail [lindex $test 0]]
-    set test_module [file rootname $test_filename]
-    set makefile_name Makefile_$test_module
+    set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $top totalmatch topLib top]
+    if { $match == 0 } {
+      set topLib $::fwk::DefLibrary
+    }
+    # remove top libary from the list
+    set idx [lsearch $Libraries ${topLib}]
+    set Libraries [lreplace $Libraries $idx $idx]
 
-    file delete -force [file join $::fwk::WorkspacePath $test_filename]
-    file link -symbolic [file join $::fwk::WorkspacePath $test_filename] [lindex $test 0]
+    set makefile_name Makefile_$testName
 
-    ::fwk::printInfo "Generating $makefile_name"
+    ::fwk::printInfo "Generating ${makefile_name}"
 
-    puts $fp_tests "$makefile_name [lindex $test]"
+    # puts $fp_tests "${makefile_name} [lindex $testName]"
+    set library_variable Vhdl_${topLib}
 
     set fp [open [file join $::fwk::WorkspacePath $makefile_name] "w"]
+    puts $fp "-include=pythonpath.env"
     puts $fp "TOPLEVEL_LANG = $::fwk::TopLanguage"
     puts $fp "MODULE = $test_module"
-    puts $fp "TOPLEVEL = $::fwk::src::Top"
-    puts $fp "SIM = $::fwk::Simulator"
+    puts $fp "TOPLEVEL = $top"
+    puts $fp "SIM ?= $::fwk::Simulator"
     puts $fp "VERILOG_SOURCES += $Verilog"
-    puts $fp "VHDL_SOURCES += $Vhdl_work"
+    puts $fp "VHDL_SOURCES += [set $library_variable]"
 
     foreach library $Libraries {
       set library_variable Vhdl_$library
@@ -97,7 +115,7 @@ proc saveProject {} {
     puts $fp "WAVES = 1"
     puts $fp "RANDOM_SEED = 1234567890"
     if {[llength $test] > 1} {
-      puts $fp [genericParamGenerator [lrange $test 1 end]]
+      puts $fp [genericParamGenerator $top $generics]
     }
 
     if {$::fwk::TopLanguage == "vhdl"} {
@@ -114,9 +132,9 @@ proc saveProject {} {
         puts $fp "else ifneq (\$(filter \$(SIM),questa modelsim riviera activehdl),)"
         puts $fp "    COMPILE_ARGS += -2008"
         puts $fp "endif"
-      } else { 
+      } else {
         puts $fp "ifeq (\$(SIM),ghdl)"
-        puts $fp "    EXTRA_ARGS += --std=93"
+        puts $fp "    EXTRA_ARGS += --std=93c"
         puts $fp "    SIM_ARGS += --wave=dump.ghw --vcd=dump.vcd"
         puts $fp "else ifeq (\$(SIM),nvc)"
         puts $fp "    EXTRA_ARGS += --std=93"
@@ -138,13 +156,25 @@ proc saveProject {} {
 
     puts $fp "include \$(shell cocotb-config --makefiles)/Makefile.sim"
     close $fp
+    ::fwk::printInfo "Saved Makefile in $::fwk::WorkspacePath $makefile_name"
   }
 
-  close $fp_tests
+  variable PythonPath
+  if { [info exists ::env(PYTHONPATH)] } {
+    set ::env(PYTHONPATH) "[join $PythonPath :]:$::env(PYTHONPATH)"
+  } else {
+    set ::env(PYTHONPATH) [join $PythonPath :]
+  }
+
+  # puts $::env(PYTHONPATH)
+  # Dump python path for file so it can be used in simulation
+  set pythonEnvFile [open pythonpath.env w]
+  puts $pythonEnvFile "$::env(PYTHONPATH):"
+  close $pythonEnvFile
 }
 
 # ==============================================================================
-proc genericParamGenerator {genericParams} {
+proc genericParamGenerator {top generics} {
 
   set makefile_var ""
   set makefile_flag ""
@@ -154,7 +184,7 @@ proc genericParamGenerator {genericParams} {
   if {$::fwk::TopLanguage == "verilog"} {
     if {[lsearch -exact {icarus} $::fwk::Simulator] >= 0} {
       set makefile_var "COMPILE_ARGS"
-      set makefile_flag "-P${::fwk::src::Top}."
+      set makefile_flag "-P${top}."
       set makefile_sep "="
       set makefile_end ""
     } elseif {[lsearch -exact {questa modelsim riviera activehdl} $::fwk::Simulator] >= 0} {
@@ -164,7 +194,7 @@ proc genericParamGenerator {genericParams} {
       set makefile_end ""
     } elseif {[lsearch -exact {vcs} $::fwk::Simulator] >= 0} {
       set makefile_var "COMPILE_ARGS"
-      set makefile_flag "-pvalue+${::fwk::src::Top}/"
+      set makefile_flag "-pvalue+${top}/"
       set makefile_sep "="
       set makefile_end ""
     } elseif {[lsearch -exact {verilator} $::fwk::Simulator] >= 0} {
@@ -174,28 +204,28 @@ proc genericParamGenerator {genericParams} {
       set makefile_end ""
     } elseif {[lsearch -exact {ius xcelium} $::fwk::Simulator] >= 0} {
       set makefile_var "EXTRA_ARGS"
-      set makefile_flag "-defparam \"${::fwk::src::Top}."
+      set makefile_flag "-defparam \"${top}."
       set makefile_sep "="
       set makefile_end "\""
     }
   }
 
   if {$::fwk::TopLanguage == "vhdl"} {
-    if {[lsearch -exact {ghdl questa modelsim riviera activehdl} $::fwk::Simulator] >= 0} {
+    if {[lsearch -exact {ghdl questa modelsim riviera activehdl nvc} $::fwk::Simulator] >= 0} {
       set makefile_var "SIM_ARGS"
       set makefile_flag "-g"
       set makefile_sep "="
       set makefile_end ""
     } elseif {[lsearch -exact {ius xcelium} $::fwk::Simulator] >= 0} {
       set makefile_var "SIM_ARGS"
-      set makefile_flag "-generic \"${::fwk::src::Top}:"
+      set makefile_flag "-generic \"${top}:"
       set makefile_sep "=>"
       set makefile_end "\""
     }
   }
 
   set params_line "$makefile_var +="
-  foreach {param_name param_value} $genericParams {
+  foreach {param_name param_value} $generics {
     append params_line " ${makefile_flag}${param_name}"
     append params_line "${makefile_sep}${param_value}${makefile_end}"
   }
@@ -204,105 +234,85 @@ proc genericParamGenerator {genericParams} {
 }
 
 # ==============================================================================
-proc addSources {args srcList} {
+proc addSources {srcDictList} {
 
+  variable PythonPath
   variable Libraries
   variable Verilog
   variable UseVhdl2008
 
-  # default library work
-  set libraryArg $::fwk::DefLibrarys
+  foreach srcDict $srcDictList {
+    # Currently GHDL HDL supports VHDL only
+    set srcFile [dict get $srcDict File]
+    set srcType [dict get $srcDict Type]
+    set srcLib  [dict get $srcDict Library]
 
-  # parse the library argument
-  set args [::fwk::utils::parseArgValue $args "-lib" libraryArg]
-
-  if { "" != $libraryArg } {
-    if {[lsearch -exact $Libraries $libraryArg] < 0} {
-      ::fwk::printInfo "Creating library: $libraryArg"
-      lappend Libraries $libraryArg
+    if {$srcType == "python_path" } {
+      set srcPath [dict get $srcDict Path]
+      puts "----- addiong python path\n$srcPath"
+      lappend PythonPath ${srcPath}
     }
 
-    variable Vhdl_$libraryArg
-
-  } else {
-    set libraryArg work
-  }
-
-  foreach src $srcList  {
-    set filename [lindex $src 0]
-    set sourceType [lindex $src 1]
-
-    if {[regexp -nocase "^vhdl? ?(20)08$" $sourceType] && !($UseVhdl2008)} {
-      ::fwfwk::printInfo "Detected VHDL 2008 source. Setting the simulator accordingly" 
+    if { $srcType == "vhdl" ||  $srcType == "vhdl2008" } {
+      variable Vhdl_${srcLib}
+      lappend Vhdl_${srcLib} $srcFile
+      if {[lsearch -exact $Libraries $srcLib] < 0} {
+        lappend Libraries $srcLib
+      }
+    } elseif { $srcType == "verilog" || $srcType == "sv" } {
+      lappend Verliog $srcFile
+      if {[lsearch -exact $Libraries $srcLib] < 0} {
+        lappend Libraries $srcLib
+      }
+    }
+    if {$srcType == "vhdl2008"} {
       set UseVhdl2008 1
     }
-
-    if {[file extension $filename] == ".vhd"} {
-      if {[llength $src] == 1 || [llength [lindex $src 2]] == 0} {
-        lappend Vhdl_$libraryArg [file normalize $filename]
-      } else {
-        set library [lindex $src 2]
-
-        if {[lsearch -exact $Libraries $library] < 0} {
-          ::fwk::printInfo "Creating library: $library"
-          lappend Libraries $library
-        }
-
-        variable Vhdl_$library
-        lappend Vhdl_$library [file normalize $filename]
-      }
-    } elseif {[file extension $filename] == ".sv"} {
-      lappend Verilog [file normalize $filename]
-    } elseif {[file extension $filename] == ".v"} {
-      lappend Verilog [file normalize $filename]
-    } else {
-      ::fwk::printError "Not recognized file extension of [file normalize $filename]"
-      ::fwk::exit -1
-    }
   }
+
+
 }
 
 # ==============================================================================
-proc simProject {} {
+proc simProject {testCases} {
 
-  set curDir [pwd]
-  cd $::fwk::WorkspacePath
+  set buildenv [open pythonpath.env r]
+  set variable [read -nonewline $buildenv]
+  close $buildenv
+  set ::env(PYTHONPATH) $variable
 
-  set fp_tests [open test_list.txt "r"]
-  foreach makefile [split [read $fp_tests] "\n"] {
+  foreach test ${testCases} {
+    set testName [dict get $test Name]
+    set top  [dict get $test Top]
+    set type [dict get $test Type]
 
-    if {[file exists [lindex $makefile 0]]} {
+    set makefile_name Makefile_$testName
 
-      ::fwk::printCBM "\n> Running [lindex $makefile 0]\n"
-      ::fwk::printInfo "FILE: [lindex $makefile 1]"
+    ::fwk::printCBM "\n> Running $testName : ${makefile_name}\n"
+    ::fwk::printInfo "FILE: $makefile_name"
 
-      set test_name [string map {Makefile_ ""} [lindex $makefile 0]]
+    set cmdToRun "make -f $makefile_name"
+    if { [catch { eval exec >&@stdout $cmdToRun } resulttext] } {
+      ::fwk::exit -2 "cocotb failed:" }
 
-      exec make -f [lindex $makefile 0] >&@stdout
-
-      if {[file exists results.xml]} {
-        ::fwk::releaseFile results.xml $test_name
-        file copy -force results.xml $test_name.xml
-      }
-
-      if {[file exists dump.vcd]} {
-        ::fwk::releaseFile dump.vcd $test_name
-        file copy -force dump.vcd $test_name.vcd
-      }
-
-      if {[file exists dump.ghw]} {
-        ::fwk::releaseFile dump.ghw $test_name
-        file copy -force dump.ghw $test_name.ghw
-      }
-
-      if {[file exists dump.fst]} {
-        ::fwfwk::releaseFile dump.fst $test_name
-        file copy -force dump.fst $test_name.fst
-      }
+    if {[file exists results.xml]} {
+      ::fwk::releaseFile results.xml $testName
+      file copy -force results.xml $testName.xml
     }
+    if {[file exists dump.vcd]} {
+      ::fwk::releaseFile dump.vcd $testName
+      file copy -force dump.vcd $testName.vcd
+    }
+    if {[file exists dump.ghw]} {
+      ::fwk::releaseFile dump.ghw $testName
+      file copy -force dump.ghw $testName.ghw
+    }
+    if {[file exists dump.fst]} {
+      ::fwfwk::releaseFile dump.fst $testName
+      file copy -force dump.fst $testName.fst
+      }
   }
 
-  close $fp_tests
 }
 
 # ==============================================================================
