@@ -57,15 +57,15 @@ proc compileSources {} {
 
   foreach srcDict $SourcesList {
     # Currently GHDL HDL supports VHDL only
-    set srcFile [dict get $srcDict File]
     set srcType [dict get $srcDict Type]
     set srcLib [string tolower [dict get $srcDict Library]]
 
     if {$srcType == "python_path" } {
       set srcPath [dict get $srcDict Path]
-      # puts "----- addiong python path\n$srcPath"
       lappend PythonPath ${srcPath}
       continue
+    } else {
+      set srcFile [dict get $srcDict File]
     }
 
     ::fwk::printInfo "Compiling ${srcFile} Into ${srcLib} library"
@@ -95,11 +95,6 @@ proc compileSources {} {
     set ::env(PYTHONPATH) [join $PythonPath :]
   }
 
-  # Dump python path for file so it can be used in simulation
-  set pythonEnvFile [open pythonpath.env w]
-  # : in the end to remove '\n' character when readback, bug?
-  puts $pythonEnvFile "$::env(PYTHONPATH):"
-  close $pythonEnvFile
 
 }
 
@@ -112,7 +107,14 @@ proc closeProject {} {
 
 # ==============================================================================
 proc saveProject {} {
+
   compileSources
+
+  # Dump python path for file so it can be used in simulation
+  set pythonEnvFile [open pythonpath.env w]
+  # : in the end to remove '\n' character when readback, bug?
+  puts $pythonEnvFile "$::env(PYTHONPATH):"
+  close $pythonEnvFile
 }
 
 # ==============================================================================
@@ -123,7 +125,7 @@ proc addToolLibraries {} {
   if { [info exists ::env(XILINX_VIVADO)] } {
     set path "$::env(XILINX_VIVADO)/data/verilog/src"
     if { [file exists $path]} {
-      lappend SourcesList [list $path/glbl.v "Verilog" $::fwk::DefLibrary]
+      lappend SourcesList [dict create File "$path/glbl.v" Type "verilog" Library "$::fwk::DefLibrary"]
     }
   }
 }
