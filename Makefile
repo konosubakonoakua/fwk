@@ -191,8 +191,8 @@ endif
 
 # ----------------------------------------------------------------------------
 # test cases
-ifdef FWK_TESTS
-GHDL_TESTS=-R ${FWK_TESTS}
+ifdef FWK_TEST
+GHDL_TESTS=-R ${FWK_TEST}
 endif
 
 # ----------------------------------------------------------------------------
@@ -295,7 +295,7 @@ version: config
 init: config
 	$(TCLSH) ./fwk/src/main.tcl init -c ${cfgFile} -t shell --colorterm ${COLORTERM} --exit
 
-tests: config
+tests_info: config
 	$(TCLSH) ./fwk/src/main.tcl init test_info -c ${cfgFile} -t shell --colorterm ${COLORTERM} --exit
 
 map: config

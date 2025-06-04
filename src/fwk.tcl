@@ -744,8 +744,6 @@ proc ::fwk::testsPrint {{testCases ""}} {
   puts [format "| %-*s | %-*s | %-*s |"  12 "Name" 8 "Type" 54 "Top (Module)"]
   puts "+[string repeat - 14]+[string repeat - 10]+[string repeat - 56]+"
 
-  if { $testCases == ""} { set testCases $::fwk::src::Tests}
-
   foreach test $testCases {
     set name [dict get $test Name]
     if {[dict exists $test Module]} {
@@ -769,8 +767,8 @@ proc ::fwk::testInfo {} {
   if {$::fwk::ToolType == "shell"} {
     ::fwk::printCBM "\n== TEST CASES IN TOP =="
     ::fwk::printInfo "Test for all tools. To get tests for a tool type run e.g. make ghdl_test_info"
-    ::fwk::testsPrint
-    set tests $::fwk::src::Tests
+    ::fwk::testsPrint ${::fwk::src::Tests}
+    # set tests $::fwk::src::Tests
   } else {
     if { ![info exists ::fwk::tool::TestTypes] } {
       ::fwk::printError "No test types suported by $::fwk::ToolType backend."
@@ -778,14 +776,14 @@ proc ::fwk::testInfo {} {
       ::fwk::printCBM "\n== TEST CASES FOR $::fwk::ToolType =="
       foreach test ${::fwk::src::Tests} {
         set name [dict get $test Name]
-        if {[info exists ::env(FWK_TESTS)]} {
-          if {![regexp -nocase $::env(FWK_TESTS) $name match]} {
-            puts "$name $::env(FWK_TESTS)"
+        if { [info exists ::env(FWK_TEST) ] } {
+          if {![regexp -nocase $::env(FWK_TEST) $name match]} {
             continue }}
         set type [dict get $test Type]
         if {[lsearch -exact $::fwk::tool::TestTypes $type] == -1 } {
           continue } ; # only hdl and cocotb types
         lappend tests $test
+
       }
       ::fwk::testsPrint $tests
     }
