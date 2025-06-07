@@ -235,6 +235,7 @@ proc ::fwk::addModule {ns ModuleDict} {
     variable Templates {}
     variable AddressSpace {}
     variable Tests {}
+    variable Library {}
 
     variable Path ""
     variable CurrentNamespace {}
@@ -253,6 +254,20 @@ proc ::fwk::addModule {ns ModuleDict} {
     set InstanceName [dict get $::fwk::tmpModuleDict InstanceName]
     set CurrentNamespace [namespace current]
     set NsLevel [expr {[llength [split $CurrentNamespace "::"]]/2 - 1}]
+
+    # check and init ddressSpace tree
+    ::fwk::addr::tree::init_tree AddressSpace
+
+    if { [dict exists $::fwk::tmpModuleDict Library]} {
+      set Library [dict get $::fwk::tmpModuleDict Library]
+      if { $Library == "" } {
+        set Library $::fwk::DefLibrary
+      }
+    } else {
+      set Library $InstanceName
+    }
+
+    set ::fwk::LibModuleMap($InstanceName) $Library
 
     # aliases to ::fwk function to be available in new namespace
     interp alias {}  ${CurrentNamespace}::addModule {} ::fwk::addModule ${CurrentNamespace}
@@ -1140,9 +1155,9 @@ proc ::fwk::addSource {ns srcDict} {
     set type [dict get $srcDict Type]
   }
   # --------------------------------------------------
-  # Library: if not defined, default library is the ns name same as InstnaceName
+  # Library: if not defined, use module default library
   if { ![dict exists $srcDict Library] } {
-    dict set srcDict Library [subst $${ns}::InstanceName]
+    dict set srcDict Library [subst $${ns}::Library]
   }
 
   # --------------------------------------------------
@@ -1174,7 +1189,8 @@ proc ::fwk::addSources {ns} {
     ::fwk::printWarning "In ${ns} Sources list empty"
     return
   }
-  ::fwk::tool::addSources [subst $${ns}::Sources]
+  set script "::fwk::tool::addSources $${ns}::Sources"
+  namespace eval $ns $script
 }
 
 proc ::fwk::addSourcesRec {{ns ::fwk::src}} {
@@ -1756,8 +1772,6 @@ proc ::fwk::addAddressSpace {ns argDict} {
 
   # --------------------------------------------------------
   # Add node to the tree
-  # ceck and init tree
-  ::fwk::addr::tree::init_tree ${ns}::AddressSpace
 
   # check parent key
   # if not set check channel and assign parent as channel or 0

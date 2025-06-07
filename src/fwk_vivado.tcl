@@ -45,6 +45,9 @@ proc createProject {PrjBuildName} {
 
   set_property -name {STEPS.WRITE_BITSTREAM.ARGS.BIN_FILE} -value {true} -objects [get_runs impl_1]
 
+  # puts [get_property default_lib [current_project]]
+  set_property default_lib $::fwk::DefLibrary [current_project]
+  ::fwk::printInfo "Setting default library to '[get_property default_lib [current_project]]'"
 }
 
 proc setIpRepos {} {

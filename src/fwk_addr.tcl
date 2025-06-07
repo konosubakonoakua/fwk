@@ -266,7 +266,12 @@ proc ::fwk::addr::addAddrSrc {} {
           set file [open [file join $ArtifactsPath "gen_files_vhdl.txt"] r]
 
           while { [gets $file line] >= 0 } {
-            set library [file tail [file dirname $line]]
+            set addrmap [file tail [file dirname $line]]
+            if { ![info exists ::fwk::LibModuleMap($addrmap)]} {
+              set library $addrmap
+            } else {
+              set library $::fwk::LibModuleMap($addrmap)
+            }
             ::fwk::addSource ::fwk::addr [dict create File $line Library $library Type "vhdl"]
           }
         }
@@ -338,8 +343,8 @@ proc ::fwk::addr::runDesyRdl {outType} {
 
     # puts [exec bash -c $cmdToRun]
     # -----------------------------------------------------------------------------
-    if { [catch { eval exec >&@stdout "$cmdToRun" } resulttext] } {
-      ::fwk::printError "DesyRdl failed:"
+    if { [catch { eval exec  "$cmdToRun >&@stdout" } resulttext] } {
+      ::fwk::printError "DesyRdl failed: $resulttext"
       ::fwk::exit -2
     }
 
