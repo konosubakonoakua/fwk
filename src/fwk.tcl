@@ -109,7 +109,6 @@ namespace eval ::fwk {
 
   proc genPrjVerFile {{ns} fileType fileName} {}
   proc genModVerFile {{ns} fileType fileName} {}
-  # proc addAddressSpace {{ns} {_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 
   # ==============================================================================
   ##   create a list of available namespaces under ::fwk::NamespacesList
@@ -160,13 +159,13 @@ namespace eval ::fwk {
 
 }
 # globally visible procedures which are under each namespace
-proc addModule {InstanceName TclFile} {}
-proc addSrcModuleAsIp {InstanceName TclFile} {}
-proc addSources {args} {}
-proc parseVhdlConfigFile {varName vhdlFile} {}
-proc getVersion {} {}
-proc genModVerFile {fileType fileName} {}
-proc genPrjVerFile {fileType fileName} {}
+# proc addModule {InstanceName TclFile} {}
+# proc addSrcModuleAsIp {InstanceName TclFile} {}
+# proc addSources {args} {}
+# proc parseVhdlConfigFile {varName vhdlFile} {}
+# proc getVersion {} {}
+# proc genModVerFile {fileType fileName} {}
+# proc genPrjVerFile {fileType fileName} {}
 # proc addAddressSpace {{_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 
 # ==============================================================================
@@ -291,7 +290,7 @@ proc ::fwk::addModule {ns ModuleDict} {
     interp alias {}  ${CurrentNamespace}::getVersion {} ::fwk::getVersion ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::genModVerFile {} ::fwk::genModVerFile ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::genPrjVerFile {} ::fwk::genPrjVerFile ${CurrentNamespace}
-    interp alias {}  ${CurrentNamespace}::genHdlFromConfig {} ::fwk::genHdlFromConfig ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addConfigAsHdl {} ::fwk::addConfigAsHdl ${CurrentNamespace}
 
     # sourceFwkFile module tcl file, check absolute and relative path
     set TclFile $::fwk::tmpTclPath
@@ -320,7 +319,7 @@ proc ::fwk::addModule {ns ModuleDict} {
     # running the init proc of a module in order to make sure
     # higher level namespace can influence the init Config parameters.
     if { [llength [namespace which ${CurrentNamespace}::doOnInit]] } {
-      if { [dict exists $fwk::tmpModuleDict Config]} {
+      if { [dict exists $::fwk::tmpModuleDict Config]} {
         foreach {key value} [dict get $::fwk::tmpModuleDict Config] {
           set Config($key) $value
         }
@@ -570,9 +569,6 @@ proc ::fwk::createProject {} {
   ::fwk::printDivider
   ::fwk::printCBM "== PROC TEMPLATES =="
   ::fwk::procTemplatesRec
-
-  # Convert Config variables to HDL Package using Jinja2 templating engine
-  ::fwk::genHdlFromConfig
 
   ::fwk::printDivider
   ::fwk::printCBM "== GEN/ADD ADDRESS SPACE =="
@@ -1939,149 +1935,57 @@ proc ::fwk::releaseFile {path {suffix ""}} {
 # Users can visualize the JSON string as prints on CLI by adding a namespace variable
 # called "printConfigJson"
 
-# This procedure gets called by ::fwk namespace at the end of INIT stage and the beginning of
-# createProject stage.
-proc ::fwk::genHdlFromConfig {} {
+proc ::fwk::addConfigAsHdl {ns {pkgName ""} {type "vhdl"}} {
+  set moduleInstance [subst $${ns}::InstanceName]
+  set moduleName     [subst $${ns}::Name]
 
-  proc exportConfig {ns} {
-
-    if { [info exist ${ns}::addConfigAsHdl] } { # Check if module wants to export Config as VHDL
-        if { [array exists ${ns}::Config] } { # Check if Config variable exists
-          set tailName [namespace tail ${ns}]
-          ::fwk::printInfo "Found Config parameters for ${tailName} module"
-          # Create hdl_config directory inside the PrjBuildPath (if it doesn't exists already)
-          if {![file exists $::fwk::PrjBuildPath/${::fwk::PrjBuildName}.hdl_config]} {
-            file mkdir $::fwk::PrjBuildPath/${::fwk::PrjBuildName}.hdl_config
-          }
-
-          # Choose the path of the generated code, template and the
-          set hdlConfigPath $::fwk::PrjBuildPath/${::fwk::PrjBuildName}.hdl_config/pkg_${tailName}_config.vhd
-          set templatePath  ${::fwk::ProjectPath}/fwk/tpl/tpl_pkg_module_config.vhd.j2
-
-          # Construct a JSON data that contains Config parameters
-          set jsonData "\{ \"Config\" : \{"
-          foreach {key value} [array get ${ns}::Config] {
-            if {[llength $value] > 1} { # List detected (assuming a list has more than one element)
-                # Initialize JSON string for the list
-                set listJson "\["
-                foreach item $value {
-                    append listJson "${item} ,"
-                }
-                # Remove trailing comma and close the list
-                set listJson [string trimright $listJson ,]
-                append listJson "\]"
-                append jsonData "\"list_$key\": $listJson ,"
-                # append the string "list_" in front of the Config parameter if its nested (2D)
-                # Because its hard to resolve list types inside Jinja templates...
-                # Template will then check if parameter has "list_" in front of the Config Parameter
-                # If yes, it will create JSON structure as following:
-                # list_C_2D_PARAMETER": [7 ,6 ,5 ,4 ,3 ,2 ,1 ,0 ]
-
-              } else { # Simple key-value pair or single-element list
-                  # Checking if user placed a string, integer or real values for the Config Parameter
-                  # If yes, we attach "string_" prefix to the JSON data that feed into the Jinja engine
-                  if {![string is integer -strict $value] && ![string is double -strict $value] && [string length $value] > 0} {
-                    append jsonData "\"string_$key\": \"$value\" ,"
-                  } elseif {![string is integer -strict $value] && [string is double -strict $value] && [string length $value] > 0} {
-                    append jsonData "\"real_$key\": \"$value\" ,"
-                  } else {
-                    append jsonData "\"$key\": \"$value\" ,"
-                  }
-              }
-          }
-          set jsonData [string replace $jsonData end end "\}"]
-          # Users can request to see the generated Config JSON to debug or inspect via printConfigJson variable
-          if { [info exist ${ns}::printConfigJson] } {
-            set formatted_output [::fwk::format_json $jsonData]
-            ::fwk::printDebug $formatted_output
-          }
-
-          # Append timestamp information to the JSON data that is going to be consumed by jinja
-          set currentTime [clock seconds]
-          set currentDate [clock format $currentTime -format "%Y-%m-%d"]
-          set currentTimeFormatted [clock format $currentTime -format "%H:%M:%S %Z"]
-          append jsonData ", \"moduleName\" : \"${tailName}\", \"date\" : \"${currentDate}\" , \"time\" : \"${currentTimeFormatted}\" \}"
-
-          # Unset the Python that comes together with the Tool
-          array set orig_env [array get ::env "PYTHON*"]
-          array unset ::env "PYTHON*"
-          # Call the fwk_jinja2.py script to render the HDL template
-          set PYTHON [exec bash -c "which python"]
-          eval exec >&@stdout [list $PYTHON $::fwk::Path/fwk_jinja2.py $jsonData $templatePath $hdlConfigPath]
-          # TODO: maybe catch the error and show it with ::fwk::printError
-
-          # Append the generated VHDL file to the Sources variable of the particular namespace
-          # Note how FWK adds the generated file to the default library of the tool by leaving the string empty
-          lappend ${ns}::Vhdl [list $hdlConfigPath "VHDL" ""]
-          lappend ${ns}::Sources [list $hdlConfigPath "VHDL" ""]
-          ::fwk::printInfo "Generated a pkg_${tailName}_config.vhd file and added to the Project"
-        }
-    }
+  if {$pkgName == ""} {
+    set pkgName pkg_${moduleInstance}_config
   }
 
-  # Procedure to recursively discover each child node
-  proc discoverChildExportConfig {ns} {
-    exportConfig $ns; # Export Configs out of each child
-    set children [namespace children $ns]
-    foreach child $children {
-        discoverChildExportConfig $child ; # Recursively list sub-namespaces
-    }
+  set hdlConfigPath [file join $::fwk::PrjBuildPath ${::fwk::PrjBuildName}.hdl_config ${pkgName}.vhd ]
+  set templatePath  [file join ${::fwk::ProjectPath} fwk tpl tpl_pkg_module_config.vhd.j2 ]
+
+  set currentTime [clock seconds]
+  set currentDate [clock format $currentTime -format "%Y-%m-%d"]
+  set currentTimeFormatted [clock format $currentTime -format "%H:%M:%S %Z"]
+
+  ::fwk::printInfo "Generating HDL config ${pkgName} for module $moduleName instance $moduleInstance"
+
+  set JsonDict {}
+  dict set JsonDict Config [array get ${ns}::Config]
+
+  dict set JsonDict PkgName $pkgName
+  dict set JsonDict ModuleName $moduleName
+  dict set JsonDict InstanceName $moduleInstance
+  dict set JsonDict Version [subst $${ns}::VerString]
+  dict set JsonDict Info [array get ${ns}::Info]
+  dict set JsonDict Date $currentDate
+  dict set JsonDict Time $currentTime
+
+  # set one line formating
+  ::json::write indented 0
+  # generate json string
+  set jsonData [::fwk::json::dict2json $JsonDict $::fwk::json::keyMap]
+
+  puts $jsonData
+
+  # create dir if does not exist
+  if {![file exists [file join $::fwk::PrjBuildPath ${::fwk::PrjBuildName}.hdl_config]]} {
+    file mkdir [file join $::fwk::PrjBuildPath ${::fwk::PrjBuildName}.hdl_config]
   }
 
-  # Start from the ::fwk::src namespace and go deeper
-  discoverChildExportConfig ::fwk::src
-}
+  # Call the fwk_jinja2.py script to render the HDL template
+  array set orig_env [array get ::env "PYTHON*"]
+  array unset ::env "PYTHON*"
+  set PYTHON [exec bash -c "which python"]
+  set cmdToRun [list $PYTHON [file join $::fwk::Path fwk_jinja2.py] $jsonData $templatePath $hdlConfigPath]
+  if { [catch { eval exec  "$cmdToRun >&@stdout" } resulttext] } {
+    ::fwk::printError "addConfigAsHdl: jinja2 failed in $pkgName generation: $resulttext"
+    ::fwk::exit -2
+  }
+  array set ::env [array get orig_env]
 
-
-# Takes a JSON string and formats it for better prints
-# param: json_str -> JSON string that Jinja2 template engine consumes.
-proc ::fwk::format_json {json_str} {
-    set indent_level 0
-    set formatted_json ""
-    set in_string 0
-
-    foreach char [split $json_str ""] {
-        switch -exact -- $char {
-          "\{" {
-            set indentation [string repeat "\t" $indent_level]
-            append formatted_json "\n${indentation}${char}\n"
-            incr indent_level
-          }
-          "\}" {
-            incr indent_level -1
-            set indentation [string repeat "\t" $indent_level]
-            append formatted_json "\n${indentation}${char}\n"
-          }
-          "\[" {
-            append formatted_json $char
-            incr indent_level
-          }
-          "\]" {
-            incr indent_level -1
-            set indentation [string repeat "\t" $indent_level]
-            append formatted_json "\n${indentation}${char}\n"
-          }
-          "," {
-            set indentation [string repeat "\t" $indent_level]
-            append formatted_json "${char}\n${indentation}"
-          }
-          ":" {
-            append formatted_json " $char "
-          }
-          "\"" {
-            append formatted_json $char
-            set in_string [expr {!$in_string}]
-          }
-          default {
-            if {$in_string} {
-              append formatted_json $char
-            } else {
-              append formatted_json [string trim $char]
-            }
-          }
-        }
-    }
-
-    return $formatted_json
+  ::fwk::addSource $ns [dict create File $hdlConfigPath Type "vhdl"]
 }
 

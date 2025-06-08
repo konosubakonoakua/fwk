@@ -102,10 +102,13 @@ proc ::fwk::json::dictlist2json { data {keyMap {}}} {
   return $jsonArray
 }
 proc ::fwk::json::list2json { data } {
+  set len [llength $data]
+  set cnt 0
   set jsonArray "\["
   foreach item $data {
     append jsonArray $item
-    if {$item ne [lindex $data end]} {
+    incr cnt
+    if {$cnt ne $len} {
       append jsonArray ","
     }
   }
@@ -126,6 +129,7 @@ proc ::fwk::json::exportProjectJson {} {
   proc jsonModule {Ns} {
     set modDict {}
     foreach child [namespace children $Ns] {
+      if {[info exists ${child}::IsSrcModule] == 0} {continue}
       set instName [subst $${child}::InstanceName]
       dict set modDict $instName Name [subst $${child}::Name]
       dict set modDict $instName Version [subst $${child}::VerString]

@@ -285,15 +285,18 @@ proc addSources {srcDictList} {
         }
       }
       "vivado_bd" {
+        remove_files $srcFile
         set script "source -notrace $srcFile"
         uplevel $script
       }
       "vivado_tcl" {
+        remove_files $srcFile
         set script "source -notrace $srcFile"
         uplevel $script
       }
       default {
-        #do nothing
+        # Remove not supported file
+        remove_files $srcFile
       }
     }
   }
