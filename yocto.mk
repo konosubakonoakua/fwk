@@ -15,8 +15,8 @@ FWK_YOCTO_HDF_DIR?=${FWK_TOPDIR}/src/yocto-local/meta-hdf
 
 FWK_YOCTO_WIC_XZ_OPT?="--threads=0 -6"
 
-FWK_YOCTO_SDCARD_OPT?=IMAGE_FSTYPES="wic.xz" WKS_FILE="xilinx-default-sd.wks" WIC_CREATE_EXTRA_ARGS="--no-fstab-update" BB_ENV_PASSTHROUGH_ADDITIONS="IMAGE_FSTYPES WKS_FILE WIC_CREATE_EXTRA_ARGS"
-FWK_YOCTO_FITIMAGE_OPT?=KERNEL_CLASSES="kernel-fitimage" KERNEL_IMAGETYPES="fitImage" INITRAMFS_IMAGE=$(FWK_YOCTO_IMAGE) BB_ENV_PASSTHROUGH_ADDITIONS="KERNEL_CLASSES KERNEL_IMAGETYPES INITRAMFS_IMAGE"
+FWK_YOCTO_SDCARD_OPT?=IMAGE_FSTYPES=wic.xz WKS_FILE=xilinx-default-sd.wks WIC_CREATE_EXTRA_ARGS=--no-fstab-update BB_ENV_PASSTHROUGH_ADDITIONS=\"IMAGE_FSTYPES WKS_FILE WIC_CREATE_EXTRA_ARGS\"
+FWK_YOCTO_FITIMAGE_OPT?=KERNEL_CLASSES=kernel-fitimage KERNEL_IMAGETYPES=fitImage INITRAMFS_IMAGE=$(FWK_YOCTO_IMAGE) BB_ENV_PASSTHROUGH_ADDITIONS=\"KERNEL_CLASSES KERNEL_IMAGETYPES INITRAMFS_IMAGE\"
 
 # docker
 # current user information
@@ -25,32 +25,12 @@ GID=$(shell id -g)
 USERNAME=$(shell id -u -n)
 GROUPNAME=$(shell id -g -n)
 
-# set tty for docker if not CI
-ifneq (${CI},true)
-DOCKER_INT="-it"
-endif
 
 ifeq (${FWK_YOCTO_DOCKER_USE},false)
 YOCTO_ENV := source $(FWK_YOCTO_DIR)/bitbake_env.sh &&
 else
 # docker command
-YOCTO_ENV := docker run --rm \
--v ${FWK_TOPDIR}:${FWK_TOPDIR} \
--v ${HOME}/.ssh:/home/${USERNAME}/.ssh \
--v /tmp/.X11-unix:/tmp/.X11-unix:rw \
-$(if ${SSH_AUTH_SOCK},-v ${SSH_AUTH_SOCK}:${SSH_AUTH_SOCK}) \
-$(if ${SSH_AUTH_SOCK},-e SSH_AUTH_SOCK) \
--e DISPLAY=$(DISPLAY) \
--w ${FWK_TOPDIR} \
---userns=host \
-$(shell echo ${FWK_DOCKER_EXTRA_ARGS}) \
-${DOCKER_INT} docker.io/fwfwk/yocto:$(FWK_YOCTO_RELEASE_TAG) \
---source $(FWK_YOCTO_DIR)/bitbake_env.sh \
---create-user \
---uid ${UID} \
---user ${USERNAME} \
---gid ${GID} \
---group ${GROUPNAME}
+YOCTO_ENV := ${FWK_TOPDIR}/fwk/scr/docker_helper.sh
 endif
 
 .PHONY: yocto yocto_env yocto_bbappend yocto_build
@@ -63,6 +43,8 @@ yocto_env:
 	@echo "export XZ_DEFAULTS=\"${FWK_YOCTO_WIC_XZ_OPT}\"" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "source $(FWK_YOCTO_INIT_BUILD_ENV) $(FWK_YOCTO_BUILD_DIR)" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export PATH=${FWK_TOPDIR}/fwk/scr/yocto:\$$PATH" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
+	@echo "export ${FWK_YOCTO_SDCARD_OPT}; bitbake $(FWK_YOCTO_IMAGE)" > $(FWK_YOCTO_DIR)/build_sdcard.sh
+	@echo "export ${FWK_YOCTO_FITIMAGE_OPT}; bitbake $(FWK_YOCTO_IMAGE)" > $(FWK_YOCTO_DIR)/build_fitimage.sh
 
 # download yocto sources
 yocto_src: yocto_env
@@ -109,8 +91,8 @@ yocto_sdk_ext: yocto_env yocto_conf yocto_hdf
 	$(YOCTO_ENV) bitbake $(FWK_YOCTO_IMAGE) -c populate_sdk_ext
 
 yocto_sdcard: yocto_env yocto_conf yocto_hdf
-	$(YOCTO_ENV) $(FWK_YOCTO_SDCARD_OPT) bitbake $(FWK_YOCTO_IMAGE)
+	$(YOCTO_ENV) bash $(FWK_YOCTO_DIR)/build_sdcard.sh
 
 yocto_fitimage: yocto_env yocto_conf yocto_hdf
-	$(YOCTO_ENV) $(FWK_YOCTO_FITIMAGE_OPT) bitbake $(FWK_YOCTO_IMAGE)
+	$(YOCTO_ENV) bash $(FWK_YOCTO_DIR)/build_fitimage.sh
 
