@@ -97,8 +97,18 @@ proc closeProject {} {
 }
 
 # ==============================================================================
-proc saveProject {} {}
+proc saveProject {} {
 
+  set_property top $::fwk::src::Top [current_fileset]
+  # verify that top has been set
+  update_compile_order -fileset [current_fileset]
+  set grepResult [::fwk::utils::grepFiles "^CRITICAL.*filemgmt 20-742" \
+                    [glob [file join ${::fwk::PrjBuildPath} ${::fwk::PrjBuildName}.log]]]
+  if { $grepResult != ""} {
+    ::fwk::exit -1 "Cannot find top: `$::fwk::src::Top`"
+  }
+
+}
 # ==============================================================================
 proc addSources {srcDictList} {
 
@@ -287,7 +297,15 @@ proc addSources {srcDictList} {
       "vivado_bd" {
         remove_files $srcFile
         set script "source -notrace $srcFile"
-        uplevel $script
+        ::fwk::printInfo "Sourcing Vivado BD: $srcFile"
+        set ret [::fwk::catchHdl $script]
+        if { $ret != 0 && $ret != "" } {
+          puts ""
+          ::fwk::printError "Failed sourceing BD file: $srcFile"
+          set grepResult [::fwk::utils::grepFiles "^ERROR:" [glob [file join ${::fwk::PrjBuildPath} ${::fwk::PrjBuildName}.log]]]
+          puts [::fwk::utils::cgrep $grepResult "ERROR" -fg red -style bright]
+          ::fwk::exit -1
+        }
       }
       "vivado_tcl" {
         remove_files $srcFile
