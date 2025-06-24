@@ -22,6 +22,12 @@ if [ -z "${JENKINS_INSTANCE}" ]; then
     JENKINS_INSTANCE="https://jenkins-fw.msktools.desy.de"
 fi
 
+# If branch is not specified, try to obtain it from Jenkinsfile
+if [ -z "${JENKINS_JOB_BRANCH}" ]; then
+    JENKINS_JOB_BRANCH=$(sed -nE "s/.*upstream_branch:[[:space:]]*'([^']*)'.*/\1/p" ${PWD}/Jenkinsfile.yocto)
+fi
+
+# If branch is still not found, just use the currently checked out branch
 if [ -z "${JENKINS_JOB_BRANCH}" ]; then
     JENKINS_JOB_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 fi
