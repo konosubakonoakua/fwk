@@ -77,6 +77,11 @@ namespace eval ::fwk::addr::rdl {
         genRdlForTopNode $tree $nodeIndx $rdlFileHandle
         close $rdlFileHandle
       }
+      MODULE {
+        set rdlFileHandle [open $fileNameRdl w]
+        genRdlForTopNode $tree $nodeIndx $rdlFileHandle
+        close $rdlFileHandle
+      }
       NODE {
         set rdlFileHandle [open $fileNameRdl w]
         genRdlForNode $tree $nodeIndx $rdlFileHandle

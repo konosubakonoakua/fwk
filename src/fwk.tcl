@@ -297,7 +297,7 @@ proc ::fwk::addModule {ns ModuleDict} {
     set TclPath [file dirname [file normalize $TclFile]]
     set Path [file normalize $TclPath/.. ]
 
-    sourceFwkFile $TclFile
+    ::sourceFwkFile $TclFile
 
     # run init procedure in namespace if exists
     set curDir [pwd]
@@ -499,7 +499,7 @@ proc ::fwk::genSrcTree {} {
     set curName [lindex [split ${ele} ::] end]
     set instName [subst $${ele}::InstanceName]
     # ::fwk::printInfo [format "%*s- %-*s" ${curDepth} "+"  24 ${curName}]
-    lappend tree [format "%*s- %-*s %*s" ${curDepth} "+"  24 ${instName} 36 ${ele}]
+    lappend tree [format "%*s- %-*s %-*s" ${curDepth} "+"  24 ${instName} 36 ${ele}]
   }
   ::fwk::printInfoMLine $tree
 }
@@ -1151,8 +1151,10 @@ proc ::fwk::addSource {ns srcDict} {
     set type [dict get $srcDict Type]
   }
   # --------------------------------------------------
-  # Library: if not defined, use module default library
+  # Library: if not defined or empty, use module default library
   if { ![dict exists $srcDict Library] } {
+    dict set srcDict Library [subst $${ns}::Library]
+  } elseif {[dict get $srcDict Library] == ""} {
     dict set srcDict Library [subst $${ns}::Library]
   }
 
@@ -1175,6 +1177,7 @@ proc ::fwk::addSource {ns srcDict} {
     lappend ${ns}::Sources $tmpDict
 
   }
+
 
 }
 # ==============================================================================
@@ -1765,6 +1768,7 @@ proc ::fwk::addAddressSpace {ns argDict} {
   }
   # set node namespace/module
   dict set argDict Ns $ns
+  dict set argDict Module false
 
   # --------------------------------------------------------
   # Add node to the tree
@@ -1788,13 +1792,21 @@ proc ::fwk::addAddressSpace {ns argDict} {
     }
     set subtree_ns "[dict get $argDict Ns]::[dict get $argDict Id]"
     set subtree [subst $${subtree_ns}::AddressSpace]
-    # puts "Add module in ${ns}::AddressSpace module "
+    # puts "Add module in ${ns}::AddressSpace module $subtree_ns \n $subtree"
+    # check if subtree has nodes
+    if {[dict get $subtree NodeIndex] < 0} {
+      ::fwk::exit -1 "Namespace ${subtree_ns} has an empty address space. Cannot add to ${ns}."
+    }
     set subtree_root_indx [dict get $subtree Channels $channel_sel RootNode]
     set childrenNumber [llength [dict keys [dict get $subtree Nodes $subtree_root_indx Children]]]
     # copy each of child - change instance name if only one child - else use default
+    # dict set argDict Module true
     foreach child_indx [dict keys [dict get $subtree Nodes $subtree_root_indx Children]] {
-      if {${childrenNumber} == 1 } {
+      if {${childrenNumber} == 1 && [dict get $subtree Nodes $child_indx Module] != true } {
         dict set subtree Nodes $child_indx Name [dict get $argDict Name]
+        dict set subtree Nodes $child_indx Module true
+      } else {
+        set parent_indx [::fwk::addr::tree::add_child ${ns}::AddressSpace $argDict]
       }
       ::fwk::addr::tree::add_subtree ${ns}::AddressSpace $parent_indx $subtree $child_indx
     }
