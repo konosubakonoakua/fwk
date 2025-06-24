@@ -2,27 +2,37 @@
 # Main tcl for project
 ################################################################################
 
-# ==============================================================================
-proc init {} {
-  # addSrcModule bsp $::fwk::SrcPath/bsp_name/tcl/main.tcl
+# run on init - tree creation top - bottom
+proc doOnInit  {} {
+  #  # dependend modules
+  # addModule [dict create InstanceName "BSP"  File "../src/bsp/tcl/main.tcl" ]
+
+  # # address space
+  # addAddressSpace [dict create \
+  #                    Type "module" \
+  #                    Id "BSP" \
+  #                    Parent ""]
+
 }
 
-# ==============================================================================
-proc setSources {} {
+# run post init - bottom -> top
+proc doPostInit {} {
 }
-
-# ==============================================================================
-proc setAddressSpace {} {
-}
-
-# ==============================================================================
+# run on project creation
 proc doOnCreate {} {
 }
-
-# ==============================================================================
+# run after project creation
+proc doPostCreate {} {
+}
+# run before building project
 proc doOnBuild {} {
 }
-
-# ==============================================================================
-proc setSim {} {
+# run after building project
+proc doPostBuild {} {
+}
+# run on project simulation
+proc doOnSim {} {
+}
+# run after simulation ends
+proc doPostSim {} {
 }
