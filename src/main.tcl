@@ -240,7 +240,9 @@ proc ::fwk::run { args } {
              File $::fwk::ProjectTcl \
              Type "Project" \
             ]
-
+        ::fwk::printDivider
+        ::fwk::printInfo "Sources namespace processing order top -> down:"
+        puts [join $::fwk::SrcNamespacesList "\n"]
         ::fwk::genSrcTree
       }
       "addr"   {
@@ -319,32 +321,45 @@ proc ::fwk::exit { exitCode {msg ""}} {
 
 proc ::fwk::procErrorInfo {errInfo} {
   set nameSpace ""
+  set procName ""
   set line 0
   set nsMatch [regexp {in namespace eval\s+"([a-zA-Z0-9_:]+)"\s+} $errInfo totalmach nameSpace]
   set match [regexp {procedure\s+"([a-zA-Z0-9_:]+)"\s+line\s*(\d+)} $errInfo totalmach procName line]
   set glbProc [regexp {^::([a-zA-Z0-9_:]+)} $procName]
   if { $match == 1 } {
     # puts ""
-    if { $nsMatch == 1 && $glbProc == 0} {set procName ${nameSpace}::${procName}}
-    puts "In procedure $procName at line $line"
-    set lines [split [info body $procName] "\n"]
-    set endLine [llength $lines]
-    set startLine 0
-    if { $line-4 >= 0 } { set startLine [expr {$line-4}] }
-    if { $line+4 < $endLine } { set endLine [expr {$line+4}] }
-
-    puts "..."
-    for {set var $startLine} { $var < $endLine } { incr var } {
-      set curLine [lindex $lines [expr {$var-1}]]
-      if { $var == $line } {
-        ::fwk::printc {-fg red -style bright} "> $curLine "
-        #puts "> $curLine "
-      } else { puts $curLine }
+    if { [info procs $procName] > 0} {
+      if { $nsMatch == 1 && $glbProc == 0} {set procName ${nameSpace}::${procName}}
+      puts "In procedure $procName at line $line"
+      set lines [split [info body $procName] "\n"]
+      set endLine [llength $lines]
+      set startLine 0
+      if { $line-4 >= 0 } { set startLine [expr {$line-4}] }
+      if { $line+4 < $endLine } { set endLine [expr {$line+4}] }
+      puts "..."
+      for {set var $startLine} { $var < $endLine } { incr var } {
+        set curLine [lindex $lines [expr {$var-1}]]
+        if { $var == $line } {
+          ::fwk::printc {-fg red -style bright} "> $curLine "
+          #puts "> $curLine "
+        } else { puts $curLine }
+      }
+      puts "..."
+    } else {
+      set lines [split $errInfo "\n"]
+      set linenb 1
+      foreach line $lines {
+        set match [regexp {while executing} $line]
+        if { $match == 1} {
+          puts "While executing:"
+          puts [lindex $lines $linenb]
+        }
+        incr linenb
     }
-    puts "..."
+    }
   }
   # add in file path info
-  set match [regexp {file\s+"([a-zA-Z0-9_\ \.\/]+)"\s+line\s*(\d+)} $errInfo totalmach fileName lineNumber]
+  set match [regexp {file\s+"([a-zA-Z0-9\!\@\#\%\+\$\=\-,_\ \.\/]+)"\s+line\s*(\d+)} $errInfo totalmach fileName lineNumber]
   if { $match == 1 } {
     puts "\nLine $lineNumber in file: $fileName:$lineNumber"
     puts "..."
@@ -364,18 +379,19 @@ proc ::fwk::procErrorInfo {errInfo} {
 }
 
 proc ::fwk::catchHdl { command {message ""} } {
-  if { [catch { uplevel $command } errmsg ] } {
+  if { [catch { uplevel $command } result ] } {
     puts "\n"
     if {$message != "" } { ::fwk::printError $message }
     set einfo $::errorInfo
     set ecode $::errorCode
     # puts $einfo
-    ::fwk::printError $errmsg
+    ::fwk::printError $result
     ::fwk::procErrorInfo $einfo
     ::fwk::printError "Project script failed with error code: $ecode"
     puts ""
     ::fwk::exit -2
   }
+  return $result
 }
 
 # -----------------------------------------------------------------------------
