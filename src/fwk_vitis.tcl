@@ -50,6 +50,7 @@ proc createProject {PrjBuildName} {
 
   if { ![info exists ::fwk::AppName] } {
     ::fwk::printWarning "No ::fwk::AppName defined. An empty template will be created. It can later be copied to another location. Set AppName in cfg/name_of_sw_project.cfg to the folder name within ::fwk::SrcPath, e.g. AppName=hello_world"
+    set ::fwk::AppName $::fwk::ProjectName
   } elseif { ![info exists ::fwk::AppLang] } {
     ::fwk::printWarning "An application was specified but no ::fwk::AppLang defined. Using C by default. Set AppLang in cfg/name_of_sw_project.cfg to either \"c\" or \"c++\", e.g. AppName=c++"
   }
@@ -167,32 +168,38 @@ proc saveProject {} {}
 proc addSources {srcDictList} {
 
   foreach srcDict $srcDictList {
-    if { ![dict exists $srcDict Path] } {
-      ::fwk::printError "fwk can only add directories of files to a Vitis project, not single files. Path keys does not exist:\n$\{$srcDict\}"
-      ::fwk::exit -1
-    }
-    set path [dict get $srcDict Path]
-    set type [dict get $srcDict Type]
+    # if { ![dict exists $srcDict Path] } {
+    #   ::fwk::printError "fwk can only add directories of files to a Vitis project, not single files. Path keys does not exist:\n$\{$srcDict\}"
+    #   ::fwk::exit -1
+    # }
 
+    set type [dict get $srcDict Type]
     set appDir [file join ${::fwk::WorkspacePath} ${::fwk::AppName}]
 
     if { $type == "includes"} {
+      set path [dict get $srcDict Path]
       app config -name ${::fwk::AppName} include-path $path
 
     } elseif { $type == "sources"} {
-
+      set path [dict get $srcDict Path]
       # we want a symlink that replicates the source path relative to ::fwk::SrcPath
-      set len1 [string length $::fwk::SrcPath]
-      set len2 [string length $path]
-      set srcSubdirPath [string range $path $len1 $len2]
+      # set len1 [string length ${::fwk::SrcPath}]
+      # set len2 [string length $path]
+      # set srcSubdirPath [string range $path $len1 $len2]
 
+      set srcPath [file normalize ${::fwk::SrcPath}]
+      set srcSubdirPath [string replace $path 0 [expr {[string length ${srcPath}/]-1}]]
       set targetDir [file join $appDir src $srcSubdirPath]
+
+      puts $targetDir
+      puts $srcSubdirPath
 
       # make sure parent folder exists before creating the symlink
       file mkdir [file dirname $targetDir]
       file link -symbolic $targetDir $path
 
     } elseif { $type == "linker-script"} {
+      set path [dict get $srcDict File]
       # The application project is created with the "Empty Application" template.
       # This template includes a generated linker script.
       # Replace it with a symlink at the same location.
@@ -206,13 +213,18 @@ proc addSources {srcDictList} {
 proc buildProject {args} {
 
   setws -switch ${::fwk::WorkspacePath}
+  ::fwk::printInfo "Activate platform :${::fwk::PlatformName}"
 
   platform active ${::fwk::PlatformName}
+
+  ::fwk::printInfo "Activate domain : app_domain"
   domain active {app_domain}
 
-  if {[set result [catch {eval \
-                            app build -name ${::fwk::AppName}
-  } resulttext]]} {
+  # app build -name ${::fwk::AppName}
+  if {[set result \
+         [catch {eval \
+                   app build -name ${::fwk::AppName}
+         } resulttext]]} {
     puts ""
     ::fwk::printError "$resulttext"
     ::fwk::exit -2

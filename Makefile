@@ -505,7 +505,7 @@ vitis_postbuild:
 
 vitis_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \
-	vitis -workspace .
+	vitis --classic --workspace .
 
 # ----------------------------------------------------------------------------
 # vitis hls
