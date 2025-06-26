@@ -23,7 +23,7 @@ source fwk_addr_rdl.tcl
 
 namespace eval ::fwk::addr {
   variable ArtifactsPath
-  variable TypesToGen {vhdl map}; # by default generate all
+  variable TypesToGen {}
   variable TypesToAdd {}
   variable UserLibraryDirs {}
   variable UserTemplateDir
