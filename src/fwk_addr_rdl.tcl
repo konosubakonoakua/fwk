@@ -138,7 +138,7 @@ namespace eval ::fwk::addr::rdl {
   }
 
   proc genRdlForInterconnect {tree nodeIndx rdlFile} {
-    set moduleName [dict get $tree Nodes $nodeIndx Name]
+    set moduleName [dict get $tree Nodes $nodeIndx Id]
     # count items under root parent channel,
     # use bridge only if > 1
     set accessChannel [dict get $tree Nodes $nodeIndx Channel]
@@ -173,7 +173,7 @@ namespace eval ::fwk::addr::rdl {
 
   # ------------------------------------------------------------------------------
   proc genRdlForNode {tree nodeIndx rdlFile} {
-    set moduleName [dict get $tree Nodes $nodeIndx Name]
+    set moduleName [dict get $tree Nodes $nodeIndx Id]
     # count items under root parent channel,
     # use bridge only if > 1
     set childrenNumber [llength [dict keys [dict get $tree Nodes $nodeIndx Children]]]
@@ -193,7 +193,7 @@ namespace eval ::fwk::addr::rdl {
 
   # ------------------------------------------------------------------------------
   proc genRdlFromIIFile {tree nodeIndx rdlFile config} {
-    set moduleName [dict get $tree Nodes $nodeIndx Name]
+    set moduleName [dict get $tree Nodes $nodeIndx Id]
     # count items under root parent channel,
     # use bridge only if > 1
     set childrenNumber [llength [dict keys [dict get $tree Nodes $nodeIndx Children]]]
