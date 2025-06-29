@@ -243,7 +243,6 @@ proc addSources {srcDictList} {
 
   foreach srcDict $srcDictList {
     # Currently GHDL HDL supports VHDL only
-    set srcFile [dict get $srcDict File]
     set srcType [dict get $srcDict Type]
     set srcLib  [dict get $srcDict Library]
 
@@ -254,12 +253,14 @@ proc addSources {srcDictList} {
     }
 
     if { $srcType == "vhdl" ||  $srcType == "vhdl2008" } {
+      set srcFile [dict get $srcDict File]
       variable Vhdl_${srcLib}
       lappend Vhdl_${srcLib} $srcFile
       if {[lsearch -exact $Libraries $srcLib] < 0} {
         lappend Libraries $srcLib
       }
     } elseif { $srcType == "verilog" || $srcType == "sv" } {
+      set srcFile [dict get $srcDict File]
       lappend Verliog $srcFile
       if {[lsearch -exact $Libraries $srcLib] < 0} {
         lappend Libraries $srcLib

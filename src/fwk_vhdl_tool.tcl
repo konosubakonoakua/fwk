@@ -135,10 +135,10 @@ proc addSources {srcDictList} {
 
   foreach srcDict $srcDictList {
     # Currently Rust HDL supports VHDL only
-    set srcFile [dict get $srcDict File]
     set srcType [dict get $srcDict Type]
     set srcLib  [dict get $srcDict Library]
     if { $srcType == "vhdl" ||  $srcType == "vhdl2008" } {
+      set srcFile [dict get $srcDict File]
       lappend SourcesArray($srcLib) $srcFile
     }
   }

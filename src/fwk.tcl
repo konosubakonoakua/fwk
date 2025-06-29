@@ -1170,13 +1170,15 @@ proc ::fwk::addSource {ns srcDict} {
   # and add to Sources list or Template list
   foreach src $curFiles {
     set srcPath [file normalize $src]
+
     if { [dict exists $srcDict File]} {
       set tmpDict [dict replace $srcDict File $srcPath]
+      dict set tmpDict Type [::fwk::utils::setSrcType $type $srcPath]
     } else {
       set tmpDict [dict replace $srcDict Path $srcPath]
     }
     # if template add it to template list and outsource to source list
-    dict set tmpDict Type [::fwk::utils::setSrcType $type $srcPath]
+    dict set ::fwk::Sources $srcPath $tmpDict
 
     lappend ${ns}::Sources $tmpDict
 

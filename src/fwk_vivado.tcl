@@ -112,10 +112,15 @@ proc saveProject {} {
 # ==============================================================================
 proc addSources {srcDictList} {
 
-  # get file list
+  ## Get file list
+  ## add many files at ones to speedup Vivado command - recomended by vendor
+
+  # Only File key suported by Vivado
   set srcFiles {}
   foreach srcDict $srcDictList {
-    lappend srcFiles [dict get $srcDict File]
+    if {[dict exists $srcDict File]} {
+      lappend srcFiles [dict get $srcDict File]
+    }
   }
 
   # Suppress the [filemgmt 56-12] Warning which clutters the output for not much benefit:
@@ -139,8 +144,11 @@ proc addSources {srcDictList} {
   #   }
   # }
 
-  # set files properties
+  # set files properties on already added files, remove not supported
   foreach srcDict $srcDictList {
+    if {![dict exists $srcDict File]} {
+      continue
+    }
     set srcFile   [dict get $srcDict File]
     set srcType   [dict get $srcDict Type]
     set srcLib    [dict get $srcDict Library]

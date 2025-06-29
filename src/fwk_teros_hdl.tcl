@@ -117,7 +117,6 @@ proc addSources {srcDictList} {
 
   foreach srcDict $srcDictList {
     # Currently GHDL HDL supports VHDL only
-    set srcFile [dict get $srcDict File]
     set srcType [dict get $srcDict Type]
     set srcLib  [dict get $srcDict Library]
 
@@ -125,6 +124,7 @@ proc addSources {srcDictList} {
            $srcType == "vhdl2008" || \
            $srcType == "verilog" || \
            $srcType == "sv"} {
+      set srcFile [dict get $srcDict File]
       lappend SourcesArray($srcLib) $srcFile
     }
   }
