@@ -1,13 +1,5 @@
 ------------------------------------------------------------------------------
---          ____  _____________  __                                         --
---         / __ \/ ____/ ___/\ \/ /                 _   _   _               --
---        / / / / __/  \__ \  \  /                 / \ / \ / \              --
---       / /_/ / /___ ___/ /  / /               = ( M | S | K )=            --
---      /_____/_____//____/  /_/                   \_/ \_/ \_/              --
---                                                                          --
-------------------------------------------------------------------------------
--- @copyright Copyright 2018-2024 DESY
--- SPDX-License-Identifier: CERN-OHL-W-2.0
+-- SPDX-License-Identifier: Apache 2.0
 ------------------------------------------------------------------------------
 -- @author FWK (Generated)
 ------------------------------------------------------------------------------
@@ -28,12 +20,12 @@ use ieee.std_logic_1164.all;
 
 package {{ PkgName }} is
 
-  type t_integer_vector is array (integer range <>) of natural;
+  type t_natural_vector_cfg is array (natural range <>) of natural;
 
 {%- for key, value in Config.items() %}
       {%- if value is iterable and value is not string and value is not mapping %}
         {%- set vector_length = Config[key]|length %}
-  constant {{ "{:<32}".format(key) }} : t_integer_vector({{ vector_length }}-1 downto 0) := {{ value|replace('[', '(')|replace(']', ')') }};
+  constant {{ "{:<32}".format(key) }} : t_natural_vector_cfg({{ vector_length }}-1 downto 0) := {{ value|replace('[', '(')|replace(']', ')') }};
 
     {%- elif value is string %}
         {%- set modified_parameter = '"' + value + '"' %}

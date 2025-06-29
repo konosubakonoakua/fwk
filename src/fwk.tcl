@@ -42,6 +42,8 @@ namespace eval ::fwk {
   variable TopLanguage "vhdl"
   variable DefLibrary "deflibrary"
 
+  variable Sources {}
+
   variable NamespacesList {}
   variable ModNamespacesList {}
 
@@ -1617,6 +1619,10 @@ proc ::fwk::genPrjVerFile {{ns ::fwk} fileType fileName} {
 
   ::fwk::getVersion ::fwk
 
+  set currentTime [clock seconds]
+  set currentDate [clock format $currentTime -format "%Y-%m-%d"]
+  set currentTimeFormatted [clock format $currentTime -format "%H:%M:%S %Z"]
+
   switch $fileType {
     VHDL {
 
@@ -1626,7 +1632,9 @@ proc ::fwk::genPrjVerFile {{ns ::fwk} fileType fileName} {
       set template [read $templateFile]
       close $templateFile
 
-      regsub -all {{PKG_NAME}} $template $pkgName subbed
+      regsub -all {{DATE_STR}} $template $currentDate subbed
+      regsub -all {{TIME_STR}} $subbed $currentTimeFormatted subbed
+      regsub -all {{PKG_NAME}} $subbed $pkgName subbed
       regsub -all {{PRJ_VERSION}} $subbed [format %08x $::fwk::Ver] subbed
       regsub -all {{PRJ_TIMESTAMP}} $subbed [format %08x $::fwk::Timestamp] subbed
       regsub -all {{PRJ_SHASUM}} $subbed [format %08x $::fwk::VerShasum] subbed
@@ -1653,6 +1661,10 @@ proc ::fwk::genModVerFile {{ns} fileType fileName} {
 
   ::fwk::getVersion ${ns}
 
+  set currentTime [clock seconds]
+  set currentDate [clock format $currentTime -format "%Y-%m-%d"]
+  set currentTimeFormatted [clock format $currentTime -format "%H:%M:%S %Z"]
+
   switch $fileType {
     VHDL {
 
@@ -1662,7 +1674,10 @@ proc ::fwk::genModVerFile {{ns} fileType fileName} {
       set template [read $templateFile]
       close $templateFile
 
-      regsub -all {{PKG_NAME}} $template $pkgName subbed
+
+      regsub -all {{DATE_STR}} $template $currentDate subbed
+      regsub -all {{TIME_STR}} $subbed $currentTimeFormatted subbed
+      regsub -all {{PKG_NAME}} $subbed $pkgName subbed
       regsub -all {{VERSION}} $subbed [format %08x [subst $${ns}::Ver]] subbed
       regsub -all {{TIMESTAMP}} $subbed [format %08x [subst $${ns}::Timestamp]] subbed
 
@@ -1953,16 +1968,18 @@ proc ::fwk::releaseFile {path {suffix ""}} {
 # Users can visualize the JSON string as prints on CLI by adding a namespace variable
 # called "printConfigJson"
 
-proc ::fwk::addConfigAsHdl {ns {pkgName ""} {type "vhdl"}} {
+proc ::fwk::addConfigAsHdl {ns {pkgName ""} {type "vhd"}} {
   set moduleInstance [subst $${ns}::InstanceName]
   set moduleName     [subst $${ns}::Name]
 
   if {$pkgName == ""} {
-    set pkgName pkg_${moduleInstance}_config
+    set pkgName pkg_${moduleName}_config
   }
 
-  set hdlConfigPath [file join $::fwk::PrjBuildPath ${::fwk::PrjBuildName}.hdl_config ${pkgName}.vhd ]
-  set templatePath  [file join ${::fwk::ProjectPath} fwk tpl tpl_pkg_module_config.vhd.j2 ]
+  set hdlConfigPath [file join $::fwk::PrjBuildPath ${::fwk::PrjBuildName}.hdl_config ${moduleInstance}]
+  set configFilename ${pkgName}.${type}
+  set configFile [file join $hdlConfigPath $configFilename]
+  set templatePath  [file join ${::fwk::ProjectPath} fwk tpl tpl_pkg_module_config.${type}.j2 ]
 
   set currentTime [clock seconds]
   set currentDate [clock format $currentTime -format "%Y-%m-%d"]
@@ -1989,21 +2006,21 @@ proc ::fwk::addConfigAsHdl {ns {pkgName ""} {type "vhdl"}} {
   puts $jsonData
 
   # create dir if does not exist
-  if {![file exists [file join $::fwk::PrjBuildPath ${::fwk::PrjBuildName}.hdl_config]]} {
-    file mkdir [file join $::fwk::PrjBuildPath ${::fwk::PrjBuildName}.hdl_config]
+  if {![file exists $hdlConfigPath]} {
+    file mkdir $hdlConfigPath
   }
 
   # Call the fwk_jinja2.py script to render the HDL template
   array set orig_env [array get ::env "PYTHON*"]
   array unset ::env "PYTHON*"
   set PYTHON [exec bash -c "which python"]
-  set cmdToRun [list $PYTHON [file join $::fwk::Path fwk_jinja2.py] $jsonData $templatePath $hdlConfigPath]
+  set cmdToRun [list $PYTHON [file join $::fwk::Path fwk_jinja2.py] $jsonData $templatePath $configFile]
   if { [catch { eval exec  "$cmdToRun >&@stdout" } resulttext] } {
     ::fwk::printError "addConfigAsHdl: jinja2 failed in $pkgName generation: $resulttext"
     ::fwk::exit -2
   }
   array set ::env [array get orig_env]
 
-  ::fwk::addSource $ns [dict create File $hdlConfigPath Type "vhdl"]
+  ::fwk::addSource $ns [dict create File $configFile Type "vhdl"]
 }
 
