@@ -1778,14 +1778,15 @@ proc ::fwk::addAddressSpace {ns argDict} {
       for {set idx 0} { $idx < 32 } { incr idx } {
         set bit [expr {($address>>$idx) & 1}]
         if { $bit == 0 } {
-          set Range [expr {$size + int(pow(2,$idx))}]
+          set size [expr {$size + int(pow(2,$idx))}]
         } else {break;}
       }
+      dict set argDict Size $size
     } else {
       dict set argDict Size 0xFFFFFFFFFFFFFFFF
     }
   } else {
-    dict set argDict Address [::fwk::addr::decodeAddress [dict get $argDict Address]]
+    dict set argDict Size [::fwk::addr::decodeAddress [dict get $argDict Size]]
   }
   # set node namespace/module
   dict set argDict Ns $ns
@@ -1812,6 +1813,9 @@ proc ::fwk::addAddressSpace {ns argDict} {
       ::fwk::exit -1
     }
     set subtree_ns "[dict get $argDict Ns]::[dict get $argDict Id]"
+    if { ![namespace exists ${subtree_ns}]} {
+      ::fwk::exit -1 "No module namespace:  [dict get $argDict Id].\nMake sure module namespace already exists in NS: [dict get $argDict Ns]:"
+    }
     set subtree [subst $${subtree_ns}::AddressSpace]
     # puts "Add module in ${ns}::AddressSpace module $subtree_ns \n $subtree"
     # check if subtree has nodes
@@ -1825,6 +1829,8 @@ proc ::fwk::addAddressSpace {ns argDict} {
     foreach child_indx [dict keys [dict get $subtree Nodes $subtree_root_indx Children]] {
       if {${childrenNumber} == 1 && [dict get $subtree Nodes $child_indx Module] != true } {
         dict set subtree Nodes $child_indx Name [dict get $argDict Name]
+        dict set subtree Nodes $child_indx Address [dict get $argDict Address]
+        dict set subtree Nodes $child_indx Size [dict get $argDict Size]
         dict set subtree Nodes $child_indx Module true
       } else {
         set parent_indx [::fwk::addr::tree::add_child ${ns}::AddressSpace $argDict]
