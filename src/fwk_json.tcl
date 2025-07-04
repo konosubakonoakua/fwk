@@ -142,16 +142,16 @@ proc ::fwk::json::exportProjectJson {} {
     }
     return $modDict
   }
+  if {[namespace exists ::fwk::src ]} {
+    dict set JsonDict Sources [concat ${::fwk::src::Sources} ${::fwk::addr::Sources}]
+    dict set JsonDict Modules [jsonModule ::fwk::src ]
+    dict set JsonDict Ip [jsonModule ::fwk::ip ]
 
-  dict set JsonDict Sources [concat ${::fwk::src::Sources} ${::fwk::addr::Sources}]
-  dict set JsonDict Modules [jsonModule ::fwk::src ]
-  dict set JsonDict Ip [jsonModule ::fwk::ip ]
-
-  foreach test ${::fwk::src::Tests} {
-    dict set JsonDict Tests [dict get $test Name] $test
+    foreach test ${::fwk::src::Tests} {
+      dict set JsonDict Tests [dict get $test Name] $test
+    }
+    dict set JsonDict AddressSpace $::fwk::src::AddressSpace
   }
-  dict set JsonDict AddressSpace $::fwk::src::AddressSpace
-
 
   # -----------------------------------
   # convert and save json to file
