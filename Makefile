@@ -304,6 +304,8 @@ map: config
 rdl: config
 	$(TCLSH) ./fwk/src/main.tcl init addr -c ${cfgFile} -a rdl -t shell --colorterm ${COLORTERM} --exit
 
+dts: config $(ToolType)_dts
+
 # ----------------------------------------------------------------------------
 # Xilinx ISE
 xise: config
@@ -388,6 +390,8 @@ vivado_shell: config
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs init shell -c ${cfgFile} -t vivado --colorterm ${COLORTERM}
+
+vivado_dts: vitis_dts
 
 vivado_sdk: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
@@ -502,6 +506,9 @@ vitis_build:
 
 vitis_postbuild:
 	xsct -eval source ./fwk/src/main.tcl init postbuild -c ${cfgFile} -t vitis --exit  --colorterm ${COLORTERM}
+
+vitis_dts:
+	xsct -eval source ./fwk/src/main.tcl dts -c ${cfgFile} -t vitis --exit --colorterm ${COLORTERM}
 
 vitis_gui:
 	@cd prj/${ProjectName}_${ProjectConf} ; \

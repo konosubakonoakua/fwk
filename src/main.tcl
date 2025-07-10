@@ -249,6 +249,11 @@ proc ::fwk::run { args } {
         ::fwk::printCBM "\n== ADDRESS SPACE =="
         ::fwk::addr::main $addressType
       }
+      "dts" {
+        sourceFwkFile [file join ${::fwk::Path} fwk_dts.tcl]
+        ::fwk::printCBM "\n== DEVICE TREE =="
+        ::fwk::dts::main
+      }
       "doc"   {
         ::fwk::printCBM "\n== DOCUMENTATION =="
         ::fwk::doc::main $docType
