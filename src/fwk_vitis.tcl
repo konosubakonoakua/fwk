@@ -48,6 +48,8 @@ proc createProject {PrjBuildName} {
   if { ![info exists ::fwk::OsType] } {
     ::fwk::printError "No ::fwk::OsType defined. Please set OsType in cfg/config.cfg e.g. OsType=standalone";  ::fwk::exit -2; }
 
+  if { ![info exists ::fwk::AppTemplate] } {
+  }
   if { ![info exists ::fwk::AppName] } {
     ::fwk::printWarning "No ::fwk::AppName defined. An empty template will be created. It can later be copied to another location. Set AppName in cfg/name_of_sw_project.cfg to the folder name within ::fwk::SrcPath, e.g. AppName=hello_world"
     set ::fwk::AppName $::fwk::ProjectName
@@ -120,20 +122,24 @@ proc createProject {PrjBuildName} {
       file delete -force $targetDir
       ::fwk::printWarning "Vitis application: Overwrite to existing target directory"
     }
-
-    if { $appLang == "c" } {
-      if { $xsctVersion < 2021.1 } {
-        app create -name ${::fwk::AppName} -domain "app_domain" -template "Empty Application" -proc ${::fwk::CpuType} -lang $appLang
-      } else {
-        app create -name ${::fwk::AppName} -domain "app_domain" -template "Empty Application(C)" -proc ${::fwk::CpuType} -lang $appLang
+    if {[info exists ::fwk::AppTemplate]} {
+      app create -name ${::fwk::AppName} -domain "app_domain" -template $::fwk::AppTemplate -proc ${::fwk::CpuType} -lang $appLang
+    } else {
+      if { $appLang == "c" } {
+        if { $xsctVersion < 2021.1 } {
+          app create -name ${::fwk::AppName} -domain "app_domain" -template "Empty Application" -proc ${::fwk::CpuType} -lang $appLang
+        } else {
+          app create -name ${::fwk::AppName} -domain "app_domain" -template "Empty Application(C)" -proc ${::fwk::CpuType} -lang $appLang
+        }
+      } elseif { $appLang == "c++" } {
+        app create -name ${::fwk::AppName} -domain "app_domain" -template "Empty Application (C++)" -proc ${::fwk::CpuType} -lang $appLang
       }
-    } elseif { $appLang == "c++" } {
-      app create -name ${::fwk::AppName} -domain "app_domain" -template "Empty Application (C++)" -proc ${::fwk::CpuType} -lang $appLang
     }
-
     # DesyRDL-generated headers are being placed here, so add it to the include path
-    app config -name ${::fwk::AppName} include-path ${::fwk::WorkspacePath}/include
-
+    set desyRdlIncludesPath [file join ${::fwk::WorkspacePath} include]
+    if { [ file exists $desyRdlIncludesPath]} {
+      app config -name ${::fwk::AppName} include-path $desyRdlIncludesPath
+    }
     # Remove the linker script that Vitis auto-generates; we have our own.
     file delete -force $targetDir
   }
@@ -220,15 +226,10 @@ proc buildProject {args} {
   ::fwk::printInfo "Activate domain : app_domain"
   domain active {app_domain}
 
-  # app build -name ${::fwk::AppName}
-  if {[set result \
-         [catch {eval \
-                   app build -name ${::fwk::AppName}
-         } resulttext]]} {
-    puts ""
-    ::fwk::printError "$resulttext"
-    ::fwk::exit -2
-  }
+  app config -name ${::fwk::AppName} build-config "Release"
+
+  app build -name ${::fwk::AppName}
+
   puts ""
   ::fwk::printCBM "== Report Application and its Domain =="
 
@@ -240,17 +241,34 @@ proc buildProject {args} {
 
 # ==============================================================================
 proc exportOut {} {
-  ::fwk::printInfo "Copy elf file of the project to artifacts out"
-  puts "from:  ${::fwk::WorkspacePath}/${::fwk::AppName}/Debug/${::fwk::AppName}.elf"
-  puts "to  :  $::fwk::ProjectPath/out/${::fwk::PrjBuildName}/${::fwk::AppName}.elf"
 
-  if { [catch {file copy -force \
-                 ${::fwk::WorkspacePath}/${::fwk::AppName}/Debug/${::fwk::AppName}.elf \
-                 $::fwk::ProjectPath/out/${::fwk::PrjBuildName}/${::fwk::AppName}.elf} resulttext ] } {
-    puts ""
-    ::fwk::printError "$resulttext"
-    ::fwk::printInfo "For more information check the project build log !"
+  set AppSrc [llength [glob -nocomplain [file join ${::fwk::WorkspacePath} ${::fwk::AppName} src *] ]]
+  if { $AppSrc > 0 } {
+    set elfFile ${::fwk::WorkspacePath}/${::fwk::AppName}/Release/${::fwk::AppName}.elf
+    set elfRelease ${::fwk::ReleasePath}/${::fwk::ReleaseName}.elf
 
-    ::fwk::exit -2
+    ::fwk::printInfo "Copy elf file of the project to artifacts out"
+    puts "from:  $elfFile"
+    puts "to  :  $elfRelease"
+
+    if { [catch {file copy -force ${elfFile} ${elfRelease}} resulttext ] } {
+      puts ""
+      ::fwk::printError "$resulttext"
+      ::fwk::printInfo "For more information check the project build log !"
+
+      ::fwk::exit -2
+    }
+  } else {
+    ::fwk::printInfo "No sources in application. Nothing to export."
   }
+
+  set fsblPath [file join ${::fwk::WorkspacePath} ${::fwk::PlatformName} export ${::fwk::PlatformName} sw ${::fwk::PlatformName} boot fsbl.elf]
+  puts $fsblPath
+  if {[file exists $fsblPath]} {
+    ::fwk::printInfo "Found fsbl.elf. copy to out"
+    ::fwk::printInfo $fsblPath
+    file copy -force ${fsblPath} ${::fwk::ReleasePath}/fsbl.elf
+  }
+
 }
+

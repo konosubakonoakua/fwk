@@ -30,6 +30,7 @@ namespace eval ::fwk {
   variable ProjectName
   variable ProjectConf
   variable ToolType
+  variable ToolTypeCfg
 
   variable PrjPath
   variable PrjBuildName
@@ -426,16 +427,15 @@ proc ::fwk::loadProjectInfo {cfgFile} {
 
     set Cfg [open $cfgFile r]
     while { [gets $Cfg line] >= 0 } {
-      set match [regexp {^(?!#\n)(\w+)\s*=\s*(.*)$} $line totalmatch name value]
-      if {1 == $match} {
+      set match [regexp {^(?!\#\n)(\w+)\s*=\s*(.*)$} $line totalmatch name value]
+      if { 1 == $match} {
         set $name  $value
         set ::fwk::$name $value
       }
     }
-
   }
 
-  set ::fwk::PrjBuildName ${::fwk::ProjectName}_${::fwk::ProjectConf}
+  set ::fwk::PrjBuildName "${::fwk::ProjectName}_${::fwk::ProjectConf}"
 
   set ::fwk::PrjPath      [file join $::fwk::ProjectPath prj]
   set ::fwk::PrjBuildPath [file join $::fwk::PrjPath $::fwk::PrjBuildName]
@@ -444,6 +444,10 @@ proc ::fwk::loadProjectInfo {cfgFile} {
   set ::fwk::PlatformName  ${::fwk::ProjectName}_platform
   set ::fwk::IpRepoPath    [file join ${::fwk::PrjBuildPath} ip_repo]
   set ::fwk::HlsIpRepoPath [file join ${::fwk::PrjPath} hls_ip_repo]
+
+  set ::fwk::ReleasePath   [file join $::fwk::ProjectPath out $::fwk::PrjBuildName]
+  set ::fwk::ReleaseVer    ${::fwk::VerString}
+  set ::fwk::ReleaseName   ${::fwk::PrjBuildName}_${::fwk::VerString}
 
   if { [info exists ::env(FWK_HW_FILE)] } {
 
@@ -459,6 +463,13 @@ proc ::fwk::loadProjectInfo {cfgFile} {
     if { ![info exists ::fwk::HwFile] } {
       set ::fwk::HwFile "" ; #$::env(FWK_HW_FILE)
       ::fwk::printWarning "Cannot find HW File: $::env(FWK_HW_FILE)"
+    }
+  } else {
+    # set ::fwk::HwFile ""
+    switch ${::fwk::ToolType} {
+      vivado {
+        set ::fwk::HwFile [file join ${::fwk::ReleasePath} ${::fwk::ReleaseName}.xsa]
+      }
     }
   }
 
@@ -1365,7 +1376,7 @@ proc ::fwk::printProjectInfo {} {
   ::fwk::utils::cprint "ProjectName : $::fwk::ProjectName "  {"ProjectName" -fg white -style none}
   ::fwk::utils::cprint "ProjectConf : $::fwk::ProjectConf "  {"ProjectConf" -fg white -style none}
   ::fwk::utils::cprint "ProjectTcl  : $::fwk::ProjectTcl "   {"ProjectTcl"  -fg white -style none}
-  ::fwk::utils::cprint "ToolType    : $::fwk::ToolType"      {"ToolType"    -fg white -style none}
+  ::fwk::utils::cprint "ToolType    : $::fwk::ToolTypeCfg"   {"ToolType"    -fg white -style none}
 
   if { [info exists ::env(FWK_HW_FILE)] } {
     ::fwk::utils::cprint "HwFile      : $::fwk::HwFile"        {"HwFile" -fg white -style none}

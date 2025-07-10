@@ -141,10 +141,12 @@ proc ::fwk::main {args} {
   # get tool
   set args [::fwk::utils::parseArgValue $args "-t" toolType]
 
+  ::fwk::getVersion ::fwk
   ::fwk::loadProjectInfo $ConfigFile
 
+  set ::fwk::ToolTypeCfg $::fwk::ToolType
   if { $toolType != $::fwk::ToolType && $toolType != "" } {
-    ::fwk::printWarning "Overwriting configuration tool type with $toolType\n"
+    ::fwk::printWarning "Overwriting configuration tool type `$::fwk::ToolType` with `$toolType`\n"
     set ::fwk::ToolType $toolType
     unset toolType
   }
@@ -216,8 +218,6 @@ proc ::fwk::run { args } {
   ::fwk::printProjectInfo
   ::fwk::listSubmodules
 
-  set ::fwk::ReleasePath  [file join $::fwk::ProjectPath out $::fwk::PrjBuildName]
-  set ::fwk::ReleaseName  ${::fwk::PrjBuildName}_${::fwk::VerString}
 
   foreach task $args {
     switch $task {

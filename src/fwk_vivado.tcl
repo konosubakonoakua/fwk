@@ -651,8 +651,9 @@ proc exportOut {} {
     file mkdir $::fwk::PrjPath/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}.sdk
     file copy -force $::fwk::PrjPath/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}.runs/impl_1/$top.sysdef $::fwk::PrjPath/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}.sdk/$top.hdf
   } else {
-    write_hw_platform -fixed -force -include_bit -file $::fwk::ProjectPath/out/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}_${::fwk::VerString}.xsa
+    write_hw_platform -fixed -force -include_bit -file ${::fwk::PrjBuildName}/${::fwk::PrjBuildName}.xsa/${top}.xsa
 
+    file copy -force ${::fwk::PrjBuildName}/${::fwk::PrjBuildName}.xsa/${top}.xsa $::fwk::ProjectPath/out/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}_${::fwk::VerString}.xsa
     ::fwk::printInfo "Exporting .hdf for SDK to $::fwk::PrjPath/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}.sdk"
     file mkdir $::fwk::PrjPath/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}.sdk
     file copy -force $::fwk::ProjectPath/out/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}_${::fwk::VerString}.xsa $::fwk::PrjPath/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}.sdk/$top.hdf
