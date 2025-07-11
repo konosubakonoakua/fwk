@@ -797,6 +797,29 @@ proc ::fwfwk::openSdk {} {
 
 }
 
+proc ::fwfwk::projectVersion {} {
+ # Generates a file with project information and version
+ # Useful for third party tools integration
+ 
+ set version_path [file join $::fwfwk::ProjectPath .version]
+ set fd [open $version_path "w"]
+ ::fwfwk::printInfo "Generating project version file $version_path"
+ ::fwfwk::getVersion ::fwfwk
+
+ puts $fd "NAME=$::fwfwk::ProjectName"
+ puts $fd "VERSION=$::fwfwk::VerString"
+ puts $fd "PATH=$::fwfwk::ProjectPath"
+ puts $fd "MAJOR=$::fwfwk::VerMajor"
+ puts $fd "MINOR=$::fwfwk::VerMinor"
+ puts $fd "PATCH=$::fwfwk::VerPatch"
+ puts $fd "COMMITS=$::fwfwk::VerCommits"
+ puts $fd "SHASUM=$::fwfwk::VerShasum"
+ puts $fd "HOSTNAME=$::fwfwk::Hostname"
+
+ close $fd
+
+}
+
 # ==============================================================================
 # executes the code block $script in all defined module namespaces.
 # recursively from last children to parent. The root namespace is $namespace.

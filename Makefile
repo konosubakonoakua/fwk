@@ -116,10 +116,11 @@ Makefile for Firmware Framework projects.
     make build              - build generated project based on the configuration
     make sim                - run simlation of generated project based on the configuration
     make csim               - run C simlation of generated project based on the configuration
-    make clean              - cleans project build folder
-    make info               - prints configuration
+    make clean              - clean project build folder
+    make info               - print configuration
+    make version            - generate the .version file containing project information
     -- Tool Depended
-    make <ToolType>         - generates Tool project
+    make <ToolType>         - generate Tool project
     make <ToolType>_gui     - open generated project with Tool GUI
     make <ToolType>_sdk     - open SDK with Tool GUI
     make <ToolType>_build   - build tool project (implementation + bit)
@@ -279,6 +280,9 @@ synth: config $(ToolType)_synth
 
 info: config
 	$(TCLSH) ./fwk/src/main.tcl info -c ${cfgFile} -t shell --colorterm ${COLORTERM} --exit
+
+version: config
+	$(TCLSH) ./fwk/src/main.tcl version -c ${cfgFile} -t shell --colorterm ${COLORTERM} --exit
 
 init: config
 	$(TCLSH) ./fwk/src/main.tcl init -c ${cfgFile} -t shell --colorterm ${COLORTERM} --exit
