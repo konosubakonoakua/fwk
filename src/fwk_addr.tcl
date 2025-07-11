@@ -340,10 +340,6 @@ proc ::fwk::addr::runDesyRdl {outType} {
         set cmdToRun "$cmdToRun $userLibDir"
       }
     }
-    foreach type $outType {
-      file copy -force [file join ${outPath} gen_files_${type}.txt] [file join ${outPath} gen_files_${type}_${accessChannel}.txt]
-    }
-    file copy -force [file join ${outPath} gen_files_tcl.txt] [file join ${outPath} gen_files_tcl_${accessChannel}.txt]
     # puts [exec bash -c $cmdToRun]
     # -----------------------------------------------------------------------------
     if { [catch { eval exec  "$cmdToRun >&@stdout" } resulttext] } {
@@ -354,6 +350,12 @@ proc ::fwk::addr::runDesyRdl {outType} {
     set fp [open [file join $ArtifactsPath desyrdl.log ] "w"]
     puts $fp $resulttext
     close $fp
+
+    # save list of files per channel
+    foreach type $outType {
+      file copy -force [file join ${outPath} gen_files_${type}.txt] [file join ${outPath} gen_files_${type}_${accessChannel}.txt]
+    }
+    file copy -force [file join ${outPath} gen_files_tcl.txt] [file join ${outPath} gen_files_tcl_${accessChannel}.txt]
 
     #get desyrdl rd libraries and add them to rdl list
     if { [catch { eval exec "desyrdl-config --lib-dir" } resulttext] } {
