@@ -261,9 +261,9 @@ proc ::fwk::addr::addAddrSrc {} {
     foreach typeToAdd $TypesToAdd {
       switch $typeToAdd {
         vhdl {
-          ::fwk::printInfo "Adding address space $TypesToAdd files to project workspace"
+          ::fwk::printInfo "Adding address space $TypesToAdd files to project workspace for channel $accessChannel"
           # use file as it have proper order of hierarcy
-          set file [open [file join $ArtifactsPath "gen_files_vhdl.txt"] r]
+          set file [open [file join $ArtifactsPath "gen_files_vhdl_${accessChannel}.txt"] r]
 
           while { [gets $file line] >= 0 } {
             set addrmap [file tail [file dirname $line]]
@@ -340,7 +340,10 @@ proc ::fwk::addr::runDesyRdl {outType} {
         set cmdToRun "$cmdToRun $userLibDir"
       }
     }
-
+    foreach type $outType {
+      file copy -force [file join ${outPath} gen_files_${type}.txt] [file join ${outPath} gen_files_${type}_${accessChannel}.txt]
+    }
+    file copy -force [file join ${outPath} gen_files_tcl.txt] [file join ${outPath} gen_files_tcl_${accessChannel}.txt]
     # puts [exec bash -c $cmdToRun]
     # -----------------------------------------------------------------------------
     if { [catch { eval exec  "$cmdToRun >&@stdout" } resulttext] } {
