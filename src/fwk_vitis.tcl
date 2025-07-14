@@ -226,7 +226,10 @@ proc buildProject {args} {
   ::fwk::printInfo "Activate domain : app_domain"
   domain active {app_domain}
 
-  app config -name ${::fwk::AppName} build-config "Release"
+  set AppSrc [llength [glob -nocomplain [file join ${::fwk::WorkspacePath} ${::fwk::AppName} src *] ]]
+  if { $AppSrc > 0 } {
+    app config -name ${::fwk::AppName} build-config "Release"
+  }
 
   app build -name ${::fwk::AppName}
 
