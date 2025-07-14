@@ -72,4 +72,5 @@ proc ::fwk::dts::genXsctDeviceTree {} {
     ::fwk::printInfo "Genrating DTS done in: $outPath"
 
   }
+  file copy -force $outPath ${::fwk::ReleasePath}/dts
 }
