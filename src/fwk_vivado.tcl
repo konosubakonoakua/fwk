@@ -14,7 +14,7 @@
 # --------------------------------------------------------------------------- #
 # @brief#
 # Part of DESY FPGA Firmware Framework (fwk)
-# contains procedures for Xilinx Vivado creation and buidl
+# contains procedures for Xilinx Vivado creation and build
 # --------------------------------------------------------------------------- #
 
 # ==============================================================================
@@ -658,6 +658,48 @@ proc exportOut {} {
     file mkdir $::fwk::PrjPath/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}.sdk
     file copy -force $::fwk::ProjectPath/out/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}_${::fwk::VerString}.xsa $::fwk::PrjPath/${::fwk::PrjBuildName}/${::fwk::PrjBuildName}.sdk/$top.hdf
   }
+}
+
+proc updateMem {cpuName elfFile} {
+
+  ::fwk::openProject
+
+  set top [get_property TOP [current_fileset]]
+  set dir [get_property DIRECTORY [get_runs -filter {CURRENT_STEP==write_bitstream}]]
+
+  set bitFile [file join ${dir} ${top}.bit]
+  set binFile [file join ${dir} ${top}.bin]
+  set mmiFile [file join ${dir} ${top}.mmi]
+
+  if {[file exists $elfFile]} {
+    cd ${::fwk::PrjBuildPath}
+    set cmd [list exec updatemem -force \
+               -meminfo ${mmiFile} \
+               -data ${elfFile} \
+               -bit ${bitFile} \
+               -proc "ADCS2_bd0/robc_logger_bd/microblaze_0" \
+               -out ${bitFile}]
+    ::fwk::printInfo $cmd
+
+    set result [::fwk::catchHdl $cmd]
+    # handle errors
+    if {[regexp {ERROR:} $result]} {
+      ::fwk::utils::cprint $result {"ERROR" -fg red -style bright}
+      ::fwk::exit -1
+    }
+    puts $result
+    ::fwk::printInfo "updatememem done"
+
+    # regenratee BIN file
+    write_cfgmem -format bin -loadbit "up 0x0 $bitFile" -force $binFile
+
+  } else {
+    ::fwk::printWarning "Elf file does not exist $elfFile"
+  }
+
+  ::fwk::printInfo "Export out after update mem"
+
+  exportOut
 }
 
 #! open SDK
