@@ -40,7 +40,10 @@ namespace eval ::fwk {
 
   variable SrcPath
 #  variable LibPath
+
+  # default values
   variable TopLanguage "vhdl"
+  variable Simulator "ghdl"
   variable DefLibrary "deflibrary"
 
   variable Sources {}
@@ -576,8 +579,8 @@ proc ::fwk::createProject {} {
 
   ::fwk::printDivider
   ::fwk::printCBM "== DO ON CREATE =="
-  ::fwk::doOnCreate ::fwk::src
   ::fwk::doOnCreate ::fwk::lib
+  ::fwk::doOnCreate ::fwk::src
 
   ::fwk::printDivider
   ::fwk::printCBM "== PROC TEMPLATES =="
@@ -594,13 +597,14 @@ proc ::fwk::createProject {} {
   ::fwk::printDivider
   ::fwk::printCBM "== ADD SOURCES =="
 
-  ::fwk::addSourcesRec
+  ::fwk::addSourcesRec ::fwk::lib
+  ::fwk::addSourcesRec ::fwk::src
 
 
   ::fwk::printDivider
   ::fwk::printCBM "== DO POST CREATE =="
-  ::fwk::doPostCreate ::fwk::src
   ::fwk::doPostCreate ::fwk::lib
+  ::fwk::doPostCreate ::fwk::src
 
   ::fwk::printDivider
   ::fwk::printCBM "== SAVE AND CLOSE =="
@@ -1261,6 +1265,13 @@ proc ::fwk::addTest {ns testCase} {
       ::fwk::printError "No python `Module` name provided for 'cocotb' test: \{$testCase\}"
       ::fwk::exit -1
     }
+  }
+  if { $type == "vunit" } {
+    array set orig_env [array get ::env "PYTHON*"]
+    array unset ::env "PYTHON*"
+    set PYTHON [exec bash -c "which python"]
+    set ::fwk::VunitPath [eval exec $PYTHON ${::fwk::Path}/lib_vunit_path.py]
+    array set ::env [array get orig_env]
   }
 
   if { ![dict exists $testCase Generics] } {

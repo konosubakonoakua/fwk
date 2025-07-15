@@ -490,10 +490,30 @@ modelsim_clean:
 cocotb : config
 	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t cocotb --exit --colorterm ${COLORTERM}
 
+cocotb_test_info : config
+	$(TCLSH) ./fwk/src/main.tcl init test_info -c ${cfgFile} -t cocotb --exit --colorterm ${COLORTERM}
+
 cocotb_sim : config
 	$(TCLSH) ./fwk/src/main.tcl init simulate -c ${cfgFile} -t cocotb --exit --colorterm ${COLORTERM}
 
 cocotb_gui : config
+	gtkwave prj/${ProjectName}_${ProjectConf}/dump.ghw
+
+vunit : config
+	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t vunit --exit --colorterm ${COLORTERM}
+
+vunit_test_info : config
+	$(TCLSH) ./fwk/src/main.tcl init test_info -c ${cfgFile} -t vunit --exit --colorterm ${COLORTERM}
+
+vunit_sim : config
+	$(TCLSH) ./fwk/src/main.tcl init simulate -c ${cfgFile} -t vunit --exit --colorterm ${COLORTERM}
+
+# vunit_sim : config
+# 	@echo -e "\n\033[1;36m== Vunit SIM ==\033[0m"
+# 	@echo -e "Run simulation of project in: prj/${ProjectName}_${ProjectConf}"
+# 	@cd prj/${ProjectName}_${ProjectConf} && python vunit_run.py
+
+vunit_gui : config
 	gtkwave prj/${ProjectName}_${ProjectConf}/dump.ghw
 
 # ----------------------------------------------------------------------------

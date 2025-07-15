@@ -232,7 +232,7 @@ proc ::fwk::run { args } {
         # if { [info exists ::fwk::OsvvmPath]} {
         #   ::fwk::addModule ::fwk::lib osvvm ./lib_osvvm.tcl
         # } else {                # evaluate and create empty namespace
-          namespace eval ::fwk::lib {}
+        namespace eval ::fwk::lib {}
         # }
         ::fwk::addModule ::fwk::src \
           [dict create \
@@ -240,6 +240,15 @@ proc ::fwk::run { args } {
              File $::fwk::ProjectTcl \
              Type "Project" \
             ]
+        if { [info exists ::fwk::VunitPath]} {
+          ::fwk::addModule ::fwk::lib \
+            [dict create \
+               InstanceName "vunit" \
+               File ${::fwk::Path}/lib_vunit.tcl \
+               Type "Library" \
+              ]
+        }
+
         ::fwk::printDivider
         ::fwk::printInfo "Sources namespace processing order top -> down:"
         puts [join $::fwk::SrcNamespacesList "\n"]
