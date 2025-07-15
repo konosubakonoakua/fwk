@@ -99,13 +99,17 @@ proc closeProject {} {
 # ==============================================================================
 proc saveProject {} {
 
-  set_property top $::fwk::src::Top [current_fileset]
-  # verify that top has been set
-  update_compile_order -fileset [current_fileset]
-  set grepResult [::fwk::utils::grepFiles "^CRITICAL.*filemgmt 20-742" \
-                    [glob [file join ${::fwk::PrjBuildPath} ${::fwk::PrjBuildName}.log]]]
-  if { $grepResult != ""} {
-    ::fwk::exit -1 "Cannot find top: `$::fwk::src::Top`"
+  if { ${::fwk::src::Top} != ""} {
+    set_property top $::fwk::src::Top [current_fileset]
+    # verify that top has been set
+    update_compile_order -fileset [current_fileset]
+    set grepResult [::fwk::utils::grepFiles "^CRITICAL.*filemgmt 20-742" \
+                      [glob [file join ${::fwk::PrjBuildPath} ${::fwk::PrjBuildName}.log]]]
+    if { $grepResult != ""} {
+      ::fwk::exit -1 "Cannot find top: `$::fwk::src::Top`"
+    }
+  } else {
+    ::fwk::printWarning "No top set in top module. Using auto detection. Use setTop 'top_entity_name' in doOnInit"
   }
 
 }
