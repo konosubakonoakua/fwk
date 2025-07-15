@@ -6,7 +6,7 @@
 #       /_____/_____//____/  /_/                   \_/ \_/ \_/                #
 #                                                                             #
 # --------------------------------------------------------------------------- #
-# @copyright Copyright 2021 DESY
+# @copyright Copyright 2021-2025 DESY
 # SPDX-License-Identifier: Apache-2.0
 # --------------------------------------------------------------------------- #
 # @date 2021-03-17
@@ -16,93 +16,54 @@
 # Part of DESY FPGA Firmware Framework (fwk)
 # Wrapper for OSVVM library
 # --------------------------------------------------------------------------- #
+setName "osvvm"
 
-proc init {} {
-  # variable IncludeModule {osvvm Common DpRam UART Axi4 Axi4Lite Axi4Stream}
-  variable IncludeModule {}
+# {osvvm Common CoSim DpRam Ethernet UART Axi4 Axi4Lite Axi4Stream SPI Wishbone}
+setConfig LIBS {osvvm Common CoSim DpRam Ethernet UART Axi4 Axi4Lite Axi4Stream SPI Wishbone}
 
+proc doOnInit {} {
+  # variable IncludeModule
   variable VerString
-  variable Path
 
-  set Path $::fwk::OsvvmPath
-
-  ::fwk::getVersion [namespace current]
-  ::fwk::printInfo $VerString
-}
-
-proc setSources {} {
-
-  variable Sources
-  variable IncludeModule
-
-  set Sources {}
+  # ::fwk::getVersion [namespace current]
+  # ::fwk::printInfo $VerString
+  set IncludeModule [getConfig LIBS]
 
   if {[lsearch $IncludeModule "osvvm"] >= 0}   {
-    set path "$::fwk::OsvvmPath/osvvm/"
-    set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
-    foreach src $VHDLSrcs {
-      lappend Sources [list $src "VHDL 2008" "osvvm"]
-    }
+    addSource [dict create File [file join ${::fwk::OsvvmPath} osvvm *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "osvvm"]
   }
   if {[lsearch $IncludeModule "Common"] >= 0}   {
-    set path "$::fwk::OsvvmPath/Common/src/"
-    set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
-    foreach src $VHDLSrcs {
-      lappend Sources [list $src "VHDL 2008" "osvvm_common"]
-    }
+    addSource [dict create File [file join ${::fwk::OsvvmPath} Common src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "osvvm_common"]
+  }
+  if {[lsearch -exact $IncludeModule "CoSim"]  >= 0}   {
+    addSource [dict create File [file join ${::fwk::OsvvmPath} CoSim src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "osvvm_cosim"]
+  }
+  if {[lsearch -exact $IncludeModule "Ethernet"]  >= 0}   {
+    addSource [dict create File [file join ${::fwk::OsvvmPath} Ethernet src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "osvvm_ethernet"]
   }
   if {[lsearch $IncludeModule "DpRam"] >= 0}   {
-    set path "$::fwk::OsvvmPath/DpRam/src/"
-    set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
-    foreach src $VHDLSrcs {
-      lappend Sources [list $src "VHDL 2008" "osvvm_dpram"]
-    }
+    addSource [dict create File [file join ${::fwk::OsvvmPath} DpRam src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "osvvm_dpram"]
   }
-
   if {[lsearch $IncludeModule "UART"]  >= 0}   {
-    set path "$::fwk::OsvvmPath/UART/src/"
-    set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
-    foreach src $VHDLSrcs {
-      lappend Sources [list $src "VHDL 2008" "osvvm_uart"]
-    }
+    addSource [dict create File [file join ${::fwk::OsvvmPath} UART src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "osvvm_uart"]
   }
-
   if {[lsearch $IncludeModule "Axi4*"]  >= 0}   {
-    set path "$::fwk::OsvvmPath/AXI4/common/src"
-    set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
-    foreach src $VHDLSrcs {
-      lappend Sources [list $src "VHDL 2008" "osvvm_axi4"]
-    }
+    addSource [dict create File [file join ${::fwk::OsvvmPath} AXI4 common src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "osvvm_axi4"]
   }
-
   if {[lsearch -exact $IncludeModule "Axi4"]  >= 0}   {
-    set path "$::fwk::OsvvmPath/AXI4/Axi4/src"
-    set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
-    foreach src $VHDLSrcs {
-      lappend Sources [list $src "VHDL 2008" "osvvm_axi4"]
-    }
+    addSource [dict create File [file join ${::fwk::OsvvmPath} AXI4 Axi4 src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "osvvm_axi4"]
   }
   if {[lsearch -exact $IncludeModule "Axi4Lite"]  >= 0}   {
-    set path "$::fwk::OsvvmPath/AXI4/Axi4Lite/src"
-    set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
-    foreach src $VHDLSrcs {
-      lappend Sources [list $src "VHDL 2008" "osvvm_axi4"]
-    }
+    addSource [dict create File [file join ${::fwk::OsvvmPath} AXI4 Axi4Lite src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "osvvm_axi4"]
   }
   if {[lsearch -exact $IncludeModule "Axi4Stream"]  >= 0}   {
-    set path "$::fwk::OsvvmPath/AXI4/Axi4Stream/src"
-    set VHDLSrcs [glob -nocomplain -directory $path *.vhd]
-    foreach src $VHDLSrcs {
-      lappend Sources [list $src "VHDL 2008" "osvvm_axi4"]
-    }
+    addSource [dict create File [file join ${::fwk::OsvvmPath} AXI4 Axi4Stream src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "osvvm_axi4"]
+  }
+  if {[lsearch -exact $IncludeModule "Wishbone"]  >= 0}   {
+    addSource [dict create File [file join ${::fwk::OsvvmPath} Wishbone src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "osvvm_wishbone"]
+  }
+  if {[lsearch -exact $IncludeModule "SPI"]  >= 0}   {
+    addSource [dict create File [file join ${::fwk::OsvvmPath} SPI_GuyEschemann src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "osvvm_spi"]
   }
 
-}
-
-
-proc doOnCreate {} {
-
-  variable Sources
-
-  addSources "Sources"
 }
