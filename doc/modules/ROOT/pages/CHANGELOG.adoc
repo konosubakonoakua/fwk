@@ -2,7 +2,7 @@
 
 FPGA Firmware Framework FWK changelog generated based on conventional commit messages.
 
-== Unreleased (2023-07-18)
+== Unreleased (2025-07-16)
 
 
 === New Features
@@ -10,6 +10,8 @@ FPGA Firmware Framework FWK changelog generated based on conventional commit mes
 * User systemRDL library dirs
 * (libero): Support for Libero by Microchip
 * 'make sdk' to open Vivado SDK
+* (core): 'make version' to generate a .version file that contains project information
+* (yocto): Add local artifacts and downloads caching support
 
 === Fixes
 

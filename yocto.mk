@@ -33,7 +33,13 @@ else
 YOCTO_ENV := ${FWK_TOPDIR}/fwk/scr/docker_helper.sh
 endif
 
-.PHONY: yocto yocto_env yocto_bbappend yocto_build
+ifeq (${FWK_YOCTO_USE_LOCAL_CACHE},true)
+FWK_YOCTO_CACHE_DIRS := "DL_DIR=\"/cache/downloads\"\nSSTATE_DIR=\"/cache/sstate-cache\"\n"
+else
+FWK_YOCTO_CACHE_DIRS := ""
+endif
+
+.PHONY: yocto yocto_env yocto_bbappend yocto_build yocto_clean_cache
 
 # create bitbake env
 yocto_env:
@@ -61,6 +67,7 @@ yocto_conf: yocto_env
 	@echo "MACHINE=\"${FWK_YOCTO_MACHINE}\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@cat $(FWK_YOCTO_POST_CFG) >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@cp $(FWK_YOCTO_SITE_CFG) $(FWK_YOCTO_BUILD_DIR)/conf/site.conf
+	@echo -e $(FWK_YOCTO_CACHE_DIRS) >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf
 
 # create hdf-related recipes
 yocto_hdf:
@@ -78,7 +85,10 @@ yocto_build: yocto_env yocto_conf yocto_hdf
 yocto_bash: yocto_env yocto_conf yocto_hdf
 	$(YOCTO_ENV) bash
 
-yocto_cleanall: yocto_env yocto_conf yocto_hdf
+yocto_clean_cache:
+	rm -rf ${HOME}/.fwk/cache/yocto/*
+
+yocto_cleanall: yocto_env yocto_conf yocto_hdf yocto_clean_cache
 	$(YOCTO_ENV) bitbake $(FWK_YOCTO_IMAGE) -c cleanall
 
 yocto_clean:

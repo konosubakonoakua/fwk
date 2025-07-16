@@ -54,7 +54,7 @@ FWK_NUMPY_VERSION ?= "==2.0.*"
 FWK_SCIPY_VERSION ?= "==1.13.*"
 FWK_MATPLOTLIB_VERSION ?= "==3.9.*"
 
-.PHONY: config install install_dev env env_dev
+.PHONY: config install install_dev env env_dev version
 
 export FWK_TOPDIR
 
