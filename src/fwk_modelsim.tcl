@@ -54,11 +54,13 @@ proc compileSources {} {
   variable SourcesList
   variable last_compile_time
 
-
   foreach srcDict $SourcesList {
     # Currently GHDL HDL supports VHDL only
     set srcType [dict get $srcDict Type]
-    set srcLib [string tolower [dict get $srcDict Library]]
+    set srcLib  [string tolower [dict get $srcDict Library]]
+    set usedIn  [dict get $srcDict UsedIn]
+    # check used in - for now esclude vunit - need exact libs order - or deps tree in modelsim
+    if {[lsearch -exact $usedIn "vunit"] >= 0 || $usedIn == "vunit"} {continue}
 
     if {$srcType == "python_path" } {
       set srcPath [dict get $srcDict Path]
@@ -125,7 +127,7 @@ proc addToolLibraries {} {
   if { [info exists ::env(XILINX_VIVADO)] } {
     set path "$::env(XILINX_VIVADO)/data/verilog/src"
     if { [file exists $path]} {
-      lappend SourcesList [dict create File "$path/glbl.v" Type "verilog" Library "$::fwk::DefLibrary"]
+      lappend SourcesList [dict create File "$path/glbl.v" Type "verilog" Library "$::fwk::DefLibrary" UsedIn "simulation"]
     }
   }
 }

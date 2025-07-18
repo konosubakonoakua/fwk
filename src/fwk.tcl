@@ -452,6 +452,7 @@ proc ::fwk::loadProjectInfo {cfgFile} {
   set ::fwk::ReleaseVer    ${::fwk::VerString}
   set ::fwk::ReleaseName   ${::fwk::PrjBuildName}_${::fwk::VerString}
 
+  # HW file info
   if { [info exists ::env(FWK_HW_FILE)] } {
 
     set hwFilePath [lindex [lsort -dictionary [glob -nocomplain $::env(FWK_HW_FILE)]] end]
@@ -476,6 +477,16 @@ proc ::fwk::loadProjectInfo {cfgFile} {
     }
   }
 
+  # if FWK_SIMULATOR env, set overwrite defaul simulator
+  if { [info exists ::env(FWK_SIMULATOR)] } {
+    set ::fwk::Simulator $::env(FWK_SIMULATOR)
+    # IF SIM variable does no exist - for cocotb backend set it
+    if { ![info exists ::env(SIM)] } {
+      set ::env(SIM) $::env(FWK_SIMULATOR)
+    }
+  }
+
+  # Src and Lib paths
   set ::fwk::SrcPath ${::fwk::ProjectPath}/src
 
   # set library path
@@ -490,6 +501,9 @@ proc ::fwk::loadProjectInfo {cfgFile} {
   } else {
     set ::fwk::LibPath  ${::fwk::ProjectPath}/${::fwk::LibPath}
   }
+
+  # check top language
+  set ::fwk::TopLanguage [::fwk::utils::setSrcType $::fwk::TopLanguage ""]
 
 }
 
@@ -1174,7 +1188,11 @@ proc ::fwk::addSource {ns srcDict} {
   } elseif {[dict get $srcDict Library] == ""} {
     dict set srcDict Library [subst $${ns}::Library]
   }
-
+  # default UsedIn - synth and simulation
+  if { ![dict exists $srcDict UsedIn] } {
+    dict set srcDict UsedIn "synthesis simulation"
+    puts "det default $srcDict"
+  }
   # --------------------------------------------------
   # Template: if template key exist change path and add do template list
   set template 0
@@ -1388,11 +1406,13 @@ proc ::fwk::printProjectInfo {} {
   ::fwk::utils::cprint "ProjectConf : $::fwk::ProjectConf "  {"ProjectConf" -fg white -style none}
   ::fwk::utils::cprint "ProjectTcl  : $::fwk::ProjectTcl "   {"ProjectTcl"  -fg white -style none}
   ::fwk::utils::cprint "ToolType    : $::fwk::ToolTypeCfg"   {"ToolType"    -fg white -style none}
+  ::fwk::utils::cprint "TopLanguage : $::fwk::TopLanguage"   {"TopLanguage"    -fg white -style none}
 
   if { [info exists ::env(FWK_HW_FILE)] } {
     ::fwk::utils::cprint "HwFile      : $::fwk::HwFile"        {"HwFile" -fg white -style none}
   }
 
+  ::fwk::utils::cprint "Simulator   : $::fwk::Simulator"        {"Simulator" -fg white -style none}
   ::fwk::utils::cprint "....................................." {".*" -fg white -style none}
   ::fwk::utils::cprint "Project Version : $::fwk::VerString" {".*" -fg white -style bright }
   ::fwk::utils::cprint "-------------------------------------" {".*" -fg cyan -style bright}

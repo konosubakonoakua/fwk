@@ -69,17 +69,62 @@ proc saveProject {} {
 
   addToolLibraries
 
-  foreach { lib sourcess } [ array get SourcesArray ] {
+  foreach { lib sources } [ array get SourcesArray ] {
     if { $lib == "vunit_lib"} { continue }
     if { $lib == "osvvm"} { continue }
     puts $runPy "${lib} = vu.add_library('${lib}')"
 
-    foreach src $sourcess {
-      puts $runPy "${lib}.add_source_files('${src}')"
+    foreach src $sources {
+      set srcPath  [lindex $src 0]
+      set srcArgs  [lindex $src 1]
+
+      puts $runPy "${lib}.add_source_files('${srcPath}')"
+
+      # set compile flags per source
+      if {[dict exists $srcArgs ghdl]} {
+        set flags [dict get $srcArgs ghdl]
+        foreach flag $flags {
+          puts $runPy "vu.set_compile_option('ghdl.a_flags', \['$flag'\])"
+        }
+      }
+      if {[dict exists $srcArgs modelsim]} {
+        set flags [dict get $srcArgs modelsim]
+        foreach flag $flags {
+          puts $runPy "vu.set_compile_option('modelsim.vcom_flags', \['$flag'\])"
+        }
+      }
+      if {[dict exists $srcArgs nvc]} {
+        set flags [dict get $srcArgs nvc]
+        foreach flag $flags {
+          puts $runPy "vu.set_compile_option('nvc.a_flags', \['$flag'\])"
+        }
+      }
     }
   }
+
+  # set global compile flags based on env variables
+  if { [info exists ::env(FWK_GHDL_FLAGS)] } {
+    lappend flags [split $::env(FWK_GHDL_FLAGS) " "]
+    foreach flag $flags {
+      puts $runPy "vu.set_compile_option('ghdl.a_flags', \['$flag'\])"
+    }
+  }
+  if { [info exists ::env(FWK_MODELSIM_FLAGS)] } {
+    lappend flags [split $::env(FWK_MODELSIM_FLAGS) " "]
+    foreach flag $flags {
+      puts $runPy "vu.set_compile_option('modelsim.vcom_flags', \['$flag'\])"
+    }
+  }
+  if { [info exists ::env(FWK_NVC_FLAGS)] } {
+    lappend flags [split $::env(FWK_NVC_FLAGS) " "]
+    foreach flag $flags {
+      puts $runPy "vu.set_compile_option('nvc.global_flags', \['$flag'\])"
+    }
+  }
+
+  # run main Vunit
   puts $runPy "vu.main()"
-  puts "-- created rub.py file $vunitRunFile "
+  puts "-- created vunit file: $vunitRunFile"
 
   close $runPy
 }
@@ -121,9 +166,13 @@ proc addSources {srcDictList} {
     # Currently Rust HDL supports VHDL only
     set srcType [dict get $srcDict Type]
     set srcLib  [dict get $srcDict Library]
+    set srcArgs ""
+    if {[dict exists $srcDict ToolArgs]} {
+      set srcArgs [dict get $srcDict ToolArgs]
+    }
     if { $srcType == "vhdl" ||  $srcType == "vhdl2008" } {
       set srcFile [dict get $srcDict File]
-      lappend SourcesArray($srcLib) $srcFile
+      lappend SourcesArray($srcLib) [list $srcFile $srcArgs]
     }
   }
 
@@ -133,13 +182,37 @@ proc addSources {srcDictList} {
 proc simProject {testCases} {
   variable vunitRunFile
 
-  ::fwk::printCBM "\n> Running vunit run file"
-  ::fwk::printInfo "FILE: ${vunitRunFile}"
+  foreach test ${testCases} {
+    set testName [dict get $test Name]
+    set top  [dict get $test Top]
+    set type [dict get $test Type]
+    if { [info exists ::env(FWK_VUNIT_TEST)] } {
+      set top "${top}*$::env(FWK_VUNIT_TEST)"
+    } else {
+      set top "${top}*"
+    }
 
-  set cmdToRun "python ${vunitRunFile} --gtkwave-fmt ghw"
-  if { [catch { eval exec >&@stdout $cmdToRun } resulttext] } {
-    ::fwk::exit -2 "vunit failed:" }
+    ::fwk::printCBM "\n> Running vunit run file"
+    ::fwk::printInfo "FILE: ${vunitRunFile}"
+    ::fwk::printDivider
+    puts "Test name: $testName"
+    puts "Test top : $top"
+    set args ""
+    if { $::fwk::Simulator == "ghdl"} {
+      lappend args "--gtkwave-fmt"
+      lappend args "ghw"
+    }
 
+    lappend args "${top}"
+
+    set argsFlat [join $args " "]
+    set cmdToRun "python ${vunitRunFile} $argsFlat"
+    puts "Command  : $cmdToRun"
+    ::fwk::printDivider
+    if { [catch { eval exec >&@stdout $cmdToRun } resulttext] } {
+      ::fwk::exit -2 "vunit failed:" }
+
+  }
 }
 
 # ==============================================================================

@@ -47,6 +47,7 @@ FWK_COCOTB_VERSION ?= "==1.9.*"
 FWK_COCOTBEXT_AXI_VERSION ?= "==0.1.*"
 FWK_COCOTBEXT_SPI_VERSION ?= "==0.5.*"
 FWK_COCOTB_COVERAGE_VERSION ?= "==1.2.*"
+FWK_VUNIT_VERSION ?= "==4.7.*"
 FWK_DEBUGPY_VERSION ?= "==1.8.*"
 FWK_PYUVM_VERSION ?= "==3.0.*"
 FWK_PYTEST_VERSION ?= "==8.3.*"
@@ -240,6 +241,7 @@ env_dev: env
 	@echo -e \\tcocotb${FWK_COCOTB_VERSION}
 	@echo -e \\tcocotbext-axi${FWK_COCOTBEXT_AXI_VERSION}
 	@echo -e \\tcocotbext-spi${FWK_COCOTBEXT_SPI_VERSION}
+	@echo -e \\tvunit_hdl${FWK_VUNIT_VERSION}
 	@echo -e \\tpyuvm${FWK_PYUVM_VERSION}
 	@echo -e \\tpytest${FWK_PYTEST_VERSION}
 	@echo -e \\tnumpy${FWK_NUMPY_VERSION}
@@ -252,6 +254,7 @@ env_dev: env
 	pip install cocotbext-axi${FWK_COCOTBEXT_AXI_VERSION}
 	pip install cocotbext-spi${FWK_COCOTBEXT_SPI_VERSION}
 	pip install cocotb-coverage${FWK_COCOTB_COVERAGE_VERSION}
+	pip install vunit_hdl${FWK_VUNIT_VERSION}
 	pip install debugpy${FWK_DEBUGPY_VERSION}
 	pip install pyuvm${FWK_PYUVM_VERSION}
 	pip install pytest${FWK_PYTEST_VERSION}

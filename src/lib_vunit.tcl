@@ -24,19 +24,57 @@ setName "vunit"
 proc doOnInit {} {
   # variable IncludeModule
 
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl *.vhd]  Type "VHDL 2008" UsedIn "simulation" Library "vunit_lib"]
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl osvvm *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "osvvm"]
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl array src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "vunit_lib"]
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl check src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "vunit_lib"]
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl com src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "vunit_lib"]
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl core src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "vunit_lib"]
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl data_types src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "vunit_lib"]
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl dictionary src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "vunit_lib"]
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl logging src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "vunit_lib"]
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl path src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "vunit_lib"]
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl random src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "vunit_lib"]
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl run src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "vunit_lib"]
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl string_ops src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "vunit_lib"]
-  addSource [dict create File [file join ${::fwk::VunitPath} vhdl verification_components src *.vhd] Type "VHDL 2008" UsedIn "simulation" Library "vunit_lib"]
+  proc add_vhdl_files {path pattern type} {
+    set vunitFiles [glob -types f [file join ${path} *.vhd]]
+    foreach vfile $vunitFiles {
+      if {[regexp $pattern $vfile]} { continue }
+      addSource [dict create File $vfile Type $type UsedIn "simulation vunit" Library "vunit_lib"]
+    }
+  }
+
+  set vunit_paths {}
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl ]
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl array src ]
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl check src ]
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl com src ]
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl core src ]
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl data_types src ]
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl data_types src api ]
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl dictionary src ]
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl logging src ]
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl path src ]
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl random src ]
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl run src ]
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl string_ops src ]
+  lappend vunit_paths [file join ${::fwk::VunitPath} vhdl verification_components src ]
+
+  # files filter to adapt to proper top language  and standard
+  if { $::fwk::TopLanguage == "vhdl"} { # 93 standard
+    # file with -93.vhdl 2002m.vhd and 2008m.vhd
+    # not 2002p 2002 2008p 2019p
+    set excludePattern "(2002p|2002|2008p|2008|2019|2019p).vhd"
+    foreach path $vunit_paths {
+      add_vhdl_files ${path} ${excludePattern} "VHDL"
+    }
+    addSource [dict create File [file join ${::fwk::VunitPath} vhdl osvvm *.vhd] Type "VHDL" UsedIn "simulation vunit" Library "osvvm"]
+
+  } elseif {$::fwk::TopLanguage == "vhdl2008" } {
+    # file with 2008.vhdl 2008m.vhd and 2008p.vhd
+    # not 93 2002m 2002 2019p
+    set excludePattern "(93|2002|2002m|2019|2019p).vhd"
+    foreach path $vunit_paths {
+      add_vhdl_files ${path} ${excludePattern} "VHDL 2008"
+    }
+    addSource [dict create File [file join ${::fwk::VunitPath} vhdl osvvm *.vhd] Type "VHDL 2008" UsedIn "simulation vunit" Library "osvvm"]
+  } elseif {$::fwk::TopLanguage == "vhdl2019" } {
+    # file with 2019.vhd 2019p.vhd
+    # not 93 2002m 2002 2008m 2008
+    set excludePattern "(93|2002|2002m|2008m|2008).vhd"
+    foreach path $vunit_paths {
+      add_vhdl_files ${path} ${excludePattern} "VHDL 2019"
+    }
+    addSource [dict create File [file join ${::fwk::VunitPath} vhdl osvvm *.vhd] Type "VHDL 2019" UsedIn "simulation vunit" Library "osvvm"]
+  }
+
 
 }

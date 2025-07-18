@@ -99,7 +99,16 @@ proc addSources {srcDictList} {
     set fileset ""
     set procOrder ""
     if {[dict exists $srcDict UsedIn]} {
-      set usedIn    [dict get $srcDict UsedIn] }
+      set usedInList [split [dict get $srcDict UsedIn] " "]
+      foreach use $usedInList {
+        if { $use == "simulation" } {
+          lappend usedIn $use
+        }
+        if { $use == "synthesis" } {
+          lappend usedIn $use
+        }
+      }
+    }
     if {[dict exists $srcDict ProcOrder]} {
       set procOrder [dict get $srcDict ProcOrder] }
     if {[dict exists $srcDict Fileset]} {
