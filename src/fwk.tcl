@@ -287,6 +287,7 @@ proc ::fwk::addModule {ns ModuleDict} {
     interp alias {}  ${CurrentNamespace}::setInfo {} ::fwk::setInfo ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::getInfo {} ::fwk::getInfo ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addTest {} ::fwk::addTest ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addModuleTests {} ::fwk::addModuleTests ${CurrentNamespace}
 
     interp alias {}  ${CurrentNamespace}::addSources {} ::fwk::addSources ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::procTemplates {} ::fwk::procTemplates ${CurrentNamespace}
@@ -782,9 +783,9 @@ proc ::fwk::testProject {} {}
 # ==============================================================================
 proc ::fwk::testsPrint {{testCases ""}} {
 
-  puts "+[string repeat - 14]+[string repeat - 10]+[string repeat - 56]+"
-  puts [format "| %-*s | %-*s | %-*s |"  12 "Name" 8 "Type" 54 "Top (Module)"]
-  puts "+[string repeat - 14]+[string repeat - 10]+[string repeat - 56]+"
+  puts "+[string repeat - 16]+[string repeat - 10]+[string repeat - 54]+"
+  puts [format "| %-*s | %-*s | %-*s |"  14 "Name" 8 "Type" 52 "Top (Module)"]
+  puts "+[string repeat - 16]+[string repeat - 10]+[string repeat - 54]+"
 
   foreach test $testCases {
     set name [dict get $test Name]
@@ -795,12 +796,12 @@ proc ::fwk::testsPrint {{testCases ""}} {
     }
 
     puts [format "| %-*s | %-*s | %-*s |"  \
-            12 $name \
+            14 $name \
             8 [dict get $test Type] \
-            54 $top \
+            52 $top \
            ]
   }
-  puts "+[string repeat - 14]+[string repeat - 10]+[string repeat - 56]+\n"
+  puts "+[string repeat - 16]+[string repeat - 10]+[string repeat - 54]+\n"
 
 }
 proc ::fwk::testInfo {} {
@@ -1237,6 +1238,33 @@ proc ::fwk::addSourcesRec {{ns ::fwk::src}} {
   ::fwk::iterateModules $ns "addSources"
 }
 
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwk::addModuleTests {ns infoDict} {
+
+  set moduleName [dict get $infoDict Module]
+  set selectedTests [dict get $infoDict Tests]
+
+  if {[namespace exists $moduleName]} {
+    set testCases [subst $${moduleName}::Tests]
+    set newNamePrefix [namespace tail ${moduleName}]
+  } else {
+    set testCases [subst $${ns}::${moduleName}::Tests]
+    set newNamePrefix ${moduleName}
+  }
+  ::fwk::printInfo "Add module test cases."
+  foreach testCase $testCases {
+    set name [dict get $testCase Name]
+    foreach testSelect $selectedTests {
+      puts $testSelect
+      if {[string match $testSelect $name]} {
+        set newName "${newNamePrefix}.${name}"
+        dict set testCase Name $newName
+        lappend ${ns}::Tests $testCase
+      }
+    }
+  }
+}
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwk::addTest {ns testCase} {
