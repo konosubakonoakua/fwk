@@ -54,6 +54,16 @@ proc closeProject {} {}
 proc saveProject {} {
   variable defLibrary
   variable TestTypes
+  set TestsList {}
+
+  foreach test ${::fwk::src::Tests} {
+    set type [dict get $test Type]
+    if {[lsearch -exact $TestTypes $type] == -1 } {
+      ::fwk::printInfo "Skiping test \{$test\} - not suported type $type"
+      continue} ; # only hdl and cocotb types
+    lappend TestsList $test
+  }
+
 
   # ghdl uses Tcl just to crate cmake file sim is run using make
   # no tcl in sum process, all set sim commands should be here
@@ -61,10 +71,6 @@ proc saveProject {} {
 
   variable SourcesArray
   variable Flags
-
-  if {[info exists ::fwk::TopLanguage] == 0} {
-    set ::fwk::TopLanguage vhdl
-  }
 
   # select and check ghdl if variable set
   if { [info exists ::env(GHDL)] } {
@@ -153,7 +159,7 @@ proc saveProject {} {
   if { $ghdl_llvm_version == 0 } {
     ::fwk::printWarning "Using GHDL non LLVM version. Use LLVM version for depedency feature."
   } else {
-    foreach test ${::fwk::src::Tests} {
+    foreach test ${TestsList} {
       set top [dict get $test Top]
       set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $top totalmatch testLib top]
       if { $match == 0 } {
@@ -240,13 +246,10 @@ proc saveProject {} {
   }
 
   set idx 0
-  foreach test ${::fwk::src::Tests} {
+  foreach test ${TestsList} {
     set testName [dict get $test Name]
     set top  [dict get $test Top]
     set type [dict get $test Type]
-    if {[lsearch -exact $TestTypes $type] == -1 } {
-      ::fwk::printInfo "Skiping test \{$test\} - not suported type $type"
-      continue} ; # only hdl and cocotb types
 
     set simFlags ""
     if {[dict exists $test ToolArgs ghdl]} {
@@ -266,7 +269,7 @@ proc saveProject {} {
     foreach {generic value} $generics {
       set ghdlGenerics "${ghdlGenerics} -g${generic}=${value}"
     }
-    # set time [dict get $test Time]
+    # Get top library based on regexp
     set match [regexp {^([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$} $top totalmatch testLib top]
     if { $match == 0 } {
       set testLib $defLibrary
