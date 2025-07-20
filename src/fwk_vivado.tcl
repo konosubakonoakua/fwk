@@ -169,6 +169,9 @@ proc addSources {srcDictList} {
         if { $use == "synthesis" } {
           lappend usedIn $use
         }
+        if { $use == "vunit" } {
+          lappend usedIn "simulation"
+        }
       }
     }
     if {[dict exists $srcDict ProcOrder]} {

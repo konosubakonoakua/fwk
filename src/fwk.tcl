@@ -1256,11 +1256,10 @@ proc ::fwk::addModuleTests {ns infoDict} {
   foreach testCase $testCases {
     set name [dict get $testCase Name]
     foreach testSelect $selectedTests {
-      puts $testSelect
       if {[string match $testSelect $name]} {
         set newName "${newNamePrefix}.${name}"
         dict set testCase Name $newName
-        lappend ${ns}::Tests $testCase
+        ::fwk::addTest ${ns} $testCase
       }
     }
   }
@@ -1312,11 +1311,12 @@ proc ::fwk::addTest {ns testCase} {
       ::fwk::exit -1
     }
   }
-  if { $type == "vunit" } {
+  # set vunit path and library if vunit tests in top defined: TODO: move outside addTest
+  if { $type == "vunit" && ${ns} == "::fwk::src" } {
     array set orig_env [array get ::env "PYTHON*"]
     array unset ::env "PYTHON*"
     set PYTHON [exec bash -c "which python"]
-    set ::fwk::VunitPath [eval exec $PYTHON ${::fwk::Path}/lib_vunit_path.py]
+    set ::fwk::vunitpath [eval exec $PYTHON ${::fwk::Path}/lib_vunit_path.py]
     array set ::env [array get orig_env]
   }
 
