@@ -734,6 +734,9 @@ proc ::fwk::simulateProject {} {
   ::fwk::tool::closeProject
 
   ::fwk::printDivider
+  ::fwk::testInfo
+
+  ::fwk::printDivider
   ::fwk::printSuccess "Simulation Run completed successfully.\n"
 }
 
@@ -791,9 +794,9 @@ proc ::fwk::testProject {} {}
 # ==============================================================================
 proc ::fwk::testsPrint {{testCases ""}} {
 
-  puts "+[string repeat - 28]+[string repeat - 10]+[string repeat - 52]+"
-  puts [format "| %-*s | %-*s | %-*s |"  26 "Name" 8 "Type" 50 "Top (Module)"]
-  puts "+[string repeat - 28]+[string repeat - 10]+[string repeat - 52]+"
+  puts "+[string repeat - 28]+[string repeat - 10]+[string repeat - 52]+[string repeat - 9 ]+"
+  puts [format "| %-*s | %-*s | %-*s | %-*s |" 26 "Name" 8 "Type" 50 "Top (Module)" 7 "Status"]
+  puts "+[string repeat - 28]+[string repeat - 10]+[string repeat - 52]+[string repeat - 9 ]+"
 
   foreach test $testCases {
     set name [dict get $test Name]
@@ -802,14 +805,17 @@ proc ::fwk::testsPrint {{testCases ""}} {
     } else {
       set top "[dict get $test Top]"
     }
+    set status [dict get $test Status]
 
-    puts [format "| %-*s | %-*s | %-*s |"  \
+    puts [format "| %-*s | %-*s | %-*s | %-*s |"  \
             26 $name \
             8 [dict get $test Type] \
             50 $top \
+            7 $status \
            ]
   }
-  puts "+[string repeat - 28]+[string repeat - 10]+[string repeat - 52]+\n"
+  puts "+[string repeat - 28]+[string repeat - 10]+[string repeat - 52]+[string repeat - 9 ]+"
+  puts ""
 
 }
 proc ::fwk::testInfo {} {
@@ -1287,6 +1293,7 @@ proc ::fwk::addTest {ns testCase} {
        Module \
        Generics \
        Libraries \
+       Status \
        ToolArgs
     }
   set keys [dict keys $testCase]
@@ -1336,6 +1343,9 @@ proc ::fwk::addTest {ns testCase} {
     dict set testCase Libraries ""
   }
 
+  dict set testCase Status ""
+
+  # TODO: consider chnage Tests dict list to dict of dicts
   lappend ${ns}::Tests $testCase
 
 }

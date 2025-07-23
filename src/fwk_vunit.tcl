@@ -185,6 +185,7 @@ proc simProject {testCases} {
     set testName [dict get $test Name]
     set top  [dict get $test Top]
     set type [dict get $test Type]
+    set status ""
     if { [info exists ::env(FWK_VUNIT_TEST)] } {
       set top "${top}*$::env(FWK_VUNIT_TEST)"
     } else {
@@ -217,9 +218,23 @@ proc simProject {testCases} {
     puts "Command  : $cmdToRun"
     ::fwk::printDivider
     if { [catch { eval exec >&@stdout $cmdToRun } resulttext] } {
-      ::fwk::exit -2 "vunit failed:"
+      ::fwk::printError "vunit failed"
+      puts $resulttext
+      set status "fail"
+    } else {
+      set status "success"
     }
+    # update status
+    set updatedTests {}
+    foreach test $::fwk::src::Tests {
+      if {[dict get $test Name] == $testName } {
+        dict set test Status $status
+      }
+      lappend updatedTests $test
+    }
+    set ::fwk::src::Tests $updatedTests
 
+    # copy xml files to release folder
     if {[file exists ${top}.xml]} {
       file copy -force ${top}.xml ${::fwk::ReleasePath}
     }
