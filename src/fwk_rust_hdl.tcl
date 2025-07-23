@@ -59,6 +59,11 @@ proc saveProject {} {
       puts $rustTomlFile "\'$src\',"
     }
     puts $rustTomlFile "\]"
+
+    set is_tird_party_lib {"unisim" "unimacro"}
+    if { [lsearch ${is_tird_party_lib} ${lib} ] >= 0} {
+      puts $rustTomlFile "${lib}.is_third_party = true"
+    }
   }
   close $rustTomlFile
   puts "-- created vhdl_ls.toml file in project root"
