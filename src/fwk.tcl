@@ -478,13 +478,21 @@ proc ::fwk::loadProjectInfo {cfgFile} {
     }
   }
 
-  # if FWK_SIMULATOR env, set overwrite defaul simulator
+  # if FWK_SIMULATOR env, set overwrite defaul simulator - FWK_SIMULATOR has higher pririty
   if { [info exists ::env(FWK_SIMULATOR)] } {
     set ::fwk::Simulator $::env(FWK_SIMULATOR)
     # IF SIM variable does no exist - for cocotb backend set it
     if { ![info exists ::env(SIM)] } {
       set ::env(SIM) $::env(FWK_SIMULATOR)
     }
+    # If VUNIT_SIMULATOR does not exist set simulator variable
+    if { ![info exists ::env(VUNIT_SIMULATOR)] } {
+      set ::env(VUNIT_SIMULATOR) $::env(FWK_SIMULATOR)
+    }
+  } elseif { [info exists ::env(VUNIT_SIMULATOR)]} {
+    set ::fwk::Simulator $::env(VUNIT_SIMULATOR)
+  } elseif { [info exists ::env(SIM)]} {
+    set ::fwk::Simulator $::env(SIM)
   }
 
   # Src and Lib paths
@@ -783,9 +791,9 @@ proc ::fwk::testProject {} {}
 # ==============================================================================
 proc ::fwk::testsPrint {{testCases ""}} {
 
-  puts "+[string repeat - 16]+[string repeat - 10]+[string repeat - 54]+"
-  puts [format "| %-*s | %-*s | %-*s |"  14 "Name" 8 "Type" 52 "Top (Module)"]
-  puts "+[string repeat - 16]+[string repeat - 10]+[string repeat - 54]+"
+  puts "+[string repeat - 28]+[string repeat - 10]+[string repeat - 52]+"
+  puts [format "| %-*s | %-*s | %-*s |"  26 "Name" 8 "Type" 50 "Top (Module)"]
+  puts "+[string repeat - 28]+[string repeat - 10]+[string repeat - 52]+"
 
   foreach test $testCases {
     set name [dict get $test Name]
@@ -796,12 +804,12 @@ proc ::fwk::testsPrint {{testCases ""}} {
     }
 
     puts [format "| %-*s | %-*s | %-*s |"  \
-            14 $name \
+            26 $name \
             8 [dict get $test Type] \
-            52 $top \
+            50 $top \
            ]
   }
-  puts "+[string repeat - 16]+[string repeat - 10]+[string repeat - 54]+\n"
+  puts "+[string repeat - 28]+[string repeat - 10]+[string repeat - 52]+\n"
 
 }
 proc ::fwk::testInfo {} {
@@ -1192,7 +1200,6 @@ proc ::fwk::addSource {ns srcDict} {
   # default UsedIn - synth and simulation
   if { ![dict exists $srcDict UsedIn] } {
     dict set srcDict UsedIn "synthesis simulation"
-    puts "det default $srcDict"
   }
   # --------------------------------------------------
   # Template: if template key exist change path and add do template list
@@ -1219,7 +1226,6 @@ proc ::fwk::addSource {ns srcDict} {
     lappend ${ns}::Sources $tmpDict
 
   }
-
 
 }
 # ==============================================================================
@@ -1252,7 +1258,7 @@ proc ::fwk::addModuleTests {ns infoDict} {
     set testCases [subst $${ns}::${moduleName}::Tests]
     set newNamePrefix ${moduleName}
   }
-  ::fwk::printInfo "Add module test cases."
+  ::fwk::printInfo "Add module ${moduleName} test cases."
   foreach testCase $testCases {
     set name [dict get $testCase Name]
     foreach testSelect $selectedTests {
@@ -1313,11 +1319,14 @@ proc ::fwk::addTest {ns testCase} {
   }
   # set vunit path and library if vunit tests in top defined: TODO: move outside addTest
   if { $type == "vunit" && ${ns} == "::fwk::src" } {
-    array set orig_env [array get ::env "PYTHON*"]
-    array unset ::env "PYTHON*"
-    set PYTHON [exec bash -c "which python"]
-    set ::fwk::vunitpath [eval exec $PYTHON ${::fwk::Path}/lib_vunit_path.py]
-    array set ::env [array get orig_env]
+    if { ![info exists ::fwk::VunitPath]} {
+      array set orig_env [array get ::env "PYTHON*"]
+      array unset ::env "PYTHON*"
+      set PYTHON [exec bash -c "which python"]
+      set ::fwk::VunitPath [eval exec $PYTHON ${::fwk::Path}/lib_vunit_path.py]
+      ::fwk::printInfo "Found Vunit: $::fwk::VunitPath"
+      array set ::env [array get orig_env]
+    }
   }
 
   if { ![dict exists $testCase Generics] } {

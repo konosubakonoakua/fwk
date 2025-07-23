@@ -502,6 +502,8 @@ cocotb_sim : config
 cocotb_gui : config
 	gtkwave prj/${ProjectName}_${ProjectConf}/dump.ghw
 
+# ----------------------------------------------------------------------------
+# vunit
 vunit : config
 	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t vunit --exit --colorterm ${COLORTERM}
 
@@ -511,13 +513,8 @@ vunit_test_info : config
 vunit_sim : config
 	$(TCLSH) ./fwk/src/main.tcl init simulate -c ${cfgFile} -t vunit --exit --colorterm ${COLORTERM}
 
-# vunit_sim : config
-# 	@echo -e "\n\033[1;36m== Vunit SIM ==\033[0m"
-# 	@echo -e "Run simulation of project in: prj/${ProjectName}_${ProjectConf}"
-# 	@cd prj/${ProjectName}_${ProjectConf} && python vunit_run.py
-
-vunit_gui : config
-	gtkwave prj/${ProjectName}_${ProjectConf}/dump.ghw
+vunit_gui: FWK_VUNIT_ARGS+="-g"
+vunit_gui: config vunit_sim
 
 # ----------------------------------------------------------------------------
 # vitis

@@ -44,14 +44,14 @@ proc cleanProject {PrjBuildName} {
 
 # ==============================================================================
 proc createProject {PrjBuildName} {
+  variable SourcesArray
 
-  # set to include all OSVVM libs
-  # if {[info exists ::fwk::OsvvmPath] } {
-  #   set ::fwk::lib::osvvm::IncludeModule {osvvm Common DpRam UART Axi4 Axi4Lite Axi4Stream}
-  # }
+  addToolLibraries
 }
 
-proc openProject {PrjBuildName} {}
+proc openProject {PrjBuildName} {
+}
+
 
 # ==============================================================================
 proc saveProject {} {
@@ -63,11 +63,10 @@ proc saveProject {} {
 
   puts $runPy "#!/usr/bin/env python3"
   puts $runPy "from vunit import VUnit"
-  puts $runPy "vu = VUnit.from_argv()"
+  puts $runPy "vu = VUnit.from_argv(compile_builtins=False)"
   puts $runPy "vu.add_vhdl_builtins()"
   puts $runPy "vu.add_verification_components()"
 
-  addToolLibraries
 
   foreach { lib sources } [ array get SourcesArray ] {
     if { $lib == "vunit_lib"} { continue }
@@ -203,6 +202,14 @@ proc simProject {testCases} {
       lappend args "ghw"
     }
 
+    if { [info exists ::env(FWK_VUNIT_ARGS)] } {
+      set extrArgs $::env(FWK_VUNIT_ARGS)
+      foreach arg [split $::env(FWK_VUNIT_ARGS) " "] {
+        lappend args $arg
+      }
+    }
+
+    lappend args "--xunit-xml ${top}.xml"
     lappend args "${top}"
 
     set argsFlat [join $args " "]
@@ -210,8 +217,12 @@ proc simProject {testCases} {
     puts "Command  : $cmdToRun"
     ::fwk::printDivider
     if { [catch { eval exec >&@stdout $cmdToRun } resulttext] } {
-      ::fwk::exit -2 "vunit failed:" }
+      ::fwk::exit -2 "vunit failed:"
+    }
 
+    if {[file exists ${top}.xml]} {
+      file copy -force ${top}.xml ${::fwk::ReleasePath}
+    }
   }
 }
 

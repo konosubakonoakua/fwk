@@ -48,6 +48,18 @@ proc doOnInit {} {
   lappend vunit_paths [file join ${::fwk::VunitPath} vhdl string_ops src ]
   lappend vunit_paths [file join ${::fwk::VunitPath} vhdl verification_components src ]
 
+  set osvvm_path  [file join ${::fwk::VunitPath} vhdl osvvm]
+  set osvvm_files {}
+
+  lappend osvvm_files [file join ${osvvm_path} OsvvmGlobalPkg.vhd]
+  lappend osvvm_files [file join ${osvvm_path} NamePkg.vhd]
+  lappend osvvm_files [file join ${osvvm_path} TranscriptPkg.vhd]
+  lappend osvvm_files [file join ${osvvm_path} TextUtilPkg.vhd]
+  lappend osvvm_files [file join ${osvvm_path} AlertLogPkg.vhd]
+  lappend osvvm_files [file join ${osvvm_path} RandomBasePkg.vhd]
+  lappend osvvm_files [file join ${osvvm_path} SortListPkg_int.vhd]
+  lappend osvvm_files [file join ${osvvm_path} RandomPkg.vhd]
+
   # files filter to adapt to proper top language  and standard
   if { $::fwk::TopLanguage == "vhdl"} { # 93 standard
     # file with -93.vhdl 2002m.vhd and 2008m.vhd
@@ -56,8 +68,6 @@ proc doOnInit {} {
     foreach path $vunit_paths {
       add_vhdl_files ${path} ${excludePattern} "VHDL"
     }
-    addSource [dict create File [file join ${::fwk::VunitPath} vhdl osvvm *.vhd] Type "VHDL" UsedIn "simulation vunit" Library "osvvm"]
-
   } elseif {$::fwk::TopLanguage == "vhdl2008" } {
     # file with 2008.vhdl 2008m.vhd and 2008p.vhd
     # not 93 2002m 2002 2019p
@@ -65,7 +75,6 @@ proc doOnInit {} {
     foreach path $vunit_paths {
       add_vhdl_files ${path} ${excludePattern} "VHDL 2008"
     }
-    addSource [dict create File [file join ${::fwk::VunitPath} vhdl osvvm *.vhd] Type "VHDL 2008" UsedIn "simulation vunit" Library "osvvm"]
   } elseif {$::fwk::TopLanguage == "vhdl2019" } {
     # file with 2019.vhd 2019p.vhd
     # not 93 2002m 2002 2008m 2008
@@ -73,8 +82,10 @@ proc doOnInit {} {
     foreach path $vunit_paths {
       add_vhdl_files ${path} ${excludePattern} "VHDL 2019"
     }
-    addSource [dict create File [file join ${::fwk::VunitPath} vhdl osvvm *.vhd] Type "VHDL 2019" UsedIn "simulation vunit" Library "osvvm"]
   }
 
+  foreach osvvm_file $osvvm_files {
+      addSource [dict create File $osvvm_file Type $::fwk::TopLanguage UsedIn "simulation vunit" Library "osvvm"]
+    }
 
 }
