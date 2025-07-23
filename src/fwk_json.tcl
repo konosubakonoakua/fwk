@@ -106,7 +106,11 @@ proc ::fwk::json::list2json { data } {
   set cnt 0
   set jsonArray "\["
   foreach item $data {
-    append jsonArray $item
+    if {[string is double -strict $item]} {
+      append jsonArray [expr {$item}]
+    } else {
+      append jsonArray [json::write string $item]
+    }
     incr cnt
     if {$cnt ne $len} {
       append jsonArray ","
