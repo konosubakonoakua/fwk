@@ -181,6 +181,8 @@ proc addSources {srcDictList} {
 proc simProject {testCases} {
   variable vunitRunFile
 
+  set returnCode 0
+
   foreach test ${testCases} {
     set testName [dict get $test Name]
     set top  [dict get $test Top]
@@ -221,6 +223,7 @@ proc simProject {testCases} {
       ::fwk::printError "vunit failed"
       puts $resulttext
       set status "fail"
+      set returnCode -3
     } else {
       set status "success"
     }
@@ -239,6 +242,8 @@ proc simProject {testCases} {
       file copy -force ${top}.xml ${::fwk::ReleasePath}
     }
   }
+
+  return $returnCode
 }
 
 # ==============================================================================

@@ -725,7 +725,7 @@ proc ::fwk::simulateProject {} {
   ::fwk::setSim
 
   ::fwk::printCBM "== SIMULATE =="
-  ::fwk::tool::simProject [::fwk::testInfo]
+  set result [::fwk::tool::simProject [::fwk::testInfo]]
 
   # # execute doOnBuild
   # ::fwk::doOnSim
@@ -736,8 +736,12 @@ proc ::fwk::simulateProject {} {
   ::fwk::printDivider
   ::fwk::testInfo
 
-  ::fwk::printDivider
-  ::fwk::printSuccess "Simulation Run completed successfully.\n"
+  if { $result != "" && $result < 0} {
+    ::fwk::exit $result "Simulation finished with errors."
+  } else {
+    ::fwk::printDivider
+    ::fwk::printSuccess "Simulation Run completed successfully.\n"
+  }
 }
 
 proc ::fwk::synthProject {} {
