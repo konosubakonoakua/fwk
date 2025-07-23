@@ -295,12 +295,21 @@ proc saveProject {} {
       puts $CMakeListFile "add_test(NAME $testName"
       puts $CMakeListFile "  COMMAND ${GHDL} -r $ghdlFlags --workdir=${::fwk::PrjBuildPath} ${top} ${ghdlGenerics} ${simFlags} --assert-level=error --wave=${testName}.ghw --vcd=${testName}.vcd --vpi=$cocotblibPath"
       puts $CMakeListFile ")"
-      puts $CMakeListFile "set_tests_properties($testName PROPERTIES ENVIRONMENT \"MODULE=$module;TOPLEVEL=$top;TOPLEVEL_LANG=vhdl;LIBPYTHON_LOC=$cocotblibPy;PYTHONPATH=$::env(PYTHONPATH);COCOTB_ANSI_OUTPUT=1\")"
+      puts $CMakeListFile "set(TEST_ENV"
+      puts $CMakeListFile "\"MODULE=$module\""
+      puts $CMakeListFile "\"TOPLEVEL=$top\""
+      puts $CMakeListFile "\"TOPLEVEL_LANG=vhdl\""
+      puts $CMakeListFile "\"COCOTB_RESULTS_FILE=${testName}.xml\""
+      puts $CMakeListFile "\"LIBPYTHON_LOC=$cocotblibPy\""
+      puts $CMakeListFile "\"PYTHONPATH=$::env(PYTHONPATH)\""
+      puts $CMakeListFile "\"COCOTB_ANSI_OUTPUT=1\""
+      puts $CMakeListFile ")"
+      puts $CMakeListFile "set_tests_properties($testName PROPERTIES ENVIRONMENT \"\$\{TEST_ENV\}\")"
       # Using PASS_REGULAR_EXPRESSION ensures that we detect early failures that prevents cocotb
       # from printing the usual status information
       puts $CMakeListFile "set_tests_properties($testName PROPERTIES PASS_REGULAR_EXPRESSION \"TESTS=\[0-9\]+ PASS=\[0-9\]+ FAIL=0 SKIP=\[0-9\]+;No tests were discovered\")"
 
-        puts $CMakeListFile "set_tests_properties($testName PROPERTIES ATTACHED_FILES result.xml)"
+      puts $CMakeListFile "set_tests_properties($testName PROPERTIES ATTACHED_FILES ${testName}.xml)"
     } else {
       puts $CMakeListFile "add_test(NAME $testName"
       puts $CMakeListFile "  COMMAND ${GHDL} -r $ghdlFlags --workdir=${::fwk::PrjBuildPath} $top ${ghdlGenerics} $simStopTime ${simFlags} --assert-level=error --wave=${testName}.ghw --vcd=${testName}.vcd"

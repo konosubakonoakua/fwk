@@ -299,6 +299,7 @@ proc simProject {testCases} {
     if {[file exists results.xml]} {
       ::fwk::releaseFile results.xml $testName
       file copy -force results.xml $testName.xml
+      file copy -force $testName.xml ${::fwk::ReleasePath}
     }
     if {[file exists dump.vcd]} {
       ::fwk::releaseFile dump.vcd $testName
@@ -311,7 +312,7 @@ proc simProject {testCases} {
     if {[file exists dump.fst]} {
       ::fwfwk::releaseFile dump.fst $testName
       file copy -force dump.fst $testName.fst
-      }
+    }
   }
 
 }

@@ -461,7 +461,8 @@ ghdl_sim : config
 	@$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s ${ProjectName}_${ProjectConf}_elab
 	@echo -e "\n\033[1;36m== GHDL RUN ==\033[0m"
   # @env CTEST_OUTPUT_ON_FAILURE=TRUE # not needed when --verbose flag is active, will duplicate log
-	@$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s test ARGS="--verbose ${GHDL_TESTS}"
+	@$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s test ARGS="--verbose ${GHDL_TESTS} --output-junit ghdl_test_results.xml"
+	@cp prj/${ProjectName}_${ProjectConf}/ghdl_test_results.xml out/${ProjectName}_${ProjectConf}
 
 # @cmake --build prj/${ProjectName}_${ProjectConf}/ -t ${ProjectName}_${ProjectConf}_elab
 # @ctest --test-dir prj/${ProjectName}_${ProjectConf}/ --verbose

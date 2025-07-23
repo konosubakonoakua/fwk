@@ -194,6 +194,9 @@ proc simProject {testCases} {
       set top "${top}*"
     }
 
+    # set xunitfilename [string map {* x} ${top}]
+    set xunitfilename $testName
+
     ::fwk::printCBM "\n> Running vunit run file"
     ::fwk::printInfo "FILE: ${vunitRunFile}"
     ::fwk::printDivider
@@ -212,7 +215,7 @@ proc simProject {testCases} {
       }
     }
 
-    lappend args "--xunit-xml ${top}.xml"
+    lappend args "--xunit-xml ${xunitfilename}.xml"
     lappend args "${top}"
 
     set argsFlat [join $args " "]
@@ -238,8 +241,8 @@ proc simProject {testCases} {
     set ::fwk::src::Tests $updatedTests
 
     # copy xml files to release folder
-    if {[file exists ${top}.xml]} {
-      file copy -force ${top}.xml ${::fwk::ReleasePath}
+    if {[file exists ${xunitfilename}.xml]} {
+      file copy -force ${xunitfilename}.xml ${::fwk::ReleasePath}
     }
   }
 
