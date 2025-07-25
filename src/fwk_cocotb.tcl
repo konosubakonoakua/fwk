@@ -21,7 +21,6 @@ namespace eval ::fwk::tool {
   # default tool flags
   variable Libraries {}
   variable Verilog ""
-  variable UseVhdl2008 0
 
   variable TestTypes {"cocotb"}
   variable PythonPath {}
@@ -49,7 +48,6 @@ proc saveProject {} {
 
   variable Libraries
   variable Verilog
-  variable UseVhdl2008
 
   foreach library $Libraries {
     variable Vhdl_$library
@@ -97,9 +95,14 @@ proc saveProject {} {
     # puts $fp_tests "${makefile_name} [lindex $testName]"
     set library_variable Vhdl_${topLib}
 
+    if {$::fwk::TopLanguage == "verilog" } {
+      set lang "verilog"
+    } else {
+      set lang "vhdl"
+    }
     set fp [open [file join $::fwk::WorkspacePath $makefile_name] "w"]
     puts $fp "-include=pythonpath.env"
-    puts $fp "TOPLEVEL_LANG = $::fwk::TopLanguage"
+    puts $fp "TOPLEVEL_LANG = $lang"
     puts $fp "MODULE = $test_module"
     puts $fp "TOPLEVEL = $top"
     puts $fp "SIM ?= $::fwk::Simulator"
@@ -118,9 +121,8 @@ proc saveProject {} {
       puts $fp [genericParamGenerator $top $generics]
     }
 
-    if {$::fwk::TopLanguage == "vhdl"} {
-      puts $fp ""
-      if {$UseVhdl2008} {
+    puts $fp ""
+    if {$::fwk::TopLanguage == "vhdl2008"} {
         puts $fp "ifeq (\$(SIM),ghdl)"
         puts $fp "    EXTRA_ARGS += --std=08"
         puts $fp "    SIM_ARGS += --wave=dump.ghw --vcd=dump.vcd"
@@ -132,7 +134,8 @@ proc saveProject {} {
         puts $fp "else ifneq (\$(filter \$(SIM),questa modelsim riviera activehdl),)"
         puts $fp "    COMPILE_ARGS += -2008"
         puts $fp "endif"
-      } else {
+    }
+    if {$::fwk::TopLanguage == "vhdl"} {
         puts $fp "ifeq (\$(SIM),ghdl)"
         puts $fp "    EXTRA_ARGS += --std=93c"
         puts $fp "    SIM_ARGS += --wave=dump.ghw --vcd=dump.vcd"
@@ -144,9 +147,8 @@ proc saveProject {} {
         puts $fp "else ifneq (\$(filter \$(SIM),questa modelsim riviera activehdl),)"
         puts $fp "    COMPILE_ARGS += -93"
         puts $fp "endif"
-      }
-      puts $fp ""
     }
+    puts $fp ""
 
     if {$::fwk::TopLanguage == "verilog"} {
       puts $fp "ifneq (\$(filter \$(SIM),riviera activehdl),)"
@@ -210,8 +212,8 @@ proc genericParamGenerator {top generics} {
     }
   }
 
-  if {$::fwk::TopLanguage == "vhdl"} {
-    if {[lsearch -exact {ghdl questa modelsim riviera activehdl nvc} $::fwk::Simulator] >= 0} {
+  if {$::fwk::TopLanguage == "vhdl" ||  $::fwk::TopLanguage == "vhdl2008" } {
+    if { [lsearch -exact {ghdl questa modelsim riviera activehdl nvc} $::fwk::Simulator] >= 0 } {
       set makefile_var "SIM_ARGS"
       set makefile_flag "-g"
       set makefile_sep "="
@@ -266,9 +268,6 @@ proc addSources {srcDictList} {
         lappend Libraries $srcLib
       }
     }
-    if {$srcType == "vhdl2008"} {
-      set UseVhdl2008 1
-    }
   }
 
 
@@ -282,10 +281,13 @@ proc simProject {testCases} {
   close $buildenv
   set ::env(PYTHONPATH) $variable
 
+  set returnCode 0
+
   foreach test ${testCases} {
     set testName [dict get $test Name]
     set top  [dict get $test Top]
     set type [dict get $test Type]
+    set status ""
 
     set makefile_name Makefile_$testName
 
@@ -294,7 +296,13 @@ proc simProject {testCases} {
 
     set cmdToRun "make -f $makefile_name"
     if { [catch { eval exec >&@stdout $cmdToRun } resulttext] } {
-      ::fwk::exit -2 "cocotb failed:" }
+      ::fwk::printError "cocotb failed:"
+      puts $resulttext
+      set status "fail"
+      set returnCode -3
+    } else {
+      set status "success"
+    }
 
     if {[file exists results.xml]} {
       ::fwk::releaseFile results.xml $testName
@@ -313,9 +321,22 @@ proc simProject {testCases} {
       ::fwfwk::releaseFile dump.fst $testName
       file copy -force dump.fst $testName.fst
     }
+    # update status
+    set updatedTests {}
+    foreach test $::fwk::src::Tests {
+      if {[dict get $test Name] == $testName } {
+        dict set test Status $status
+      }
+      lappend updatedTests $test
+    }
+    set ::fwk::src::Tests $updatedTests
   }
-
+  return $returnCode
 }
+
+# ==============================================================================
+# dummy
+# ==============================================================================
 
 # ==============================================================================
 proc cleanProject {PrjBuildName} {}
