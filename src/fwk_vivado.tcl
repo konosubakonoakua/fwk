@@ -112,6 +112,9 @@ proc saveProject {} {
     ::fwk::printWarning "No top set in top module. Using auto detection. Use setTop 'top_entity_name' in doOnInit"
   }
 
+  # generate FWK moule with IPs sources
+  genIpsFwkModule
+
 }
 # ==============================================================================
 proc addSources {srcDictList} {
@@ -147,7 +150,6 @@ proc addSources {srcDictList} {
   #     ::fwk::exit -2
   #   }
   # }
-
   # set files properties on already added files, remove not supported
   foreach srcDict $srcDictList {
     if {![dict exists $srcDict File]} {
@@ -477,72 +479,6 @@ proc packageIp { ip_folder nsTop } {
 
 }
 
-# ==============================================================================
-#! add from repository
-proc addIp { IpVendor IpLibrary IpName InsName IpConfig } {
-
-  create_ip -name ${IpName} -vendor ${IpVendor} -library ${IpLibrary} -module_name ${InsName}
-
-}
-
-# ==============================================================================
-#! add and generate tool IPs using definition list
-proc addGenIPs { args ipsList } {
-
-  foreach item $ipsList {
-    set ipCoreFile  [lindex $item 0]
-    set ipFileType  [lindex $item 1]
-    set useIpCon    [lindex $item 2]
-    ### set genSimFiles [lindex $item 3]
-    set targetType  [lindex $item 3]
-
-    if { "xci" == [string tolower $ipFileType] } {
-      ::fwk::printInfo "Adding XCI IP core from the list: $ipCoreFile"
-
-      set ipRepoDir   [file dirname $ipCoreFile]
-      set ipRepoName  [file rootname [file tail $ipCoreFile]]
-
-      set_property IP_REPO_PATHS $ipRepoDir [current_project]
-      update_ip_catalog
-
-      import_ip -files $ipCoreFile
-
-      if {[string compare -nocase $useIpCon "true"] == 0} {
-        ::fwk::printInfo "Will use the XDC(s) of the IP '$ipRepoName'"
-      } else {
-        set ipXdcFiles [get_files -of_objects [get_files "${ipRepoName}.xci"] -filter {FILE_TYPE == XDC}]
-        set_property IS_ENABLED FALSE [get_files $ipXdcFiles]
-        ::fwk::printInfo "Disabled the XDC(s) of the IP '$ipRepoName'"
-      }
-
-      # ### ========= PREVIOUS IMPLEMENTATION =========
-      # if {[string compare -nocase $genSimFiles "true"] == 0} {
-      #   ::fwk::printInfo "Will generate simulation files for the IP $ipRepoName."
-      #   generate_target simulation [get_ips $ipRepoName]
-      # } else {
-      #   ::fwk::printInfo "No simulation file will be generated for the IP $ipRepoName."
-      # }
-
-      ### ========= NEW IMPLEMENTATION =========
-      generate_target $targetType [get_ips $ipRepoName]
-      export_ip_user_files -of_objects [get_ips $ipRepoName] -no_script -sync -force -quiet
-
-      # # Enable this to print out the list of simulation files for the given IP
-      # if { ( [string compare -nocase $targetType "all"]        == 0 ) ||
-      #      ( [string compare -nocase $targetType "simulation"] == 0 ) } {
-      #   set simFiles [get_files -compile_order sources -used_in simulation -of_objects [get_ips $ipRepoName]]
-      #   foreach item $simFiles {
-      #     if {[string first $ipRepoName [file tail $item]] == 0} {
-      #        ::fwk::printInfo "IP Sim File : $item"
-      #     }
-      #   }
-      # }
-
-    }
-  }
-
-}
-
 
 # ==============================================================================
 #! create, customize, generate and add IP
@@ -646,10 +582,48 @@ end architecture generated;
 
   close $vhd
 
-  addSources "" ${::fwk::PrjBuildPath}/${::fwk::PrjBuildName}.gen/sources_1/ip/${insName}/${insName}_wrapper.vhd
+  addSource [dict create File "${::fwk::PrjBuildPath}/${::fwk::PrjBuildName}.gen/sources_1/ip/${insName}/${insName}_wrapper.vhd" ]
 
 }
 
+# generate FWK module with all Vivado IPs files for verification/simulation/linters
+proc genIpsFwkModule {} {
+
+  set moduleTclDir [file join ${::fwk::PrjBuildPath} ${::fwk::PrjBuildName}.fwk]
+  set moduleTclFile [file join ${moduleTclDir} vivado_ips_module.tcl]
+  ::fwk::printInfo "Generate FWK module with Vivado IPs sources."
+
+  file mkdir $moduleTclDir
+  set tclFp [open $moduleTclFile w]
+
+  puts $tclFp "setName VivadoIps"
+  puts $tclFp "setInfo VENDOR AMD"
+  puts $tclFp "proc doOnInit \{\} \{"
+  set ipsList [get_ips -filter {SCOPE == ""}]
+  foreach ip $ipsList {
+    generate_target all $ip
+    foreach src [get_files -used_in {synthesis} -compile_order sources -of_objects ${ip}] {
+      set lib [get_property LIBRARY ${src}]
+      set type [get_property FILE_TYPE ${src}]
+      if {[string first $type {"VHDL" "VHDL 2008" "Verilog"}] >= 0} {
+        puts $tclFp "addSource \[dict create File \"$src\" Type \"$type\" Library \"$lib\" UsedIn \"synthesis\" Virt true\]"
+      }
+    }
+    foreach src [get_files -used_in {simulation} -compile_order sources -of_objects ${ip}] {
+      if { [string first "${ip}/sim/" $src] >= 0 } {
+        set lib [get_property LIBRARY ${src}]
+        set type [get_property FILE_TYPE ${src}]
+        puts $tclFp "addSource \[dict create File \"$src\" Type \"$type\" Library \"$lib\" UsedIn \"simulation\" Virt true\]"
+      }
+    }
+  }
+  puts $tclFp "\}"
+
+  close $tclFp
+
+  ::fwk::printInfo "done with $moduleTclFile"
+
+}
 # ==============================================================================
 #! export HW and bit file to out folder
 proc exportOut {} {

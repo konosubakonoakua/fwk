@@ -240,14 +240,27 @@ proc ::fwk::run { args } {
              File $::fwk::ProjectTcl \
              Type "Project" \
             ]
+        # libraries modules
         if { [info exists ::fwk::VunitPath]} {
           ::fwk::addModule ::fwk::lib \
             [dict create \
                InstanceName "vunit" \
                File ${::fwk::Path}/lib_vunit.tcl \
                Type "Library" \
+               ]
+        }
+        # vendor tool modules - e.g. genrated on project create with IPs sources for simulation
+        set vivadoIpsModuleFile [file join $::fwk::PrjBuildPath $::fwk::PrjBuildName.fwk vivado_ips_module.tcl]
+        if {[file exists ${vivadoIpsModuleFile}] && $::fwk::ToolType != "vivado"} {
+          ::fwk::addModule ::fwk::src::vivado_ips \
+            [dict create \
+               InstanceName "VivadoIps" \
+               File ${vivadoIpsModuleFile} \
+               Type "Project"
               ]
         }
+
+
 
         ::fwk::printDivider
         ::fwk::printInfo "Sources namespace processing order top -> down:"
