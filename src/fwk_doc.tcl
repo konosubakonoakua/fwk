@@ -164,6 +164,7 @@ proc ::fwk::doc::genAntora {args} {
 
 # ------------------------------------------------------------------------------
 proc ::fwk::doc::genAntoraPlaybook {} {
+  fconfigure stdout -encoding utf-8
 
   set AntoraPlaybookFile ${::fwk::PrjBuildPath}/antora_playbook.yml
   set antoraPlaybook [open $AntoraPlaybookFile w]
@@ -217,7 +218,7 @@ proc ::fwk::doc::genAntoraPlaybook {} {
   #set nl [::fwk::createNamespacesList ::fwk::src]
   set nl [::fwk::utils::listns ::fwk::src]
   set modPaths {}
-  
+
   # Process source modules
   foreach module $srcModules {
     set modPath [subst $${module}::Path]
