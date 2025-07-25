@@ -1145,6 +1145,7 @@ proc ::fwk::addSource {ns srcDict} {
        ProcOrder \
        Fileset \
        Virt \
+       Generate \
        ToolArgs
     }
   set keys [dict keys $srcDict]
@@ -1229,7 +1230,14 @@ proc ::fwk::addSource {ns srcDict} {
     } else {
       set tmpDict [dict replace $srcDict Path $srcPath]
     }
-    dict set tmpDict Type [::fwk::utils::setSrcType $type $srcPath]
+    set type [::fwk::utils::setSrcType $type $srcPath]
+    # check properties for a type
+    if { $type == "xci" } {
+      if {![dict exists $tmpDict Generate]} {
+        dict set tmpDict Generate "all"
+      }
+    }
+    dict set tmpDict Type $type
     # if template add it to template list and outsource to source list
     dict set ::fwk::Sources $srcPath $tmpDict
 

@@ -318,6 +318,17 @@ proc addSources {srcDictList} {
           default                     { ::fwk::printWarning "Found unknown 'Tcl hook' type '$usedIn' for script $srcFile. Will keep the file in utils_1 fileset, but will not set any 'pre/post step' property." }
         }
       }
+      "xci" {
+        ::fwk::printInfo "XCI file added: $srcFile"
+
+        if {[dict exists $srcDict Generate]} {
+          set genTargets [dict get $srcDict Generate]
+          ::fwk::printInfo "Generate XCI IP outputs ..."
+          generate_target $genTargets [get_files $srcFile]
+          export_ip_user_files -of_objects [get_files ${srcFile}] -no_script -sync -force
+          create_ip_run [get_files -of_objects [get_fileset sources_1] ${srcFile}]
+        }
+      }
       "vivado_bd" {
         remove_files $srcFile
         set script "source -notrace $srcFile"
