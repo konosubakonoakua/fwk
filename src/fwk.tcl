@@ -1210,7 +1210,7 @@ proc ::fwk::addSource {ns srcDict} {
   }
   # default UsedIn - synth and simulation
   if { ![dict exists $srcDict UsedIn] } {
-    dict set srcDict UsedIn "synthesis simulation"
+    dict set srcDict UsedIn "synthesis implementation simulation"
   }
   # --------------------------------------------------
   # Template: if template key exist change path and add do template list
