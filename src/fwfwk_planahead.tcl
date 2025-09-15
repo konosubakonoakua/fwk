@@ -106,19 +106,19 @@ proc addSources {args srcList} {
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
-        #if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
+        if { $usedIn == "simulation" } { set_property used_in_synthesis false [get_files $srcFile] }
       }
       "v(erilog)?$" {
         set_property FILE_TYPE "Verilog" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
-        #if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
+        if { $usedIn == "simulation" } { set_property used_in_synthesis false [get_files $srcFile] }
       }
       "vhdl? ?(20)?08$" {
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
         if { $srcLib != "" } { set_property LIBRARY $srcLib [get_files $srcFile]
         } elseif { $library != "" } { set_property LIBRARY $library [get_files $srcFile] }
-        # if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
+        if { $usedIn == "simulation" } { set_property used_in_synthesis false [get_files $srcFile] }
         puts "# WARNING: VHDL 2008 type not supported in PlanAhead"
       }
       "ucf$" {
