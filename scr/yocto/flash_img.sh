@@ -59,11 +59,12 @@ flash_remote_device () {
     resolve_parts $2
     REMOTE="root@$1"
 
-    ssh ${REMOTE} "umount ${PARTPREFIX}* || true"
+    # Stop udev in order to prevent automounting
+    ssh ${REMOTE} "udevadm control --stop-exec-queue; umount ${PARTPREFIX}* || true"
 
     cat ${FNAME} | ssh ${REMOTE} "xzcat | dd of=${DEVICE} bs=1M; sync"
 
-    ssh ${REMOTE} "umount ${PARTPREFIX}* || true; parted ${DEVICE} resizepart ${PARTNO} 100% && umount ${PARTPREFIX}* || true; /sbin/e2fsck -fy ${PARTDEV} && umount ${PARTPREFIX}* || true; /sbin/resize2fs ${PARTDEV}; sync"
+    ssh ${REMOTE} "umount ${PARTPREFIX}* || true; parted ${DEVICE} resizepart ${PARTNO} 100% && umount ${PARTPREFIX}* || true; /sbin/e2fsck -fy ${PARTDEV} && umount ${PARTPREFIX}* || true; /sbin/resize2fs ${PARTDEV}; sync; sudo udevadm control --start-exec-queue"
     echo Done
 }
 
