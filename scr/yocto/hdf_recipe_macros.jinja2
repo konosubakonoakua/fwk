@@ -107,6 +107,7 @@ inherit dfx_dtg_zynqmp_full
 FILESEXTRAPATHS:prepend := "{{ fwk_topdir }}:"
 
 HDF_BASE = "file://"
+HDF_NAME = "{{ hdf.path }}"
 HDF_PATH = "{{ hdf.path }}"
 {% endmacro %}
 
