@@ -43,7 +43,6 @@ proc createProject {PrjBuildName} {
 
   ::fwk::catchHdl setIpRepos
 
-  set_property -name {STEPS.WRITE_BITSTREAM.ARGS.BIN_FILE} -value {true} -objects [get_runs impl_1]
 
   # puts [get_property default_lib [current_project]]
   set_property default_lib $::fwk::DefLibrary [current_project]
@@ -111,6 +110,8 @@ proc saveProject {} {
   } else {
     ::fwk::printWarning "No top set in top module. Using auto detection. Use setTop 'top_entity_name' in doOnInit"
   }
+
+  set_property STEPS.WRITE_BITSTREAM.ARGS.BIN_FILE true [get_runs impl_1]
 
   # generate FWK moule with IPs sources
   genIpsFwkModule
@@ -597,28 +598,43 @@ proc genIpsFwkModule {} {
   ::fwk::printInfo "Generate FWK module with Vivado IPs sources."
 
   file mkdir $moduleTclDir
-  set tclFp [open $moduleTclFile w]
 
-  puts $tclFp "setName VivadoIps"
-  puts $tclFp "setInfo VENDOR AMD"
-  puts $tclFp "proc doOnInit \{\} \{"
-  set ipsList [get_ips -filter {SCOPE == ""}]
+  set stringList {}
+
+  # TODO: this works only with no BD design -
+  # with BD design collect sources after generate targes for BD - separate step or after synthesis
+  set ipsNoBdList [get_ips -filter {IS_BD_CONTEXT == 0} ]
+  set ipsList [get_ips]
   foreach ip $ipsList {
-    generate_target all $ip
+    if {[lsearch -exact $ipsNoBdList $ip ] >= 0} {
+      ::fwk::printInfo "Generating targets for $ip."
+      generate_target all $ip
+    }
+    ::fwk::printInfo "Getting sourcess of $ip."
     foreach src [get_files -used_in {synthesis} -compile_order sources -of_objects ${ip}] {
       set lib [get_property LIBRARY ${src}]
       set type [get_property FILE_TYPE ${src}]
       if {[string first $type {"VHDL" "VHDL 2008" "Verilog"}] >= 0} {
-        puts $tclFp "addSource \[dict create File \"$src\" Type \"$type\" Library \"$lib\" UsedIn \"synthesis\" Virt true\]"
+        lappend stringList "addSource \[dict create File \"$src\" Type \"$type\" Library \"$lib\" UsedIn \"synthesis\" Virt true\]"
       }
     }
     foreach src [get_files -used_in {simulation} -compile_order sources -of_objects ${ip}] {
       if { [string first "${ip}/sim/" $src] >= 0 } {
         set lib [get_property LIBRARY ${src}]
         set type [get_property FILE_TYPE ${src}]
-        puts $tclFp "addSource \[dict create File \"$src\" Type \"$type\" Library \"$lib\" UsedIn \"simulation\" Virt true\]"
+        lappend stringList "addSource \[dict create File \"$src\" Type \"$type\" Library \"$lib\" UsedIn \"simulation\" Virt true\]"
       }
     }
+  }
+
+  set tclFp [open $moduleTclFile w]
+
+  puts $tclFp "setName VivadoIps"
+  puts $tclFp "setInfo VENDOR AMD"
+  puts $tclFp "proc doOnInit \{\} \{"
+
+  foreach str $stringList {
+    puts $tclFp $str
   }
   puts $tclFp "\}"
 
