@@ -1114,7 +1114,11 @@ proc ::fwk::addTemplate {ns srcDict} {
     if { [dict exists $srcDict Out] } {
       set tplOutFilePath [file normalize [dict exists $srcDict Out]]
     } else {
-      set tplOutFile "[string range [file normalize $srcPath] [string length $::fwk::ProjectPath] end]"
+      if {[string first $::fwk::ProjectPath [file normalize $srcPath]] == 0} {
+        set tplOutFile "[string range [file normalize $srcPath] [string length $::fwk::ProjectPath] end]"
+      } else {
+        set tplOutFile "[file normalize $srcPath]"
+      }
       set tplOutFilePath ${::fwk::PrjBuildPath}${tplOutFile}
     }
 
