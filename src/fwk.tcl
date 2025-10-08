@@ -1619,7 +1619,7 @@ proc ::fwk::getVersion {{ns ::fwk}} {
     # give version of superproject
     cd $::fwk::ProjectPath
   }
-
+  set ::fwk::PrjRepoUrl ""
   set VerMajor 0
   set VerMinor 0
   set VerPatch 0
@@ -1649,6 +1649,20 @@ proc ::fwk::getVersion {{ns ::fwk}} {
     set VerShasum [format %08x 0]
     ::fwk::printWarning "no Git repository nor commits available to generate version\n"
   }
+  # Get the remote URL (e.g., git@github.com:user/repo.git or https://github.com/user/repo.git)
+  set rc [catch {set remoteURL [exec git config --get remote.origin.url]}]
+  if { $rc == 0 } {
+    # Convert SSH format to HTTPS if needed
+    if {[regexp {^git@(.*):(.*)} $remoteURL all host path]} {
+      # Convert: git@github.com:user/repo.git → https://github.com/user/repo.git
+      set ::fwk::PrjRepoUrl "https://$host/$path"
+    } else {
+      # Already HTTPS or another protocol — leave as is
+      set ::fwk::PrjRepoUrl $remoteURL
+    }
+    ::fwk::printInfo "Project repo url: ${::fwk::PrjRepoUrl}"
+  }
+
   set ::fwk::Hostname [info hostname]
   set ::fwk::CI 0
   if { [info exists ::env(CI)]} {
