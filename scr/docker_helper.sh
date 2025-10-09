@@ -64,6 +64,7 @@ fi
 DOCKER_ARGS="run --rm \
 -v ${FWK_TOPDIR}:${FWK_TOPDIR}:Z \
 -v ${HOME}/.ssh:/home/${USERNAME}/.ssh:Z \
+-v /etc/ssh:/etc/ssh:Z \
 -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
 ${YOCTO_CACHE_ARGS} \
 ${DOCKER_USERNS} \
