@@ -98,7 +98,14 @@ FILES:${PN}-dev:append = " \
 SRC_URI:append = " file://{{ hdf.path }}"
 
 # Xilinx bbclass to populate /lib/firmware/xilinx with .bit.bin and .dtbo from hdf
+# arch: {{ hdf.part["architecture"] }}, device: {{ hdf.part["device"] }}, name: {{ hdf.part["name"] }}
+{%- if hdf.part["architecture"] == "zynquplus" %}
 inherit dfx_dtg_zynqmp_full
+{%- elif hdf.part["architecture"] == "zynq" %} 
+inherit dfx_dtg_zynq_full
+{%- else %}
+bb.fatal("Unknown architecture, please add '{{ hdf.part["architecture"] }}' to the template!")
+{%- endif %}
 {% endmacro %}
 
 {% macro psconfig(hdf) %}

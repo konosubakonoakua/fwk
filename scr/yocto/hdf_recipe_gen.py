@@ -7,6 +7,8 @@ import re
 import argparse
 import itertools
 from typing import List
+from zipfile import ZipFile
+import json
 
 
 class Hdf:
@@ -22,6 +24,10 @@ class Hdf:
 
     also available:
     abspath, filename, basename
+
+    and from xsa file contents:
+    xsa_json: dict from "xsa.json"
+    part: convenience access to xsa_json["devices"][0]["part"]
 
     These values can then be used in jinja2 template files
 
@@ -60,6 +66,13 @@ class Hdf:
         headerfiles = itertools.chain.from_iterable((c_hdr, cpp_hdr))
         self.headerfiles = sorted(p.relative_to(projdir) for p in headerfiles)
 
+        # Try to open the xsa and load the xsa.json into a dict
+        xsa_zip = ZipFile(path)
+        with xsa_zip.open("xsa.json", "r") as xsa_json_file:
+            self.xsa_json = json.load(xsa_json_file)
+
+        self.part = self.xsa_json["devices"][0]["part"]
+
     def basename(self, filename: str):
         return os.path.basename(filename).replace(self.stem, self.projname)
 
@@ -95,7 +108,9 @@ class RecipeGen:
         return self.hdf
 
     def get_jinja2_env(self):
-        env = Environment(loader=FileSystemLoader([self.projdir, os.path.dirname(__file__)]))
+        env = Environment(
+            loader=FileSystemLoader([self.projdir, os.path.dirname(__file__)])
+        )
         env.globals.update(
             {
                 "fwk_topdir": self.projdir,
@@ -136,7 +151,7 @@ class RecipeGen:
             destfile = os.path.join(os.path.dirname(destfile), f"{newname}.bb")
 
         open(destfile, "w").write(rendered)
-        return self.hdf.recipename if destfile.endswith('bb') else None
+        return self.hdf.recipename if destfile.endswith("bb") else None
 
     def process_packagegroup(self, srcfile: str, recipes: List[str]):
         """
@@ -151,7 +166,9 @@ class RecipeGen:
         rendered = self.autogen_warning(srcfile) + template.render()
 
         pg_name = self.projname.replace("_", "-")
-        destfile = os.path.join(os.path.dirname(srcfile), f"packagegroup-{pg_name}-hdf.bb")
+        destfile = os.path.join(
+            os.path.dirname(srcfile), f"packagegroup-{pg_name}-hdf.bb"
+        )
 
         open(destfile, "w").write(rendered)
 
