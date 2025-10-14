@@ -114,7 +114,15 @@ bb.fatal("Unknown architecture, please add '{{ hdf.part["architecture"] }}' to t
 FILESEXTRAPATHS:prepend := "{{ fwk_topdir }}:"
 
 HDF_BASE = "file://"
+{%- if hdf.env["FWK_YOCTO_RELEASE_TAG"].startswith("rel-v2023") %}
 HDF_PATH = "{{ hdf.path }}"
+{%- elif hdf.env["FWK_YOCTO_RELEASE_TAG"].startswith("rel-v2024") %}
+HDF_PATH = "{{ hdf.path }}"
+HDF_NAME = "{{ hdf.path }}"
+{%- else %}
+bb.fatal("Unknown release, please add '{{ hdf.env["FWK_YOCTO_RELEASE_TAG"] }}' to the template!")
+{%- endif %}
+
 {% endmacro %}
 
 {% macro preinst_postinst(load_fpga, unload_fpga) %}

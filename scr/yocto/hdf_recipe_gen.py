@@ -29,6 +29,8 @@ class Hdf:
     xsa_json: dict from "xsa.json"
     part: convenience access to xsa_json["devices"][0]["part"]
 
+    env: environment variables (such as FWK_YOCTO_RELEASE_TAG) from the build process
+
     These values can then be used in jinja2 template files
 
     """
@@ -72,6 +74,9 @@ class Hdf:
             self.xsa_json = json.load(xsa_json_file)
 
         self.part = self.xsa_json["devices"][0]["part"]
+
+        # Propagate environment variables such as FWK_YOCTO_...
+        self.env = os.environ
 
     def basename(self, filename: str):
         return os.path.basename(filename).replace(self.stem, self.projname)
@@ -142,6 +147,15 @@ class RecipeGen:
         rendered = self.autogen_warning(srcfile) + template.render()
 
         destfile = re.sub(r"\.jinja2$", "", srcfile)
+
+        # Filename quirks; make sure that the generated files work with multiple petalinux releases
+        p = Path(destfile)
+        if p.name.startswith("external-hdf"):
+            if os.environ["FWK_YOCTO_RELEASE_TAG"].startswith("rel-v2023"):
+                p = p.with_name("external-hdf.bbappend")
+            else:
+                p = p.with_name("external-hdf_%.bbappend")
+            destfile = str(p)
 
         # If we're creating a .bb (not .bbappend) then name it according to the HDF project
         if destfile.endswith(".bb"):
