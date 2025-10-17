@@ -1083,7 +1083,7 @@ proc ::fwk::addTemplate {ns srcDict} {
     ::fwk::exit -1
   }
   set virtual 0
-  if { [dict exists $srcDict Virt]  &&  [dict get $srcDict Virt]} { set vurtual 1 }
+  if { [dict exists $srcDict Virt]  &&  [dict get $srcDict Virt]} { set virtual 1 }
 
   if { $virtual == 0 } {
     if {[catch { set curFiles [lsort -dictionary [glob -types f [dict get $srcDict File]]] } resulttext ]} {
@@ -2123,8 +2123,6 @@ proc ::fwk::addConfigAsHdl {ns {pkgName ""} {type "vhd"}} {
   ::json::write indented 0
   # generate json string
   set jsonData [::fwk::json::dict2json $JsonDict $::fwk::json::keyMap]
-
-  puts $jsonData
 
   # create dir if does not exist
   if {![file exists $hdlConfigPath]} {

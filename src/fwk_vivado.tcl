@@ -498,13 +498,13 @@ proc generateIP { ipVendor ipLibrary ipName ipConfig insName } {
 
 # ==============================================================================
 #! create, customize, generate, wrap and add IP
-proc wrapIP { ipVendor ipLibrary ipName ipConfig insName } {
+proc wrapIP { ipVendor ipLibrary ipName ipConfig insName library} {
 
   ::fwk::tool::generateIP ${ipVendor} ${ipLibrary} ${ipName} ${ipConfig} ${insName}
 
   set ipPath ${::fwk::PrjBuildPath}/${::fwk::PrjBuildName}.gen/sources_1/ip/${insName}
 
-  ::fwk::printInfo "INFO: Generating wrapper for '${insName}' IP..."
+  ::fwk::printInfo "INFO: Generating wrapper for '${insName}' IP and adding it to the project"
 
   # capture ports and mapping from the template
   set vho [open "${ipPath}/${insName}.vho" r]
@@ -586,8 +586,8 @@ end architecture generated;
 
   close $vhd
 
-  addSource [dict create File "${::fwk::PrjBuildPath}/${::fwk::PrjBuildName}.gen/sources_1/ip/${insName}/${insName}_wrapper.vhd" ]
-
+  ::fwk::addSource [namespace current] [dict create File "${ipPath}/${insName}_wrapper.vhd" Type "VHDL" Library $library]
+  ::fwk::addSources [namespace current]
 }
 
 # generate FWK module with all Vivado IPs files for verification/simulation/linters
