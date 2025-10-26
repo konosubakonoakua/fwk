@@ -234,31 +234,34 @@ proc ::fwk::run { args } {
         # } else {                # evaluate and create empty namespace
         namespace eval ::fwk::lib {}
         # }
-        ::fwk::addModule ::fwk::src \
-          [dict create \
-             InstanceName $::fwk::ProjectName \
-             File $::fwk::ProjectTcl \
-             Type "Project" \
+
+        # vendor tool modules - e.g. genrated on project create with IPs sources for simulation
+        set vivadoIpsModuleFile [file join $::fwk::PrjBuildPath $::fwk::PrjBuildName.fwk vivado_ips_module.tcl]
+        if {[file exists ${vivadoIpsModuleFile}] && $::fwk::ToolType != "vivado"} {
+          ::fwk::addModule ::fwk::lib \
+            [dict create \
+               InstanceName "VivadoIps" \
+               File ${vivadoIpsModuleFile} \
+               Type "Library"
             ]
-        # libraries modules
+        }
+
+        # libraries modules TODO:fix it, for now, VunitPath checked later in tests
         if { [info exists ::fwk::VunitPath]} {
           ::fwk::addModule ::fwk::lib \
             [dict create \
                InstanceName "vunit" \
                File ${::fwk::Path}/lib_vunit.tcl \
                Type "Library" \
-               ]
-        }
-        # vendor tool modules - e.g. genrated on project create with IPs sources for simulation
-        set vivadoIpsModuleFile [file join $::fwk::PrjBuildPath $::fwk::PrjBuildName.fwk vivado_ips_module.tcl]
-        if {[file exists ${vivadoIpsModuleFile}] && $::fwk::ToolType != "vivado"} {
-          ::fwk::addModule ::fwk::src::vivado_ips \
-            [dict create \
-               InstanceName "VivadoIps" \
-               File ${vivadoIpsModuleFile} \
-               Type "Project"
               ]
         }
+
+        ::fwk::addModule ::fwk::src \
+          [dict create \
+             InstanceName $::fwk::ProjectName \
+             File $::fwk::ProjectTcl \
+             Type "Project" \
+            ]
 
 
 
