@@ -1,4 +1,16 @@
-= Module Tcl
+= Modules
+
+Modules are the building blocks inside FWK world. It can be considered as an 'IP' that is not yet 'packaged`.
+
+Each module can provide multiple things to the FWK:
+
+* Source files (eg. HDL, Python scripts, Address Definitions etc.)
+* Project Life-time hooks 
+* Test Cases 
+* Configuration Parameters
+
+Directory structure of a module is standardized:
+
 
 This is the main module Tcl.
 It is sourced under `::fwk::src::<ModuleName>` namespace when added with the  `addSrcModule {}` procedure.

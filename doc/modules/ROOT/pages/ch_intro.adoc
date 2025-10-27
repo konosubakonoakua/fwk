@@ -1,17 +1,6 @@
 = Introduction
 ifndef::imagesdir[:imagesdir: ../images]
 
-The main purpose of the framework is to standardize FPGA firmware project structure and project build process. 
-
-Complete project is divided into smaller chunks of IPs (in FWK world these are called `modules`) which comes together in FWK world.
-
-This abstraction allows developers to re-use the module on other projects which significantly reduces the overall development time. 
-
-FWK can:
-* decouple workflow from FPGA vendor tools
-* provides command line flow and allows contiguous integration (CI) over Jenkins, GitlabCI etc.
-* use DesyRDL to generate address spaces
-
 == General Structure
 
 In <<fig_fwk_general>> general block diagram of `fwk` idea is presented.
@@ -66,7 +55,7 @@ The list of the external libraries supported by `fwk` is given in the <<fwk_ext_
 
 `fwk` requires a number of tools to be installed on the system.
 
-`fwk` is OS independed, it can run on Linux or Windows. Depends more on the vendor tool.
+`fwk` is OS independent, it can run on Linux or Windows. Depends more on the vendor tool.
 
 .Mandatory
 * *GNU Make*
@@ -76,7 +65,7 @@ NOTE: On Windows `make` is shipped with Xilinx Vitis, `tcl` is shipped with Xili
 
 .Optional
 * *CMake* - used by GHDL backend
-* *python 3* - needed for address map generation using desyrdl
+* *python 3* - needed for address map generation using Desyrdl
 ** *python3 pip*
 ** *python3 venv*
 * *desyrdl* - address space (VHDL,map,h,..) generation from the SystemRDL files
