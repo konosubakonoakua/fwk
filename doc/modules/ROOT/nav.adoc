@@ -19,17 +19,8 @@
 ** xref:ch_doc.adoc[]
 ** External Libraries
 *** xref:ext_lib_osvvm.adoc[]
-
 * Framework Tutorial
-** xref:tutorials:basic_project_creation.adoc[]
-** xref:tutorials:address_space_creation.adoc[]
-
-* Firmware Structure
-** TODO
-
-* Documentation Structure
-** TODO
-
+** xref:tutorial_basic.adoc[Basic Tutorial]
+** xref:tutorial_addrspace.adoc[Address Space Tutorial]
 * xref::license.adoc[License and Copyrights]
-
-* xref::CHANGELOG.adoc[]
+* xref::CHANGELOG.adoc[CHANGELOG]

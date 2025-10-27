@@ -5,6 +5,8 @@ toc::[]
 
 :leveloffset: +1
 
+
+include::modules/ROOT/pages/index.adoc[]
 <<<
 include::modules/ROOT/pages/ch_intro.adoc[]
 <<<

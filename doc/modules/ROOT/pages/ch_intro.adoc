@@ -1,22 +1,16 @@
 = Introduction
 ifndef::imagesdir[:imagesdir: ../images]
 
-The main purpose of the framework is to standardize FPGA firmware project structure and project build process.
-This is a set of rules and procedures which helps in the firmware build or simulation processes.
+The main purpose of the framework is to standardize FPGA firmware project structure and project build process. 
 
-Some main points about the FPGA firmware framework:
+Complete project is divided into smaller chunks of IPs (in FWK world these are called `modules`) which comes together in FWK world.
 
-* decouple sources from vendor HDL tools (one configuration file can be used to crate project for various tools)
-* provides command line flow and allows contiguous integration (CI) over Jenkins, GitlabCI ...
-* base mainly on **Tcl** scripts, which are supported by most of the HDL tools
-* follows an IP-based approach where each designed module can be wrapped into an IP-Core
-* gives a possibility to integrate or share various IPs/modules within designs
-* mange address space of the registers in the design
+This abstraction allows developers to re-use the module on other projects which significantly reduces the overall development time. 
 
-NOTE: The FPGA firmware framework is shortly called `*fwk*`
-
-NOTE: The `*fwk*` git repository should be added as a submodule to the superproject,
-which should consist of other sources components. However, this is not mandatory and it can work with no revision control environment.
+FWK can:
+* decouple workflow from FPGA vendor tools
+* provides command line flow and allows contiguous integration (CI) over Jenkins, GitlabCI etc.
+* use DesyRDL to generate address spaces
 
 == General Structure
 
@@ -41,8 +35,8 @@ The list of the vendor tools supported by `fwk` is given in the <<fwk_vendor_too
 | Xilinx Vivado      | yes                   | Synthesis
 | Xilinx ISE         | yes                   | Synthesis
 | Xilinx PlanAhead   | yes                   | Synthesis
-| Xilinx Vitis       | initial (in progress) | Processor support
-| Xilinx XSDK        | initial (in progress) | Processor support
+| Xilinx Vitis       | yes                   | Processor support
+| Xilinx XSDK        | yes                   | Processor support
 | Xilinx Appguru     | yes                   | Processor support
 | cocotb             | yes                   | Simulation
 | GDHL               | yes                   | Simulation

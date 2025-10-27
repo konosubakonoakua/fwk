@@ -1,21 +1,17 @@
-= FPGA Firmware Framework Documentation
+= FPGA Firmware Framework (FWK) Documentation
 ifndef::imagesdir[:imagesdir: ../images]
 
 image:fwk_logo.svg[]
 
-Welcome to the FPGA firmware framework documentation page.
+Welcome to the FPGA firmware framework (FWK) documentation page.
 
-This documentation provides the information about the framework used in DESY for FPGA firmware development.
-The documentation is divided into a few main modules:
+FWK is a modular, Tcl-based framework designed to automate the creation and build processes for FPGA projects using various EDA tools.
 
-xref:ch_intro.adoc[Firmware Framework]::
-The main firmware framework project.
+It organizes designs into a hierarchy of modules using namespaces, manages configurations through files and Tcl variables, and provides lifecycle hooks for customization. The framework abstracts tool-specific commands and integrates DesyRDL for automated address space generation, streamlining the workflow from design definition to bitstream export.
 
-Firmware Framework tutorial::
-Tutorial on how to use FPGA firmware framework with a quick start project.
+xref:ch_intro.adoc[Introduction]::
+Start here if you are a complete beginner
 
-FPGA firmware structure::
-Gives the information about the general FPGA firmware structure.
+xref:tutorial_basic.adoc[Basic Tutorial to get started with FWK]::
 
-Firmware documentation structure::
-Structure of documentation used in the project
+xref:tutorial_addrspace.adoc[How to handle Address Space on FWK projects (w/ DesyRDL)]::
