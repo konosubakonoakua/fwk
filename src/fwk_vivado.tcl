@@ -595,11 +595,13 @@ proc genIpsFwkModule {} {
 
   set moduleTclDir [file join ${::fwk::PrjBuildPath} ${::fwk::PrjBuildName}.fwk]
   set moduleTclFile [file join ${moduleTclDir} vivado_ips_module.tcl]
+  set moduleSimTclFile [file join ${moduleTclDir} vivado_ips_module_sim.tcl]
   ::fwk::printInfo "Generate FWK module with Vivado IPs sources."
 
   file mkdir $moduleTclDir
 
   set stringList {}
+  set stringListSim {}
 
   # TODO: this works only with no BD design -
   # with BD design collect sources after generate targes for BD - separate step or after synthesis
@@ -623,10 +625,12 @@ proc genIpsFwkModule {} {
         set lib [get_property LIBRARY ${src}]
         set type [get_property FILE_TYPE ${src}]
         lappend stringList "addSource \[dict create File \"$src\" Type \"$type\" Library \"$lib\" UsedIn \"simulation\" Virt true\]"
+        lappend stringListSim "addSource \[dict create File \"$src\" Type \"$type\" Library \"$lib\" UsedIn \"simulation\" Virt true\]"
       }
     }
   }
 
+  # module file for LSP
   set tclFp [open $moduleTclFile w]
 
   puts $tclFp "setName VivadoIps"
@@ -641,7 +645,22 @@ proc genIpsFwkModule {} {
   close $tclFp
 
   ::fwk::printInfo "done with $moduleTclFile"
+  # module file for Simulators - one default library
 
+  set tclFp [open $moduleSimTclFile w]
+
+  puts $tclFp "setName VivadoIps"
+  puts $tclFp "setInfo VENDOR AMD"
+  puts $tclFp "proc doOnInit \{\} \{"
+
+  foreach str $stringListSim {
+    puts $tclFp $str
+  }
+  puts $tclFp "\}"
+
+  close $tclFp
+
+  ::fwk::printInfo "done with $moduleSimTclFile"
 }
 # ==============================================================================
 #! export HW and bit file to out folder

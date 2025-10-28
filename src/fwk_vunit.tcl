@@ -169,9 +169,19 @@ proc addSources {srcDictList} {
     if {[dict exists $srcDict ToolArgs]} {
       set srcArgs [dict get $srcDict ToolArgs]
     }
-    if { $srcType == "vhdl" ||  $srcType == "vhdl2008" } {
-      set srcFile [dict get $srcDict File]
-      lappend SourcesArray($srcLib) [list $srcFile $srcArgs]
+    if { $srcType == "vhdl" ||  $srcType == "vhdl2008" || $srcType == "verilog" || $srcType == "sv" } {
+      # add only used in simulation or vunit
+      if {[dict exists $srcDict UsedIn]} {
+        set usedInList [split [dict get $srcDict UsedIn] " "]
+        if { \
+               [lsearch -exact $usedInList "simulation"] >= 0 || \
+               [lsearch -exact $usedInList "vunit"] >= 0  \
+             } {
+          set srcFile [dict get $srcDict File]
+          lappend SourcesArray($srcLib) [list $srcFile $srcArgs]
+        }
+      }
+
     }
   }
 
