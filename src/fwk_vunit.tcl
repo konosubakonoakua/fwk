@@ -134,25 +134,25 @@ proc addToolLibraries {} {
   variable SourcesArray
   set path ''
 
-  # Xilinx ISE
-  if { [info exists ::env(XILINX)] } {
-    set path [file join $::env(XILINX) vhdl src]
-    if { [file exists $path]} {
-      lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
-      lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
-      lappend SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
-    }
-  }
+  # # Xilinx ISE
+  # if { [info exists ::env(XILINX)] } {
+  #   set path [file join $::env(XILINX) vhdl src]
+  #   if { [file exists $path]} {
+  #     lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
+  #     lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
+  #     lappend SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
+  #   }
+  # }
 
-  # Xilinx Vivado
-  if { [info exists ::env(XILINX_VIVADO)] } {
-    set path [file join $::env(XILINX_VIVADO) data vhdl src]
-    if { [file exists $path]} {
-      lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
-      lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
-      lappend SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
-    }
-  }
+  # # Xilinx Vivado
+  # if { [info exists ::env(XILINX_VIVADO)] } {
+  #   set path [file join $::env(XILINX_VIVADO) data vhdl src]
+  #   if { [file exists $path]} {
+  #     lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
+  #     lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
+  #     lappend SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
+  #   }
+  # }
 
 
 }
