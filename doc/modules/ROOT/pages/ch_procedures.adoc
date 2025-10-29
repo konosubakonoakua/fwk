@@ -122,7 +122,7 @@ proc doOnInit {} {
 
 # Add all sources when the framework requests it
 proc addSources {} {
-    addSource [dict create File "rtl/*.vhd" Type "vhdl"]
+    addSource [dict create File "hdl/*.vhd" Type "vhdl"]
 }
 
 # The addSources procedure is implicitly called by the framework.

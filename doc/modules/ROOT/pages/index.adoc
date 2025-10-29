@@ -1,68 +1,38 @@
-= Welcome to FWK Documentation!
+= Welcome to fwk Documentation!
 ifndef::imagesdir[:imagesdir: ../images]
 
-image:fwk_logo.svg[]
+image:fwk_logo.svg[width=60%, align=center]
 
-FWK is a modular, Tcl-based framework designed to automate the creation and build processes for FPGA projects using various EDA tools.
+FPGA Firmware Framework (or shortly `fwk`) is a modular, Tcl-based framework designed to automate the creation and build processes for FPGA projects using various EDA tools.
 
 The main purpose of the framework is to standardize FPGA firmware project structure and project build process. 
 
-Complete project is divided into smaller chunks of IPs (in FWK world these are called `modules`) which comes together in FWK world.
+Complete project is divided into smaller chunks of IPs (in fwk world these are called `modules`) which comes together in fwk world.
 
 This abstraction allows developers to re-use the module on other projects which significantly reduces the overall development time. 
 
-* Create and Implement FPGA EDA tool projects (eg. Vivado, CocoTB etc.)
+* Create and Implement FPGA EDA tool projects
 * provides command line flow and allows contiguous integration (CI) over Jenkins, GitlabCI etc.
 * use DesyRDL to generate address spaces
 * run verification of modules and generate reports 
 * handle with Git versions of each module
 
-== How does FWK work? 
+== How does fwk work?
 
-The framework is built around Tcl namespaces. In FWK projects, designs are organized into a hierarchy of modules. 
+The framework is built around Tcl namespaces. In fwk projects, designs are organized into a hierarchy of modules. 
 The root namespace is `::fwk`. All project source modules are typically placed under the `::fwk::src` namespace. When a module is added, a new namespace is created for it.
 
 For example, adding a module with `InstanceName` "my_module" to the `::fwk::src` namespace results in a new namespace `::fwk::src::my_module`. This encapsulation prevents naming conflicts and keeps module-specific configurations, sources, and procedures isolated.
 
-image::prj_overview.svg[]
+image::prj_overview.svg[width=75%, align=center]
 
-The image above shows how this hierarchy can be constructed. In this example, `Module A` and `Module B` is the top modules of the project where they use another module inside (`Module C` and `Module D`)
-
-=== What is a Module? 
-
-A module is a self-contained block of firmware. It is defined by a Tcl script that contains procedures to set up its sources, configuration, and behavior within the framework. The primary way to incorporate a module into a project is through the `addModule` procedure.
-
-Each module can have its own:
-* Source files (VHDL, Verilog, XCI, etc.).
-* Configuration parameters.
-* Testbenches.
-* Sub-modules.
-* Lifecycle hooks (`doOnInit`, `doOnCreate`, `doOnBuild`).
-
-
-==== How to configure a Module?
-Each module can dictate how children modules are used. This is done through `Config` parameters.
-
-// TODO: Explain COnfig
-
-=== Life-Cycle Hooks 
-
-FWK gives ability for modules to call `Life-cycle hooks`. 
-The framework defines a clear project lifecycle, managed by a set of top-level procedures:
-
-1.  *Configuration*: `loadProjectInfo` reads project settings from `.cfg` files.
-2.  *Creation*: `createProject` sets up the tool project file, adds all sources, processes templates, and generates address maps.
-3.  *Building*: `buildProject` runs the synthesis and implementation flow to generate a bitstream.
-4.  *Simulation*: `simulateProject` runs defined testbenches.
-5.  *Cleaning*: `cleanProject` removes generated build and output directories.
-
-Each module can use these life-cycle hook calls to influence the project creation/implementation
+The image above shows how this hierarchy can be constructed. In this example, `Module A` and `Module B` is the top modules of the project where they use another module inside (`Module C` and `Module D`). Every module will have its own dedicated git repository. 
 
 == Ready to dive in? Start here!
 
-xref:tutorial_basic.adoc[Basic Tutorial to get started with FWK]::
+xref:tutorial_basic.adoc[Basic Tutorial to get started with fwk]::
 
-xref:tutorial_addrspace.adoc[How to handle Address Space on FWK projects (w/ DesyRDL)]::
+xref:tutorial_addrspace.adoc[How to handle Address Space on fwk projects (w/ DesyRDL)]::
 
-xref:ch_procedures.adoc[FWK TCL Procedures]::
+xref:ch_procedures.adoc[fwk TCL Procedures]::
 

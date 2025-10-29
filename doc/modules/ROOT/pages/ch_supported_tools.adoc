@@ -1,17 +1,5 @@
-= Introduction
+= Supported Tools and Libraries
 ifndef::imagesdir[:imagesdir: ../images]
-
-== General Structure
-
-In <<fig_fwk_general>> general block diagram of `fwk` idea is presented.
-
-.General framework structure
-[#fig_fwk_general]
-image::fwk_general.svg[]
-{empty}
-
-[#ch_fwk_tools_supp]
-== Supported vendor tools
 
 The list of the vendor tools supported by `fwk` is given in the <<fwk_vendor_tools_tab>>.
 

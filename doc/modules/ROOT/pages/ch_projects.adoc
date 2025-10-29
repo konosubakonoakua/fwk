@@ -1,21 +1,31 @@
 [#ch_fwk_prj]
-= Project
+= FWK Projects
 ifndef::imagesdir[:imagesdir: ../images]
 
-The project consist of all sources, configurations, documentation and tools required to produce a build.
+This chapter describes how typical fwk project looks like when all the module combine together.
 
-In git this is referred to as a _superproject_ which consist of submodules.
+In git this is referred to as a _Superproject_ which consist of multiple submodules.
 
-== Folder Structure
+== Project Directory Structure
 
-Each project under the framework has to follow the defined folder and tcl structure.
-
-The folder structure is presented in <<fig_fwk_prj_structure>>.
+Each project under the framework should follow the defined directory structure.
 
 [#fig_fwk_prj_structure]
 [title="Project Folder Structure"]
-image::prj_folder_str.svg[]
-{empty}
+----
+.project_a
+.
+├── cfg         (Project Configurations)
+├── doc         (Project Documentation)
+├── fwk         (fwk)
+├── Jenkinsfile (Jenkinsfile for CI)
+├── Makefile    (Makefile that just includes FWK entry point)
+├── README      (README)
+├── src         (`Sources` directory)
+│   ├── hw      (Software sources go here)
+│   └── sw      (Gateware sources go here)
+└── tcl         (Project FWK tcl script goes here)
+----
 
 .Folders Description
 {sp}
@@ -25,7 +35,7 @@ image::prj_folder_str.svg[]
 |icon:folder[] **cfg** | contains project configuration files. Explained more in <<ch_fwk_prj_config>>
 |icon:folder[] **doc** | documentation of the project. See <<ch_doc.adoc#ch_fwk_doc, Documentation Section>>
 |icon:folder[] **prj** | Project environment. This is where Vivado/ISE will run.
-|icon:folder[] **src** | Sources of the project in a form of git submodules, more in <<ch_src_modules.adoc#ch_fwk_src_modules,Module Section>>
+|icon:folder[] **src** | Sources of the project in a form of git submodules, more in <<ch_modules.adoc#ch_fwk_src_modules,Module Section>>
 |icon:folder[] **tcl** | project Tcl's, more in <<ch_prj_tcl.adoc#,Project Tcl>>
 |icon:folder[] **out** | Project build output files go in here. (.bit, .map, .xsa etc)
 |===
