@@ -602,6 +602,10 @@ proc genIpsFwkModule {} {
 
   set stringList {}
   set stringListSim {}
+  set glblFile [file join $::env(XILINX_VIVADO) "data/verilog/src/glbl.v"]
+
+  lappend stringList    "addSource \[dict create File \"$glblFile\" Type \"verilog\" Library \"glbl\" UsedIn \"simulation\" \]"
+  lappend stringListSim "addSource \[dict create File \"$glblFile\" Type \"verilog\" Library \"glbl\" UsedIn \"simulation\" \]"
 
   # TODO: this works only with no BD design -
   # with BD design collect sources after generate targes for BD - separate step or after synthesis
