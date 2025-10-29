@@ -32,6 +32,7 @@ namespace eval ::fwk::tool {
   variable LibList {}
 
   variable vunitRunFile [file join ${::fwk::PrjBuildPath} vunit_run.py ]
+  variable vunitOptionsFile [file join ${::fwk::PrjBuildPath} vunit_simoptions.py ]
 }
 
 # ==============================================================================
@@ -57,12 +58,19 @@ proc openProject {PrjBuildName} {
 proc saveProject {} {
   variable SourcesArray
   variable vunitRunFile
+  variable vunitOptionsFile
   puts ${vunitRunFile}
 
+  # file with options - placehoder filed in simulation
+  set optionsPy [open ${vunitOptionsFile} w]
+  close $optionsPy
+
+  # main run py
   set runPy [open ${vunitRunFile} w]
 
   puts $runPy "#!/usr/bin/env python3"
   puts $runPy "from vunit import VUnit"
+  puts $runPy "from vunit_simoptions import set_options"
   puts $runPy "vu = VUnit.from_argv(compile_builtins=False)"
   puts $runPy "vu.add_vhdl_builtins()"
   puts $runPy "vu.add_verification_components()"
@@ -122,6 +130,7 @@ proc saveProject {} {
   }
 
   # run main Vunit
+  puts $runPy "set_options(vu)"
   puts $runPy "vu.main()"
   puts "-- created vunit file: $vunitRunFile"
 
@@ -131,30 +140,6 @@ proc saveProject {} {
 # ==============================================================================
 # add tool libraries based on availability in the environment paths
 proc addToolLibraries {} {
-  variable SourcesArray
-  set path ''
-
-  # # Xilinx ISE
-  # if { [info exists ::env(XILINX)] } {
-  #   set path [file join $::env(XILINX) vhdl src]
-  #   if { [file exists $path]} {
-  #     lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
-  #     lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
-  #     lappend SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
-  #   }
-  # }
-
-  # # Xilinx Vivado
-  # if { [info exists ::env(XILINX_VIVADO)] } {
-  #   set path [file join $::env(XILINX_VIVADO) data vhdl src]
-  #   if { [file exists $path]} {
-  #     lappend SourcesArray(unisim) $path/unisims/unisim_VCOMP.vhd
-  #     lappend SourcesArray(unisim) $path/unisims/unisim_VPKG.vhd
-  #     lappend SourcesArray(unimacro) $path/unimacro/unimacro_VCOMP.vhd
-  #   }
-  # }
-
-
 }
 
 # ==============================================================================
@@ -190,6 +175,7 @@ proc addSources {srcDictList} {
 # ==============================================================================
 proc simProject {testCases} {
   variable vunitRunFile
+  variable vunitOptionsFile
 
   set returnCode 0
 
@@ -203,6 +189,24 @@ proc simProject {testCases} {
     } else {
       set top "${top}*"
     }
+
+    set simFlags ""
+    if {[dict exists $test ToolArgs]} {
+      set simFlags [dict get $test ToolArgs]
+    }
+    # generate file with options for testcase
+    set optionsPy [open ${vunitOptionsFile} w]
+    puts $optionsPy "def set_options(vu):"
+    dict for {key value} $simFlags {
+      if {[expr {![catch {llength $value}]}] } {
+        set formatted [join [lmap i $value {format "\"%s\"" $i}] ", "]
+        puts $optionsPy "  vu.set_sim_option(\"$key\", \[$formatted\] )"
+      } else {
+        puts $optionsPy "  vu.set_sim_option(\"$key\", $value )"
+      }
+    }
+    puts $optionsPy "  print(\"Vunit sim options set.\")"
+    close $optionsPy
 
     # set xunitfilename [string map {* x} ${top}]
     set xunitfilename $testName
