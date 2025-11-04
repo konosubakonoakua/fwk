@@ -2,9 +2,16 @@
 = FWK Projects
 ifndef::imagesdir[:imagesdir: ../images]
 
-This chapter describes how typical fwk project looks like when all the module combine together.
+The framework is built around Tcl namespaces. In fwk projects, designs are organized into a module hierarchy. The root namespace is `::fwk`. All project source modules are typically placed under the `::fwk::src` namespace. When a module is added, a new namespace is created for it.
 
-In git this is referred to as a _Superproject_ which consist of multiple submodules.
+fwk's core design principle is reusability. It enables developers to build highly configurable projects by selecting and integrating different modules.
+
+Each module provides a single `.tcl` file to describe itself to the framework. This file defines elements such as which files to add to the workspace, the module's configuration parameters, and its address range definitions.
+
+fwk gathers all the modules, constructs the module hierarchy, creates an FPGA vendor tool project (e.g., Vivado, ISE, GHDL), and implements the project to generate artifacts.
+
+These modules typically represent a synthesize IP block; however, fwk also has the ability to use modules in the context of bare-metal applications and/or xref:yocto-doc:fpga_developers_guide.adoc[FWK Yocto Projects].
+// TODO: xref:baremetal-doc.adoc[Baremetal Guide]
 
 == Project Directory Structure
 
@@ -17,13 +24,13 @@ Each project under the framework should follow the defined directory structure.
 .
 ├── cfg         (Project Configurations)
 ├── doc         (Project Documentation)
-├── fwk         (fwk)
+├── fwk         (fwk Tool)
 ├── Jenkinsfile (Jenkinsfile for CI)
 ├── Makefile    (Makefile that just includes FWK entry point)
 ├── README      (README)
 ├── src         (`Sources` directory)
-│   ├── hw      (Software sources go here)
-│   └── sw      (Gateware sources go here)
+│   ├── hw      (Gateware sources go here)
+│   └── sw      (Software sources go here)
 └── tcl         (Project FWK tcl script goes here)
 ----
 
@@ -31,16 +38,16 @@ Each project under the framework should follow the defined directory structure.
 {sp}
 [cols="12,88",caption=,frame=none,grid=none,stripes=none]
 |===
-|icon:folder[] **fwk** | firmware framework folder, FWK handles all the project creation, build process and documentation generation.
-|icon:folder[] **cfg** | contains project configuration files. Explained more in <<ch_fwk_prj_config>>
-|icon:folder[] **doc** | documentation of the project. See <<ch_doc.adoc#ch_fwk_doc, Documentation Section>>
-|icon:folder[] **prj** | Project environment. This is where Vivado/ISE will run.
-|icon:folder[] **src** | Sources of the project in a form of git submodules, more in <<ch_modules.adoc#ch_fwk_src_modules,Module Section>>
-|icon:folder[] **tcl** | project Tcl's, more in <<ch_prj_tcl.adoc#,Project Tcl>>
-|icon:folder[] **out** | Project build output files go in here. (.bit, .map, .xsa etc)
+|icon:folder[] **fwk** | fwk Tool <<ch_procedures>>
+|icon:folder[] **cfg** | Project configuration files go in here. Explained more in <<ch_fwk_prj_config>>
+|icon:folder[] **doc** | Documentation of the project. See <<ch_doc.adoc#ch_fwk_doc, Documentation Section>>
+|icon:folder[] **prj** | Project Workspace. This is where FPGA tool vendor projects will be created.
+|icon:folder[] **src** | <<ch_fwk_modules.adoc#ch_fwk_src_modules,Modules>> go in here 
+|icon:folder[] **tcl** | ROOT tcl script
+|icon:folder[] **out** | Artifacts go in here (.bit, .map, .xsa etc)
 |===
 
-[WARNING]
+[TIP]
 prj/ and out/ folder do not need to be on the project repository. Make sure to add them into the .gitignore
 
 [#ch_fwk_prj_config]
@@ -82,7 +89,6 @@ NOTE: All the mandatory as well as additional parameters defined in the configur
 |ProjectTcl  | defines the project Tcl file to be run as a first, relative path to project e.g. tcl/project.tcl
 |ToolType    | defines tool that has to be used with current configuration, e.g. ToolType=vivado
 |===
-
 
 NOTE: Parameters can have empty values
 

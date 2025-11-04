@@ -1,4 +1,4 @@
-[#ch_modules]
+[#ch_fwk_module]
 = FWK Module
 ifndef::imagesdir[:imagesdir: ../images]
 

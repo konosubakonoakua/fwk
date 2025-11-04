@@ -1,38 +1,73 @@
+:url-msk: https://msk.desy.de/
+
 = Welcome to fwk Documentation!
 ifndef::imagesdir[:imagesdir: ../images]
 
-image:fwk_logo.svg[width=60%, align=center]
+image::fwk_logo.svg[width=60%, align=center]
 
-FPGA Firmware Framework (or shortly `fwk`) is a modular, Tcl-based framework designed to automate the creation and build processes for FPGA projects using various EDA tools.
+The FPGA Firmware Framework (or `fwk` for short) is a modular, Tcl-based framework designed to automate the creation and build processes for FPGA projects using various EDA tools.
 
-The main purpose of the framework is to standardize FPGA firmware project structure and project build process. 
+The main purpose of the framework is to standardize the FPGA firmware project structure and build process.
 
-Complete project is divided into smaller chunks of IPs (in fwk world these are called `modules`) which comes together in fwk world.
+A complete project is divided into smaller IP blocks (referred to as 'modules' in `fwk`), which are assembled using the framework. This abstraction allows developers to re-use modules in other projects, significantly reducing overall development time.
 
-This abstraction allows developers to re-use the module on other projects which significantly reduces the overall development time. 
+Key capabilities include:
+* Creating and implementing FPGA EDA tool projects
+* Providing a command-line flow, enabling continuous integration (CI) via Jenkins, GitLab CI, etc.
+* Using DesyRDL to generate address spaces
+* Running verification for modules and generating reports
+* Tight integration with Git version control
 
-* Create and Implement FPGA EDA tool projects
-* provides command line flow and allows contiguous integration (CI) over Jenkins, GitlabCI etc.
-* use DesyRDL to generate address spaces
-* run verification of modules and generate reports 
-* handle with Git versions of each module
-
-== How does fwk work?
-
-The framework is built around Tcl namespaces. In fwk projects, designs are organized into a hierarchy of modules. 
-The root namespace is `::fwk`. All project source modules are typically placed under the `::fwk::src` namespace. When a module is added, a new namespace is created for it.
-
-For example, adding a module with `InstanceName` "my_module" to the `::fwk::src` namespace results in a new namespace `::fwk::src::my_module`. This encapsulation prevents naming conflicts and keeps module-specific configurations, sources, and procedures isolated.
-
+[#fig-project-overview, title="Typical fwk Project Overview"]
 image::prj_overview.svg[width=75%, align=center]
 
-The image above shows how this hierarchy can be constructed. In this example, `Module A` and `Module B` is the top modules of the project where they use another module inside (`Module C` and `Module D`). Every module will have its own dedicated git repository. 
+`fwk`'s core design principle is reusability. It achieves this by implementing a robust configuration mechanism for the modules it integrates.
+// TODO: xref:config-doc
+
+<<fig-project-overview>> illustrates the typical hierarchy that can be constructed using `fwk` and the types of artifacts it can generate.
 
 == Ready to dive in? Start here!
 
-xref:tutorial_basic.adoc[Basic Tutorial to get started with fwk]::
+xref:fwk_history.adoc[How did it all started?]::
+The motivation and history behind `fwk`.
 
-xref:tutorial_addrspace.adoc[How to handle Address Space on fwk projects (w/ DesyRDL)]::
+xref:fwk_project.adoc[fwk Project Structure]::
+Learn how `fwk` is used within projects.
 
-xref:ch_procedures.adoc[fwk TCL Procedures]::
+xref:fwk_module.adoc[fwk Module Structure]::
+An explanation of what a 'Module' is.
 
+xref:addr_space.adoc[Address Space Handling]::
+How `fwk` manages register maps and address spaces.
+
+xref:test_verification.adoc[Module Test and Verification]::
+How to create test-cases for a Module.
+
+xref:ch_procedures.adoc[fwk API Documentation]::
+Detailed reference for the `fwk` Tcl procedures.
+
+xref:supported_tools.adoc[Supported EDA Tools]::
+A list of compatible FPGA EDA tools, such as AMD's Vivado, ISE, and PlanAhead.
+
+=== Contributions and Usage
+
+***
+`fwk` is developed and actively maintained by the {url-msk}[MSK Group] of DESY.
+
+image::msk_logo.png[width=40%, align=center]
+
+image::desy_logo.png[width=20% , align=center]
+
+***
+
+`fwk` is used across several European national labs that deal with experimental physics setups for cutting-edge scientific and technological research. Low-Level RF (LLRF) Cavity Control, Beam-Based Feedback, RF/Laser Synchronization, Timing, and Motion Control are some of the key application areas that `fwk` supports.
+
+Some of the notable facilities and projects that used and/or have contributed to `fwk` include:
+
+1. European-XFEL (Hamburg, Germany)
+2. Helmholtz-Zentrum Dresden-Rossendorf / HZDR (Dresden, Germany)
+3. Helmholtz-Zentrum Berlin / HZB (Berlin, Germany)
+4. Helmholtzzentrum für Schwerionenforschung / GSI (Darmstadt, Germany)
+5. CERN (Genève, Switzerland)
+6. Turkish Accelerator and Radiation Laboratory in Ankara - TARLA (Ankara, Turkey)
+7. Belgian nuclear research centrer / SCK-CEN (Mol, Belgium)
