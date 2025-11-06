@@ -51,7 +51,7 @@ namespace eval ::fwk::addr::rdl {
     set nodeId       [dict get $node Id]
     set nodeNs       [dict get $node Ns]
     set channel      [dict get $node Channel]
-    set filePath     [file join ${path} ${nodeInstName} ]
+    set filePath     [file join ${path} ]
     set fileName     [file join ${filePath} ${nodeId}]
     set fileNameRdl  ${fileName}.rdl
     set fileNameVh   ${fileName}.vh
