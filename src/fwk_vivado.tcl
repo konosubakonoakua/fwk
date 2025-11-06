@@ -326,13 +326,19 @@ proc addSources {srcDictList} {
       }
       "xci" {
         ::fwk::printInfo "XCI file added: $srcFile"
+        set ipName [file rootname [file tail $srcFile]]
 
         if {[dict exists $srcDict Generate]} {
           set genTargets [dict get $srcDict Generate]
           ::fwk::printInfo "Generate XCI IP outputs ..."
-          generate_target $genTargets [get_files $srcFile]
-          export_ip_user_files -of_objects [get_files ${srcFile}] -no_script -sync -force
-          create_ip_run [get_files -of_objects [get_fileset sources_1] ${srcFile}]
+          generate_target $genTargets [get_ips $ipName]
+          ::fwk::printInfo "Export XCI IP outputs ..."
+          export_ip_user_files -of_objects [get_ips $ipName]
+          if {![catch { create_ip_run [get_ips $ipName] } run_msg]} {
+            ::fwk::printInfo "OOC run created for $ipName."
+          } else {
+            ::fwk::printInfo "No OOC run created for $ipName (likely sim-only or header-only IP)."
+          }
         }
       }
       "vivado_bd" {
@@ -720,7 +726,7 @@ proc updateMem {cpuName elfFile} {
                -meminfo ${mmiFile} \
                -data ${elfFile} \
                -bit ${bitFile} \
-               -proc "ADCS2_bd0/robc_logger_bd/microblaze_0" \
+               -proc ${cpuName} \
                -out ${bitFile}]
     ::fwk::printInfo $cmd
 
