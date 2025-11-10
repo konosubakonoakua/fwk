@@ -1,168 +1,387 @@
-= Address Space
+= fwk Address Space Construction
+:toc:
+:toclevels: 3
 
-== Overview
+[abstract]
+The `fwk` address space system is a powerful feature that unifies heterogeneous address map definitions from across a complex project. Its core principle is to use **SystemRDL as a common intermediate representation (IR)**.
 
-One task of fwk is to collect information about the address space of each
-module, to keep track of the hierarchy, and to generate an output file that
-software can use to know about each register and its address.
+The framework is designed to parse various "black box" or vendor-specific formats (like Xilinx IP-XACT `.xml` or `.ii` IBUS files) and convert them *into* a standardized set of SystemRDL (`.rdl`) files. These generated files are then combined with any user-written `.rdl` files to create a complete SystemRDL database for the project.
 
-Output generation is handled by DesyRDL which requires the complete address
-space to be described in SystemRDL 2.0. For a module that is not described by a
-`.rdl` file, fwk generates one or converts it from the foreign format.
+This entire database is then passed to the `desyrdl` compiler, which generates the final, consistent outputs (VHDL packages, C headers, `.map` files, and documentation).
 
-A module's address space that _is_ described by SystemRDL usually also wants
-DesyRDL to generate HDL code for the register implementation. This is also
-triggered by fwk.
+== Core Concept and Process Flow
 
-== Usage
+The entire process is driven by the Tcl API but executed in discrete stages during the project lifecycle.
 
-The `addr` task can be run by itself by calling `make map`, but it is also
-executed as part of the `create` and `build` tasks.
-
-== Integration with Tcl scripts
-
-fwk relies on the Tcl scripts of the project and each module to build up a tree
-of address space nodes, stored in a Tcl array. The `addAddressSpace` procedure
-is used for this purpose. Check also xref:ch_addr_tree.adoc[].
-
-One typical example is creating an array with a single entry, describing the
-module's address space by a `.rdl` file:
-
-.`mod_a/main.tcl`
+.Address Space Generation Flow
+[plantuml, fwk-address-flow, svg]
 ----
-proc setAddressSpace {} {
-  variable AddressSpace
-
-  addAddressSpace AddressSpace "mod_a" RDL {} ${::fwk::SrcPath}/mod_a/rdl/mod_a.rdl
+@startuml
+skinparam package {
+  BorderColor gray
+  BackgroundColor white
 }
-----
-
-Note that the 'Identifier' argument `mod_a` has to match the name of the
-`addrmap` that is defined in the `.rdl` file.
-
-In a different example there might be a block design with a bus interconnect
-and two modules underneath, one described by an IP-XACT `.xml` file and one by
-a SystemRDL `.rdl` file. First, an array entry is created with
-`Type=INTERCONNECT`. By adding the two downstream nodes to that same
-`AddressSpace` array, it will be the 'Parent' of the two downstream nodes. The
-address offset of these nodes must be provided.
-
-.`mod_b/main.tcl`
-----
-proc setAddressSpace {} {
-  variable AddressSpace
-
-  addAddressSpace AddressSpace "mod_b"     INTERCONNECT {}           {}
-  addAddressSpace AddressSpace "axi_gpio"  IPX          {0x00000000} axi_gpio
-  addAddressSpace AddressSpace "ins_mod_c" RDL          {0x00010000} ../hdl/mod_c.rdl
+skinparam database {
+  BackgroundColor lightyellow
+  BorderColor gray
 }
-----
-
-To create a full hierarchy within the project, the `AddressSpace` array must be
-integrated into a higher-level `AddressSpace`. This can be thought of as
-_instantiating_ it.
-
-By writing `variable AddressSpace` this array can be accessed across Tcl
-namespaces by using the namespace prefix, e.g.
-`::fwk::src::mod_b::AddressSpace`, or just `mod_b::AddressSpace` if `mod_b`
-is a child namespace of the current namespace.
-
-In the example below, even if 'app_top' is described by a SystemRDL file that
-already instantiates 'mod_a' and 'mod_b', it is still necessary to add them to
-the `AddressSpace` array to let fwk know about the hierarchy and pass `.rdl`
-files to DesyRDL in the correct order. The `Identifier` should match the
-instance name in the `app_top.rdl` file.
-
-Another feature in the example below is the specification of a DMA area that
-the module writes to, with its contents described by another SystemRDL file. It
-requires a separate array. Here it is called `AddressSpaceDMA`.
-
-.`app_top/main.tcl`
-----
-proc init {} {
-  addSrcModule mod_a $::fwk::SrcPath/mod_a/tcl/main.tcl
-  addSrcModule mod_b $::fwk::SrcPath/mod_b/tcl/main.tcl
+skinparam usecase {
+  BackgroundColor lightgray
+  BorderColor black
 }
 
-proc setAddressSpace {} {
-  variable AddressSpace
-  variable AddressSpaceDMA
-
-  addAddressSpace AddressSpace    "app_top"   RDL   {} ../rdl/app_top.rdl
-  addAddressSpace AddressSpace    "ins_mod_a" ARRAY {} mod_a::AddressSpace
-  addAddressSpace AddressSpace    "ins_mod_b" ARRAY {} mod_b::AddressSpace
-
-  addAddressSpace AddressSpaceDMA "app_daq"   RDL   {} ../rdl/daq.rdl
-}
-----
-
-The top-level `AddressSpace` is set in the `project.tcl` file. When there are
-multiple access channels (e.g. PCIe memory-mapped, PCIe DMA, Zynq-7000 PS) then
-the 'AddressInfo' argument must provide it. For each access channel, one
-mapfile will be generated.
-
-.`project.tcl`
-----
-proc init {} {
-  addSrcModule app $::fwk::SrcPath/app_top/tcl/main.tcl
-  addSrcModule bsp $::fwk::SrcPath/bsp_fmc2zup/tcl/main.tcl
+package "User Modules (during 'init' task)" {
+  usecase "addAddressSpace(Type=rdl,\n File=my_regs.rdl)" as UserRDL
+  usecase "addAddressSpace(Type=ipx,\n File=axi_ip.xml)" as UserIPX
+  usecase "addAddressSpace(Type=ibus,\n File=my_regs.ii)" as UserIBUS
+  usecase "addAddressSpace(Type=module,...)" as UserMod
 }
 
-proc setAddressSpace {} {
-  addAddressSpace {::fwk::AddressSpace} "BSP" ARRAY {C0 0x00000000 8M} bsp::AddressSpace
-  addAddressSpace {::fwk::AddressSpace} "APP" ARRAY {C0 0x00800000 8M} app::AddressSpace
+database "FWK In-Memory\nAddress Tree" as TclTree {
+  [Tcl Dict]
+}
 
-  addAddressSpace {::fwk::AddressSpace} "DAQ" ARRAY {D0 0x80000000}    app::AddressSpaceDMA <.>
+UserRDL --> TclTree
+UserIPX --> TclTree
+UserIBUS --> TclTree
+UserMod --> TclTree
+
+package "FWK Pre-Compiler (during 'create' task)" {
+  usecase "fwk::addr::rdl::genRdlFiles" as GenRDL
+  [src/fwk_addr_rdl.tcl]
+}
+
+TclTree --> GenRDL
+
+database "Build Directory\n(Generated RDL Database)" as RDL_DB {
+  [my_regs.rdl]
+  [axi_ip.rdl]
+  [my_regs_ibus.rdl]
+  [hierarchy.rdl]
+}
+
+GenRDL --> RDL_DB : (Parses IPX, IBUS, etc.\nand *generates* new .rdl files)
+
+package "DesyRDL Compiler" {
+  usecase "fwk::addr::runDesyRdl" as RunDesyRDL
+  [src/fwk_addr.tcl]
+}
+
+RDL_DB --> RunDesyRDL
+
+package "Final Artifacts" {
+  [VHDL Packages]
+  [C Headers]
+  [Map Files]
+  [Documentation]
+}
+
+RunDesyRDL --> FinalArtifacts
+@enduml
+----
+
+=== Phase 1: Definition (The `init` Task)
+
+During the `init` task, your modules' `doOnInit` procedures are called. You define your address space by calling `addAddressSpace`. This command does *not* generate any files; it only builds an in-memory Tcl dictionary representing the project's address tree.
+
+=== Phase 2: Generation (The `create` Task)
+
+During the `create` task (i.e., `make project`), the framework executes the following flow:
+
+1.  `fwk::createProject` calls `fwk::addr::main`.
+
+2.  `fwk::addr::main` calls `fwk::addr::rdl::genRdlFiles`.
+
+3.  `genRdlFiles` recursively walks the in-memory Tcl tree and calls `genRdlForNodes` for each item.
+
+4.  `genRdlForNodes` is the "unification engine." It contains a `switch` statement that inspects the `Type` of each node and decides how to process it (e.g., call `genRdlFromIPX` or `genRdlFromIIFile`). This is where vendor formats are parsed and *new .rdl files are generated* in the build directory.
+
+5.  `fwk::addr::main` then calls `fwk::addr::runDesyRdl`.
+
+6.  `runDesyRdl` executes the external `desyrdl` compiler, passing it the complete list of all the newly generated `.rdl` files.
+
+7.  `desyrdl` compiles this database into the final VHDL, C, and `.map` files.
+
+8.  `fwk::addr::addAddrSrc` is called to add these generated HDL files to the tool's source list using `fwk::addSource`.
+
+---
+
+== The User API: `addAddressSpace`
+
+This is the primary command used in your `doOnInit` procedure. It is an alias for `::fwk::addAddressSpace`.
+
+[source,tcl]
+----
+addAddressSpace [dict create \
+    Id "unique_id" \
+    Type "type_key" \
+    File "/path/to/definition" \
+    Parent "parent_id" \
+    Address 0x80010000 \
+    Size 0x1000 \
+]
+----
+
+=== Key Parameters
+
+The `fwk::addAddressSpace` procedure validates the dictionary keys.
+
+* `Id` (Required): A unique string identifier for this node.
+* `Type` (Required): The most important key. It tells the framework *how* to interpret this node and what generation logic to use (see Section 3).
+* `File`: The path to the source definition file (e.g., `.rdl`, `.xml`, `.ii`). Required for `rdl`, `ipx`, and `ibus` types.
+* `Parent` (Required): The `Id` of the parent node. Use `""` for a root node.
+* `Address`: The base address for this node.
+* `Size`: The size of the address range (e.g., `64k`, `1M`, `0xFFFF`).
+* `Channel`: The bus or access channel this node belongs to (defaults to `0`).
+* `Name`: The instance name to use. Defaults to `Id`.
+---
+
+== The Unification Engine: Node `Type` Handling
+
+The `Type` key tells `genRdlForNodes` which generator to use. This is how `fwk` creates a unified SystemRDL view from different sources.
+
+=== `Type "rdl"`
+
+*Action:* This is the native format. The user-provided `.rdl` file is simply copied into the RDL database in the build directory.
+*Use Case:* Defining your own custom registers in SystemRDL.
+
+=== `Type "ipx"`
+
+*Action:* This type is for Xilinx IP-XACT (`.xml`) files.
+
+1.  The framework calls `genRdlFromIPX`.
+
+2.  This procedure uses the `ipx::` Tcl namespace (available in Vivado) to open the `.xml` file (`ipx::open_ipxact_file`).
+
+3.  It introspects the IP to find all its registers (`ipx::get_registers`).
+
+4.  It then *generates a new .rdl file* in the build directory, creating an `addrmap` 
+populated with `reg` definitions that match the IP-XACT file's registers (name, address, size, access).
+
+*Use Case:* Creating a register map for a vendor IP (e.g., AXI BRAM Controller) so it can be included in the project's global address map.
+
+=== `Type "ibus"`
+*Action:* This type is for the legacy `.ii` (IBUS) format. +
+
+1.  The framework calls `genRdlFromIIFile`.
+
+2.  This procedure calls `parseIIFile` to parse the text-based `.ii` file and extract register definitions (name, address, size, access type, etc.).
+
+3.  `genRdlFromIIFile` then *generates a new .rdl file* in the build directory, creating an `addrmap` and populating it with `reg` and `mem` definitions that match the `.ii` file content. +
+
+*Use Case:* Importing an older IP that uses the IBUS standard into the modern SystemRDL-based flow.
+
+=== `Type "module"`
+*Action:* This is the key to building hierarchy.
+
+1.  The framework calls `fwk::addr::tree::add_subtree` during the `init` phase to merge the *entire* in-memory address tree of the specified child module (by `Id`) under this parent node.
+
+2.  During the `create` phase, `genRdlForNodes` calls `genRdlForTopNode`.
+
+3.  `genRdlForTopNode` generates a new `.rdl` file containing an `addrmap` that *instantiates* the `addrmaps`` of its children at their specified base addresses.
+
+*Use Case:* Instantiating a complete submodule (e.g., "my_sensor_block") at a specific address (e.g., `0x80010000`) within a larger system.
+
+=== `Type "node"`, `"interconnect"`, `"top"`
+*Action:* These are logical containers for building the hierarchy. They do not have source files. They simply generate an `addrmap` definition that instantiates their children.
+*Use Case:* Grouping a set of register blocks under a common interconnect or logical block.
+
+---
+
+== Tcl Examples
+
+=== Example 1: Defining Custom Registers (Type `rdl`)
+
+This is the simplest case. You write your own `.rdl` file and add it.
+
+.my_module/rdl/my_regs.rdl
+[source]
+----
+addrmap my_regs {
+  reg status_reg @0x0 {
+    field {} data[32];
+  };
+};
+----
+
+.my_module/my_module.tcl
+[source,tcl]
+----
+proc doOnInit {} {
+  addAddressSpace [dict create \
+      Id "my_registers" \
+      Type "rdl" \
+      File "../rdl/my_regs.rdl" \
+      Parent "my_module_top" \
+      Address 0x0 \
+  ]
+  
+  # A node to act as the module's top-level addrmap
+  addAddressSpace [dict create \
+      Id "my_module_top" \
+      Type "node" \
+      Parent "" \
+  ]
 }
 ----
-<.> Here, `D0` means 'DMA channel 0' and gets translated to 'Channel 13' by fwk for the mapfile
+*Result:* `my_regs.rdl` is copied to the RDL database.
 
-== Outcome
+=== Example 2: Importing a Xilinx IP (Type `ipx`)
 
-Based on these example scripts, fwk would build the hierarchy of the address
-map as shown below. It would then copy or generate the SystemRDL files listed
-in <<rdlfiles>> into a temporary folder and pass them to DesyRDL in the given
-order.
+Here, you point to a Xilinx IP's `.xml` file.
+
+.my_ip_module/my_ip_module.tcl
+[source,tcl]
+----
+proc doOnInit {} {
+  addAddressSpace [dict create \
+      Id "axi_bram_ctrl" \
+      Type "ipx" \
+      File "../ip/axi_bram_ctrl_0/axi_bram_ctrl_0.xml" \
+      Parent "main_bus" \
+      Address 0xC0000000 \
+      Size 0x1000 \
+  ]
+}
+----
+*Result:* `fwk` parses `axi_bram_ctrl_0.xml`, extracts its registers, and *generates* a new `axi_bram_ctrl.rdl` file. This new file is then added to the RDL database.
+
+=== Example 3: Building Hierarchy (Type `module`)
+
+This example shows a top-level project instantiating `my_module` (from Example 1).
+
+.my_top_project/my_top_project.tcl
+[source,tcl]
+----
+proc doOnInit {} {
+  # 1. Add the child module to the project
+  addModule [dict create \
+      InstanceName "my_control_module" \
+      File "../src/my_module/my_module.tcl" \
+  ]
+
+  # 2. Create a top-level bus
+  addAddressSpace [dict create \
+      Id "main_bus" \
+      Type "interconnect" \
+      Parent "" \
+  ]
+  
+  # 3. Instantiate the *entire* address space of the child module
+  addAddressSpace [dict create \
+      Id "my_control_module" \
+      Type "module" \
+      Parent "main_bus" \
+      Address 0x80010000 \
+  ]
+}
+----
+*Result:* `fwk` generates a `main_bus.rdl` file that contains an instance of the `my_module_top` `addrmap` (from `my_module`) at offset `0x80010000`. The `desyrdl` compiler then sees this complete, unified hierarchy.
+
+== Access Channels
+
+A key feature of the `fwk` address system is its ability to manage multiple "perspectives" or "views" of the same hardware. This is essential for complex SoCs where different bus masters (like a CPU, a PCIe AXI-Lite endpoint, and a PCIe DMA) need to access the same registers, often at different base addresses.
+
+This is controlled by two parameters: `Channel` and `ChannelSel`.
+
+* `Channel`: Defines the "Access Point" or "perspective" in the *current* module.
+* `ChannelSel`: Selects which address tree to grab from a *child* module.
+
+The fwk address system is designed to manage these parallel views by building a separate, independent address tree for each channel.
+
+=== The `Channel` Key: Defining Perspectives
+
+The `Channel` key is the primary mechanism for separating address maps. When `fwk` builds its in-memory address tree, it does not create a single tree; it creates a "forest," or one independent tree for each `Channel` number.
+
+When your `doOnInit` calls `addAddressSpace`:
+1.  The `Channel` key (which defaults to `0` if omitted) tells `fwk` which tree to modify [cite: src/fwk.tcl].
+2.  If `Parent` is `""`, `fwk` creates a new root node for that specific channel (e.g., `ch0_top`) if one doesn't already exist [cite: src/fwk_addr_tree.tcl].
+3.  All subsequent nodes are added *under* this root, building a hierarchy that is completely independent of all other channels.
+
+When the project is created, `fwk::addr::main` iterates over this "forest" and runs the `desyrdl` compiler *once for each channel* [cite: src/fwk_addr.tcl, src/fwk_addr_rdl.tcl]. This is why the process generates separate, per-channel output files, such as:
+
+* `my_project_ch0.mapp`
+* `my_project_ch13.mapp`
+* `my_project_ch0.h`
+* `my_project_ch13.h`
+
+=== The `ChannelSel` Key: Selecting from a Child
+
+The `ChannelSel` key is a powerful feature used *only* when `Type` is `"module"`.
+
+It answers the question: "What if the *child module* I am adding (`BSP` or `APP`) *also* defines multiple channels in its own Tcl file?"
+
+For example, the "APP" module's `doOnInit` might define:
+* Its registers on its *own* `Channel 0`.
+* Its large DAQ memory on its *own* `Channel 1`.
+
+When your top-level `project.tcl` instantiates the "APP" module, `ChannelSel` allows you to "select" which of the "APP" module's internal trees you want to attach.
+
+=== Example: Full SIS8300KU Address Space Construction
+
+Below script is an example from the SIS8300KU Example Design: 
+
+Here, we are creating two distinct `Access Points`.
+
+* `Channel 0`: Perspective of xDMA PCIe Endpoint (AXI4.Lite)
+* `Channel 13`: Perspective of xDMA PCIe Endpoint (AXI4.Full)
+
+Further more, we introduce a further concept called `ChannelSel`
+
+* `ChannelSel[0]`: 
+* `ChannelSel[1]`: 
+
+.my_top_project/my_top_project.tcl
+[source,tcl]
+----
+proc doOnInit {} {
+  ...
+
+  # BSP Register Address Space
+  addAddressSpace [dict create \
+                  Type        "module" \
+                  Id          "BSP" \
+                  Name        "BSP" \
+                  Parent      "" \
+                  Address     0x00000000 \
+                  Size        8M \
+                  Channel     0 \
+                  ChannelSel  0 \
+                ]
+
+  # App Register Address Space
+  addAddressSpace [dict create \
+                  Type        "module" \
+                  Id          "APP" \
+                  Name        "APP" \
+                  Parent      "" \
+                  Address     0x00800000 \
+                  Size        8M \
+                  Channel     0 \
+                  ChannelSel  0 \
+                ]
+
+  # App Register Address Space from Channel 13 perspective
+  addAddressSpace [dict create \
+                  Type        "module" \
+                  Id          "APP" \
+                  Name        "APP" \
+                  Parent      "" \
+                  Address     0x00800000 \
+                  Channel     13 \
+                  ChannelSel  0 \
+                ]
+
+  # DDR Memory from the perspective of Channel 13
+  addAddressSpace [dict create \
+                  Type        "module" \
+                  Id          "APP" \
+                  Name        "DAQ_MEM" \
+                  Parent      "" \
+                  Address     0x80000000 \
+                  Channel     13 \
+                  ChannelSel  1 \
+                ]
+  ...
 
 ----
-Address Space Tree:
-+-- llrf_scav_sel[] (llrf_scav_sel)                        0x00000000 0xffffffffffffffff 0
-  +-- BSP[] (bsp_fmc2zup)                                  0x00000000         0x007fffff C0
-  +-- APP[] (app_top)                                      0x00800000         0x007fffff C0
-    +-- ins_mod_a[] (mod_a)                                0x00800000         0x007fffff C0
-    +-- ins_mod_b[] (mod_b)                                0x00800000         0x007fffff C0 <.>
-      +-- axi_gio[] (axi_gpio)                             0x00800000         0x007fffff C0
-      +-- ins_mod_c[] (mod_c)                              0x00810000         0x007fffff C0
-  +-- DAQ[] (app_daq)                                      0x80000000 0xffffffffffffffff C13
-----
-<.> note how address and range are wrong, but don't matter, as SystemRDL will take care of this
-
-.Ordered list of SystemRDL files that will be passed to DesyRDL
-[#rdlfiles]
-|===
-|Position | Filename | Source
-
-|1 | ch0_mod_a.rdl | copy of RDL file
-|2 | ch0_axi_gpio.rdl | generated by fwk
-|3 | ch0_mod_c.rdl | copy of RDL file
-|4 | ch0_mod_b.rdl | generated by fwk
-|5 | ch0_app_top.rdl | copy of RDL file
-|6 | ch0_bsp.rdl | _definition not shown above_
-|7 | ch0_ch0_top.rdl | generated by fwk
-
-|1 | ch13_daq.rdl | copy of RDL file
-|2 | ch13_ch13_top.rdl | generated by fwk
-|===
-
-fwk will then call DesyRDL like this (path of temporary folder omitted):
-
-----
-# generate mapfiles
-desyrdl -o map/ -i ch0_mod_a.rdl ch0_axi_gpio.rdl ch0_mod_c.rdl ch0_mod_b.rdl ch0_app_top.rdl ch0_bsp.rdl ch0_ch0_top.rdl -f map
-desyrdl -o map/ -i ch13_daq.rdl ch13_ch13_top.rdl -f map
-
-# generate VHDL
-desyrdl -o vhdl/ -i ch0_mod_a.rdl ch0_axi_gpio.rdl ch0_mod_c.rdl ch0_mod_b.rdl ch0_app_top.rdl ch0_bsp.rdl ch0_ch0_top.rdl -f vhdl
-desyrdl -o vhdl/ -i ch13_daq.rdl ch13_ch13_top.rdl -f vhdl
-----
-

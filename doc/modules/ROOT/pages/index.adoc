@@ -37,8 +37,11 @@ Learn how `fwk` is used within projects.
 xref:fwk_module.adoc[fwk Module Structure]::
 An explanation of what a 'Module' is.
 
-xref:addr_space.adoc[Address Space Handling]::
-How `fwk` manages register maps and address spaces.
+xref:core_concepts.adoc[Core Concepts and Process Flow]::
+Learn how `fwk` works under the hood.
+
+xref:addr_space.adoc[Address Space Construction]::
+Explains how `fwk` manages register maps and address spaces.
 
 xref:test_verification.adoc[Module Test and Verification]::
 How to create test-cases for a Module.
@@ -60,14 +63,3 @@ image::desy_logo.png[width=20% , align=center]
 
 ***
 
-`fwk` is used across several European national labs that deal with experimental physics setups for cutting-edge scientific and technological research. Low-Level RF (LLRF) Cavity Control, Beam-Based Feedback, RF/Laser Synchronization, Timing, and Motion Control are some of the key application areas that `fwk` supports.
-
-Some of the notable facilities and projects that used and/or have contributed to `fwk` include:
-
-1. European-XFEL (Hamburg, Germany)
-2. Helmholtz-Zentrum Dresden-Rossendorf / HZDR (Dresden, Germany)
-3. Helmholtz-Zentrum Berlin / HZB (Berlin, Germany)
-4. Helmholtzzentrum für Schwerionenforschung / GSI (Darmstadt, Germany)
-5. CERN (Genève, Switzerland)
-6. Turkish Accelerator and Radiation Laboratory in Ankara - TARLA (Ankara, Turkey)
-7. Belgian nuclear research centrer / SCK-CEN (Mol, Belgium)

@@ -1,0 +1,113 @@
+[#ch_core_concepts]
+== Core Concepts & Process Flow
+
+The framework operates on a hierarchical module system. A "project" is the top-level module, which then loads other modules (submodules, libraries, IPs). Each module gets its own namespace under `::fwk::src` (for source modules) or `::fwk::lib` (for libraries).
+
+=== Module System
+
+The entire project structure is built dynamically using `fwk::addModule`.
+
+1.  The framework starts by calling `fwk::addModule` for the main project Tcl file (defined by `ProjectTcl` in your config).
+2.  This top-level module (e.g., `::fwk::src`) then calls `addModule` for each of its dependencies (submodules).
+3.  This process repeats recursively, building a tree of namespaces.
+4.  When `fwk::addModule` creates a new namespace (e.g., `::fwk::src::my_module`), it *aliases* key framework procedures into that namespace (like `addSource`, `addAddressSpace`, `setConfig`, etc.).
+5.  This allows a module's Tcl file to simply call `addSource [...]` as if it were a local command, when it's really calling the main `::fwk::addSource` procedure tagged with its own namespace.
+6.  Crucially, during this `init` phase, each module's `doOnInit` procedure is executed immediately after its Tcl file is sourced.
+
+=== Process Flow
+
+The framework execution is divided into tasks (e.g., `init`, `create`, `build`). The `create` and `build` tasks use "life cycle hooks" to execute code from all modules in the correct order.
+
+[plantuml, fwk-process-flow, svg]
+----
+@startuml
+skinparam package {
+  BorderColor gray
+  BackgroundColor white
+}
+skinparam usecase {
+  BorderColor black
+  BackgroundColor lightgray
+}
+skinparam note {
+  BackgroundColor lightyellow
+}
+
+package "fwk::main (main.tcl)" {
+  usecase "Parse Args" as Parse
+  usecase "Task: init" as Init
+  usecase "Task: create" as Create
+  usecase "Task: build" as Build
+
+  Parse -> Init
+  Init -> Create
+  Create -> Build
+}
+
+package "Task: init" {
+  usecase "fwk::addModule (Project)" as AddProject
+  usecase "fwk::addModule (Module A)" as AddModuleA
+  usecase "fwk::addModule (Module B)" as AddModuleB
+  usecase "Run Module.doOnInit" as RunInit
+
+  AddProject --> AddModuleA
+  AddProject --> AddModuleB
+  AddModuleA ..> RunInit : (Module A)
+  AddModuleB ..> RunInit : (Module B)
+  AddProject ..> RunInit : (Project)
+  
+  note right of AddProject : Builds namespace tree
+}
+
+package "Task: create (fwk::createProject)" {
+  usecase "fwk::tool::createProject" as ToolCreate
+  usecase "fwk::doOnCreate" as OnCreate
+  usecase "fwk::procTemplatesRec" as Templates
+  usecase "fwk::addr::main" as Addr
+  usecase "fwk::addSourcesRec" as AddSources
+  usecase "fwk::doPostCreate" as OnPostCreate
+
+  ToolCreate -> OnCreate
+  OnCreate -> Templates
+  Templates -> Addr
+  Addr -> AddSources
+  AddSources -> OnPostCreate
+
+  note left of OnCreate : Iterates tree (bottom-up)
+  note right of AddSources : Calls fwk::tool::addSources
+}
+
+package "Task: build (fwk::buildProject)" {
+  usecase "fwk::tool::openProject" as ToolOpen
+  usecase "fwk::addr::main (regen)" as AddrRegen
+  usecase "fwk::doOnBuild" as OnBuild
+  usecase "fwk::tool::buildProject" as ToolBuild
+  usecase "fwk::tool::exportOut" as Export
+  usecase "fwk::doPostBuild" as OnPostBuild
+
+  ToolOpen -> AddrRegen
+  AddrRegen -> OnBuild
+  OnBuild -> ToolBuild
+  ToolBuild -> Export
+  Export -> OnPostBuild
+
+  note left of OnBuild : Iterates tree (bottom-up)
+}
+
+Init ..> ToolCreate : Namespace tree
+Create ..> ToolOpen : Project files
+@enduml
+----
+
+=== Life Cycle Hooks
+
+The framework iterates through the module tree (bottom-up) and executes specific procedures (hooks) if they are defined within a module's namespace. This allows modules to execute logic at specific stages of the project's life.
+
+These hooks are triggered by `fwk::iterateModulesProc`, which iterates the `::fwk::SrcNamespacesList` in reverse (child-first).
+
+* `doOnInit`: (Special hook) Called *during* the `init` task, immediately after a module's Tcl file is sourced by `fwk::addModule`. This is where a module should call `addModule` for its own children and `addSource`, `addTest`, `addAddressSpace`, etc., to define its resources.
+* `doOnCreate`: Called at the beginning of the `create` task, after the tool project is created but before sources are added. Ideal for setting tool-specific project properties.
+* `doPostCreate`: Called at the end of the `create` task, after all sources, templates, and address spaces have been processed and added to the tool project.
+* `doOnBuild`: Called at the beginning of the `build` task, before the tool's build/synthesis command is run.
+* `doPostBuild`: Called at the end of the `build` task, after artifacts have been exported.
+* `setSim`: Called at the beginning of the `simulate` task, before the simulation is launched. Ideal for setting tool-specific simulation properties.

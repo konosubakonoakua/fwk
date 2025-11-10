@@ -31,7 +31,7 @@ Each project under the framework should follow the defined directory structure.
 ├── src         (`Sources` directory)
 │   ├── hw      (Gateware sources go here)
 │   └── sw      (Software sources go here)
-└── tcl         (Project FWK tcl script goes here)
+└── tcl         (Project fwk tcl script goes here)
 ----
 
 .Folders Description
@@ -66,19 +66,7 @@ The additional configuration file has to placed in **cfg** folder and has to hav
 <ProjectConf>.cfg
 ....
 
-
 NOTE: All the mandatory as well as additional parameters defined in the configuration files are accessible in Makefile and all Tcl files.
-
-// .The list of mandatory FWK variables:
-// [horizontal]
-// ProjectName :: defines the project name, e.g. ProjectName=test_sis8300
-// BspName     :: defines the BSP name, e.g. sis8300l
-// BspConf     :: defines the BSP configuration,  e.g. default
-// BspTcl      :: defines the relative path to the bsp Tcl file, e.g. src/bsp/sis8300l/tcl/bsp.tcl
-// AppName     :: defines application name
-// AppConf     ::
-// AppTcl      ::
-// ToolType    :: defines tool that has to be used with current configuration
 
 .The list of mandatory FWK parameters:
 {sp}
@@ -126,55 +114,96 @@ CustomVar=value
 ====
 
 [#ch_fwk_prj_makefile]
-== Makefile
+== Command Reference
 
-Make is the main command execution automaton tool.
-In the project root there should be one Makefile placed that should link framework Makefile.
+All commands are run from the project's root directory.
 
-.Makefile
- include fwk/Makefile
+=== Help
 
-At the beginning Makefile loads project properties by loading configuration file **cfg/default.cfg** .
-This properties can be overwritten by additional configuration file.
-To specify additional configuration file **config.cfg** change cfg or cfgFile variable. Default cfg variable value is **default** and cfgFile **cfg/default.cfg**.
+[source,bash]
+----
+make
+----
+Prints the default help message, listing the most common targets and usage.
 
- make <target> cfg=config
- make <target> cfgFile=cfg/config.cfg
+=== Environment Setup
 
-Makefile consist of tool in-depended targets.
-Based on the ToolType configuration property Makefile targets tool depended targets.
-Tool target can also be targeted directly. All commands are presented in <<src_fwk_prj_makefile>>.
+These targets set up the local Python virtual environment (`.venv`) required by the framework for tasks like template rendering (Jinja2) and simulation (Cocotb, VUnit).
 
-//Antora cannot handle symlinks in realtive path above
-//----
-//include::../example/Makefile[tag=adocHelp]
-//----
-//include::../../../../Makefile[tag=adocHelp]
+`make env`::
+Installs the *minimum* set of Python packages required to build a project.
 
-[#src_fwk_prj_makefile]
-.Makefile Help
-[%hardbreaks]
-....
-Makefile for Firmware Framework projects.
-  make <target>
-  make <target> cfg=config
-  make <target> cfgFile=cfg/config.cfg
+`make env_dev`::
+Installs all development packages, including those for simulation, verification, and analysis.
 
-  Target :
-    -- generic
-    make project            - generate project based on the configuration
-    make gui                - open generated project based on the configuration
-    make sdk                - open SDK based on the configuration
-    make build              - build generated project based on the configuration
-    make sim                - run simlation of generated project based on the configuration
-    make csim               - run C simlation of generated project based on the configuration
-    make clean              - clean project build folder
-    make info               - print configuration
-    make version            - generate the .version file containing project information
-    -- Tool Depended
-    make <ToolType>         - generate Tool project
-    make <ToolType>_gui     - open generated project with Tool GUI
-    make <ToolType>_sdk     - open SDK with Tool GUI
-    make <ToolType>_build   - build tool project (implementation + bit)
+`make install` / `make install_dev`::
+Aliases for `env` and `env_dev`.
 
-....
+=== Project Lifecycle
+
+These are the primary targets for managing the project.
+
+`make project`::
+Creates the vendor tool project (e.g., `vivado.xpr`) in the `prj/` directory. This runs the `init create` task in the Tcl backend.
+
+`make build`::
+Builds the project. This typically involves running synthesis, implementation, and generating the final bitstream, which is copied to the `out/` directory.
+
+`make postbuild`::
+Runs any custom post-build hooks defined in your Tcl modules (e.g., custom file copying, reports).
+
+`make clean`::
+Deletes the project build directory (e.g., `prj/my_project_vivado/`) to force a full, clean rebuild.
+
+`make synth`::
+Runs synthesis for the project. (Note: For many tools like Vivado, `make build` runs synthesis automatically if needed).
+
+=== Simulation & Verification
+
+`make sim` (or `make test`)::
+Runs the simulation for the project. The `Makefile` passes this command to the tool backend configured by `ToolType` (e.g., `ghdl_sim`, `modelsim_sim`, `cocotb_sim`).
+
+`make csim`::
+Runs a C-based simulation, used specifically for Vitis HLS projects.
+
+`make tests_info`::
+Lists *all* tests defined in the project, regardless of the active tool.
+
+`make tests_tool_info`::
+Lists only the tests that are compatible with the currently configured `ToolType`.
+
+=== Interactive & GUI Tools
+
+`make gui`::
+Opens the vendor tool's GUI (e.g., Vivado, ModelSim, Libero) and loads the project.
+
+`make sdk`::
+Opens the Software Development Kit (e.g., Vitis or the older XSDK) associated with the project.
+
+=== Information & Utilities
+
+`make info`::
+Prints the final, fully-loaded configuration variables for the current `cfg`. This is useful for debugging.
+
+`make version`::
+Generates a `.version` file in the project root containing `git`-based version information (tag, commits, hash).
+
+`make map`::
+Generates the project's address map files (e.g., `.map`, `.h`, `.vhd`) based on the address space definitions.
+
+`make dts`::
+Generates the Device Tree Source (`.dts`) files for the hardware. This is typically used in Zynq/SoC-based projects.
+
+=== Documentation
+
+`make doc`::
+Generates all project documentation. This typically includes `doc_adoc`, `doc_pdf`, and `doc_antora` targets.
+
+`make doc_pdf`::
+Generates a single, combined PDF of the project documentation.
+
+`make doc_antora`::
+Generates the multi-page static HTML documentation site using Antora.
+
+`make doc_adoc`::
+Generates Asciidoc-based register documentation from the address map.
