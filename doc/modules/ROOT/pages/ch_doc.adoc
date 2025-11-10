@@ -1,4 +1,4 @@
-[#ch_fwk_doc]
+[#ch_doc]
 = Documentation
 
 FWK follows the __Documentation as Code__ approach.

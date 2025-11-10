@@ -1,1 +1,2 @@
-include::doc/modules/ROOT/pages/README.adoc[]
+ifndef::imagesdir[:imagesdir: ./doc/modules/ROOT/images]
+include::doc/modules/ROOT/pages/index.adoc[]

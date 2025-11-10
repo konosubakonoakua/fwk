@@ -1,3 +1,4 @@
+[#ch_template_engine]
 = Template Engine
 
 `fwk` allows to use templates as a sources.

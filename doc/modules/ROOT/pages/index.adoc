@@ -1,7 +1,7 @@
 :url-msk: https://msk.desy.de/
+ifndef::imagesdir[:imagesdir: ../images]
 
 = Welcome to fwk Documentation!
-ifndef::imagesdir[:imagesdir: ../images]
 
 image::fwk_logo.svg[width=60%, align=center]
 

@@ -1,3 +1,4 @@
+[#ch_changelog]
 = Changelog
 
 fwk changelog generated based on conventional commit messages.
