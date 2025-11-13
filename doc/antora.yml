@@ -1,6 +1,5 @@
 name: fwk
-title: FPGA Firmware Framework
-version: ~
+title: fwk Documentation
 start_page: index.adoc
 nav:
 - modules/ROOT/nav.adoc
