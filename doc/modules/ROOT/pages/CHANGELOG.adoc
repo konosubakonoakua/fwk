@@ -1,24 +1,53 @@
 = Changelog
 
-FPGA Firmware Framework FWK changelog generated based on conventional commit messages.
+fwk changelog generated based on conventional commit messages.
 
-== Unreleased (2025-07-16)
+== 0.12.0 (2025-11-28)
 
+***
+
+WARNING: This is the last tag before a major release 1.0.0
+The Tcl API will go through significant change.
+All the modules that DESY maintains will follow this change gradually over the coarse of 2026.
+We highly encourage users to update their `.tcl` scripts to match to this new API.
+
+***
 
 === New Features
 
+* (core): Modules can now pass configuration parameters to the children; addresses the current ambiguity in project configuration by centralizing module configuration within the FWK environment. It introduces modules to create a synthesizable VHDL code by exporting the Config namespace variable.
 * User systemRDL library dirs
-* (libero): Support for Libero by Microchip
+* (Libero): Support for Libero by Microchip
+* (TerosHDL): Support for TerosHDL
+* (ISE): Add ability to export `.jedec` files
+* (cocotb): use the .ghw file for gtkwave
+* (core): add `cocotbext-axi` to env_dev target
+* (vivado): add ability to export `meminfo` file
 * 'make sdk' to open Vivado SDK
+* (vitis): add a C++ option
 * (core): 'make version' to generate a .version file that contains project information
 * (yocto): Add local artifacts and downloads caching support
+* (yocto): add support for HDF_AUX (used to describe build artifact locations for auxiliary FPGAs
+* (yocto): add target for SD-Card
+* (desyrdl): Version bumped to `1.4.1`
+* (desyrdl): Bring interrupt tree construction ability
+* (documentation): include modules in Antora documentation generation
+* (documentation): Add ability to generate pdf using Antora
+*
 
 === Fixes
 
+* Solved Issues:
+** link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/43[43], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/44[44], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/46[46], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/47[47], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/48[48], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/49[49], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/50[50], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/51[51], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/52[52], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/53[53], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/54[54], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/55[55], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/56[56], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/57[57], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/58[58], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/59[59], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/60[60], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/61[61], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/62[62], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/63[63], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/65[65], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/66[66], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/67[67], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/68[68], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/69[69], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/70[70], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/71[71], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/72[72], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/73[73], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/74[74], link:https://gitlab.desy.de/fpgafw/fwk/-/merge_requests/75[75]
+
 * (vivado): Fallback for versions without 'write_hw_platform'
 * (vivado): fix filetype pattern
+* (vitis): don't collide on creating lscript.ld symlinks
+* (yocto): make SSH_AUTH_SOCK available within Docker
+* (osvvm): auto-add lib sources to project
+* (ghdl): proper cmakelist.txt generation in case of a list of arbitrary
 
-Full set of changes: link:https://gitlab.desy.de/fpgafw/fwk/-/compare/0.11.0\...a85e85e[`0.11.0...a85e85e`]
+Full set of changes: link:https://gitlab.desy.de/fpgafw/fwk/-/compare/0.11.0...33f98287ed1790347b5bc4fc79da153cb42d94ec?from_project_id=10490[`From Tag: 0.11.0 to 033f98287`]
 
 == 0.11.0 (2023-07-07)
 
