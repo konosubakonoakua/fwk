@@ -318,7 +318,7 @@ proc simProject {testCases} {
       file copy -force dump.ghw $testName.ghw
     }
     if {[file exists dump.fst]} {
-      ::fwfwk::releaseFile dump.fst $testName
+      ::fwk::releaseFile dump.fst $testName
       file copy -force dump.fst $testName.fst
     }
     # update status

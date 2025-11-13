@@ -881,24 +881,24 @@ proc ::fwk::openSdk {} {
 
 }
 
-proc ::fwfwk::projectVersion {} {
+proc ::fwk::projectVersion {} {
  # Generates a file with project information and version
  # Useful for third party tools integration
  
- set version_path [file join $::fwfwk::ProjectPath .version]
+ set version_path [file join $::fwk::ReleasePath .version]
  set fd [open $version_path "w"]
- ::fwfwk::printInfo "Generating project version file $version_path"
- ::fwfwk::getVersion ::fwfwk
+ ::fwk::printInfo "Generating project version file $version_path"
+ ::fwk::getVersion ::fwk
 
- puts $fd "NAME=$::fwfwk::ProjectName"
- puts $fd "VERSION=$::fwfwk::VerString"
- puts $fd "PATH=$::fwfwk::ProjectPath"
- puts $fd "MAJOR=$::fwfwk::VerMajor"
- puts $fd "MINOR=$::fwfwk::VerMinor"
- puts $fd "PATCH=$::fwfwk::VerPatch"
- puts $fd "COMMITS=$::fwfwk::VerCommits"
- puts $fd "SHASUM=$::fwfwk::VerShasum"
- puts $fd "HOSTNAME=$::fwfwk::Hostname"
+ puts $fd "NAME=$::fwk::ProjectName"
+ puts $fd "VERSION=$::fwk::VerString"
+ puts $fd "PATH=$::fwk::ProjectPath"
+ puts $fd "MAJOR=$::fwk::VerMajor"
+ puts $fd "MINOR=$::fwk::VerMinor"
+ puts $fd "PATCH=$::fwk::VerPatch"
+ puts $fd "COMMITS=$::fwk::VerCommits"
+ puts $fd "SHASUM=$::fwk::VerShasum"
+ puts $fd "HOSTNAME=$::fwk::Hostname"
 
  close $fd
 
