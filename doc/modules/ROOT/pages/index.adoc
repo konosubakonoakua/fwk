@@ -7,16 +7,16 @@ image::fwk_logo.svg[width=60%, align=center]
 
 The FPGA Firmware Framework (or `fwk` for short) is a modular, Tcl-based framework designed to automate the creation and build processes for FPGA projects using various EDA tools.
 
-The main purpose of the framework is to standardize the FPGA firmware project structure and build process.
-
-A complete project is divided into smaller IP blocks (referred to as 'modules' in `fwk`), which are assembled using the framework. This abstraction allows developers to re-use modules in other projects, significantly reducing overall development time.
+The main purpose of the framework is to standardize the FPGA firmware project structure and build process. A complete project is divided into smaller IP blocks (referred to as 'modules' in `fwk`), which are assembled using the framework. This abstraction allows developers to re-use modules in other projects, significantly reducing overall development time.
 
 Key capabilities include:
-* Creating and implementing FPGA EDA tool projects
+
+* Creating and implementing FPGA EDA tool projects by integrating standardized xref:fwk_module.adoc#ch_fwk_module[modules].
 * Providing a command-line flow, enabling continuous integration (CI) via Jenkins, GitLab CI, etc.
-* Using DesyRDL to generate address spaces
+* Creating intermediary representation (IR) of any custom IP's address-space in SystemRDL and use DesyRDL to generate synthesizable HDL code.
 * Running verification for modules and generating reports
 * Tight integration with Git version control
+* Automatically generate documentation for modules
 
 [#fig-project-overview, title="Typical fwk Project Overview"]
 image::prj_overview.svg[width=75%, align=center]

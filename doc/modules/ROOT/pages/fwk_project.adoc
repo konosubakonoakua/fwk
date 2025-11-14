@@ -2,9 +2,7 @@
 = FWK Projects
 ifndef::imagesdir[:imagesdir: ../images]
 
-The framework is built around Tcl namespaces. In fwk projects, designs are organized into a module hierarchy. The root namespace is `::fwk`. All project source modules are typically placed under the `::fwk::src` namespace. When a module is added, a new namespace is created for it.
-
-fwk's core design principle is reusability. It enables developers to build highly configurable projects by selecting and integrating different modules.
+At the core of fwk, every design is represented as a hierarchical tree of modules. This structure mirrors the logical composition of a hardware design, where a top-level "system" (the root) contains subsystems (e.g., an SoC), which in turn contain child xref:fwk_module.adoc#ch_fwk_module[modules].
 
 Each module provides a single `.tcl` file to describe itself to the framework. This file defines elements such as which files to add to the workspace, the module's configuration parameters, and its address range definitions.
 
@@ -15,34 +13,38 @@ These modules typically represent a synthesize IP block; however, fwk also has t
 
 == Project Directory Structure
 
-Each project under the framework should follow the defined directory structure.
+Each project under the framework follows the defined directory structure.
 
 [#fig_fwk_prj_structure]
-[title="Project Folder Structure"]
+[title="Project Directory Structure"]
 ----
 .project_a
 .
+├── .venv       (Python Virtual Environment)
+├── .gitignore  (Git Ignore)
+├── .gitmodules (Git Submodules)
 ├── cfg         (Project Configurations)
+├── prj         (Project Build/Work Directory)
 ├── doc         (Project Documentation)
-├── fwk         (fwk Tool)
-├── Jenkinsfile (Jenkinsfile for CI)
+├── fwk         (fwk)
+├── Jenkinsfile (Jenkinsfile for CI/CD)
 ├── Makefile    (Makefile that just includes FWK entry point)
-├── README      (README)
 ├── src         (`Sources` directory)
 │   ├── hw      (Gateware sources go here)
 │   └── sw      (Software sources go here)
 └── tcl         (Project fwk tcl script goes here)
 ----
 
-.Folders Description
+.Directory Description
 {sp}
 [cols="12,88",caption=,frame=none,grid=none,stripes=none]
 |===
-|icon:folder[] **fwk** | fwk Tool <<ch_procedures>>
+|icon:folder[] **fwk** | fwk Tool
 |icon:folder[] **cfg** | Project configuration files go in here. Explained more in <<ch_fwk_prj_config>>
 |icon:folder[] **doc** | Documentation of the project. See <<ch_doc.adoc#ch_fwk_doc, Documentation Section>>
-|icon:folder[] **prj** | Project Workspace. This is where FPGA tool vendor projects will be created.
-|icon:folder[] **src** | <<ch_fwk_modules.adoc#ch_fwk_src_modules,Modules>> go in here 
+|icon:folder[] **prj** | Project Workspace. This is where FPGA tool vendor projects will be created. (eg. Vivado project will reside here once it is created by `fwk`)
+|icon:folder[] **src/hw** | :xref:fwk_module.adoc#ch_fwk_module[Modules] go in here (Gateware)
+|icon:folder[] **src/sw** | :xref:fwk_module.adoc#ch_fwk_module[Modules] go in here (Software)
 |icon:folder[] **tcl** | ROOT tcl script
 |icon:folder[] **out** | Artifacts go in here (.bit, .map, .xsa etc)
 |===
@@ -53,13 +55,19 @@ prj/ and out/ folder do not need to be on the project repository. Make sure to a
 [#ch_fwk_prj_config]
 == Configuration
 
-Each project has to have configuration file with the main project properties set.
-There is one **default.cfg** configuration file which has to be placed in **cfg** folder.
+The fwk framework is built upon a powerful and flexible configuration mechanism designed to manage the complexity of modern, hierarchical gateware designs. Its primary goal is to provide a "single source of truth" for all parameters, ensuring consistency from the top-level system specification down to the individual VHDL/Verilog constants and software-facing register maps.
+
+This system decouples the static hardware design (the RTL code) from its specific instantiation and parameterization (the configuration). This decoupling is the key to creating a truly open-source platform for sharing and reusing gateware, as it allows users to integrate and configure modules for their specific needs without modifying the module's source code.
+
+This chapter details the architecture of this mechanism, from the hierarchical tree construction to the final generation of hardware and software artifacts.
+
+=== `<configuration>.cfg` Files
+
+Each project has to define at least one configuration file with the main project properties set.
+There is always one **default.cfg** configuration file inside `./cfg` directory.
 This file is loaded at the beginning of every framework task.
 
-The parameters values from the **default.cfg** file can be overwritten by any other configuration file.
-The additional configuration file is selected by the Makefile variable which might be set over command line argument,
-see section <<ch_fwk_prj_makefile>>.
+The additional configuration file is selected by the Makefile variable which might be set over command line argument, see section <<ch_fwk_prj_makefile>>.
 
 The additional configuration file has to placed in **cfg** folder and has to have configuration name:
 ....
@@ -68,41 +76,36 @@ The additional configuration file has to placed in **cfg** folder and has to hav
 
 NOTE: All the mandatory as well as additional parameters defined in the configuration files are accessible in Makefile and all Tcl files.
 
-.The list of mandatory FWK parameters:
+.The list of mandatory fwk parameters:
 {sp}
 [cols="25s,75",caption=,frame=none,grid=none,stripes=none]
 |===
-|ProjectName | defines the project name, e.g. ProjectName=test_sis8300
-|ProjectConf | defines the project configuration name, this name is used to create project build name: `+{ProjectName}_{ProjectConf}+`
-|ProjectTcl  | defines the project Tcl file to be run as a first, relative path to project e.g. tcl/project.tcl
-|ToolType    | defines tool that has to be used with current configuration, e.g. ToolType=vivado
+|ProjectName | defines the project name
+|ProjectConf | defines the project configuration name
+|ProjectTcl  | defines the main Tcl entry point for fwk. This Tcl defines the Root of the module hierarchy.
+|ToolType    | defines tool that has to be used with current configuration, e.g. ToolType=vivado. Please see the xref:ch_supported_tools.adoc#fwk_vendor_tools_tab[Supported EDA Tools].
 |===
 
-NOTE: Parameters can have empty values
-
-In the configuration files, except the mandatory variables,
-there might be placed any other variables which are required by the project.
-
-IMPORTANT: Each variable has to follow UpperCamelCase syntax.
+fwk uses the `ProjectName` `ProjectConf` parameters to create project build name: `{ProjectName}_{ProjectConf}+`
 
 .Default configuration file
 ====
 .default.cfg
-[source,ini]
+[source, console]
 ----
-# project default configuration
-ProjectName=test_sis8325
+ProjectName=test_sis8300ku
 ProjectConf=default
 ProjectTcl=tcl/project.tcl
-ToolType=xise
+ToolType=ghdl
 ----
 ====
 
 .Additional configuration file
 ====
-Additional configuration can overwrite default parameters or add new ones.
 
-.simulattion.cfg
+The whole point of configuration files is to packeting the configuration parameters into these files where users can choose and create almost identical but differently configured projects.
+
+.simulation.cfg
 [source,ini]
 ----
 # Configuration for test
@@ -116,7 +119,8 @@ CustomVar=value
 [#ch_fwk_prj_makefile]
 == Command Reference
 
-All commands are run from the project's root directory.
+Using `make` commands, users can start initiating `fwk` commands.
+Below are the list of tasks `fwk` can execute:
 
 === Help
 
@@ -128,13 +132,13 @@ Prints the default help message, listing the most common targets and usage.
 
 === Environment Setup
 
-These targets set up the local Python virtual environment (`.venv`) required by the framework for tasks like template rendering (Jinja2) and simulation (Cocotb, VUnit).
+These targets set up the local Python virtual environment (`.venv`) required by the framework for tasks like template rendering (Jinja2) and simulation (Cocotb, VUnit) as well as xref:desyrdl:ROOT:index.adoc[DesyRDL]
 
 `make env`::
 Installs the *minimum* set of Python packages required to build a project.
 
 `make env_dev`::
-Installs all development packages, including those for simulation, verification, and analysis.
+Installs all development packages, including those for simulation, verification, and analysis. (eg. this is a necessary step for users to run CocoTB verification projects)
 
 `make install` / `make install_dev`::
 Aliases for `env` and `env_dev`.

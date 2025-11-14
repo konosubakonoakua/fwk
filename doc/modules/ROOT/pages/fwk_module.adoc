@@ -48,9 +48,6 @@ provides all the necessary sub-modules which realizes critical board components 
 | Hardware independent application logic, +
 It can be tied to many BSPs using different payloads. It has a prefix *app-*. Eg; app-single-cavity-regulation. These modules usually kept in the same repository as the super-project which generates the bitstream
 
-| **lib**
-| Library is used as 'VHDL Library' inside any module. For more information visit here. It has a prefix *lib-*. Eg; `desy_vhdl`
-
 | **rtm**
 | MicroTCA.4 specific Rear-Transition Module. It can be considered as BSP for the RTM Board. It is usually belongs to the application since RTMs are selected according to the application.
 It has the prefix *rtm-*. Eg; rtm_ds8vm1
