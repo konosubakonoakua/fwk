@@ -1,11 +1,12 @@
-[#ch_doc]
-= Documentation
+[#ch_doc_guide]
+= Documentation Guide
 
-FWK follows the __Documentation as Code__ approach.
+`fwk` modules follow the __Documentation as Code__ approach.
+
 This means the documentation is keep together with the code in the same repository.
 Documentation is written with text-based files with defined syntax, like Markdown, ReSt, LaTex, AsciiDoc...
 
-Documentation in the framework prefers *AsciiDoc* syntax documents.
+DESY modules prefer Asciidoc formatted documentation.
 
 == AsciiDoc
 

@@ -1,0 +1,97 @@
+[#ch_fwk_prj_makefile]
+= Command Reference
+:toc:
+:toclevels: 3
+
+Using `make` commands, users can start initiating `fwk` commands.
+Below are the list of tasks `fwk` can execute:
+
+== Help
+
+[source,bash]
+----
+make
+----
+Prints the default help message, listing the most common targets and usage.
+
+== Environment Setup
+
+These targets set up the local Python virtual environment (`.venv`) required by the framework for tasks like template rendering (Jinja2) and simulation (Cocotb, VUnit) as well as xref:desyrdl:ROOT:index.adoc[DesyRDL]
+
+`make env`::
+Installs the *minimum* set of Python packages required to build a project.
+
+`make env_dev`::
+Installs all development packages, including those for simulation, verification, and analysis. (eg. this is a necessary step for users to run CocoTB verification projects)
+
+`make install` / `make install_dev`::
+Aliases for `env` and `env_dev`.
+
+== Project Lifecycle
+
+These are the primary targets for managing the project.
+
+`make project`::
+Creates the vendor tool project (e.g., `vivado.xpr`) in the `prj/` directory. This runs the `init create` task in the Tcl backend.
+
+`make build`::
+Builds the project. This typically involves running synthesis, implementation, and generating the final bitstream, which is copied to the `out/` directory.
+
+`make postbuild`::
+Runs any custom post-build hooks defined in your Tcl modules (e.g., custom file copying, reports).
+
+`make clean`::
+Deletes the project build directory (e.g., `prj/my_project_vivado/`) to force a full, clean rebuild.
+
+`make synth`::
+Runs synthesis for the project. (Note: For many tools like Vivado, `make build` runs synthesis automatically if needed).
+
+== Simulation & Verification
+
+`make sim` (or `make test`)::
+Runs the simulation for the project. The `Makefile` passes this command to the tool backend configured by `ToolType` (e.g., `ghdl_sim`, `modelsim_sim`, `cocotb_sim`).
+
+`make csim`::
+Runs a C-based simulation, used specifically for Vitis HLS projects.
+
+`make tests_info`::
+Lists *all* tests defined in the project, regardless of the active tool.
+
+`make tests_tool_info`::
+Lists only the tests that are compatible with the currently configured `ToolType`.
+
+=== Interactive & GUI Tools
+
+`make gui`::
+Opens the vendor tool's GUI (e.g., Vivado, ModelSim, Libero) and loads the project.
+
+`make sdk`::
+Opens the Software Development Kit (e.g., Vitis or the older XSDK) associated with the project.
+
+== Information & Utilities
+
+`make info`::
+Prints the final, fully-loaded configuration variables for the current `cfg`. This is useful for debugging.
+
+`make version`::
+Generates a `.version` file in the project root containing `git`-based version information (tag, commits, hash).
+
+`make map`::
+Generates the project's address map files (e.g., `.map`, `.h`, `.vhd`) based on the address space definitions.
+
+`make dts`::
+Generates the Device Tree Source (`.dts`) files for the hardware. This is typically used in Zynq/SoC-based projects.
+
+== Documentation Generation
+
+`make doc`::
+Generates all project documentation. This typically includes `doc_adoc`, `doc_pdf`, and `doc_antora` targets.
+
+`make doc_pdf`::
+Generates a single, combined PDF of the project documentation.
+
+`make doc_antora`::
+Generates the multi-page static HTML documentation site using Antora.
+
+`make doc_adoc`::
+Generates Asciidoc-based register documentation from the address map.

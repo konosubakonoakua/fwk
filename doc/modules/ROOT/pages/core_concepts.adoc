@@ -1,3 +1,5 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
 [#ch_core_concepts]
 == Core Concepts & Process Flow
 
@@ -13,6 +15,9 @@ The entire project structure is built dynamically using `fwk::addModule`.
 4.  When `fwk::addModule` creates a new namespace (e.g., `::fwk::src::my_module`), it *aliases* key framework procedures into that namespace (like `addSource`, `addAddressSpace`, `setConfig`, etc.).
 5.  This allows a module's Tcl file to simply call `addSource [...]` as if it were a local command, when it's really calling the main `::fwk::addSource` procedure tagged with its own namespace.
 6.  Crucially, during this `init` phase, each module's `doOnInit` procedure is executed immediately after its Tcl file is sourced.
+
+[#fig-init-process, title="Module Source Hierarchy"]
+image::init-hierarchy.svg[width=75%, align=center]
 
 === Process Flow
 
@@ -99,6 +104,7 @@ Create ..> ToolOpen : Project files
 @enduml
 ----
 
+[#ch_core_concepts_life_cycle]
 === Life Cycle Hooks
 
 The framework iterates through the module tree (bottom-up) and executes specific procedures (hooks) if they are defined within a module's namespace. This allows modules to execute logic at specific stages of the project's life.

@@ -11,6 +11,8 @@ fwk gathers all the modules, constructs the module hierarchy, creates an FPGA ve
 These modules typically represent a synthesize IP block; however, fwk also has the ability to use modules in the context of bare-metal applications and/or xref:yocto-doc:fpga_developers_guide.adoc[FWK Yocto Projects].
 // TODO: xref:baremetal-doc.adoc[Baremetal Guide]
 
+Modules have a powerful xref:configuration.adoc#ch_configuration[Configuration] mechanism that enables them to be flexible enough to fit to any scenario, increasing their re-useability.
+
 == Project Directory Structure
 
 Each project under the framework follows the defined directory structure.
@@ -18,7 +20,6 @@ Each project under the framework follows the defined directory structure.
 [#fig_fwk_prj_structure]
 [title="Project Directory Structure"]
 ----
-.project_a
 .
 ├── .venv       (Python Virtual Environment)
 ├── .gitignore  (Git Ignore)
@@ -40,174 +41,47 @@ Each project under the framework follows the defined directory structure.
 [cols="12,88",caption=,frame=none,grid=none,stripes=none]
 |===
 |icon:folder[] **fwk** | fwk Tool
-|icon:folder[] **cfg** | Project configuration files go in here. Explained more in <<ch_fwk_prj_config>>
+|icon:folder[] **cfg** | Project configuration files go in here. Explained more in xref:configuration.adoc#ch_configuration[Configuration Section] 
 |icon:folder[] **doc** | Documentation of the project. See <<ch_doc.adoc#ch_fwk_doc, Documentation Section>>
 |icon:folder[] **prj** | Project Workspace. This is where FPGA tool vendor projects will be created. (eg. Vivado project will reside here once it is created by `fwk`)
-|icon:folder[] **src/hw** | :xref:fwk_module.adoc#ch_fwk_module[Modules] go in here (Gateware)
-|icon:folder[] **src/sw** | :xref:fwk_module.adoc#ch_fwk_module[Modules] go in here (Software)
-|icon:folder[] **tcl** | ROOT tcl script
+|icon:folder[] **src/hw** | Gateware xref:fwk_module.adoc#ch_fwk_module[Modules] go in here.
+|icon:folder[] **src/sw** | Software xref:fwk_module.adoc#ch_fwk_module[Modules] go in here.
+|icon:folder[] **tcl** | ROOT tcl script. Explained in <<ch_project_tcl>>
 |icon:folder[] **out** | Artifacts go in here (.bit, .map, .xsa etc)
 |===
 
 [TIP]
 prj/ and out/ folder do not need to be on the project repository. Make sure to add them into the .gitignore
 
-[#ch_fwk_prj_config]
-== Configuration
+[#ch_project_tcl]
+== Project Tcl
 
-The fwk framework is built upon a powerful and flexible configuration mechanism designed to manage the complexity of modern, hierarchical gateware designs. Its primary goal is to provide a "single source of truth" for all parameters, ensuring consistency from the top-level system specification down to the individual VHDL/Verilog constants and software-facing register maps.
+<project.tcl> is the starting point for `fwk` to begin its execution. From this point, it finds the module hierarchy by following the `addModule` commands: 
 
-This system decouples the static hardware design (the RTL code) from its specific instantiation and parameterization (the configuration). This decoupling is the key to creating a truly open-source platform for sharing and reusing gateware, as it allows users to integrate and configure modules for their specific needs without modifying the module's source code.
 
-This chapter details the architecture of this mechanism, from the hierarchical tree construction to the final generation of hardware and software artifacts.
+[#fig-project-overview, title="Typical fwk Project Overview"]
+image::init-hierarchy.svg[width=75%, align=center]
 
-=== `<configuration>.cfg` Files
+Below is a simple example;
 
-Each project has to define at least one configuration file with the main project properties set.
-There is always one **default.cfg** configuration file inside `./cfg` directory.
-This file is loaded at the beginning of every framework task.
-
-The additional configuration file is selected by the Makefile variable which might be set over command line argument, see section <<ch_fwk_prj_makefile>>.
-
-The additional configuration file has to placed in **cfg** folder and has to have configuration name:
-....
-<ProjectConf>.cfg
-....
-
-NOTE: All the mandatory as well as additional parameters defined in the configuration files are accessible in Makefile and all Tcl files.
-
-.The list of mandatory fwk parameters:
-{sp}
-[cols="25s,75",caption=,frame=none,grid=none,stripes=none]
-|===
-|ProjectName | defines the project name
-|ProjectConf | defines the project configuration name
-|ProjectTcl  | defines the main Tcl entry point for fwk. This Tcl defines the Root of the module hierarchy.
-|ToolType    | defines tool that has to be used with current configuration, e.g. ToolType=vivado. Please see the xref:ch_supported_tools.adoc#fwk_vendor_tools_tab[Supported EDA Tools].
-|===
-
-fwk uses the `ProjectName` `ProjectConf` parameters to create project build name: `{ProjectName}_{ProjectConf}+`
-
-.Default configuration file
-====
-.default.cfg
-[source, console]
+.project.tcl
+[source, tcl]
 ----
-ProjectName=test_sis8300ku
-ProjectConf=default
-ProjectTcl=tcl/project.tcl
-ToolType=ghdl
-----
-====
+proc doOnInit {} {
+  set module-a-config \
+    [dict create \
+      CFG_PARAMETER1  0x55667788 \
+      CFG_PARAMETER2  "Apple" \
+      CFG_PARAMETER2  {1 2 56} \
+    ]
 
-.Additional configuration file
-====
-
-The whole point of configuration files is to packeting the configuration parameters into these files where users can choose and create almost identical but differently configured projects.
-
-.simulation.cfg
-[source,ini]
-----
-# Configuration for test
-ProjectConf=simulation
-CustomVar=value
+  addModule [dict create InstanceName "module-a"  File "../src/hw/module-a/tcl/main.tcl"  Config $module-a-config]
+}
 ----
 
-`simulation` configuration will use all the default values but will change only `ProjectConf` variable and add a new `CustomVar`.
-====
+INFO: Relative paths are always referenced to the tcl script location
 
-[#ch_fwk_prj_makefile]
-== Command Reference
+* Learn more about `fwk` Global Tcl Parameters visit xref:tcl_api_reference.adoc#ch_tcl_api_reference[here]
+* Learn more about xref:configuration.adoc#ch_configuration[Configuration] mechanism of `fwk`
+* See how `fwk` works xref:core_concepts.adoc#ch_core_concepts[under the hood]
 
-Using `make` commands, users can start initiating `fwk` commands.
-Below are the list of tasks `fwk` can execute:
-
-=== Help
-
-[source,bash]
-----
-make
-----
-Prints the default help message, listing the most common targets and usage.
-
-=== Environment Setup
-
-These targets set up the local Python virtual environment (`.venv`) required by the framework for tasks like template rendering (Jinja2) and simulation (Cocotb, VUnit) as well as xref:desyrdl:ROOT:index.adoc[DesyRDL]
-
-`make env`::
-Installs the *minimum* set of Python packages required to build a project.
-
-`make env_dev`::
-Installs all development packages, including those for simulation, verification, and analysis. (eg. this is a necessary step for users to run CocoTB verification projects)
-
-`make install` / `make install_dev`::
-Aliases for `env` and `env_dev`.
-
-=== Project Lifecycle
-
-These are the primary targets for managing the project.
-
-`make project`::
-Creates the vendor tool project (e.g., `vivado.xpr`) in the `prj/` directory. This runs the `init create` task in the Tcl backend.
-
-`make build`::
-Builds the project. This typically involves running synthesis, implementation, and generating the final bitstream, which is copied to the `out/` directory.
-
-`make postbuild`::
-Runs any custom post-build hooks defined in your Tcl modules (e.g., custom file copying, reports).
-
-`make clean`::
-Deletes the project build directory (e.g., `prj/my_project_vivado/`) to force a full, clean rebuild.
-
-`make synth`::
-Runs synthesis for the project. (Note: For many tools like Vivado, `make build` runs synthesis automatically if needed).
-
-=== Simulation & Verification
-
-`make sim` (or `make test`)::
-Runs the simulation for the project. The `Makefile` passes this command to the tool backend configured by `ToolType` (e.g., `ghdl_sim`, `modelsim_sim`, `cocotb_sim`).
-
-`make csim`::
-Runs a C-based simulation, used specifically for Vitis HLS projects.
-
-`make tests_info`::
-Lists *all* tests defined in the project, regardless of the active tool.
-
-`make tests_tool_info`::
-Lists only the tests that are compatible with the currently configured `ToolType`.
-
-=== Interactive & GUI Tools
-
-`make gui`::
-Opens the vendor tool's GUI (e.g., Vivado, ModelSim, Libero) and loads the project.
-
-`make sdk`::
-Opens the Software Development Kit (e.g., Vitis or the older XSDK) associated with the project.
-
-=== Information & Utilities
-
-`make info`::
-Prints the final, fully-loaded configuration variables for the current `cfg`. This is useful for debugging.
-
-`make version`::
-Generates a `.version` file in the project root containing `git`-based version information (tag, commits, hash).
-
-`make map`::
-Generates the project's address map files (e.g., `.map`, `.h`, `.vhd`) based on the address space definitions.
-
-`make dts`::
-Generates the Device Tree Source (`.dts`) files for the hardware. This is typically used in Zynq/SoC-based projects.
-
-=== Documentation
-
-`make doc`::
-Generates all project documentation. This typically includes `doc_adoc`, `doc_pdf`, and `doc_antora` targets.
-
-`make doc_pdf`::
-Generates a single, combined PDF of the project documentation.
-
-`make doc_antora`::
-Generates the multi-page static HTML documentation site using Antora.
-
-`make doc_adoc`::
-Generates Asciidoc-based register documentation from the address map.

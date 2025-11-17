@@ -24,11 +24,11 @@ We highly encourage users to update their `.tcl` scripts to match to this new AP
 * (cocotb): use the .ghw file for gtkwave
 * (core): add `cocotbext-axi` to env_dev target
 * (vivado): add ability to export `meminfo` file
-* 'make sdk' to open Vivado SDK
+* `make sdk` to open Vivado SDK
 * (vitis): add a C++ option
 * (core): 'make version' to generate a .version file that contains project information
 * (yocto): Add local artifacts and downloads caching support
-* (yocto): add support for HDF_AUX (used to describe build artifact locations for auxiliary FPGAs
+* (yocto): add support for `HDF_AUX` (used to describe build artifact locations for auxiliary FPGAs
 * (yocto): add target for SD-Card
 * (desyrdl): Version bumped to `1.4.1`
 * (desyrdl): Bring interrupt tree construction ability

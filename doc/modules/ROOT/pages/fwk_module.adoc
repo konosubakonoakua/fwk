@@ -1,66 +1,104 @@
 [#ch_fwk_module]
+
+:url-desy-modules: https://gitlab.desy.de/fpgafw/mod
+:url-desy-modules-docs: https://fpgafw.pages.desy.de/docs-pub/root-doc/modules_list.html
+
 = FWK Module
 ifndef::imagesdir[:imagesdir: ../images]
 
-A module is a self-contained block of firmware (or software) package in the fwk world. It is defined by a Tcl script that contains procedures to set up its sources, configuration, and behavior within the framework. The primary way to incorporate a module into a project is through the `addModule` procedure.
+A module is a self-contained block of firmware (or software) package in the fwk world. It is defined by a module Tcl script that contains procedures to set up its sources, configuration, and behavior within the framework. The primary way to incorporate a module into a project is through the `addModule` procedure.
 
 Each module can have its own:
+
 * Source files (VHDL, Verilog, XCI, etc.).
-* Configuration parameters.
-* Verification/Simulation Cases
-* Lifecycle hooks (`doOnInit`, `doOnCreate`, `doOnBuild`).
+* xref:configuration.adoc#ch_configuration[Configuration] parameters.
+* xref:test_verification.adoc#ch_test_verification[Test and Verification Setup]
+* xref:core_concepts.adoc#ch_core_concepts_life_cycle[Life Cycle Hooks] (`doOnInit`, `doOnCreate`, `doOnBuild`) to interact with project creation phase.
 
-CAUTION: Git repository of a module should only contain its own sources. Placing another module inside as a git submodule is not allowed. fwk sees each module as a flatten hierarchy. The image above shows the hierarchy from the implementation perspective.
-
-== Module Configuration
-Each module can dictate how children modules are used. This is done through `Config` parameters.
-// TODO: Explain COnfig
+CAUTION: Git repository of a module should only contain its own sources. Placing another module inside as a git submodule is not allowed. fwk sees each module as a flatten hierarchy.
 
 [#ch_module_dir]
-== Folder Structure
-Each module should follow a bare minimum <<fig_fwk_mod_structure,folder structure>> in order to work seamlessly with FWK.
+== Directory Structure
+
+Each module should follow this standardized <<fig_fwk_mod_structure,Directory structure>> in order to work seamlessly with FWK.
 
 [#fig_module_structure]
-[title="Module Folder Structure"]
+[title="Module Directory Structure"]
 ----
 .module_a
 ├── cstr    (Constraints go here)
 ├── doc     (Documentation goes here)
 ├── hdl     (HDL sources go here)
 ├── sim     (Simulation sources go here)
-└── tcl     (FWK Tcl entry)
+└── tcl     (fwk Tcl entry)
 ----
+
+
+== Module Tcl Script
+
+Each module must have at least one `fwk` compatible Tcl script to present itself to the project. 'fwk' defines xref:core_concepts.adoc#ch_core_concepts_life_cycle[Life Cycle Hooks] that module can then influence the project.
+
+Below is an example of such script;
+
+.module.tcl
+[source, tcl]
+----
+setConfig CFG_FPGA_ARCH "Ultrascale"; # Set Default choice
+
+proc doOnInit {} {
+
+  addConfigAsHdl
+
+  addSource [dict create File ../hdl/*.vhd Type "vhdl" Library ""]
+}
+
+proc doOnCreate {} {
+    set_property part xcku040-ffva1156-1-c [current_project]
+}
+----
+
+== Module Configuration
+Each module defines and interacts with its configuration parameters using `setConfig` and `getConfig` methods. Explained further in xref:configuration.adoc#ch_configuration[Configuration Section].
+
+
 
 [#ch_fwk_module_types]
 == Types of Modules
 
-Modules can come in many different shapes and sizes. Below are some of the most common types of modules available across the framework. Keep in mind that these are just categorizing the modules. In terms of folder and tcl structure they are identical.
+Modules can come in many different shapes and sizes. Below are some of the most common types of modules available across the framework. Keep in mind that these are just categorizing the modules. In terms of directory and tcl structure they are identical.
 
-[WARNING]
-Modules should have proper pre-fix in front of their names. (Both in VHDL and file name)
+NOTE: Modules that are coming from DESY usually has a standardized naming convention (prefix) depending on their functionality and purpose. The name itself doesn't play any special role in `fwk` projects as it is just for categorizing.
 
 [cols="12,88",caption=,frame=none,grid=none,stripes=none]
 |===
-| **bsp**
+| **bsp_**
 | BSP (Board Support Package), +
 provides all the necessary sub-modules which realizes critical board components such as PCIe, DDR, I2C and SPI devices etc.It has a prefix *bsp-*. Eg; `bsp_fmc2zup`, `bsp_sis8300ku` etc.
-| **app**
+| **app_**
 | Hardware independent application logic, +
 It can be tied to many BSPs using different payloads. It has a prefix *app-*. Eg; app-single-cavity-regulation. These modules usually kept in the same repository as the super-project which generates the bitstream
 
-| **rtm**
+| **rtm_**
 | MicroTCA.4 specific Rear-Transition Module. It can be considered as BSP for the RTM Board. It is usually belongs to the application since RTMs are selected according to the application.
-It has the prefix *rtm-*. Eg; rtm_ds8vm1
+It has the prefix *rtm-*. Eg; `rtm_ds8vm1`
 
-| **fmc**
+| **fmc_**
 | FPGA Mezzanine Cards. It can be considered as BSP for the FMC Board. It is usually belongs to the application since FMCs are selected according to the application.
-It has the prefix *fmc-*. Eg; fmc_unio
+It has the prefix *fmc-*. Eg; `fmc_unio`
 
-| **ext**
+| **ext_**
 | External module is something which is not tied to MicroTCA Environment+
-It has the prefix *ext-*. Eg; ext_pz16m
+It has the prefix *ext-*. Eg; `ext_pz16m`
 
 | none
 | Miscellaneous. If the module doesn't belong to any other category it does not need to have any prefix.
 
 |===
+
+
+== DESY Modules
+
+MSK Group of DESY is committed to provide open-source modules for the scientific community. These open-source modules are actively developed and maintained.
+
+* {url-desy-modules}[Git Repository of Open-source DESY Modules]
+*  {url-desy-modules}[Documentation Page of Open-source DESY Modules]

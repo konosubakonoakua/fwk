@@ -1,4 +1,4 @@
-[#ch_tcl_api_reference]
+[#ch_tcl_api_ref]
 = fwk Tcl API Reference
 :toc:
 :toclevels: 3
@@ -203,6 +203,7 @@ proc ::fwk::addConfigAsHdl {ns {pkgName ""} {type "vhd"}}
 ----
 Generates an HDL package (default VHDL) from the module's `Config` array. It uses a Jinja2 template (`tpl_pkg_module_config.vhd.j2`) to create the file and automatically adds it as a source.
 
+[#ch_tcl_api_reference_config]
 == 4. Configuration & Info Procedures
 
 These procedures are aliased into each module's namespace to allow easy modification of its local configuration.

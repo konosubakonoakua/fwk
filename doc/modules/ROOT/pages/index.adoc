@@ -22,31 +22,37 @@ Key capabilities include:
 image::prj_overview.svg[width=75%, align=center]
 
 `fwk`'s core design principle is reusability. It achieves this by implementing a robust configuration mechanism for the modules it integrates.
-// TODO: xref:config-doc
 
 <<fig-project-overview>> illustrates the typical hierarchy that can be constructed using `fwk` and the types of artifacts it can generate.
 
 == Ready to dive in? Start here!
 
-xref:fwk_history.adoc[How did it all started?]::
-The motivation and history behind `fwk`.
+//  TODO: add a page regarding history of fwk
+// xref:fwk_history.adoc[How did it all started?]::
+// The motivation and history behind `fwk`.
+
+xref:installation.adoc[Installation]::
+Learn how to install `fwk`.
 
 xref:fwk_project.adoc[fwk Project Structure]::
-Learn how `fwk` is used within projects.
+Learn about `fwk` project structure.
 
 xref:fwk_module.adoc[fwk Module Structure]::
-An explanation of what a 'Module' is.
+Learn about what a `module` is in `fwk`
 
 xref:core_concepts.adoc[Core Concepts and Process Flow]::
 Learn how `fwk` works under the hood.
 
 xref:addr_space.adoc[Address Space Construction]::
-Explains how `fwk` manages register maps and address spaces.
+Learn how `fwk` manages register maps and address spaces.
 
 xref:test_verification.adoc[Module Test and Verification]::
-How to create test-cases for a Module.
+Learn how `module` handles test and verification cases.
 
-xref:ch_procedures.adoc[fwk API Documentation]::
+xref:command_ref.adoc[Command Reference]::
+`make` command guide.
+
+xref:tcl_api_ref.adoc[fwk Tcl API Reference]::
 Detailed reference for the `fwk` Tcl procedures.
 
 xref:supported_tools.adoc[Supported EDA Tools]::
