@@ -7,6 +7,7 @@
 
 These procedures control the high-level execution flow of the framework.
 
+[#ch_tcl_api_ref_createProject]
 === fwk::createProject
 [source,tcl]
 ----
@@ -26,6 +27,7 @@ Creates the vendor tool project. This proc executes the following flow:
 9.  Calls `fwk::doPostCreate` (runs `doPostCreate` hook in all modules).
 10. Calls `fwk::tool::saveProject` and `fwk::tool::closeProject` (if not in GUI mode).
 
+[#ch_tcl_api_ref_buildProject]
 === fwk::buildProject
 [source,tcl]
 ----
@@ -42,6 +44,7 @@ Builds the project using the vendor tool:
 6.  Calls `fwk::tool::exportOut` (copies artifacts to the `out` directory).
 7.  Calls `fwk::doPostBuild` (runs `doPostBuild` hook in all modules).
 
+[#ch_tcl_api_ref_simulateProject]
 === fwk::simulateProject
 [source,tcl]
 ----
@@ -55,6 +58,7 @@ Runs the simulation:
 3.  Calls `fwk::tool::simProject` with the list of tests to run.
 4.  Calls `fwk::tool::closeProject`.
 
+[#ch_tcl_api_ref_openProject]
 === fwk::openProject
 [source,tcl]
 ----
@@ -63,6 +67,7 @@ proc ::fwk::openProject {}
 
 Opens the existing tool project. Changes directory to `PrjBuildPath` and calls `fwk::tool::openProject`.
 
+[#ch_tcl_api_ref_cleanProject]
 === fwk::cleanProject
 [source,tcl]
 ----
@@ -70,6 +75,7 @@ proc ::fwk::cleanProject {PrjBuildName}
 ----
 Cleans the project build and output directories by calling `fwk::cleanPrj` and `fwk::cleanOut`.
 
+[#ch_tcl_api_ref_guiProject]
 === fwk::guiProject
 [source,tcl]
 ----
@@ -81,6 +87,7 @@ Launches the vendor tool in GUI mode. Sets the `::fwk::GuiMode` variable to 1 an
 
 These procedures are the primary API used *within* a module's Tcl file (e.g., in `doOnInit`) to define its structure and resources.
 
+[#ch_tcl_api_ref_addModule]
 === fwk::addModule
 [source,tcl]
 ----
@@ -104,6 +111,7 @@ Adds a new firmware module as a child of the calling namespace `ns`. This is the
 
 IMPORTANT: This procedure creates the new namespace, aliases the framework API into it, sources the module's `File`, and then executes the `doOnInit` procedure within that new namespace.
 
+[#ch_tcl_api_ref_addSource]
 === fwk::addSource
 [source,tcl]
 ----
@@ -130,6 +138,7 @@ Adds one or more source files to the module's `Sources` list. These are later ad
 | `Template` | If present, marks this as a template source file. See `addTemplate`.
 |===
 
+[#ch_tcl_api_ref_addTemplate]
 === fwk::addTemplate
 [source,tcl]
 ----
@@ -143,6 +152,7 @@ The `srcDict` is similar to `addSource`, but requires:
 * `OutType`: The output file type (e.g., "vhdl").
 * `Out`: (Optional) The output file path. Defaults to `PrjBuildPath`.
 
+[#ch_tcl_api_ref_addAddressSpace]
 === fwk::addAddressSpace
 [source,tcl]
 ----
@@ -168,6 +178,7 @@ Adds a node to the project's address space tree. This tree is processed by `fwk:
 | `Count` | (Optional) For replicated modules. Defaults to 0.
 |===
 
+[#ch_tcl_api_ref_addTest]
 === fwk::addTest
 [source,tcl]
 ----
@@ -194,6 +205,7 @@ Adds a test case to the project's `Tests` list. These are used by the `simulate`
 | `ToolArgs` | (Optional) A dictionary of tool-specific simulation arguments.
 |===
 
+[#ch_tcl_api_ref_addModuleTests]
 === fwk::addModuleTests
 [source,tcl]
 ----
@@ -203,6 +215,7 @@ A helper to import and prefix test cases from a child module.
 
 * `infoDict`: A dictionary with keys `Module` (the namespace of the child module, e.g., `::fwk::src::my_child`) and `Tests` (a list of test names, with wildcards, to import).
 
+[#ch_tcl_api_ref_addConfigAsHdl]
 === fwk::addConfigAsHdl
 [source,tcl]
 ----
@@ -210,11 +223,12 @@ proc ::fwk::addConfigAsHdl {ns {pkgName ""} {type "vhd"}}
 ----
 Generates an HDL package (default VHDL) from the module's `Config` array. It uses a Jinja2 template (`tpl_pkg_module_config.vhd.j2`) to create the file and automatically adds it as a source.
 
-[#ch_tcl_api_reference_config]
+[#ch_tcl_api_ref_config]
 == 4. Configuration & Info Procedures
 
 These procedures are aliased into each module's namespace to allow easy modification of its local configuration.
 
+[#ch_tcl_api_ref_setConfig]
 === fwk::setConfig
 [source,tcl]
 ----
@@ -225,6 +239,7 @@ Sets one or more key-value pairs in the module's `Config` array.
 
 Example: `setConfig [dict create C_MY_GENERIC 10 C_FEATURE_ENABLE true]`
 
+[#ch_tcl_api_ref_getConfig]
 === fwk::getConfig
 [source,tcl]
 ----
@@ -232,6 +247,7 @@ proc ::fwk::getConfig {ns {arg ""}}
 ----
 Returns the module's entire `Config` array (if `arg` is omitted) or the value of a specific key `arg`.
 
+[#ch_tcl_api_ref_setInfo]
 === fwk::setInfo
 [source,tcl]
 ----
@@ -239,6 +255,7 @@ proc ::fwk::setInfo {ns args}
 ----
 Sets one or more key-value pairs in the module's `Info` array (used for metadata like `VENDOR`).
 
+[#ch_tcl_api_ref_getInfo]
 === fwk::getInfo
 [source,tcl]
 ----
@@ -246,6 +263,7 @@ proc ::fwk::getInfo {ns {arg ""}}
 ----
 Returns the module's entire `Info` array or the value of a specific key.
 
+[#ch_tcl_api_ref_setName]
 === fwk::setName
 [source,tcl]
 ----
@@ -253,6 +271,7 @@ proc ::fwk::setName {ns arg}
 ----
 Sets the module's `Name` variable.
 
+[#ch_tcl_api_ref_setTop]
 === fwk::setTop
 [source,tcl]
 ----
@@ -264,7 +283,9 @@ Sets the module's `Top` variable (the top-level HDL entity for this module).
 
 Procedures for handling `git`-based versioning.
 
+[#ch_tcl_api_ref_getVersion]
 === fwk::getVersion
+
 [source,tcl]
 ----
 proc ::fwk::getVersion {{ns ::fwk}}
@@ -282,6 +303,7 @@ Populated variables:
 * `${ns}::VerHex`
 * `${ns}::Timestamp`
 
+[#ch_tcl_api_ref_genPrjVerFile]
 === fwk::genPrjVerFile
 
 [source,tcl]
@@ -294,14 +316,19 @@ Generates a "project" version file (using the main `::fwk` version) from a templ
 * `fileType`: Currently supports "VHDL".
 * `fileName`: The output file path (e.g., "pkg_prj_version.vhd")
 
+
+[#ch_tcl_api_ref_genModVerFile]
 === fwk::genModVerFile
+
 [source,tcl]
 ----
 proc ::fwk::genModVerFile {{ns} fileType fileName}
 ----
 Generates a "module" version file (using the module's `ns` version) from a template.
 
+[#ch_tcl_api_ref_listSubmodules]
 === fwk::listSubmodules
+
 [source,tcl]
 ----
 proc ::fwk::listSubmodules {}
@@ -312,6 +339,7 @@ Prints the status of all `git` submodules in the project.
 
 Internal and helper procedures used by the framework.
 
+[#ch_tcl_api_ref_iterateModules]
 === fwk::iterateModules / iterateModulesProc
 [source,tcl]
 ----
@@ -323,13 +351,16 @@ The engine for the life cycle hooks. It iterates the `::fwk::SrcNamespacesList` 
 * `iterateModules`: Evaluates an arbitrary `script` block.
 * `iterateModulesProc`: Calls a specific `procedureName` (e.g., "doOnBuild") only if it exists in the module's namespace.
 
+[#ch_tcl_api_ref_parseVhdlConfigFile]
 === fwk::parseVhdlConfigFile
+
 [source,tcl]
 ----
 proc ::fwk::parseVhdlConfigFile {ns varName vhdlFile}
 ----
 Parses a VHDL package file (`vhdlFile`) for `constant` declarations and populates a Tcl array named `varName` in the `ns` namespace with the results.
 
+[#ch_tcl_api_ref_print]
 === fwk::print*
 
 [source,tcl]
@@ -343,6 +374,7 @@ proc ::fwk::printDebug { message }
 ----
 A set of print procedures for formatted, colored console output (if `ColorTerminal` is enabled).
 
+[#ch_tcl_api_ref_global_variables]
 == 7. Core Namespace Variables
 
 These variables are set at the top level of the `::fwk` namespace and control the framework's configuration. They are primarily loaded from the project's `.cfg` file by `fwk::loadProjectInfo`.

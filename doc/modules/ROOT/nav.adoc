@@ -8,6 +8,7 @@
 * xref:command_ref.adoc[Command Reference (`make`)]
 * xref:tcl_api_ref.adoc[Tcl API Reference]
 * xref:addrspace.adoc[Address Space]
+* xref:module_library.adoc[VHDL Library Management]
 * xref:supported_tools.adoc[Supported EDA Tools]
 * xref:test_verification.adoc[Test and Verification of a Module]
 * xref:doc_guide.adoc[Module Documentation Guide]

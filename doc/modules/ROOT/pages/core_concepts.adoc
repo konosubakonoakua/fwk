@@ -3,117 +3,132 @@ ifndef::imagesdir[:imagesdir: ../images]
 [#ch_core_concepts]
 == Core Concepts & Process Flow
 
-The framework operates on a hierarchical module system. A "project" is the top-level module, which then loads other modules (submodules, libraries, IPs). Each module gets its own namespace under `::fwk::src` (for source modules) or `::fwk::lib` (for libraries).
+The framework (`fwk`) standardizes FPGA development by organizing designs into a strict hierarchy and executing build steps in clearly defined phases.
 
-=== Module System
+=== The Module System
 
-The entire project structure is built dynamically using `fwk::addModule`.
+Every `fwk` project is a tree of xref:fwk_module.adoc#ch_fwk_module[Modules].
 
-1.  The framework starts by calling `fwk::addModule` for the main project Tcl file (defined by `ProjectTcl` in your config).
-2.  This top-level module (e.g., `::fwk::src`) then calls `addModule` for each of its dependencies (submodules).
-3.  This process repeats recursively, building a tree of namespaces.
-4.  When `fwk::addModule` creates a new namespace (e.g., `::fwk::src::my_module`), it *aliases* key framework procedures into that namespace (like `addSource`, `addAddressSpace`, `setConfig`, etc.).
-5.  This allows a module's Tcl file to simply call `addSource [...]` as if it were a local command, when it's really calling the main `::fwk::addSource` procedure tagged with its own namespace.
-6.  Crucially, during this `init` phase, each module's `doOnInit` procedure is executed immediately after its Tcl file is sourced.
+* **Project (Root):** The top-level entry point (`project.tcl`).
+* **Modules (Leaves/Nodes):** Self-contained IP blocks, libraries, or subsystems.
 
-[#fig-init-process, title="Module Source Hierarchy"]
-image::init-hierarchy.svg[width=75%, align=center]
+Each module gets its own isolated Tcl namespace (e.g., `::fwk::src::my_module`). This isolation allows modules to define common variables (like `Config` or `Sources`) without conflicting with each other.
 
-=== Process Flow
+[#fig-init-process, title="Module Hierarchy Construction"]
+image::init-hierarchy.svg[width=70%, align=center]
 
-The framework execution is divided into tasks (e.g., `init`, `create`, `build`). The `create` and `build` tasks use "life cycle hooks" to execute code from all modules in the correct order.
+=== Execution Process Flow
 
-[plantuml, fwk-process-flow, svg]
+The framework operates in distinct **Phases**. Unlike a monolithic script, `fwk` breaks the build process into `Init`, `Create`, and `Build` stages.
+
+Each stage triggers specific **Life Cycle Hooks**—procedures defined inside your modules—allowing you to inject custom logic at the exact moment it is needed.
+
+[plantuml, fwk-phases, svg]
 ----
 @startuml
-skinparam package {
-  BorderColor gray
-  BackgroundColor white
-}
-skinparam usecase {
-  BorderColor black
-  BackgroundColor lightgray
+skinparam defaultTextAlignment center
+skinparam activity {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
 }
 skinparam note {
-  BackgroundColor lightyellow
+  BackgroundColor #FFF8DC
+  BorderColor Gray
 }
 
-package "fwk::main (main.tcl)" {
-  usecase "Parse Args" as Parse
-  usecase "Task: init" as Init
-  usecase "Task: create" as Create
-  usecase "Task: build" as Build
+title FWK Execution Phases
 
-  Parse -> Init
-  Init -> Create
-  Create -> Build
+partition "1. Initialization Phase (init)" {
+  :Load **project.tcl**;
+  :Recursively call **addModule**;
+  :Create Namespace Tree;
+  note right
+    **Hook: doOnInit**
+    Define sources, tests,
+    and address maps here.
+  end note
 }
 
-package "Task: init" {
-  usecase "fwk::addModule (Project)" as AddProject
-  usecase "fwk::addModule (Module A)" as AddModuleA
-  usecase "fwk::addModule (Module B)" as AddModuleB
-  usecase "Run Module.doOnInit" as RunInit
-
-  AddProject --> AddModuleA
-  AddProject --> AddModuleB
-  AddModuleA ..> RunInit : (Module A)
-  AddModuleB ..> RunInit : (Module B)
-  AddProject ..> RunInit : (Project)
+partition "2. Project Creation Phase (make project)" {
+  :Initialize Tool Project
+  (Vivado/Quartus/etc);
   
-  note right of AddProject : Builds namespace tree
+  :**Hook: doOnCreate**
+  (Set Project Properties);
+
+  :Generate Address Space
+  (SystemRDL -> VHDL);
+  
+  :Add Sources & IPs;
+  
+  :**Hook: doPostCreate**
+  (Final Patching);
+  
+  :Save & Close Project;
 }
 
-package "Task: create (fwk::createProject)" {
-  usecase "fwk::tool::createProject" as ToolCreate
-  usecase "fwk::doOnCreate" as OnCreate
-  usecase "fwk::procTemplatesRec" as Templates
-  usecase "fwk::addr::main" as Addr
-  usecase "fwk::addSourcesRec" as AddSources
-  usecase "fwk::doPostCreate" as OnPostCreate
-
-  ToolCreate -> OnCreate
-  OnCreate -> Templates
-  Templates -> Addr
-  Addr -> AddSources
-  AddSources -> OnPostCreate
-
-  note left of OnCreate : Iterates tree (bottom-up)
-  note right of AddSources : Calls fwk::tool::addSources
+partition "3. Build Phase (make build)" {
+  :Open Project;
+  
+  :**Hook: doOnBuild**
+  (Pre-synthesis tasks);
+  
+  :**Run Tool Implementation**
+  (Synth -> Place -> Route -> Bitstream);
+  
+  :Export Artifacts (out/);
+  
+  :**Hook: doPostBuild**
+  (Copy custom files);
 }
 
-package "Task: build (fwk::buildProject)" {
-  usecase "fwk::tool::openProject" as ToolOpen
-  usecase "fwk::addr::main (regen)" as AddrRegen
-  usecase "fwk::doOnBuild" as OnBuild
-  usecase "fwk::tool::buildProject" as ToolBuild
-  usecase "fwk::tool::exportOut" as Export
-  usecase "fwk::doPostBuild" as OnPostBuild
-
-  ToolOpen -> AddrRegen
-  AddrRegen -> OnBuild
-  OnBuild -> ToolBuild
-  ToolBuild -> Export
-  Export -> OnPostBuild
-
-  note left of OnBuild : Iterates tree (bottom-up)
-}
-
-Init ..> ToolCreate : Namespace tree
-Create ..> ToolOpen : Project files
 @enduml
 ----
 
 [#ch_core_concepts_life_cycle]
 === Life Cycle Hooks
 
-The framework iterates through the module tree (bottom-up) and executes specific procedures (hooks) if they are defined within a module's namespace. This allows modules to execute logic at specific stages of the project's life.
+Life cycle hooks allow modules to inject custom Tcl logic at specific stages of the framework's execution. They are essential for configuring tool properties, generating dynamic files, or handling post-build artifacts.
 
-These hooks are triggered by `fwk::iterateModulesProc`, which iterates the `::fwk::SrcNamespacesList` in reverse (child-first).
+==== Execution Order (Bottom-Up)
 
-* `doOnInit`: (Special hook) Called *during* the `init` task, immediately after a module's Tcl file is sourced by `fwk::addModule`. This is where a module should call `addModule` for its own children and `addSource`, `addTest`, `addAddressSpace`, etc., to define its resources.
-* `doOnCreate`: Called at the beginning of the `create` task, after the tool project is created but before sources are added. Ideal for setting tool-specific project properties.
-* `doPostCreate`: Called at the end of the `create` task, after all sources, templates, and address spaces have been processed and added to the tool project.
-* `doOnBuild`: Called at the beginning of the `build` task, before the tool's build/synthesis command is run.
-* `doPostBuild`: Called at the end of the `build` task, after artifacts have been exported.
-* `setSim`: Called at the beginning of the `simulate` task, before the simulation is launched. Ideal for setting tool-specific simulation properties.
+Hooks are executed in **reverse hierarchical order** (Child $\rightarrow$ Parent).
+This ensures that dependencies (submodules) are configured or built *before* the modules that rely on them.
+
+==== Hook Reference
+
+[cols="1m,1,3", options="header"]
+|===
+| Hook Procedure | Triggered During | Typical Use Case
+
+| doOnInit
+| `init` task
+| **Resource Definition.**
+Register sources (`addSource`), test cases (`addTest`), and address spaces (`addAddressSpace`). Define child modules (`addModule`).
+
+| doOnCreate
+| `create` task (Start)
+| **Project Configuration.**
+Set tool-specific properties (e.g., `set_property` in Vivado), create custom runs, or prepare variables before sources are added.
+
+| doPostCreate
+| `create` task (End)
+| **Finalization.**
+Modify the project after all sources, IPs, and address maps have been added. Useful for patching generated files.
+
+| doOnBuild
+| `build` task (Start)
+| **Pre-Build Actions.**
+Generate version files, update dynamic content, or perform pre-synthesis checks.
+
+| doPostBuild
+| `build` task (End)
+| **Artifact Management.**
+Copy custom artifacts (e.g., `.bin`, `.ltx`) to the `out/` directory, run custom reports, or trigger external scripts.
+
+| setSim
+| `simulate` task
+| **Simulation Setup.**
+Set simulation-specific properties, generate wave config files, or prepare test data.
+|===

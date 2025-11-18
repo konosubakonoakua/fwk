@@ -18,7 +18,7 @@ Ensure the following are installed and accessible in your system path:
 
 Start by creating a project directory and cloning the framework.
 
-[source, console]
+[source, bash]
 ----
 mkdir tutorial_basic
 cd tutorial_basic
@@ -27,42 +27,48 @@ git clone https://gitlab.desy.de/fpgafw/fwk.git
 # Initialize framework dependencies (DesyRDL, etc.)
 cd fwk/
 git submodule update --init --recursive
-----
-
-**Crucial Step:** Before creating a project, you must set up the local Python virtual environment. This installs the necessary packages (like Jinja2 and DesyRDL) required to generate address maps and render templates.
-
-[source, console]
-----
 cd ..
-make env
 ----
 
 == 2. Project Initialization
 
 `fwk` provides a helper script to generate the standardized directory structure. Open the terminal and run the command from the project directory (`./tutorial_basic/`).
 
-[source, console]
+[source, bash]
 ----
 ./fwk/scr/init_fwk_prj.sh tutorial_basic
 ----
 
-This generates the following standard structure:
+This generates the following standard structure under project root directory:
 
 [source]
 ----
 .
-├── cfg/         # Configuration files (default.cfg)
-├── doc/         # Documentation
-├── fwk/         # The framework core
-├── src/         # Source modules directory
-└── tcl/         # Project entry point (project.tcl)
+├── cfg
+│   └── default.cfg
+├── doc
+│   └── main.adoc
+├── fwk
+│   ├──...
+├── Makefile
+├── prj
+├── src
+└── tcl
+    └── project.tcl
+----
+
+**Crucial Step:** Before creating a project, you must set up the local Python virtual environment. This installs the necessary packages (like Jinja2 and DesyRDL) required to generate address maps and render templates.
+
+[source, bash]
+----
+make env
 ----
 
 == 3. Configuration (`default.cfg`)
 
 The `cfg/default.cfg` file dictates how `fwk` builds the project. Open this file and ensure the `ToolType` is set to your vendor tool (e.g., `vivado`).
 
-[source,ini,title=./cfg/default.cfg]
+[source, bash, title=./cfg/default.cfg]
 ----
 ProjectName=tutorial_basic
 ProjectConf=default
@@ -75,14 +81,14 @@ ToolType=vivado
 
 == 4. Adding a Module
 
-A "module" is a self-contained block of firmware defined by a Tcl script. We will add an existing example module, link:{url-module-a}[module_a], to the `src` directory.
+A xref:fwk_module.adoc#ch_fwk_module[Module] is a self-contained block of firmware defined by a Tcl script. We will add an existing example module, link:{url-module-a}[module_a], to the `src` directory.
 
-[source, console]
+[source, bash]
 ----
-git submodule add https://gitlab.desy.de/fpgafw/mod/tutorial/module_a src/module_a
+git submodule add https://gitlab.desy.de/fpgafw/mod/tutorial/module_a src/hw/module_a
 ----
 
-Inspect link:{url-module-a-tcl}[Module Tcl script of module_a]. You will see it uses `addSource` to include VHDL files and `setConfig` to define default parameters.
+Inspect link:{url-module-a-tcl}[Module Tcl script of module_a]. You will see it uses xref:tcl_api_ref.adoc#ch_tcl_api_ref_addSource[addSource] to include VHDL files and xref:tcl_api_ref.adoc#ch_tcl_api_ref_setConfig[setConfig] to define default parameters.
 
 It defines two configuration parameters namely `CFG_COUNTER_WIDTH` and `CFG_RESET_TYPE`. By default they are set to `32` and `"SYNC"`:
 
@@ -91,26 +97,45 @@ It defines two configuration parameters namely `CFG_COUNTER_WIDTH` and `CFG_RESE
 
 == 5. Integration (`project.tcl`)
 
-The `tcl/project.tcl` file acts as the **Root Module** of your design. You must edit this file to instantiate `module_a` using the `addModule` command.
+The `tcl/project.tcl` file acts as the **Root Module** of your design.
+We'll start constructing the module hierarchy here with the xref:tcl_api_ref.adoc#ch_tcl_api_ref_addModule[addModule] command.
 
 Open `tcl/project.tcl` and modify the `doOnInit` procedure. This hook runs during the initialization phase.
 
 [source,tcl,title=./tcl/project.tcl]
 ----
-proc doOnInit {} {
+proc doOnInit  {} {
+  # Setting fwk variables
+  set ::fwk::addr::TypesToGen {vhdl map}
+  set ::fwk::addr::TypesToAdd {vhdl}
+  set ::fwk::LibPath "${::fwk::ProjectPath}/src/hw"
+  set ::fwk::SrcPath "${::fwk::ProjectPath}/src/hw"
+  set ::fwk::DefLibrary "defaultlib"; # defaultlib is the default value if variable not set
 
-  # 1. Define configuration for the module (Overriding defaults)
-  set module_a_config [dict create \
-      CFG_RESET_TYPE      "SYNC" \
-      CFG_COUNTER_WIDTH   16 \
-  ]
+  # Create configuration for module_a
+  set module_a_config \
+    [dict create \
+        CFG_RESET_TYPE     "SYNC" \
+        CFG_COUNTER_WIDTH  $::fwk::CFG_COUNTER_WIDTH \
+      ]
+  
+  # Add module_a with it's configuration
+  addModule [dict create InstanceName "ins_module_a" File "../src/hw/module_a/tcl/main.tcl" Config $module_a_config]
 
-  # 2. Add the module to the hierarchy
-  addModule [dict create \
-      InstanceName "my_counter" \
-      File         "../src/module_a/tcl/main.tcl" \
-      Config       $module_a_config \
-  ]
+  # Top VHDL file comes from module_a module.
+  setTop [ins_module_a::getTop]
+}
+
+proc doOnCreate {} {
+
+  # Set Vivado related project settings
+  switch $::fwk::ToolType {
+    vivado {
+      set_property part xcku040-ffva1156-1-c [current_project]
+      set_property target_language VHDL [current_project]
+      set_property default_lib xil_defaultlib [current_project]
+    }
+  }
 }
 ----
 
@@ -128,14 +153,25 @@ One of `fwk`'s most powerful features is converting Tcl configuration parameters
 3.  **Generate**: `fwk` uses Jinja2 to generate a VHDL package containing these constants.
 4.  **Result**: This file is automatically added to the project sources.
 
-.Example Generated Output (`pkg_my_counter_config.vhd`)
+.Example Generated VHDL Configuration Package (`./prj/tutorial_basic_default/tutorial_basic_default.hdl_config/module_a/pkg_module_a_config.vhd`)
 [source, vhdl]
 ----
-package pkg_my_counter_config is
-  constant C_RESET_TYPE : string := "ASYNC";
-  constant C_COUNTER_WIDTH : natural := 32;
-end package pkg_my_counter_config;
+package pkg_module_a_config is
+
+  type t_natural_vector_cfg is array (natural range <>) of natural;
+  constant C_VERSION                        : integer := 10;
+  constant C_PRJ_TIMESTAMP                  : integer := 1763495178;
+  constant C_PRJ_SHASUM                     : integer := 657736064;
+  constant C_TIMESTAMP                      : integer := 1763495179;
+  constant CFG_COUNTER_WIDTH                : integer := 16;
+  constant C_PRJ_VERSION                    : integer := 17;
+  constant CFG_RESET_TYPE                   : string := "SYNC";
+
+end package pkg_module_a_config;
 ----
+
+As can be seen, `fwk` already injects other useful information into this package such as `GIT_VERSION`, `UNIX_TIMESTAMP` of Project Creation Epoch.
+`CFG_RESET_TYPE` and `CFG_COUNTER_WIDTH` is also changed from their default values to `"SYNC"` and `16` respectively.
 
 == 7. Building the Project
 
@@ -144,7 +180,7 @@ Now that the structure is defined, use `make` commands to drive the vendor tool.
 === Create the Project
 This creates the vendor project files (e.g., `.xpr`) in the `prj/` directory.
 
-[source, console]
+[source, bash]
 ----
 make cfgFile=./cfg/default.cfg project
 ----
@@ -152,7 +188,7 @@ make cfgFile=./cfg/default.cfg project
 === Verify in GUI
 Open the vendor tool GUI to inspect the hierarchy and sources.
 
-[source, console]
+[source, bash]
 ----
 make cfgFile=./cfg/default.cfg gui
 ----
@@ -160,7 +196,7 @@ make cfgFile=./cfg/default.cfg gui
 === Build Artifacts
 Run synthesis and implementation to generate the bitstream.
 
-[source, console]
+[source, bash]
 ----
 make cfgFile=./cfg/default.cfg build
 ----

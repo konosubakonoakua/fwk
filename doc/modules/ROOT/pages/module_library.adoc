@@ -1,0 +1,130 @@
+[#ch_module_library]
+= Library Management & VHDL Compilation
+
+`fwk` is designed to enforce modularity by isolating modules into specific VHDL libraries. This prevents namespace collisions in VHDL (e.g., multiple modules having a `pkg_constants` package) and mirrors the logical hierarchy of the project in the synthesis/simulation tools.
+
+This chapter details the program flow of how `fwk` determines which library a source file belongs to.
+
+== The Concept
+
+Every module instantiated in the `::fwk::src` namespace possesses a `Library` variable.
+
+1.  **Default Behavior (Isolation):** If no library is specified, the module compiles into a VHDL library named after its **Instance Name**. This ensures that every instance is self-contained.
+2.  **Explicit Behavior (Grouping):** A user can force a module (and all its sources) to compile into a specific library (e.g., `work`, `common_lib`) by setting the `Library` key.
+
+== Program Flow
+
+The library assignment process occurs in two distinct stages: 
+
+* **Module Instantiation** using xref:tcl_api_ref.adoc#ch_tcl_api_ref_addModule[addModule] command.
+* **Source Addition** using xref:tcl_api_ref.adoc#ch_tcl_api_ref_addSource[addSource] command.
+
+=== Step 1: Module Instantiation (`addModule`)
+
+When `project.tcl` calls `addModule`, the framework creates a dedicated namespace for that module. During this initialization, the framework determines the default library for that entire namespace.
+
+The logic inside `::fwk::addModule` is as follows:
+
+1.  It looks for the `Library` key in the dictionary passed to `addModule`.
+2.  **If the key is missing or empty (""):** The framework sets the module's internal `Library` variable to the module's `InstanceName`.
+3.  **If the key contains a string:** The framework sets the module's internal `Library` variable to that specific string.
+
+.Logic Flow Diagram
+[plantuml, fwk-library-logic, svg]
+----
+@startuml
+skinparam monochrome true
+start
+:User calls **addModule**;
+:Check **Library** key in argument dict;
+if (Key exists AND is not empty?) then (yes)
+  :Module Library = **Provided String**;
+  note right
+    e.g. Library="shared_lib"
+  end note
+else (no)
+  :Module Library = **InstanceName**;
+  note right
+    Default Isolation Behavior
+  end note
+endif
+:Create Namespace **::fwk::src::<InstanceName>**;
+:Set **::fwk::src::<InstanceName>::Library** variable;
+stop
+@enduml
+----
+
+=== Step 2: Source Addition (`addSource`)
+
+Later, when the module's own Tcl file runs (e.g., `doOnInit`), it calls `addSource` to register VHDL files.
+
+The logic inside `::fwk::addSource` is as follows:
+
+1.  It accepts a dictionary defining the source file.
+2.  It checks if the `Library` key exists *specifically for this file*.
+3.  **Most Common Case:** If the key is missing, `fwk` automatically injects the value of the module's internal `Library` variable (determined in Step 1).
+4.  **Override Case:** If the user explicitly set a library for this specific file, `fwk` uses that value, ignoring the module default.
+
+== Examples
+
+=== Case 1: Default Isolation (Recommended)
+
+This is the standard flow. You want the module `my_counter` to be compiled into a VHDL library named `inst_cnt_a`.
+
+.project.tcl
+[source,tcl]
+----
+# We do NOT specify the Library key.
+addModule [dict create \
+  InstanceName "inst_cnt_a" \
+  File "../src/cnt/main.tcl" \
+]
+----
+
+* **Result:**
+** `InstanceName` is `inst_cnt_a`.
+** The Module Library becomes `inst_cnt_a`.
+** All VHDL files in this module will be compiled into library `inst_cnt_a`.
+** In VHDL: `library inst_cnt_a; use inst_cnt_a.pkg_cnt.all;`
+
+=== Case 2: Explicit Grouping
+
+You have multiple utility modules that you want to group into a single VHDL library called `utils`.
+
+.project.tcl
+[source,tcl]
+----
+# We explicitly set the Library key.
+addModule [dict create \
+  InstanceName "math_utils" \
+  File "../src/math/main.tcl" \
+  Library "utils" \
+]
+
+addModule [dict create \
+  InstanceName "string_utils" \
+  File "../src/str/main.tcl" \
+  Library "utils" \
+]
+----
+
+* **Result:**
+** Both modules act independently in Tcl.
+** Both modules compile their VHDL sources into the library `utils`.
+** In VHDL: `library utils; use utils.pkg_math.all;`
+
+=== Case 3: File-Level Override
+
+Inside a module, you usually rely on the module's library. However, you can override it for a specific file.
+
+.module.tcl
+[source,tcl]
+----
+proc doOnInit {} {
+  # Inherits module library (e.g., "inst_cnt_a")
+  addSource [dict create File "logic.vhd" Type "vhdl"] 
+  
+  # Forces this specific file into "work" library
+  addSource [dict create File "glue.vhd"  Type "vhdl" Library "work"] 
+}
+----
