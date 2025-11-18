@@ -1,63 +1,106 @@
 [#ch_test_verification]
-= Simulation Test Case Definition in FWK
+= Module Verification Guide
 
-== Overview
+This guide explains how to define simulation test cases within a module and how to integrate those tests into the top-level project.
 
-Simulation test cases within the framework (fwk) are defined by calling the `::fwk::addTest` Tcl procedure. This procedure registers a new test case with the framework, making it available to be run by the simulation tools.
+The verification flow in `fwk` consists of two steps:
 
-== Defining a Test Case
+1.  **Definition**: The module defines its own test cases using `addTest`.
+2.  **Integration**: The project selects and imports these tests using `addModuleTests`.
 
-The core procedure for adding a test is `::fwk::addTest`. It is typically called from a module's Tcl file (e.g., within a `doOnInit` or `setSim` block).
+== Defining Tests in a Module (`addTest`)
 
-.Syntax
+A module describes its test cases inside its Tcl file (typically within the `doOnInit` procedure). You use the `addTest` command to register a test with the framework.
+
+The `addTest` command requires a dictionary of parameters. The most important ones are:
+
+* **Name**: A unique name for the test (local to the module).
+* **Type**: The simulation backend (e.g., `hdl` for VHDL/Verilog testbenches, `cocotb` for Python).
+* **Top**: The name of the top-level entity or Python module to simulate.
+* **Time**: The duration of the simulation (for HDL tests).
+
+=== Example: Module Tcl
+
+In this example, a module named `my_counter` defines a simple VHDL test case.
+
 [source,tcl]
 ----
-::fwk::addTest <ns> <testCase>
+proc doOnInit {} {
+  # 1. Add source files
+  addSource [dict create File "../hdl/my_counter.vhd" Type "vhdl"]
+  addSource [dict create File "../sim/tb_my_counter.vhd" Type "vhdl"]
+
+  # 2. Define a test case
+  addTest [dict create \
+    Name "test_basic_counting" \
+    Type "hdl" \
+    Top  "tb_my_counter" \
+    Time "100us" \
+  ]
+}
 ----
 
-* `<ns>`: The namespace of the module adding the test (e.g., `::fwk::src`).
-* `<testCase>`: A Tcl dictionary containing all the parameters that define the test.
+== Importing Tests into the Project (`addModuleTests`)
 
-.Example
+Once modules have defined their tests, the top-level project (usually in `project.tcl`) needs to explicitly import them. This is done using the `addModuleTests` command.
+
+This command serves two purposes:
+1.  It allows the project to select specific tests from a module (or all of them).
+2.  It automatically prefixes the test name with the module's instance name (e.g., `module_inst_name.test_name`) to avoid naming conflicts.
+
+=== Example: Project Tcl
+
+In `project.tcl`, you first add the module, and then import its tests.
+
 [source,tcl]
 ----
-::fwk::addTest ::fwk::src [dict create \
-    Name      "my_test_01" \
-    Desc      "This is a simple test" \
-    Top       "my_top_entity" \
-    Type      "hdl" \
-    Time      "1000ns" \
-    Generics  [dict create G_MY_GENERIC 1] \
-]
+proc doOnInit {} {
+  # 1. Add the module instance
+  addModule [dict create \
+    InstanceName "counter_inst" \
+    File "../src/my_counter/tcl/main.tcl" \
+  ]
+
+  # 2. Import all tests from this module
+  # The 'Module' key must match the InstanceName used in addModule.
+  # The 'Tests' key accepts a list of patterns (use "*" for all).
+  addModuleTests [dict create \
+    Module "counter_inst" \
+    Tests  {*} \
+  ]
+}
 ----
 
-== Test Case Parameters
+If you only wanted to import a specific test, you would specify its name:
 
-The `testCase` dictionary is defined by a set of keys. The primary keys are:
+[source,tcl]
+----
+  addModuleTests [dict create \
+    Module "counter_inst" \
+    Tests  {"test_basic_counting"} \
+  ]
+----
 
-`Name`:: (String) A unique name for the test case.
-`Desc`:: (String) A brief description of what the test does.
-`Top`:: (String) The name of the top-level VHDL entity or Verilog module to be simulated. This directly corresponds to the **SimTop** variable.
-`Type`:: (String) Specifies the simulation or testbench type. Supported values found in the file include `"hdl"`, `"cocotb"`, and `"vunit"`.
-`Time`:: (String) The simulation run duration, including units (e.g., "1000ns", "10us"). This directly corresponds to the **SimTime** variable.
-`Module`:: (String) Required only when `Type` is `"cocotb"`. This specifies the name of the Python module containing the cocotb testbench logic.
-`Generics`:: (Tcl Dictionary) A dictionary of VHDL generics (key-value pairs) to be passed to the `Top` entity.
-`Libraries`:: (Tcl List) A list of additional libraries required for this specific test.
-`ToolArgs`:: (String) A string of specific, extra arguments to be passed directly to the simulation tool for this test run.
+== Verifying the Setup
 
-== Key Variables Explained
+After configuring `project.tcl`, you can list all available tests to verify they were imported correctly. The test names will appear as `<InstanceName>.<TestName>`.
 
-=== SimTop
+[source,bash]
+----
+$ make tests_info
+----
 
-**SimTop** is not a global Tcl variable. It is a concept represented by the `Top` key within the `testCase` dictionary. It defines the specific hardware entity to be used as the top-level for that particular simulation.
+.Output Example
+----
+...
+| Name                             | Type     | Top (Module)        |
+| counter_inst.test_basic_counting | hdl      | tb_my_counter       |
+...
+----
 
-=== SimTime
+You can then run the simulations using:
 
-Similar to **SimTop**, **SimTime** is not a global variable but is defined per-test case using the `Time` key in the `testCase` dictionary. This value is used by the framework's tool-specific scripts (e.g., `fwk_ghdl.tcl`) to set the simulation stop time (e.g., `--stop-time=1000ns`).
-
-=== Cosim Variables
-
-Co-simulation (Cosim) variables relate to running tests with an external testbench, specifically `cocotb`.
-
-* **`Type`**: To enable co-simulation, the `Type` key must be set to `"cocotb"`.
-* **`Module`**: When `Type` is `"cocotb"`, the `Module` key becomes mandatory. This key's value must be the name of the Python testbench module that `cocotb` will load to drive the simulation. The `fwk_cocotb.tcl` script uses this value to generate the necessary Makefile for the `cocotb` run.
+[source,bash]
+----
+$ make sim
+----
