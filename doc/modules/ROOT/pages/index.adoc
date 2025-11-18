@@ -28,45 +28,22 @@ image::prj_overview.svg[width=75%, align=center]
 
 == Ready to dive in? Start here!
 
-//  TODO: add a page regarding history of fwk
-// xref:fwk_history.adoc[How did it all started?]::
-// The motivation and history behind `fwk`.
+You can follow the tutorials to get familiar with the `fwk` workflow:
 
-xref:installation.adoc[Installation]::
-Learn how to install `fwk`.
+xref:tutorial_basic.adoc[Basic Tutorial]::
+Learn how to create a simple project with a module
 
-xref:fwk_project.adoc[fwk Project Structure]::
-Learn about `fwk` project structure.
+xref:tutorial_basic.adoc[Address Space Tutorial]::
+Learn how to handle address-space of modules and DesyRDL
 
-xref:fwk_module.adoc[fwk Module Structure]::
-Learn about what a `module` is in `fwk`
+xref:tutorial_verification.adoc[Verification Tutorial with CocoTB + GHDL]::
+Learn how to verify modules with CocoTB and GHDL Tools
 
-xref:core_concepts.adoc[Core Concepts and Process Flow]::
-Learn how `fwk` works under the hood.
+xref:tutorial_vitis.adoc[Baremetal-Application with Vitis]::
+Learn how to create baremetal applications
 
-xref:addr_space.adoc[Address Space Construction]::
-Learn how `fwk` manages register maps and address spaces.
-
-xref:test_verification.adoc[Module Test and Verification]::
-Learn how `module` handles test and verification cases.
-
-xref:command_ref.adoc[Command Reference]::
-`make` command guide.
-
-xref:tcl_api_ref.adoc[fwk Tcl API Reference]::
-Detailed reference for the `fwk` Tcl procedures.
-
-xref:supported_tools.adoc[Supported EDA Tools]::
-A list of compatible FPGA EDA tools, such as AMD's Vivado, ISE, and PlanAhead.
-
-
-=== Tutorials
-
-* xref:tutorial_basic.adoc#ch_tutorial_basic[Basic Project on `fwk`]
-
-* xref:tutorial_addrspace.adoc#ch_tutorial_addrspace[Address Space Tutorial]
-
-* xref:tutorial_verification.adoc#ch_tutorial_verification[Verification Tutorial using CocoTB w/ GHDL]
+xref:tutorial_vitis.adoc[Baremetal-Application with Vitis]::
+Learn how to create baremetal applications
 
 ***
 `fwk` is developed and actively maintained by the {url-msk}[MSK Group] of DESY.
@@ -74,6 +51,5 @@ A list of compatible FPGA EDA tools, such as AMD's Vivado, ISE, and PlanAhead.
 image::msk_logo.png[width=40%, align=center]
 
 image::desy_logo.png[width=20% , align=center]
-
 ***
 
