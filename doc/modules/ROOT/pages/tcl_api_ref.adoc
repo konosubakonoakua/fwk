@@ -3,8 +3,6 @@
 :toc:
 :toclevels: 3
 
-The `::fwk` Tcl namespace is the core of the DESY FPGA Firmware Framework. It manages the project lifecycle, module hierarchy, source files, and tool execution. This document details its public API, core concepts, and process flow.
-
 == Main Process Procedures
 
 These procedures control the high-level execution flow of the framework.
@@ -14,7 +12,9 @@ These procedures control the high-level execution flow of the framework.
 ----
 proc ::fwk::createProject {}
 ----
+
 Creates the vendor tool project. This proc executes the following flow:
+
 1.  Creates the project build directory (`PrjBuildPath`).
 2.  Calls `fwk::tool::cleanProject` to remove old project files.
 3.  Packages any modules defined in the `::fwk::ip` namespace (if it exists).
@@ -31,7 +31,9 @@ Creates the vendor tool project. This proc executes the following flow:
 ----
 proc ::fwk::buildProject {}
 ----
-Builds the project using the vendor tool.
+
+Builds the project using the vendor tool:
+
 1.  Calls `fwk::tool::openProject`.
 2.  Creates the `out` directory.
 3.  Calls `fwk::addr::main` to regenerate address spaces (ensuring they are up-to-date).
@@ -45,7 +47,9 @@ Builds the project using the vendor tool.
 ----
 proc ::fwk::simulateProject {}
 ----
-Runs the simulation.
+
+Runs the simulation:
+
 1.  Calls `fwk::tool::openProject`.
 2.  Calls `fwk::setSim` (runs `setSim` hook in all modules).
 3.  Calls `fwk::tool::simProject` with the list of tests to run.
@@ -56,6 +60,7 @@ Runs the simulation.
 ----
 proc ::fwk::openProject {}
 ----
+
 Opens the existing tool project. Changes directory to `PrjBuildPath` and calls `fwk::tool::openProject`.
 
 === fwk::cleanProject
@@ -133,6 +138,7 @@ proc ::fwk::addTemplate {ns srcDict}
 A wrapper for `fwk::addSource` used for file generation (e.g., Jinja2 templates). It adds the file to the module's `Templates` list. These are processed by `procTemplatesRec` during the `create` task.
 
 The `srcDict` is similar to `addSource`, but requires:
+
 * `Type`: The template engine (e.g., "jinja2").
 * `OutType`: The output file type (e.g., "vhdl").
 * `Out`: (Optional) The output file path. Defaults to `PrjBuildPath`.
@@ -167,6 +173,7 @@ Adds a node to the project's address space tree. This tree is processed by `fwk:
 ----
 proc ::fwk::addTest {ns testCase}
 ----
+
 Adds a test case to the project's `Tests` list. These are used by the `simulate` task.
 
 * `ns`: The module's namespace.
@@ -265,6 +272,7 @@ proc ::fwk::getVersion {{ns ::fwk}}
 Runs `git describe --long --tags` in the module's directory (`Path`) to populate version variables in the specified namespace `ns`.
 
 Populated variables:
+
 * `${ns}::VerMajor`
 * `${ns}::VerMinor`
 * `${ns}::VerPatch`
@@ -275,13 +283,16 @@ Populated variables:
 * `${ns}::Timestamp`
 
 === fwk::genPrjVerFile
+
 [source,tcl]
 ----
 proc ::fwk::genPrjVerFile {{ns ::fwk} fileType fileName}
 ----
-Generates a "project" version file (using the main `::fwk` version) from a template.
+
+Generates a "project" version file (using the main `::fwk` version) from a template:
+
 * `fileType`: Currently supports "VHDL".
-* `fileName`: The output file path (e.g., "pkg_prj_version.vhd").
+* `fileName`: The output file path (e.g., "pkg_prj_version.vhd")
 
 === fwk::genModVerFile
 [source,tcl]
@@ -320,6 +331,7 @@ proc ::fwk::parseVhdlConfigFile {ns varName vhdlFile}
 Parses a VHDL package file (`vhdlFile`) for `constant` declarations and populates a Tcl array named `varName` in the `ns` namespace with the results.
 
 === fwk::print*
+
 [source,tcl]
 ----
 proc ::fwk::printInfo { message }

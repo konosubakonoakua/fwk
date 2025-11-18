@@ -33,7 +33,7 @@ Each module should follow this standardized <<fig_fwk_mod_structure,Directory st
 └── tcl     (fwk Tcl entry)
 ----
 
-
+[#ch_fwk_module_tcl]
 == Module Tcl Script
 
 Each module must have at least one `fwk` compatible Tcl script to present itself to the project. 'fwk' defines xref:core_concepts.adoc#ch_core_concepts_life_cycle[Life Cycle Hooks] that module can then influence the project.
@@ -59,8 +59,6 @@ proc doOnCreate {} {
 
 == Module Configuration
 Each module defines and interacts with its configuration parameters using `setConfig` and `getConfig` methods. Explained further in xref:configuration.adoc#ch_configuration[Configuration Section].
-
-
 
 [#ch_fwk_module_types]
 == Types of Modules

@@ -1,5 +1,15 @@
+[#ch_tutorial_addrspace]
 = Address Space Tutorial
 ifndef::imagesdir[:imagesdir: ../images]
+
+
+// TODO: 
+Step 1: ????
+
+Step 5: Explain tcl stuff about address space 
+Step 5: Create project and show the map files 
+Step 5: Show the HDL side
+Step 6: Point to og docs about desyrdl - fwk interaction
 
 
 This tutorial expands the basic tutorial by introducing a module into a project that comes with its own address space definition. `example_desyrdl` module will be used to show how FWK and DesyRDL gets used together. `example_desyrdl` module is developed at MSK-DESY to show capabilities of DesyRDL.

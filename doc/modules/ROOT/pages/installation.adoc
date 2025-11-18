@@ -2,6 +2,7 @@
 [#ch_fwk_installation]
 = Installation
 
+`fwk` tool is usually placed on the Root of the Project directory. Make sure the target Tcl-shell of the EDA vendor is sourced before running the `fwk` with that `ToolType`
 
 == Dependencies
 

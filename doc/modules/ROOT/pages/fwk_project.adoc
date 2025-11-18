@@ -4,12 +4,11 @@ ifndef::imagesdir[:imagesdir: ../images]
 
 At the core of fwk, every design is represented as a hierarchical tree of modules. This structure mirrors the logical composition of a hardware design, where a top-level "system" (the root) contains subsystems (e.g., an SoC), which in turn contain child xref:fwk_module.adoc#ch_fwk_module[modules].
 
-Each module provides a single `.tcl` file to describe itself to the framework. This file defines elements such as which files to add to the workspace, the module's configuration parameters, and its address range definitions.
+Each module provides a single xref:fwk_module.adoc#ch_fwk_module_tcl[module.tcl] file to describe itself to the framework. This file defines elements such as which files to add to the workspace, the module's configuration parameters, and its address range definitions.
 
 fwk gathers all the modules, constructs the module hierarchy, creates an FPGA vendor tool project (e.g., Vivado, ISE, GHDL), and implements the project to generate artifacts.
 
-These modules typically represent a synthesize IP block; however, fwk also has the ability to use modules in the context of bare-metal applications and/or xref:yocto-doc:fpga_developers_guide.adoc[FWK Yocto Projects].
-// TODO: xref:baremetal-doc.adoc[Baremetal Guide]
+These modules typically represent a synthesize IP block; however, fwk also has the ability to use modules in the context of bare-metal applications and/or xref:yocto-doc:ROOT:index.adoc[Yocto Projects].
 
 Modules have a powerful xref:configuration.adoc#ch_configuration[Configuration] mechanism that enables them to be flexible enough to fit to any scenario, increasing their re-useability.
 
@@ -56,7 +55,7 @@ prj/ and out/ folder do not need to be on the project repository. Make sure to a
 [#ch_project_tcl]
 == Project Tcl
 
-<project.tcl> is the starting point for `fwk` to begin its execution. From this point, it finds the module hierarchy by following the `addModule` commands: 
+<<project.tcl>> is the starting point for `fwk` to begin its execution. From this point, it finds the module hierarchy by following the `addModule` commands: 
 
 
 [#fig-project-overview, title="Typical fwk Project Overview"]
