@@ -2,40 +2,118 @@
 = Supported Tools and Libraries
 ifndef::imagesdir[:imagesdir: ../images]
 
-The list of the vendor tools supported by `fwk` is given in the <<fwk_vendor_tools_tab>>.
+`fwk` abstracts the interaction with various EDA tools, allowing users to switch backends easily. Below is the detailed list of supported tools categorized by their function.
 
-[#fwk_vendor_tools_tab]
-[%autowidth]
-.Tools support
+== FPGA Vendor Tools (Synthesis & Implementation)
+
+These tools are used to create projects, synthesize HDL, and generate bitstreams.
+
+[cols="2,1,4", options="header"]
 |===
-| Tool Name        | Support               | Type
+| Tool Name | Status | Notes
 
-| Xilinx Vivado      | yes                   | Synthesis
-| Xilinx ISE         | yes                   | Synthesis
-| Xilinx PlanAhead   | yes                   | Synthesis
-| Xilinx Vitis       | yes                   | Processor support
-| Xilinx XSDK        | yes                   | Processor support
-| Xilinx Appguru     | yes                   | Processor support
-| cocotb             | yes                   | Simulation
-| GDHL               | yes                   | Simulation
-| VHDL LS (rust_hdl) | yes                   | Error check
-| VHDL Tool          | yes                   | Syntax check
-| MG ModelSim        | yes                   | Simulation
-| Intel Quartus      | no (planned)          | Synthesis
-| Microchip Libero   | yes                   | Synthesis
+| **AMD Xilinx Vivado**
+| Supported
+| Primary tool for modern Xilinx devices (7-Series, UltraScale, Versal).
+
+| **AMD Xilinx ISE**
+| Supported
+| Legacy tool for older Spartan-6 and Virtex-5/6 devices.
+
+| **AMD Xilinx PlanAhead**
+| Supported
+| Legacy tool used mainly for partial reconfiguration or specific older flows.
+
+| **Microchip Libero SoC**
+| Supported
+| Support for Microchip (formerly Microsemi) FPGA families (PolarFire, IGLOO2, SmartFusion2).
+
+| **Intel Quartus Prime**
+| Planned
+| Support is currently in the roadmap but not yet implemented.
+|===
+
+== Simulation & Verification
+
+These backends are used when running `make sim` or specific verification targets.
+
+[cols="2,1,4", options="header"]
+|===
+| Tool Name | Status | Notes
+
+| **GHDL**
+| Supported
+| Open-source VHDL simulator. Requires `make env` setup. Supports VHDL-2008.
+
+| **Siemens ModelSim / Questa**
+| Supported
+| Commercial simulator. Integration supports advanced waveform debugging.
+
+| **Cocotb**
+| Supported
+| Python-based verification framework. Can run on top of GHDL, ModelSim, or other simulators.
+
+| **VUnit**
+| Supported
+| Unit testing framework for VHDL/SystemVerilog. Integrated for automated test discovery.
+|===
+
+== Software & High-Level Synthesis (HLS)
+
+Tools for embedded software development and C-to-RTL synthesis.
+
+[cols="2,1,4", options="header"]
+|===
+| Tool Name | Status | Notes
+
+| **AMD Xilinx Vitis**
+| Supported
+| Unified software platform for embedded processors (ARM Zynq/MPSoC/Versal).
+
+| **AMD Xilinx Vitis HLS**
+| Supported
+| High-Level Synthesis tool. Supports C/C++ to RTL synthesis and IP export.
+
+| **AMD Xilinx SDK**
+| Supported
+| Legacy Eclipse-based IDE for older Xilinx processors (MicroBlaze, Zynq-7000).
+
+| **Xilinx AppGuru**
+| Supported
+| Internal/Specialized tool support.
+|===
+
+== Code Analysis & Helper Tools
+
+Tools used for linting, syntax checking, and IDE integration (Language Server Protocol).
+
+[cols="2,1,4", options="header"]
+|===
+| Tool Name | Status | Notes
+
+| **Rust HDL (vhdl_ls)**
+| Supported
+| Generates configuration for the `vhdl_ls` Language Server (used in VS Code, Neovim, etc.).
+
+| **TerosHDL**
+| Supported
+| Generates project configuration (`teros_proj.yml`) for the TerosHDL VS Code extension.
+
+| **VHDL Tool**
+| Supported
+| Commercial VHDL syntax checker and linter.
 |===
 
 [#ch_fwk_lib_supp]
-== Supported libraries
+== Supported Libraries
 
-The list of the external libraries supported by `fwk` is given in the <<fwk_ext_lib_tab>>.
+The framework has built-in integration for standard libraries, allowing them to be easily included in any project.
 
-[#fwk_ext_lib_tab]
-[%autowidth]
-.Libraries support
+[cols="1,1,3", options="header"]
 |===
-| Library Name  | Support               | Type     | Reference
+| Library Name | Type | Reference
 
-| OSVVM         | yes                   | HDL, Tcl | xref:ext_lib_osvvm.adoc[]
+| **OSVVM**
+| HDL / Tcl
+| Open Source VHDL Verification Methodology. See xref:ext_lib_osvvm.adoc[OSVVM Integration] for usage details.
 |===
-

@@ -1,6 +1,10 @@
 [#ch_fwk_prj]
 = FWK Projects
+
 ifndef::imagesdir[:imagesdir: ../images]
+
+
+image:fwk_project.png[width=40%, align=center]
 
 At the core of fwk, every design is represented as a hierarchical tree of modules. This structure mirrors the logical composition of a hardware design, where a top-level "system" (the root) contains subsystems (e.g., an SoC), which in turn contain child xref:fwk_module.adoc#ch_fwk_module[modules].
 
@@ -80,7 +84,4 @@ proc doOnInit {} {
 
 INFO: Relative paths are always referenced to the tcl script location
 
-* Learn more about `fwk` Global Tcl Parameters visit xref:tcl_api_reference.adoc#ch_tcl_api_reference[here]
-* Learn more about xref:configuration.adoc#ch_configuration[Configuration] mechanism of `fwk`
-* See how `fwk` works xref:core_concepts.adoc#ch_core_concepts[under the hood]
 

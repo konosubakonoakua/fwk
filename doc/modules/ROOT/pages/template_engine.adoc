@@ -1,81 +1,160 @@
 [#ch_template_engine]
-= Template Engine
+= Template Engine & File Generation
 
-`fwk` allows to use templates as a sources.
-Templates are rendered using Jinja2 tool.
-The rendered output file is automatically included into the design.
+The framework (`fwk`) integrates the **Jinja2** template engine to allow dynamic file generation during project creation. This feature bridges the gap between Tcl configuration and source code, enabling you to inject parameters (like version numbers, register widths, or build flags) directly into VHDL, C/C++, or script files.
 
-For template engine details please follow:
-link:https://jinja.palletsprojects.com/en/3.1.x/templates/[Jinja2 Template Designer Documentation]
+== The `addTemplate` Command
 
-== Installation
+The primary interface for using the template engine is the `addTemplate` command, used within a module's `doOnInit` procedure.
 
-You can use globally installed tool or local `fwk` environment.
-
-.Globally installed
-[source,bash]
-----
-pip install jinja2-cli
-----
-
-.FWK local virtual environment
-[source,bash]
-----
-make env
-----
-
-== FWK Usage
-
-Template variables are defined in module Tcl in `Config` array as `set Config(key) value`
-The same variables are visible for DesyRDL.
-
-=== Define variables to be used
-
-.module.tcl
 [source,tcl]
 ----
-proc init {} {
-  variable Config
-  set Config(C_TEST) 1
-  set Config(C_USER) 10
+addTemplate [dict create \
+  File    "../hdl/my_logic.vhd.j2" \
+  Type    "jinja2" \
+  OutType "vhdl" \
+  Out     "my_logic.vhd" \
+]
+----
+
+=== Arguments Dictionary
+
+[cols="1m,1,4", options="header"]
+|===
+| Key | Required | Description
+
+| File
+| Yes
+| Path to the source template file (typically ending in `.j2`). Relative to the Tcl script.
+
+| Type
+| Yes
+| The template engine to use. Currently, `jinja2` is the supported standard.
+
+| OutType
+| Yes
+| The final file type of the generated output (e.g., `vhdl`, `verilog`, `c`). This determines how the generated file is handled by `fwk` (e.g., added to synthesis or simulation).
+
+| Out
+| No
+| The destination filename.
+* If omitted, it defaults to the source filename (stripped of `.j2`) placed in the project build directory.
+* If provided, it is relative to the project build directory (`prj/build_name/`).
+
+| Library
+| No
+| The VHDL library for the *generated* file. Defaults to the module's library.
+|===
+
+== Context Variables (Data Flow)
+
+When a template is rendered, `fwk` automatically passes the module's configuration data to the Jinja2 engine. This data comes from two specific arrays in the module's namespace:
+
+1.  **`Config` Array**: Variables set via `setConfig`.
+2.  **`Info` Array**: Metadata set via `setInfo` (e.g., `VENDOR`, `Name`).
+
+.Data Flow Diagram
+[plantuml, template-flow, svg]
+----
+@startuml
+skinparam monochrome true
+left to right direction
+
+rectangle "Module Tcl (doOnInit)" as TCL {
+  (setConfig WIDTH 32)
+  (setConfig ENABLE_DEBUG 1)
+}
+
+rectangle "Template File (.j2)" as TPL {
+  ( {{WIDTH}} )
+  ( {{ENABLE_DEBUG}} )
+}
+
+node "Jinja2 Engine" as ENG
+
+file "Output File (.vhd)" as OUT
+
+TCL --> ENG : Context Dictionary
+TPL --> ENG : Source
+ENG --> OUT : Rendered Text
+@enduml
+----
+
+== Practical Example
+
+Let's create a VHDL package where the constants are dynamically driven by the project's Tcl configuration.
+
+=== 1. The Module Tcl (`main.tcl`)
+
+Define the configuration variables and register the template.
+
+[source,tcl]
+----
+proc doOnInit {} {
+  # 1. Define Configuration Parameters
+  setConfig C_AXI_DATA_WIDTH  64
+  setConfig C_ENABLE_DEBUG    true
+  setConfig C_BUILD_TIMESTAMP [clock seconds]
+
+  # 2. Register the Template
+  # We take 'pkg_config.vhd.j2' and generate 'pkg_config.vhd'
+  addTemplate [dict create \
+    File    "../hdl/pkg_config.vhd.j2" \
+    Type    "jinja2" \
+    OutType "vhdl" \
+  ]
 }
 ----
-[IMPORTANT]
-Variable has to have `Config` name.
 
-=== Define template sources
+=== 2. The Template File (`pkg_config.vhd.j2`)
 
-Templates are defined by adding `_TPL` posftix to the source type in the source list e.g. `VHDL` -> `VHDL_TPL`.
+Use standard Jinja2 syntax (`{{ var }}`) to reference the Tcl variables. You can also use Jinja2 logic (if/else, loops).
 
-.module.tcl
-[source,tcl]
-----
-  variable Sources
-  lappend Sources {../hdl/component_b.vhd  "VHDL"}; # standard VHDL source
-  lappend Sources {../hdl/module_b_top.vhd "VHDL_TPL"}; # VHDL Template
-----
-
-[NOTE]
-Rendered templates are places under `prj/<prjname_config>/src/<path_of_template_in_src>`
-
-== Template Example
-
-=== Conditional statement
-
-.module_b_top.vhd
-[source,jinja2]
-----
-{%- if C_TEST is defined and C_TEST | int == 1 %} {#- key values are string '| int' is filter conversion #}
-   addrmap_i.TEST_TPL.data.data <= x"FAFAFAFA";
-   addrmap_i.TEST_TPL.data.we   <= trigger;
-{%- endif %}
-----
-
-=== Variable value placement
-
-.module_b_top.vhd
 [source,vhdl]
 ----
-constant  C_VERSION_INT : integer := {{C_VERSION | int(base=16) }};
+library ieee;
+use ieee.std_logic_1164.all;
+
+package pkg_config is
+
+  -- Injected from Tcl setConfig
+  constant C_DATA_WIDTH : integer := {{C_AXI_DATA_WIDTH}};
+  constant C_TIMESTAMP  : integer := {{C_BUILD_TIMESTAMP}};
+
+  -- Conditional Logic based on Tcl variable
+  {% if C_ENABLE_DEBUG == 'true' %}
+  constant C_DEBUG_MODE : boolean := true;
+  {% else %}
+  constant C_DEBUG_MODE : boolean := false;
+  {% endif %}
+
+end package pkg_config;
 ----
 
+=== 3. The Result
+
+When you run `make project`, `fwk` will:
+1.  Read the Tcl config.
+2.  Process the `.j2` file.
+3.  Create `prj/<build>/src/.../pkg_config.vhd`.
+4.  Add `pkg_config.vhd` to the Vivado/tool project sources.
+
+== Advanced Usage
+
+### Accessing Lists
+If you set a Tcl list as a config variable:
+[source,tcl]
+----
+setConfig C_ADDR_MAP {0x00 0x04 0x08}
+----
+
+It is passed to Jinja2 as a Python list, allowing iteration:
+[source,jinja2]
+----
+{% for addr in C_ADDR_MAP %}
+  -- Address: {{addr}}
+{% endfor %}
+----
+
+### Shared Templates
+If you have a generic template (e.g., a wrapper) used by multiple modules, you can add it in each module. The context passed to the template will be unique to the **current module instance**, ensuring the output is customized for that specific instance.

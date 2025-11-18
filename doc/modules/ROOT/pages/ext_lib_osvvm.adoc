@@ -1,11 +1,11 @@
-[#lib_osvvm]
-= OSVVM integration =
+[#ch_ext_lib_osvvm]
+= OSVVM Integration
 :navtitle: OSVVM integration
 
-FWK supports OSVVM library integration. Integration is done over environment variable `FWK_OSVVM_PATH` setting.
+fwk supports OSVVM library integration. Integration is done over the `fwk_OSVVM_PATH` environment variable setting.
 
-FWK integrates VHDL sources under module `::fwk::lib:osvvm` namespace as well Tcl scripts procedures under `::osvvm`.
-All the OSVVM Tcl commands should be avaiable from the FWK Tcl's files.
+fwk integrates VHDL sources under the `::fwk::lib::osvvm` namespace as well as Tcl script procedures under `::osvvm`.
+All the OSVVM Tcl commands should be available from the fwk Tcl files.
 
 .Clone OSVVM repository
 [source,shell]
@@ -13,23 +13,22 @@ All the OSVVM Tcl commands should be avaiable from the FWK Tcl's files.
 git clone https://github.com/OSVVM/OsvvmLibraries.git /path/to/OSVVM/OsvvmLibraries
 ----
 
-.Set enviroment variable
+.Set environment variable
 [source,shell]
 ----
-export FWK_OSVVM_PATH=/path/to/OSVVM/OsvvmLibraries
+export fwk_OSVVM_PATH=/path/to/OSVVM/OsvvmLibraries
 ----
 
 [NOTE]
-The OSVVM HDL library can be included to the design as pre-compiled library (preferred way) for the vendor tool or by including sources to the design.
+The OSVVM HDL library can be included in the design as a pre-compiled library (preferred way) for the vendor tool or by including sources in the design.
 
-== Pre-compiled HDL libraries ==
+== Pre-compiled HDL libraries
 
-The best way to add OSVVM libraries is to compile them under vendor tool and include them with the tool commands.
+The best way to add OSVVM libraries is to compile them under the vendor tool and include them with the tool commands.
 
-=== GHDL ===
+=== GHDL
 
-
-==== Compilation ====
+==== Compilation
 Requirements:
 
 * GHDL
@@ -48,56 +47,51 @@ $ tclsh <4>
 ----
 <1> Clone repo
 <2> Create directory for compiled libraries
-<3> Go to created direcotry for compiled libraries
+<3> Go to created directory for compiled libraries
 <4> Run Tcl shell
 <5> Source OSVVM startup script in tclsh
 <6> Run build in tclsh
 
-==== Usage ====
+==== Usage
 
-Now you can use compiled libraries with the FWK and GHDL. Set the FWK_GHDL_LIBS variable. This variable will add path to -P swith of GHDL.
-
-[source,bash]
-----
-$ FWK_GHDL_LIBS=/path/to/compiled/HDLSimLibs/ghdl/ make ghdl ghdl_sim
-----
-
-If you want to add osvvm libraries all the time you may export variable in shell or e.g. by adding it to your .bashrc.
+Now you can use compiled libraries with fwk and GHDL. Set the `fwk_GHDL_LIBS` variable. This variable will add the path to the `-P` switch of GHDL.
 
 [source,bash]
 ----
-$ export FWK_GHDL_LIBS=/path/to/compiled/HDLSimLibs/ghdl/
+$ fwk_GHDL_LIBS=/path/to/compiled/HDLSimLibs/ghdl/ make ghdl ghdl_sim
+----
+
+If you want to add OSVVM libraries all the time you may export the variable in the shell or e.g. by adding it to your `.bashrc`.
+
+[source,bash]
+----
+$ export fwk_GHDL_LIBS=/path/to/compiled/HDLSimLibs/ghdl/
 $ make ghdl ghdl_sim
 ----
 
 
-== Including OSVVM HDL in design ==
+== Including OSVVM HDL in design
 
-If from some reason the pre-compiled libraries cannot be used, there is an option to include OSVVM sources in FWK Tcl's.
+If for some reason the pre-compiled libraries cannot be used, there is an option to include OSVVM sources in fwk Tcl files.
 
-In any module or project Tcl init procedure set `::fwk::lib::osvvm::IncludeModule` variabvle with the list of modules you want to include into the design:
+The OSVVM module is available under the namespace `::fwk::lib::osvvm`. You can configure which libraries to include by setting the `LIBS` configuration parameter using `setConfig`.
+
+In any module or project Tcl `init` procedure:
 
 [source,tcl]
 ----
 proc init {} {
-  set ::fwk::lib::osvvm::IncludeModule {osvvm Common DpRam UART Axi4 Axi4Lite Axi4Stream}
+  # Configure OSVVM to include specific libraries
+  ::fwk::setConfig ::fwk::lib::osvvm [dict create LIBS {osvvm Common DpRam UART Axi4 Axi4Lite Axi4Stream}]
 }
 ----
 
-Alternatively you can include each package separately in setSurcess procedure with the `::fwk:OsvvmPath` :
+Alternatively, you can include each package separately in the `setSources` procedure using the `::fwk::OsvvmPath` variable:
 
 [source,tcl]
 ----
 proc setSources {} {
-  variable Sources
-  lappend Sources [list "$::fwk:OsvvmPath/osvvm/RandomPkg.vhd" "VHDL 2008" "osvvm"]
+  # Manually add specific OSVVM source file
+  addSource [dict create File "${::fwk::OsvvmPath}/osvvm/RandomPkg.vhd" Type "VHDL 2008" Library "osvvm"]
 }
 ----
-
-
-
-
-
-
-
-

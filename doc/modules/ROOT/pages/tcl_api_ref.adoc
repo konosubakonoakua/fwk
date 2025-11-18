@@ -144,7 +144,7 @@ Adds one or more source files to the module's `Sources` list. These are later ad
 ----
 proc ::fwk::addTemplate {ns srcDict}
 ----
-A wrapper for `fwk::addSource` used for file generation (e.g., Jinja2 templates). It adds the file to the module's `Templates` list. These are processed by `procTemplatesRec` during the `create` task.
+A wrapper for `fwk::addSource` used for file generation (e.g., Jinja2 templates). It adds the file to the module's `Templates` list. These are processed by `procTemplatesRec` during the `create` task. Explained more in xref:template_engine.adoc#ch_template_engine[Template Engine Section]
 
 The `srcDict` is similar to `addSource`, but requires:
 
@@ -221,12 +221,12 @@ A helper to import and prefix test cases from a child module.
 ----
 proc ::fwk::addConfigAsHdl {ns {pkgName ""} {type "vhd"}}
 ----
-Generates an HDL package (default VHDL) from the module's `Config` array. It uses a Jinja2 template (`tpl_pkg_module_config.vhd.j2`) to create the file and automatically adds it as a source.
+Generates an HDL package (default VHDL) from the module's `Config` array. It uses a Jinja2 template (`tpl_pkg_module_config.vhd.j2`) to create the file and automatically adds it as a source. 
 
 [#ch_tcl_api_ref_config]
 == 4. Configuration & Info Procedures
 
-These procedures are aliased into each module's namespace to allow easy modification of its local configuration.
+These procedures are aliased into each module's namespace to allow easy modification of its local xref:configuration.adoc#ch_configuration[configuration].
 
 [#ch_tcl_api_ref_setConfig]
 === fwk::setConfig
