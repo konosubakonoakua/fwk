@@ -118,7 +118,7 @@ proc ::fwk::main {args} {
   ::fwk::printCBM "            _\\\/\/\/___________________\\\/\/\/____\\\/\/\/_______\\\/\/\/________\\\/\/\/__"
   puts ""
   ::fwk::printDivider
-  ::fwk::printCBM " FPGA Firmware Framework Project (FWK)"
+  ::fwk::printCBM " FPGA Firmware Framework Project (fwk)"
   ::fwk::printCBM "                                                 developed by MSK Group of DESY"
   ::fwk::printDivider
 

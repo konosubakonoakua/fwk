@@ -3,7 +3,7 @@
 
 This guide explains how to define simulation test cases within a module and how to integrate those tests into the top-level project.
 
-The verification flow in `fwk` consists of two steps:
+The verification flow in fwk consists of two steps:
 
 1.  **Definition**: The module defines its own test cases using `addTest`.
 2.  **Integration**: The project selects and imports these tests using `addModuleTests`.

@@ -4,7 +4,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 :url-module-a: https://gitlab.desy.de/fpgafw/mod/tutorial/module_a
 :url-module-a-tcl: https://gitlab.desy.de/fpgafw/mod/tutorial/module_a/-/blob/main/tcl/main.tcl
 
-In this basic tutorial, we'll take a look at how a simple `fwk` project is constructed, configured, and built.
+In this basic tutorial, we'll take a look at how a simple fwk project is constructed, configured, and built.
 
 == Prerequisites
 
@@ -33,7 +33,7 @@ cd ..
 
 == 2. Project Initialization
 
-`fwk` provides a helper script to generate the standardized directory structure. Open the terminal and run the command from the project directory (`./tutorial_basic/`).
+fwk provides a helper script to generate the standardized directory structure. Open the terminal and run the command from the project directory (`./tutorial_basic/`).
 
 [source, bash]
 ----
@@ -67,7 +67,7 @@ make env
 
 == 3. Configuration (`default.cfg`)
 
-The `cfg/default.cfg` file dictates how `fwk` builds the project. Open this file and ensure the `ToolType` is set to your vendor tool (e.g., `vivado`).
+The `cfg/default.cfg` file dictates how fwk builds the project. Open this file and ensure the `ToolType` is set to your vendor tool (e.g., `vivado`).
 
 [source, bash, title=./cfg/default.cfg]
 ----
@@ -147,11 +147,11 @@ proc doOnCreate {} {
 
 == 6. Configuration Data Flow
 
-One of `fwk`'s most powerful features is converting Tcl configuration parameters into synthesizable VHDL packages.
+One of fwk's most powerful features is converting Tcl configuration parameters into synthesizable VHDL packages.
 
 1.  **Define**: You set parameters in `project.tcl` (as seen above).
 2.  **Request**: The module calls `addConfigAsHdl` in its `doOnInit`.
-3.  **Generate**: `fwk` uses Jinja2 to generate a VHDL package containing these constants.
+3.  **Generate**: fwk uses Jinja2 to generate a VHDL package containing these constants.
 4.  **Result**: This file is automatically added to the project sources.
 
 .Example Generated VHDL Configuration Package (`./prj/tutorial_basic_default/tutorial_basic_default.hdl_config/module_a/pkg_module_a_config.vhd`)
@@ -171,7 +171,7 @@ package pkg_module_a_config is
 end package pkg_module_a_config;
 ----
 
-As can be seen, `fwk` already injects other useful information into this package such as `GIT_VERSION`, `UNIX_TIMESTAMP` of Project Creation Epoch.
+As can be seen, fwk already injects other useful information into this package such as `GIT_VERSION`, `UNIX_TIMESTAMP` of Project Creation Epoch.
 `CFG_RESET_TYPE` and `CFG_COUNTER_WIDTH` is also changed from their default values to `"SYNC"` and `16` respectively.
 
 == 7. Building the Project

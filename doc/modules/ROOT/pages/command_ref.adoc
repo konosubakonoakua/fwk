@@ -4,7 +4,7 @@
 :toclevels: 3
 
 Using `make` commands, users execute all framework tasks.
-Below is the list of targets `fwk` supports:
+Below is the list of targets fwk supports:
 
 == Help
 

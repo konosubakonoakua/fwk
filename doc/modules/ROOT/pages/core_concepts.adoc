@@ -3,11 +3,11 @@ ifndef::imagesdir[:imagesdir: ../images]
 [#ch_core_concepts]
 == Core Concepts & Process Flow
 
-The framework (`fwk`) standardizes FPGA development by organizing designs into a strict hierarchy and executing build steps in clearly defined phases.
+The framework (fwk) standardizes FPGA development by organizing designs into a strict hierarchy and executing build steps in clearly defined phases.
 
 === The Module System
 
-Every `fwk` project is a tree of xref:fwk_module.adoc#ch_fwk_module[Modules].
+Every fwk project is a tree of xref:fwk_module.adoc#ch_fwk_module[Modules].
 
 * **Project (Root):** The top-level entry point (`project.tcl`).
 * **Modules (Leaves/Nodes):** Self-contained IP blocks, libraries, or subsystems.
@@ -19,7 +19,7 @@ image::init-hierarchy.svg[width=70%, align=center]
 
 === Execution Process Flow
 
-The framework operates in distinct **Phases**. Unlike a monolithic script, `fwk` breaks the build process into `Init`, `Create`, and `Build` stages.
+The framework operates in distinct **Phases**. Unlike a monolithic script, fwk breaks the build process into `Init`, `Create`, and `Build` stages.
 
 Each stage triggers specific **Life Cycle Hooks**—procedures defined inside your modules—allowing you to inject custom logic at the exact moment it is needed.
 

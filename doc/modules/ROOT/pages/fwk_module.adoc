@@ -6,20 +6,20 @@
 = fwk Module
 ifndef::imagesdir[:imagesdir: ../images]
 
-image:module.png[width=40%, align=center]
+image:module.png[width=40%, align=center, title=AI's imagination of an fwk Module]
 
 == What is a Module?
 
-
-A **Module** is the fundamental building block of any `fwk` project. Think of it as a self-contained container that holds everything necessary to implement a specific piece of functionality—whether it's a VHDL IP core, a verification testbench, or a software driver.
+A **Module** is the fundamental building block of any fwk project. Think of it as a self-contained container that holds everything necessary to implement a specific piece of functionality—whether it's a VHDL IP core, a verification testbench, or a software driver.
 
 Ideally, a module is designed to be **reusable**. You should be able to take a module from one project and drop it into another with minimal effort.
 
 To achieve this, a module encapsulates:
+
 * **Source Code:** HDL files (`.vhd`, `.v`, `.sv`), Block Designs (`.bd`), or C/C++ code.
 * **Constraints:** Physical constraints (`.xdc`) specific to that IP.
 * **Configuration:** Parameters to customize behavior (e.g., `C_DATA_WIDTH`).
-* **Logic:** A Tcl script describing how to build and configure these assets.
+* **Passport for fwk:** A Tcl script to describe itself to fwk
 
 === The Tcl Interface
 
@@ -68,12 +68,12 @@ To maintain consistency and reusability, all modules should follow this director
 ├── sim/        # Simulation Files (Testbenches, Waveforms)
 ├── sw/         # Software Drivers (C, C++, H)
 └── tcl/        # Framework Integration Scripts
-    └── main.tcl
+    └── module.tcl
 ----
 
 [IMPORTANT]
 ====
-**Git Rule:** A module repository should contain **only** its own sources. Do not nest other modules inside it as git submodules. The `fwk` project structure is designed to be flat; dependencies should be handled at the project level or via the `lib` namespace.
+**Git Rule:** A module repository should contain **only** its own sources. Do not nest other modules inside it as git submodules. The fwk project structure is designed to be flat; dependencies should be handled at the project level or via the `lib` namespace.
 ====
 
 == Module Configuration

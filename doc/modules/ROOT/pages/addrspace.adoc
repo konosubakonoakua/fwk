@@ -4,7 +4,7 @@
 :toclevels: 3
 
 [abstract]
-The `fwk` address space system is a powerful feature that unifies heterogeneous address map definitions from across a complex project. Its core principle is to use **SystemRDL as a common intermediate representation (IR)**.
+The fwk address space system is a powerful feature that unifies heterogeneous address map definitions from across a complex project. Its core principle is to use **SystemRDL as a common intermediate representation (IR)**.
 
 The framework is designed to parse various "black box" or vendor-specific formats (like Xilinx IP-XACT `.xml` or `.ii` IBUS files) and convert them *into* a standardized set of SystemRDL (`.rdl`) files. These generated files are then combined with any user-written `.rdl` files to create a complete SystemRDL database for the project.
 
@@ -139,7 +139,7 @@ The `fwk::addAddressSpace` procedure validates the dictionary keys.
 
 == The Unification Engine: Node `Type` Handling
 
-The `Type` key tells `genRdlForNodes` which generator to use. This is how `fwk` creates a unified SystemRDL view from different sources.
+The `Type` key tells `genRdlForNodes` which generator to use. This is how fwk creates a unified SystemRDL view from different sources.
 
 === `Type "rdl"`
 
@@ -245,7 +245,7 @@ proc doOnInit {} {
   ]
 }
 ----
-*Result:* `fwk` parses `axi_bram_ctrl_0.xml`, extracts its registers, and *generates* a new `axi_bram_ctrl.rdl` file. This new file is then added to the RDL database.
+*Result:* fwk parses `axi_bram_ctrl_0.xml`, extracts its registers, and *generates* a new `axi_bram_ctrl.rdl` file. This new file is then added to the RDL database.
 
 === Example 3: Building Hierarchy (Type `module`)
 
@@ -277,11 +277,11 @@ proc doOnInit {} {
   ]
 }
 ----
-*Result:* `fwk` generates a `main_bus.rdl` file that contains an instance of the `my_module_top` `addrmap` (from `my_module`) at offset `0x80010000`. The `desyrdl` compiler then sees this complete, unified hierarchy.
+*Result:* fwk generates a `main_bus.rdl` file that contains an instance of the `my_module_top` `addrmap` (from `my_module`) at offset `0x80010000`. The `desyrdl` compiler then sees this complete, unified hierarchy.
 
 == Access Channels
 
-A key feature of the `fwk` address system is its ability to manage multiple "perspectives" or "views" of the same hardware. This is essential for complex SoCs where different bus masters (like a CPU, a PCIe AXI-Lite endpoint, and a PCIe DMA) need to access the same registers, often at different base addresses.
+A key feature of the fwk address system is its ability to manage multiple "perspectives" or "views" of the same hardware. This is essential for complex SoCs where different bus masters (like a CPU, a PCIe AXI-Lite endpoint, and a PCIe DMA) need to access the same registers, often at different base addresses.
 
 This is controlled by two parameters: `Channel` and `ChannelSel`.
 
@@ -292,11 +292,11 @@ The fwk address system is designed to manage these parallel views by building a 
 
 === The `Channel` Key: Defining Perspectives
 
-The `Channel` key is the primary mechanism for separating address maps. When `fwk` builds its in-memory address tree, it does not create a single tree; it creates a "forest," or one independent tree for each `Channel` number.
+The `Channel` key is the primary mechanism for separating address maps. When fwk builds its in-memory address tree, it does not create a single tree; it creates a "forest," or one independent tree for each `Channel` number.
 
 When your `doOnInit` calls `addAddressSpace`:
-1.  The `Channel` key (which defaults to `0` if omitted) tells `fwk` which tree to modify [cite: src/fwk.tcl].
-2.  If `Parent` is `""`, `fwk` creates a new root node for that specific channel (e.g., `ch0_top`) if one doesn't already exist [cite: src/fwk_addr_tree.tcl].
+1.  The `Channel` key (which defaults to `0` if omitted) tells fwk which tree to modify [cite: src/fwk.tcl].
+2.  If `Parent` is `""`, fwk creates a new root node for that specific channel (e.g., `ch0_top`) if one doesn't already exist [cite: src/fwk_addr_tree.tcl].
 3.  All subsequent nodes are added *under* this root, building a hierarchy that is completely independent of all other channels.
 
 When the project is created, `fwk::addr::main` iterates over this "forest" and runs the `desyrdl` compiler *once for each channel* [cite: src/fwk_addr.tcl, src/fwk_addr_rdl.tcl]. This is why the process generates separate, per-channel output files, such as:

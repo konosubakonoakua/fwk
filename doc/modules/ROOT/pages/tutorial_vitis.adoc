@@ -4,8 +4,8 @@ Prerequisite is an XSA file. It is created by Vivado for a firmware project.
 
 Creating the project works in two stages.
 
-. let `fwk` create the platform project only, based on the XSA file, and manually create an application project by running the "New Application project Wizard" in the Vitis IDE. This can be used as a starting point for the software.
-. copy these project files to a new directory under `src/sw/` and set up `fwk` to use them when it creates the project
+. let fwk create the platform project only, based on the XSA file, and manually create an application project by running the "New Application project Wizard" in the Vitis IDE. This can be used as a starting point for the software.
+. copy these project files to a new directory under `src/sw/` and set up fwk to use them when it creates the project
 
 == Creating the platform project only
 
@@ -30,17 +30,17 @@ proc doPostBuild {} {}
 ```
 
 ```bash
-export `fwk`_HW_FILE="out/damc_fmc2zup_example_design_mpsoc/damc_fmc2zup_example_design_mpsoc_*.xsa"
+export fwk_HW_FILE="out/damc_fmc2zup_example_design_mpsoc/damc_fmc2zup_example_design_mpsoc_*.xsa"
 make cfg=sw_hello project gui
 ```
 
-=== Adding the new application to the `fwk` project
+=== Adding the new application to the fwk project
 
-The developer created an application called "hello" and now wants to integrate it into `fwk`.
+The developer created an application called "hello" and now wants to integrate it into fwk.
 
 The project sources can now be copied from the Vitis project directory under `prj/` into `src/sw/hello/`. The Vitis template puts all sources into an `src/` subdirectory, which can be copied to `src/sw/hello/` as a whole.
 
-The config file must be updated to contain `AppName=hello`, or `fwk` does make Vitis create any application before trying to add source files. If the project is based on C++ instead of plain C, `AppLang=c++` must be added to the config file as well.
+The config file must be updated to contain `AppName=hello`, or fwk does make Vitis create any application before trying to add source files. If the project is based on C++ instead of plain C, `AppLang=c++` must be added to the config file as well.
 
 ```
 AppName=hello
@@ -52,7 +52,7 @@ The project Tcl file now needs an update:
 ```tcl
 proc init {} {
   # You can also set up Source path (it defaults to src/)
-  set ::`fwk`::SrcPath ${::`fwk`::ProjectPath}/src/sw/
+  set ::fwk::SrcPath ${::fwk::ProjectPath}/src/sw/
 
   addSrcModule hello "../src/sw/hello/user.tcl"
 }

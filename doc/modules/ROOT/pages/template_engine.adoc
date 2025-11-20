@@ -1,7 +1,7 @@
 [#ch_template_engine]
 = Template Engine & File Generation
 
-The framework (`fwk`) integrates the **Jinja2** template engine to allow dynamic file generation during project creation. This feature bridges the gap between Tcl configuration and source code, enabling you to inject parameters (like version numbers, register widths, or build flags) directly into VHDL, C/C++, or script files.
+The framework (fwk) integrates the **Jinja2** template engine to allow dynamic file generation during project creation. This feature bridges the gap between Tcl configuration and source code, enabling you to inject parameters (like version numbers, register widths, or build flags) directly into VHDL, C/C++, or script files.
 
 == The `addTemplate` Command
 
@@ -33,7 +33,7 @@ addTemplate [dict create \
 
 | OutType
 | Yes
-| The final file type of the generated output (e.g., `vhdl`, `verilog`, `c`). This determines how the generated file is handled by `fwk` (e.g., added to synthesis or simulation).
+| The final file type of the generated output (e.g., `vhdl`, `verilog`, `c`). This determines how the generated file is handled by fwk (e.g., added to synthesis or simulation).
 
 | Out
 | No
@@ -48,7 +48,7 @@ addTemplate [dict create \
 
 == Context Variables (Data Flow)
 
-When a template is rendered, `fwk` automatically passes the module's configuration data to the Jinja2 engine. This data comes from two specific arrays in the module's namespace:
+When a template is rendered, fwk automatically passes the module's configuration data to the Jinja2 engine. This data comes from two specific arrays in the module's namespace:
 
 1.  **`Config` Array**: Variables set via `setConfig`.
 2.  **`Info` Array**: Metadata set via `setInfo` (e.g., `VENDOR`, `Name`).
@@ -133,7 +133,7 @@ end package pkg_config;
 
 === 3. The Result
 
-When you run `make project`, `fwk` will:
+When you run `make project`, fwk will:
 1.  Read the Tcl config.
 2.  Process the `.j2` file.
 3.  Create `prj/<build>/src/.../pkg_config.vhd`.

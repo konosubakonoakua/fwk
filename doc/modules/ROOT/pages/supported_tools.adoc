@@ -2,7 +2,7 @@
 = Supported Tools and Libraries
 ifndef::imagesdir[:imagesdir: ../images]
 
-`fwk` abstracts the interaction with various EDA tools, allowing users to switch backends easily. Below is the detailed list of supported tools categorized by their function.
+fwk abstracts the interaction with various EDA tools, allowing users to switch backends easily. Below is the detailed list of supported tools categorized by their function.
 
 == FPGA Vendor Tools (Synthesis & Implementation)
 

@@ -2,6 +2,6 @@
 = Module Verification Tutorial
 ifndef::imagesdir[:imagesdir: ../images]
 
-This tutorial shows how modules can define test cases that `fwk` can execute. 
+This tutorial shows how modules can define test cases that fwk can execute. 
 
 xref:TIMING:ROOT:index.adoc[TIMING]

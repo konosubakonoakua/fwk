@@ -5,13 +5,13 @@ ifndef::imagesdir[:imagesdir: ../images]
 
 image::fwk_logo.svg[width=60%, align=center]
 
-The FPGA Firmware Framework (or `fwk` for short) is a modular, Tcl-based framework designed to automate the creation and build processes for FPGA projects using various EDA tools.
+The FPGA Firmware Framework (or fwk for short) is a modular, Tcl-based framework designed to automate the creation and build processes for FPGA projects using various EDA tools.
 
-The main purpose of the framework is to standardize the FPGA firmware project structure and build process. A complete project is divided into smaller IP blocks (referred to as 'modules' in `fwk`), which are assembled using the framework. This abstraction allows developers to re-use modules in other projects, significantly reducing overall development time.
+The main purpose of the framework is to standardize the FPGA firmware project structure and build process. A complete project is divided into smaller IP blocks (referred to as 'modules' in fwk), which are assembled using the framework. This abstraction allows developers to re-use modules in other projects, significantly reducing overall development time.
 
 Key capabilities include:
 
-* Creating and implementing FPGA EDA tool projects by integrating standardized xref:fwk_module.adoc#ch_fwk_module[modules].
+* Creating and implementing xref:supported_tools.adoc#ch_supported_tools[FPGA EDA Tool Projects] by integrating standardized xref:fwk_module.adoc#ch_fwk_module[modules].
 * Providing a xref:command_ref.adoc#ch_fwk_prj_makefile[command-line flow], enabling continuous integration (CI) via Jenkins, GitLab CI, etc.
 * Creating intermediary representation (IR) of any custom IP's xref:addrspace.adoc#ch_addrspace[address-space] in SystemRDL and use xref:desyrdl:ROOT:index.adoc[DesyRDL] to generate synthesizable HDL code.
 * Running xref:test_verification.adoc#ch_test_verification[Verification] for modules and generating reports
@@ -22,13 +22,13 @@ Key capabilities include:
 [#fig-project-overview, title="Typical fwk Project Overview"]
 image::prj_overview.svg[width=75%, align=center]
 
-`fwk`'s core design principle is reusability. It achieves this by implementing a robust configuration mechanism for the modules it integrates.
+fwk's core design principle is reusability. It achieves this by implementing a robust configuration mechanism for the modules it integrates.
 
-<<fig-project-overview>> illustrates the typical hierarchy that can be constructed using `fwk` and the types of artifacts it can generate.
+<<fig-project-overview>> illustrates the typical hierarchy that can be constructed using fwk and the types of artifacts it can generate.
 
 == Ready to dive in? Start here!
 
-You can follow the tutorials to get familiar with the `fwk` workflow:
+You can follow the tutorials to get familiar with the fwk workflow:
 
 xref:tutorial_basic.adoc[Basic Tutorial]::
 Learn how to create a simple project with a module
@@ -46,7 +46,7 @@ xref:tutorial_vitis.adoc[Baremetal-Application with Vitis]::
 Learn how to create baremetal applications
 
 ***
-`fwk` is developed and actively maintained by the {url-msk}[MSK Group] of DESY.
+fwk is developed and actively maintained by the {url-msk}[MSK Group] of DESY.
 
 image::msk_logo.png[width=40%, align=center]
 

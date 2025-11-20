@@ -5,7 +5,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 == Contributions and Usage of fwk
 
 ***
-`fwk` is developed and actively maintained by the {url-msk}[MSK Group] of DESY.
+fwk is developed and actively maintained by the {url-msk}[MSK Group] of DESY.
 
 image::msk_logo.png[width=40%, align=center]
 
@@ -14,9 +14,9 @@ image::desy_logo.png[width=20% , align=center]
 ***
 
 
-`fwk` is used across several European national labs that deal with experimental physics setups for cutting-edge scientific and technological research. Low-Level RF (LLRF) Cavity Control, Beam-Based Feedback, RF/Laser Synchronization, Timing, and Motion Control are some of the key application areas that `fwk` supports.
+fwk is used across several European national labs that deal with experimental physics setups for cutting-edge scientific and technological research. Low-Level RF (LLRF) Cavity Control, Beam-Based Feedback, RF/Laser Synchronization, Timing, and Motion Control are some of the key application areas that fwk supports.
 
-Some of the notable facilities and projects that used and/or have contributed to `fwk` include:
+Some of the notable facilities and projects that used and/or have contributed to fwk include:
 
 // TODO: Add Links, pictures etc.
 1. European-XFEL (Hamburg, Germany)

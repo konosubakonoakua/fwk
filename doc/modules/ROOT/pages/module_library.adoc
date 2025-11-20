@@ -1,9 +1,9 @@
 [#ch_module_library]
 = Library Management & VHDL Compilation
 
-`fwk` is designed to enforce modularity by isolating modules into specific VHDL libraries. This prevents namespace collisions in VHDL (e.g., multiple modules having a `pkg_constants` package) and mirrors the logical hierarchy of the project in the synthesis/simulation tools.
+fwk is designed to enforce modularity by isolating modules into specific VHDL libraries. This prevents namespace collisions in VHDL (e.g., multiple modules having a `pkg_constants` package) and mirrors the logical hierarchy of the project in the synthesis/simulation tools.
 
-This chapter details the program flow of how `fwk` determines which library a source file belongs to.
+This chapter details the program flow of how fwk determines which library a source file belongs to.
 
 == The Concept
 
@@ -62,8 +62,8 @@ The logic inside `::fwk::addSource` is as follows:
 
 1.  It accepts a dictionary defining the source file.
 2.  It checks if the `Library` key exists *specifically for this file*.
-3.  **Most Common Case:** If the key is missing, `fwk` automatically injects the value of the module's internal `Library` variable (determined in Step 1).
-4.  **Override Case:** If the user explicitly set a library for this specific file, `fwk` uses that value, ignoring the module default.
+3.  **Most Common Case:** If the key is missing, fwk automatically injects the value of the module's internal `Library` variable (determined in Step 1).
+4.  **Override Case:** If the user explicitly set a library for this specific file, fwk uses that value, ignoring the module default.
 
 == Examples
 

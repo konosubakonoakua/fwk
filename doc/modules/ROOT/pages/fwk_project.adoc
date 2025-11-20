@@ -1,5 +1,5 @@
 [#ch_fwk_prj]
-= FWK Projects
+= fwk Projects
 
 ifndef::imagesdir[:imagesdir: ../images]
 
@@ -32,7 +32,7 @@ Each project under the framework follows the defined directory structure.
 ├── doc         (Project Documentation)
 ├── fwk         (fwk)
 ├── Jenkinsfile (Jenkinsfile for CI/CD)
-├── Makefile    (Makefile that just includes FWK entry point)
+├── Makefile    (Makefile that just includes fwk entry point)
 ├── src         (`Sources` directory)
 │   ├── hw      (Gateware sources go here)
 │   └── sw      (Software sources go here)

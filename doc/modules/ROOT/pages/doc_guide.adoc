@@ -1,7 +1,7 @@
 [#ch_doc_guide]
 = Documentation Guide
 
-`fwk` modules follow the __Documentation as Code__ approach.
+fwk modules follow the __Documentation as Code__ approach.
 
 This means the documentation is keep together with the code in the same repository.
 Documentation is written with text-based files with defined syntax, like Markdown, ReSt, LaTex, AsciiDoc...
@@ -35,7 +35,7 @@ Please note that not all AsciiDoc features are supported by GitLab and GitHub.
 Each module and each project should have its own documentation.
 All the documentation files should be placed in the **doc/** folder.
 
-FWK can automatically generate documentation.
+fwk can automatically generate documentation.
 `.pdf` can be generated with the asciidoctor-pdf
 `html` static site can be generated with Antora.
 
@@ -47,7 +47,7 @@ It should just include sources from Antora modules.
 For Antora directory structure please follow link:https://docs.antora.org/antora/latest/standard-directories/[Antora documentation].
 
 [NOTE]
-If there is no default doc structure in the project FWK will create it.
+If there is no default doc structure in the project fwk will create it.
 
 Default project documentation tree is presented below:
 
@@ -126,7 +126,7 @@ Extensions required:
 Installation of Antora and AsciiDoctor with extinctions may sometimes become time consuming and problematic.
 For easy of use and stable environment there are ready docker images.
 
-If docker images are installed on system, FWK prefers to run documentation generation over docker.
+If docker images are installed on system, fwk prefers to run documentation generation over docker.
 
 If you have already docker installed. Just install images with two commands:
 
