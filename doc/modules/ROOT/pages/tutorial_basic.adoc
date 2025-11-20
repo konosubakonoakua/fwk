@@ -1,5 +1,6 @@
 [#ch_tutorial_basic]
 = Basic Tutorial
+ifndef::imagesdir[:imagesdir: ../images]
 :url-module-a: https://gitlab.desy.de/fpgafw/mod/tutorial/module_a
 :url-module-a-tcl: https://gitlab.desy.de/fpgafw/mod/tutorial/module_a/-/blob/main/tcl/main.tcl
 

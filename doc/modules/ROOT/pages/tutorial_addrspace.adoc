@@ -1,18 +1,28 @@
 [#ch_tutorial_address_space]
 = Address Space Tutorial
+ifndef::imagesdir[:imagesdir: ../images]
+
 :url-module-b: https://gitlab.desy.de/fpgafw/mod/tutorial/module_b
 :url-module-b-tcl: https://gitlab.desy.de/fpgafw/mod/tutorial/module_b/-/blob/main/tcl/main.tcl
 
-In this tutorial, we'll see a use case how a module can instantiate another DESY Module (Timing) and handle its address space using DesyRDL.
+Modules can instantiate other modules inside while mapping their instantiated modules address space into their own address space. This tutorial shows how to achieve this using DesyRDL inside `fwk` projects. 
 
-== Prerequisites
+Before starting this tutorial, it is advisable to go through xref:desyrdl:ROOT:index.adoc[Main Documentation of DesyRDL]. 
 
-Ensure the following are installed and accessible in your system path:
+In short, DesyRDL generates the necessary `compiled` address map along with synthesizble HDL files that handle the address decoder. This is a significantly better way to create registers since users only have to define the registers using an industry standard language (SystemRDL) and `fwk` makes sure DesyRDL generated files gets added to the project in a proper way. (eg. making sure the libraries are set correct etc.)
 
-* **Git**
-* **GNU Make**
-* **Tcl** (often shipped with vendor tools as `xtclsh` or `tclsh`)
-* **Vendor Tool** (e.g., Xilinx Vivado)
+[#fig-tutorial-address-space, title="Overview of the Project"]
+image:tutorial_address_space.svg[width=70%, align=center]
+
+<<fig-tutorial-adress-space>> shows how the entire workspace looks like from the top view. 
+
+In this tutorial, we'll use a single module called `module_b` which also has a dependent module called `Timing`
+
+Timing module is coming from DESY. This module is actively used across many projects. For more information please visit Timing Module Documentation.
+
+Both `module_b` and `Timing` modules uses DesyRDL to generate its communication bus (in this case it is set to `AXI4-Lite`) along with registers defined with SystemRDL file. 
+
+`module_b` instantiates `Timing` module in VHDL and it connect to its AXI4-Lite decoder.
 
 == 1. Setup and Environment
 
@@ -29,14 +39,8 @@ make env
 
 == Inspecting the (`project.tcl`)
 
-We can see from this project that there are two modules inside the `src` directory. 
-
-* `module_b`
-* `Timing`
-
-Timing module is coming from DESY. This IP is actively used across many projects. For more information please visit Timing Module Documentation.
-
-module_b uses Timing in its own logic
+Very similar to xref:tutorial_basic.adoc#ch_tutorial_basic[Basic Tutorial], we are adding the `module_b`
+using the `addModule` command. What's new here is, we now need to add the `module_b` address space into the main project address space `::fwk::addr::`. This is achieved with `addAddressSpace` command.
 
 [source,tcl,title=./tcl/project.tcl]
 ----
@@ -83,12 +87,7 @@ proc doOnInit  {} {
 }
 ----
 
-**What happens here:**
-
-* Setting core `fwk` Tcl parameters:
-** We are seeing that `::fwk::addr::TypesToGen` and `::fwk::addr::TypesToAdd` gets set. These parameters tell `fwk` to generate which files. (In this case, we want to generate VHDL and map files while only adding VHDL files into Vivado Project)
-* **`addModule`**: Creates a new namespace `::fwk::src::ins_module_b` and sources the module's Tcl file while overriding its default configuration dictionary
-* **`addAddressSpace`**: Adds the address space of `module_b`. This address space also includes the address space of `Timing` module.
+All modules start their addresses from 0. For demonstration purposes, let's place `module_b`'s address space at an offset. (`0x00800000` in this case).
 
 == Inspecting `module_b Tcl script`
 
@@ -128,8 +127,11 @@ proc doOnInit {} {
 }
 ----
 
+Just like how we added `module_b` address space to global tree, here, we see that `module_b` attaches the `Timing` modules address space into its own. 
+
 == Inspecting `module_b Register definitions (.rdl)`
 
+SystemRDL files need to be chain as well in order for DesyRDL to correctly map module address spaces into each other. This can be seen inside the `module_b` `module.rdl` file: 
 
 [source, verilog,title=./src/hw/module_b/rdl/module_b.rdl]
 ----
