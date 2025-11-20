@@ -1,205 +1,191 @@
-[#ch_tutorial_addrspace]
+[#ch_tutorial_address_space]
 = Address Space Tutorial
-ifndef::imagesdir[:imagesdir: ../images]
+:url-module-b: https://gitlab.desy.de/fpgafw/mod/tutorial/module_b
+:url-module-b-tcl: https://gitlab.desy.de/fpgafw/mod/tutorial/module_b/-/blob/main/tcl/main.tcl
 
+In this tutorial, we'll see a use case how a module can instantiate another DESY Module (Timing) and handle its address space using DesyRDL.
 
-// TODO: 
-Step 1: ????
+== Prerequisites
 
-Step 5: Explain tcl stuff about address space 
-Step 5: Create project and show the map files 
-Step 5: Show the HDL side
-Step 6: Point to og docs about desyrdl - fwk interaction
+Ensure the following are installed and accessible in your system path:
 
+* **Git**
+* **GNU Make**
+* **Tcl** (often shipped with vendor tools as `xtclsh` or `tclsh`)
+* **Vendor Tool** (e.g., Xilinx Vivado)
 
-This tutorial expands the basic tutorial by introducing a module into a project that comes with its own address space definition. `example_desyrdl` module will be used to show how FWK and DesyRDL gets used together. `example_desyrdl` module is developed at MSK-DESY to show capabilities of DesyRDL.
+== 1. Setup and Environment
 
+Unlike the basic tutorial, we will simply checkout the pre existing project. 
 
-== Adding example_desyrdl into the project
-
-After completing the Basic Tutorial, change directory into `./fwk` and recursively initialize the submodules. This step is necessary to get other required tools sources (eg. DesyRDL)
-
-[source,shell]
+[source, bash]
 ----
-cd fwk
+# Clone the complete tutorial project
+git clone https://gitlab.desy.de/fpgafw/fwk.git
+cd tutorial_adddress_space
 git submodule update --init --recursive
-----
-
-Then, prepare a Python Virtual Environment `env`. This can be achieved by running the makefile from the project (`demo`) root directory. The below command, among performing several configuration tasks, fetches and installs other needed python packages.
-
-[source,shell]
-----
-cd ..
 make env
 ----
 
-Next step is to clone the `example_desyrdl` into the project sources folder (`./src`)
+== Inspecting the (`project.tcl`)
 
-[source,shell]
-----
-git clone git@gitlab.desy.de:fpgafw/mod/test/example_desyrdl.git src/example_desyrdl
-----
+We can see from this project that there are two modules inside the `src` directory. 
 
+* `module_b`
+* `Timing`
 
-Just like in the basic tutorial, add the `main.tcl` file of `example_desyrdl` into `tcl/project.tcl`
+Timing module is coming from DESY. This IP is actively used across many projects. For more information please visit Timing Module Documentation.
 
-* open tcl/project.tcl
-* edit the `init{}` procedure as follows
+module_b uses Timing in its own logic
 
 [source,tcl,title=./tcl/project.tcl]
 ----
-proc init {} {
-  addSrcModule app ${::fwk::ProjectPath}/src/app_demo/tcl/main.tcl
-  addSrcModule example_desyrdl ${::fwk::ProjectPath}/src/example_desyrdl/tcl/main.tcl
+proc doOnInit  {} {
+
+  # Setting core fwk variables
+  # DesyRDL should generate VHDL and Map files
+  set ::fwk::addr::TypesToGen {vhdl map}
+  # DesyRDL should add VHDL and Map files into the Project
+  set ::fwk::addr::TypesToAdd {vhdl}
+
+  # Set Global search path for the modules and libraries
+  # Currently both is pointed to the same directory
+  set ::fwk::LibPath "${::fwk::ProjectPath}/src/hw"
+  set ::fwk::SrcPath "${::fwk::ProjectPath}/src/hw"
+  # defaultlib is the default string of Vivado
+  set ::fwk::DefLibrary "defaultlib";
+
+  # Prepare Configuration dictionary for module_b
+  set module_b_config \
+    [dict create \
+        CFG_COUNTER_WIDTH  $::fwk::CFG_COUNTER_WIDTH \
+      ]
+
+  # Add 'module_b' to ::fwk::src:: namespace
+  addModule [dict create InstanceName "ins_module_b" File "../src/hw/module_b/tcl/main.tcl" Config $module_b_config]
+
+  # Top VHDL entity comes from module_b module
+  setTop [ins_module_b::getTop]
+
+  # add the Address Space of module_b into the project
+  # with a certain offset (0x00800000)
+  addAddressSpace [dict create \
+                  Type        "module" \
+                  Id          "ins_module_b" \
+                  Name        "ins_module_b" \
+                  Parent      "" \
+                  Address     0x00800000 \
+                  Size        8M \
+                  Channel     0 \
+                  ChannelSel  0 \
+                ]
+
+}
 ----
 
-== Inspecting the example_desyrdl module's address space
+**What happens here:**
 
-We can see how example_desyrdl module's address space looks like by opening its SystemRDL file
+* Setting core `fwk` Tcl parameters:
+** We are seeing that `::fwk::addr::TypesToGen` and `::fwk::addr::TypesToAdd` gets set. These parameters tell `fwk` to generate which files. (In this case, we want to generate VHDL and map files while only adding VHDL files into Vivado Project)
+* **`addModule`**: Creates a new namespace `::fwk::src::ins_module_b` and sources the module's Tcl file while overriding its default configuration dictionary
+* **`addAddressSpace`**: Adds the address space of `module_b`. This address space also includes the address space of `Timing` module.
 
-[source,c,title=./src/example_desyrdl/rdl/example_desyrdl.rdl]
+== Inspecting `module_b Tcl script`
+
+Let's examine the `module_b` Tcl script:
+
+[source,tcl,title=./src/hw/module_b/tcl/main.tcl]
 ----
-`include "example_desyrdl.vh" //automatically created and added by fwk with conf variables such a C_VERSION ...
+setName        "module_b"
+setInfo VENDOR "DESY"
 
-/* default values of defined variables */
-`ifndef C_ID
-`define C_ID 0x1FF00002
-`endif
-`ifndef C_VERSION
-`define C_VERSION 0x00000000
-`endif
+proc doOnInit {} {
 
-/*
- module a address space
- */
-addrmap example_desyrdl {
-  name = "example DesyRDL address space";
-  desyrdl_interface = "AXI4L";
+  addConfigAsHdl
 
-  reg {
-    desc="Module Identification Number";
-    default sw = r;
-    default hw = r;
-    field {} data[32] = `C_ID;
-  } ID @0x00;
+  # Add all the .vhd files under ../hdl directory
+  addSource [dict create File ../hdl/*.vhd Type "vhdl"]
 
-  reg {
-    desc="Module Version Number";
-    default sw = r;
-    default hw = r;
-    field {} changes [8] =  `C_VERSION & 0x000000FF;
-    field {} patch [8]   = (`C_VERSION & 0x0000FF00) >> 8;
-    field {} minor [8]   = (`C_VERSION & 0x00FF0000) >> 16;
-    field {} major [8]   = (`C_VERSION & 0xFF000000) >> 24;
-  } VERSION @0x04;
+  # Add sources from 'desy_vhdl' library to the module.
+  addSource [dict create File $::fwk::LibPath/desy_vhdl/hdl/common/pkg_common_*.vhd Type "vhdl" Library "desy"]
 
-  reg {
-    desc = "scratch register, only SW can write, default value 0xA at address 0x10";
-    default sw = rw;
-    default hw = r;
-    default swacc;
-    default swmod;
-    field {} data[32] = 0x0000000A;
-  } SCRATCH @0x10;
+  # Mark the Top VHDL entity
+  setTop module_b_top
 
-  reg {
-    desc = "test register, SW and HW can write, we flag needed to trigger write from hw";
-    default sw = rw;
-    default hw = rw;
-    default we = true;
-    default swacc;
-    default swmod;
-    field {} data[32] = 0x0000000B;
-  } TEST ;
+  # Create configuration dictionary for Timing Module
+  set module_timing_config \
+    [dict create \
+        CFG_ID          [expr {0x55500066}] \
+        CFG_OUT_TRG_CNT 3 \
+    ]
 
-  reg {
-    desc = "2D test register, only SW can write, HW reads";
-    default sw = rw;
-    default hw = r;
-    field {} data[32] = 0x0000001B;
-  } TABLE [12] ;
+  # Add 'timing' module with 'addModule' command to the module_b:: namespace
+  addModule [dict create InstanceName "ins_timing" File $::fwk::LibPath/timing/tcl/main.tcl Config $module_timing_config]
 
-  reg {
-    desc = "2D test register, only HW can write, SW can read, external register";
-    default sw = r;
-    default hw = w;
-    field {} data[32] ;
-  } CLK_FREQ [4] ;
+  # Construct the address space of module_b (attach Timing module to it as well)
+  addAddressSpace [dict create Type "rdl"     Id "module_b"     File "../rdl/module_b_address_space.rdl"]
+  addAddressSpace [dict create Type "module"  Id "ins_timing"   Parent "module_b"]
+}
+----
 
-  reg COEF { // definition of register with no instantiation, type only, fixed type: 1.1.16
-    desc = "coeffitients";
-    default sw = rw;
-    default hw = r;
-    desyrdl_data_type = "fixed16"; // by default all are uint, types: int, uint, fixed<#>, ufixed<#>, float
-    field {} coef[18] ;
-  };
+== Inspecting `module_b Register definitions (.rdl)`
 
-  COEF SSP_A[2][2]; // instantiate 3D 2x2 table of coefficients
-  SSP_A->desc = "3D resiters with fixed point coefficients";
 
-  reg INFO { //define type of register and instantiate the same time 2D table
-    default sw = rw;
-    default hw = r;
-    field {} data[32];
-  } INFO[2] ;
+[source, verilog,title=./src/hw/module_b/rdl/module_b.rdl]
+----
+`include "module_b.vh" 
 
-  INFO INFO_NEW[4]; // new 4D table of INFO register
-  INFO_NEW.data->reset = 32'd10; // change default value of data filed of INFO register type
+addrmap module_b {
 
-  external mem { // memory, always external for HW implementation
-    desc = "Test memory 1";
-    memwidth = 32;
-    mementries = 64;
-  } MEM_TEST1;
+  desyrdl_generate_hdl = true;
+  desyrdl_interface    = "AXI4L";
 
-  external mem {
-    desc = "Test memory 2";
-    memwidth = 18;
-    mementries = 128;
-    desyrdl_data_type = "fixed16";
-  } MEM_TEST2;
+  reg  {
+    desc = "Enable register";
+    field {
+      sw = r;
+      hw = w;
+      reset = 0x0;
+    } data[1];
+  } ENABLE[10];
+
+  reg  {
+    desc = "Counter";
+    field {
+      sw = r;
+      hw = w;
+      reset = 0x0;
+    } data[`CFG_COUNTER_WIDTH];
+  } COUNTER_REGISTER;
+
+  // Instantiate the Timing Module address map
+  timing ins_timing;
 
 };
 ----
 
-This address space starts by including a Verilog Header file called ```example_desyrdl.vh```. This file gets automatically generated by FWK when module gets introduced to FWK's address space. Through this file, users can influence the properties of registers from the project configuration. This section will be described on later stages on the tutorial.
+There are three important things to watch out:
 
-We also see `C_ID` and `C_VERSION` registers defined on a fixed addresses. This is a culture in MSK-DESY to always attach identification and git version information to the beginning of the module address space. These registers are important for higher level software to verify that it is working with the correct version and configuration of the module. As can be seen in code, they are using the Verilog macros coming from the `example_desyrdl.vh` (`C_VERSION` and `C_ID`)
+1. `CFG_COUNTER_WIDTH` verilog macro
+2. ``include "module_b.vh"` statement at the top.
+3. `timing ins_timing`  at the bottom.
 
-Pay attention to the line `desyrdl_interface = "AXI4L";`. This line tells the DesyRDL to generate AXI4-Lite interface for the module ie. Address Decoder will have AXI4-Lite interface. Users can comment that out if custom decoder will be used.
 
-== Adding example_desyrdl address space into FWK
+From the basic tutorial, we know that `CFG_COUNTER_WIDTH` is coming from the Tcl configuration world. ( achieved with `setConfig` on module.tcl)
 
-If we create the project once again with `make project cfg=default` and view it with `make gui cfg=default`, we'll see that example_desyrdl module gets added to the project, however some files under the hood are missing. This is because we have not told FWK to generate and add the necessary address space related files into the project.
+"module_b.vh" is generated by `fwk` and it is introduced into the DesyRDL workspace. This is the precise location how configuration parameters can start to effect the register properties.
 
-This can be achieved setting the `::fwk::addr::TypesToGen` and `::fwk::addr::TypesToAdd` variables on the `init{}` procedure of `project.tcl`
+We can see how `CFG_COUNTER_WIDTH` is effecting `COUNTER_REGISTER` register data width.
 
-[source,tcl,title=./tcl/project.tcl]
+Modules describe their register space using `SystemRDL` however the VHDL file that handles logic gets generated by DesyRDL depending on the Bus Type selection (`AXI4L` or `IBUS` etc.). This is evident in the line:
 ----
-  set ::fwk::addr::TypesToGen {vhdl map}
-  set ::fwk::addr::TypesToAdd {vhdl}
-----
-
-We are telling FWK to generate VHDL and map files and add only the VHDL files into the project.
-
-Next step is to add the `example_desyrdl` register space into the project main address space. This is done by editing the `setAddressSpace` procedure on `project.tcl`
-
-[source,tcl,title=./tcl/project.tcl]
-----
-proc setAddressSpace {} {
-  addAddressSpace ::fwk::AddressSpace "example_desyrdl" ARRAY {C0 0x00800000 8M} example_desyrdl::AddressSpace
-}
+desyrdl_interface    = "AXI4L";
 ----
 
-Here we are simply adding the example_desyrdl type into the `::fwk::AddressSpace` instance. `C0` indicates that this is Access Channel 0. There is also a arbitary offset that we introduce (0x00800000) with a 8 MB of range.
+Beauty here is that modules can create different memory mapped busses depending on their configurations. In our example, we'll go with `AXI4.Lite`
+
+== Generated VHDL packages from DesyRDL
+
+If we create the Vivado Project, we'll see how DesyRDL generated AXI4.Lite address decoders are placed inside the project along with necessary packages (eg. `pkg_module_b.all` that carries all the DesyRDL entites).
 
 
-== Viewing the generated VHDL
-
-Now we can re-create the project once again and see that FWK has added the necessary files which was used inside the `example_desyrdl_top` entity. We see a axi4-lite decoder as well as each register showing up as a separate VHDL entity.
-
-image::desyrdl_generated_files.png[]
-
-== Conclusion
-
-We have now added two different modules into a project and saw how FWK generates necessary HDL files out from SystemRDL files. For more in depth information please visit the main documentation page. Next tutorial will show more complex setup with real BSP layer.
