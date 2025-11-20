@@ -144,7 +144,7 @@ proc ::fwk::doc::genAntora {args} {
 
   set cmdToRunDocker \
     [list \
-       docker run -u $user \
+       docker run --network host -u $user \
        -v ${::fwk::ProjectPath}:/${::fwk::ProjectPath} -w ${::fwk::ProjectPath} --rm \
        -t $dockerImageName ]
   set cmdToRunDocker [concat $cmdToRunDocker $cmdToRun]
@@ -211,12 +211,21 @@ proc ::fwk::doc::genAntoraPlaybook {} {
   puts $antoraPlaybook "  sources:"
   puts $antoraPlaybook "    - url: ${::fwk::ProjectPath}"
   puts $antoraPlaybook "      branches: HEAD"
-  # puts $antoraPlaybook "      start_path: doc"
+  puts $antoraPlaybook "      version: true"
   puts $antoraPlaybook "      start_paths:"
   puts $antoraPlaybook "      - doc"
 
   #set nl [::fwk::createNamespacesList ::fwk::src]
-  set nl [::fwk::utils::listns ::fwk::src]
+  # set nl [::fwk::utils::listns ::fwk::src]
+  # Get list of Source Modules
+  set srcModules [::fwk::utils::listns ::fwk::src]
+
+  # Get list of IP Modules (check if namespace exists first)
+  set ipModules {}
+  if {[namespace exists ::fwk::ip]} {
+    set ipModules [::fwk::utils::listns ::fwk::ip]
+  }
+  
   set modPaths {}
 
   # Process source modules
@@ -299,7 +308,7 @@ proc ::fwk::doc::genAdocReg {} {
     puts $topFile "[string repeat * $level] ${instanceName} ($id)"
 
     foreach child_id [dict keys [dict get $node Children]] {
-      puts_tree_recurs $tree $child_id [expr {$level + 1}] $topFile
+      puts_tree_recurs $tree $child_id [expr {$level + 2}] $topFile
     }
   }
   #
