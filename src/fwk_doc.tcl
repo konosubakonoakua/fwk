@@ -215,9 +215,6 @@ proc ::fwk::doc::genAntoraPlaybook {} {
   puts $antoraPlaybook "      start_paths:"
   puts $antoraPlaybook "      - doc"
 
-  #set nl [::fwk::createNamespacesList ::fwk::src]
-  # set nl [::fwk::utils::listns ::fwk::src]
-  # Get list of Source Modules
   set srcModules [::fwk::utils::listns ::fwk::src]
 
   # Get list of IP Modules (check if namespace exists first)
@@ -308,7 +305,7 @@ proc ::fwk::doc::genAdocReg {} {
     puts $topFile "[string repeat * $level] ${instanceName} ($id)"
 
     foreach child_id [dict keys [dict get $node Children]] {
-      puts_tree_recurs $tree $child_id [expr {$level + 2}] $topFile
+      puts_tree_recurs $tree $child_id [expr {$level + 1}] $topFile
     }
   }
   #
@@ -332,7 +329,6 @@ proc ::fwk::doc::genAdocReg {} {
     puts $topFile "skinparam usecaseBorderThickness 0.4"
     puts $topFile "skinparam defaultFontSize 12"
     puts $topFile "skinparam rectangleBorderThickness 1"
-    puts $topFile "* Access channel ${channel_id}"
 
     puts_tree_recurs ${::fwk::src::AddressSpace} $root_indx 1 $topFile
 
@@ -341,7 +337,6 @@ proc ::fwk::doc::genAdocReg {} {
   }
 
   dict for {channel_id channel} [dict get ${::fwk::src::AddressSpace} Channels] {
-    # puts $topFile "\nxref:ch_${accessChannel}_address_map.adoc\[Access channel $accessChannel\]\n"
     puts $topFile "\ninclude::ch_${channel_id}_address_map.adoc\[Access channel $channel,leveloffset=1\]\n"
   }
 
@@ -361,7 +356,6 @@ proc ::fwk::doc::genAdocReg {} {
   dict for {channel_id channel} [dict get ${::fwk::src::AddressSpace} Channels] {
     set chFile [open [file join $::fwk::addr::ArtifactsPath adoc ch_${channel_id}_address_map.adoc] w]
 
-    puts $chFile "= Access channel $channel_id\n"
     set root_indx [dict get $channel RootNode]
     puts_module_recurs ${::fwk::src::AddressSpace} $root_indx 1 $chFile
     # foreach nodeId [dict keys $nodes] {
