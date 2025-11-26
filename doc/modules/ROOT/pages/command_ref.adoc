@@ -6,6 +6,13 @@
 Using `make` commands, users execute all framework tasks.
 Below is the list of targets fwk supports:
 
+[NOTE]
+====
+For make to work correctly with fwk, a file in the projects root directory called `Makefile` is required that includes fwk/Makefile.
+This file is automatically created for you in case you choose to initialize your project as described in the xref:tutorial_basic.adoc#ch_project_init[basic tutorial].
+All make calls shown here are then done from the projects root directory.
+====
+
 == Help
 
 [source,bash]

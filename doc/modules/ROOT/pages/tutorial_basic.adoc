@@ -31,6 +31,7 @@ git submodule update --init --recursive
 cd ..
 ----
 
+[#ch_project_init]
 == 2. Project Initialization
 
 fwk provides a helper script to generate the standardized directory structure. Open the terminal and run the command from the project directory (`./tutorial_basic/`).
