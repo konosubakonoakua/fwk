@@ -93,7 +93,7 @@ Life cycle hooks allow modules to inject custom Tcl logic at specific stages of 
 
 ==== Execution Order (Bottom-Up)
 
-Hooks are executed in **reverse hierarchical order** (Child $\rightarrow$ Parent).
+Hooks are executed in **reverse hierarchical order** (Child -> Parent).
 This ensures that dependencies (submodules) are configured or built *before* the modules that rely on them.
 
 ==== Hook Reference
