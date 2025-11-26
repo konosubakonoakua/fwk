@@ -17,6 +17,7 @@
 ** xref:tutorial_basic.adoc[Basic Tutorial]
 ** xref:tutorial_addrspace.adoc[Address Space Tutorial]
 ** xref:tutorial_verification.adoc[Test and Verification Tutorial using CocoTB]
+** xref:tutorial_vitis.adoc[Vitis Tutorial using fwk]
 * xref::CHANGELOG.adoc[CHANGELOG]
 * xref::license.adoc[License and Copyrights]
 * xref::contributions.adoc[Contributions and Development Guide]
