@@ -11,9 +11,9 @@ This chapter details the architecture of this mechanism, from the hierarchical t
 
 fwk needs a configuration file at the beginning of every framework task. This configuration file essentially dictates how the entire project should be build.
 
-Each project has to define at least one configuration file (usually located under `<project-root>/cfg/default.cfg`
+Each project has to define at least one configuration file (usually located under `<project-root>/cfg/default.cfg`).
 
-Users can select withy configuration file fwk should select using `cfg=` parameter on the `make` call. 
+Users can select which configuration file fwk should select using `cfg=` parameter on the `make` call.
 
 [source, console]
 ----
@@ -22,17 +22,20 @@ make cfgFile=./cfg/<configuration>.cfg <COMMAND>
 
 See xref:command_ref.adoc#ch_fwk_prj_makefile[ Command Reference] for the complete list.
 
-.Mandatory fwk parameters that needs to be set at <configuration>.cfg:
+.Mandatory fwk parameters that need to be set in a <configuration>.cfg file:
 {sp}
 [cols="25s,75",caption=,frame=none,grid=none,stripes=none]
 |===
-|ProjectName | defines the project name
-|ProjectConf | defines the project configuration name
+|ProjectName | defines the project name.
+|ProjectConf | defines the project configuration name.
 |ProjectTcl  | defines the main Tcl entry point for fwk. This Tcl defines the Root of the module hierarchy.
-|ToolType    | defines tool that has to be used with current configuration, e.g. ToolType=vivado. Please see the xref:ch_supported_tools.adoc#fwk_vendor_tools_tab[Supported EDA Tools].
+|ToolType    | defines the tool that has to be used with the current configuration, e.g. ToolType=vivado. Please see the xref:supported_tools.adoc#ch_supported_tools[Supported EDA Tools].
 |===
 
-fwk uses the `ProjectName` `ProjectConf` parameters to create project build name: `{ProjectName}_{ProjectConf}`
+[NOTE]
+====
+fwk uses the `ProjectName` and `ProjectConf` parameters to create the project build name as follows: `{ProjectName}_{ProjectConf}`
+====
 
 .Default configuration file
 ====
@@ -64,7 +67,7 @@ CustomVar=value
 
 == Module Configuration
 
-Each module in fwk should define a configuration parameters. This can be achieved with using fwks Tcl procedure xref:tcl_api_reference.adoc#ch_tcl_api_reference_config[setConfig]
+Each module in fwk should define configuration parameters. This can be achieved with using fwks Tcl procedure xref:tcl_api_ref.adoc#ch_tcl_api_ref_setConfig[setConfig]
 
 .module.tcl
 [source, tcl]
@@ -89,7 +92,10 @@ After the project creation phase, the generated HDL packages will be located und
 `./prj/<ProjectName>_<ProjectConf>/<ProjectName>_<ProjectConf>.hdl_config/<ModuleName>/pkg_<ModuleInstName>_config.vhd`
 ----
 
-INFO: Currently only VHDL is supported for exporting configuration parameters.
+[NOTE]
+====
+Currently only VHDL is supported for exporting configuration parameters.
+====
 
 === Referencing Configuration Parameters
 
@@ -152,10 +158,10 @@ proc doOnInit {} {
 
   if { [getConfig CFG_FPGA_ARCH] == "Kintex7" } {
     # Do something specific to AMD-Kintex-7 Architecture
-  } elif { [getConfig CFG_FPGA_ARCH] == "Ultrascale" } {
+  } elseif { [getConfig CFG_FPGA_ARCH] == "Ultrascale" } {
     # Do something specific to AMD-Ultrascale Architecture
   } else {
-    # Do something when architecture is not Kintex-7 and Ultrscale
+    # Do something when architecture is not Kintex-7 nor Ultrscale
   }  
 }
 ----
