@@ -3,8 +3,11 @@
 ifndef::imagesdir[:imagesdir: ../images]
 :url-module-a: https://gitlab.desy.de/fpgafw/mod/tutorial/module_a
 :url-module-a-tcl: https://gitlab.desy.de/fpgafw/mod/tutorial/module_a/-/blob/main/tcl/main.tcl
+:url-rust-hdl: https://rust-hdl.org/
+:url-vhdl-ls: https://marketplace.visualstudio.com/items?itemName=hbohlin.vhdl-ls
+In this basic tutorial, we'll take a look at how a simple fwk project is constructed, configured, and built. Idea is simple. Take an existing module and integrate it into the fwk project workspace.
 
-In this basic tutorial, we'll take a look at how a simple fwk project is constructed, configured, and built.
+image:tutorial_basic_overview.png[width=70%, align=center]
 
 == Prerequisites
 
@@ -13,7 +16,7 @@ Ensure the following are installed and accessible in your system path:
 * **Git**
 * **GNU Make**
 * **Tcl** (often shipped with vendor tools as `xtclsh` or `tclsh`)
-* **Vendor Tool** (e.g., Xilinx Vivado)
+* **Vendor Tool** (First this tutorial: Xilinx Vivado (any version))
 
 == 1. Setup and Environment
 
@@ -41,7 +44,20 @@ fwk provides a helper script to generate the standardized directory structure. O
 ./fwk/scr/init_fwk_prj.sh tutorial_basic
 ----
 
-This generates the following standard structure under project root directory:
+You'll be briefly greeted with a message asking if you want to generate also Yocto related files, for now, we'll skip this option:
+
+[source, bash]
+----
+------------------------------------------------------------
+Initialized firmware framework project with basic structure.
+Set default configuration variables in cfg/default.cfg
+and add module sources in tcl/project.tcl
+------------------------------------------------------------
+Initialize Yocto config and meta-hdf layer? [y/n] n
+Skipping Yocto initialization
+----
+
+This generates the following xref:fwk_project.adoc#fig_fwk_prj_structure[standarized directory structure] under project root directory:
 
 [source]
 ----
@@ -59,7 +75,7 @@ This generates the following standard structure under project root directory:
     └── project.tcl
 ----
 
-**Crucial Step:** Before creating a project, you must set up the local Python virtual environment. This installs the necessary packages (like Jinja2 and DesyRDL) required to generate address maps and render templates.
+**Crucial Step:** Before creating a project, you must set up the local Python virtual environment. This installs the necessary packages (like Jinja2 and DesyRDL) required to generate address maps and render templates. More information on xref:command_ref.adoc#ch_env_setup[`make env` and `make env_dev` commands on fwk]
 
 [source, bash]
 ----
@@ -87,7 +103,7 @@ A xref:fwk_module.adoc#ch_fwk_module[Module] is a self-contained block of firmwa
 
 [source, bash]
 ----
-git submodule add https://gitlab.desy.de/fpgafw/mod/tutorial/module_a src/hw/module_a
+git clone https://gitlab.desy.de/fpgafw/mod/tutorial/module_a src/hw/module_a
 ----
 
 Inspect link:{url-module-a-tcl}[Module Tcl script of module_a]. You will see it uses xref:tcl_api_ref.adoc#ch_tcl_api_ref_addSource[addSource] to include VHDL files and xref:tcl_api_ref.adoc#ch_tcl_api_ref_setConfig[setConfig] to define default parameters.
@@ -108,11 +124,9 @@ Open `tcl/project.tcl` and modify the `doOnInit` procedure. This hook runs durin
 ----
 proc doOnInit  {} {
   # Setting fwk variables
-  set ::fwk::addr::TypesToGen {vhdl map}
-  set ::fwk::addr::TypesToAdd {vhdl}
   set ::fwk::LibPath "${::fwk::ProjectPath}/src/hw"
   set ::fwk::SrcPath "${::fwk::ProjectPath}/src/hw"
-  set ::fwk::DefLibrary "defaultlib"; # defaultlib is the default value if variable not set
+  set ::fwk::DefLibrary "defaultlib"; # defaultlib is the default name for Vivado VHDL library
 
   # Create configuration for module_a
   set module_a_config \
@@ -122,7 +136,7 @@ proc doOnInit  {} {
       ]
   
   # Add module_a with it's configuration
-  addModule [dict create InstanceName "ins_module_a" File "../src/hw/module_a/tcl/main.tcl" Config $module_a_config]
+  addModule [dict create InstanceName ins_module_a File "${::fwk::SrcPath}/module_a/tcl/module.tcl" Config "$module_a_config"]
 
   # Top VHDL file comes from module_a module.
   setTop [ins_module_a::getTop]
@@ -145,6 +159,17 @@ proc doOnCreate {} {
 
 1.  **`addModule`**: Creates a new namespace `::fwk::src::my_counter` and sources the module's Tcl file.
 2.  **`Config` Override**: The dictionary passed here overrides the default `setConfig` values found inside `module_a`.
+
+We would like to influence the `CFG_COUNTER_WIDTH` all the way from the top which is `default.cfg` file by adding the following line:
+
+[source, bash, title=./cfg/default.cfg]
+----
+ProjectName=tutorial_basic
+ProjectConf=default
+ProjectTcl=tcl/project.tcl
+ToolType=vivado
+CFG_COUNTER_WIDTH=16
+----
 
 == 6. Configuration Data Flow
 
@@ -180,6 +205,7 @@ As can be seen, fwk already injects other useful information into this package s
 Now that the structure is defined, use `make` commands to drive the vendor tool.
 
 === Create the Project
+
 This creates the vendor project files (e.g., `.xpr`) in the `prj/` directory.
 
 [source, bash]
@@ -187,13 +213,29 @@ This creates the vendor project files (e.g., `.xpr`) in the `prj/` directory.
 make cfgFile=./cfg/default.cfg project
 ----
 
-=== Verify in GUI
-Open the vendor tool GUI to inspect the hierarchy and sources.
+From this point onwards, you can easily switch any configuration parameter (eg. `ToolType`) from the `make` command directly. Below is an example how to create link:{url-rust-hdl}[RustHDL] project on top of the default configuration.
+
+[source, bash]
+----
+make cfgFile=./cfg/default.cfg project ToolType=rust_hdl
+----
+
+TIP: You can use {url-vhdl-ls}[Visual Studio Code with the VHDL-LS Plugin] to view the entire project with all the libraries are mapped to the project after creating {url-rust-hdl}[RustHDL] project. (`vhdl_ls.toml` file will be generated at the Project Root Directory.)
+
+
+=== Verify in Vivado GUI
+
+Open the Vivado GUI to inspect the hierarchy and sources. We can see that `pkg_module_a_config.vhd` and `module_a_cstr.xdc` is succesfully integrated into Vivado project.
+
+IMPORTANT: Pay attention how every VHDL file is added to the Library `ins_module_a`. For more info on xref:module_library.adoc#ch_module_library[usage of VHDL Libraries inside fwk project please visit here].
 
 [source, bash]
 ----
 make cfgFile=./cfg/default.cfg gui
 ----
+
+[title="Generated Vivado Project"]
+image:tutorial_basic_vivado.png[]
 
 === Build Artifacts
 Run synthesis and implementation to generate the bitstream.

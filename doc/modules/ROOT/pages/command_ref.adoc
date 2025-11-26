@@ -21,6 +21,7 @@ make
 ----
 Prints the default help message, listing the most common targets and usage.
 
+[#ch_env_setup]
 == Environment Setup
 
 These targets set up the local Python virtual environment (`.venv`) required by the framework.
