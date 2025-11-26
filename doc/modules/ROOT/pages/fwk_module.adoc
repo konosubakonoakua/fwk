@@ -21,6 +21,7 @@ To achieve this, a module encapsulates:
 * **Configuration:** Parameters to customize behavior (e.g., `C_DATA_WIDTH`).
 * **Passport for fwk:** A Tcl script to describe itself to fwk
 
+[#ch_fwk_module_tcl_iface]
 === The Tcl Interface
 
 Every module must provide a Tcl entry point (typically named `main.tcl` or `module.tcl`). This script acts as the **interface** between your files and the framework.
