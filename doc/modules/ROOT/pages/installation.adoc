@@ -39,7 +39,7 @@ Once the system tools are installed, you must initialize the project's local env
 
 Run one of the following commands in the project root:
 
-=== Standard Environment (`make env`)
+=== Standard (User) Environment (`make env`)
 Use this for standard project generation and building bitstreams. It installs the minimum required Python packages (e.g., `jinja2-cli`, `desyrdl`).
 
 [source,bash]
