@@ -1,5 +1,6 @@
 :url-msk: https://msk.desy.de/
 :url-tcl-wiki: https://en.wikipedia.org/wiki/Tcl
+:url-yocto-project: https://www.yoctoproject.org/
 ifndef::imagesdir[:imagesdir: ../images]
 
 = Welcome to fwk Documentation!
@@ -18,7 +19,7 @@ Key capabilities include:
 * Running xref:test_verification.adoc#ch_test_verification[Verification] for modules and generating reports.
 * Tight integration with Git version control.
 * Automatically generate documentation for modules.
-* Generate Embedded-Linux images with Yocto.
+* Generate Embedded-Linux images with {url-yocto-project}[Yocto].
 
 [#fig-project-overview, title="Typical fwk Project Overview"]
 image::prj_overview.svg[width=75%, align=center]
