@@ -44,9 +44,6 @@ Learn how to verify modules with CocoTB and GHDL Tools
 xref:tutorial_vitis.adoc[Baremetal-Application with Vitis]::
 Learn how to create baremetal applications
 
-xref:tutorial_vitis.adoc[Baremetal-Application with Vitis]::
-Learn how to create baremetal applications
-
 ***
 fwk is developed and actively maintained by the {url-msk}[MSK Group] of DESY.
 
