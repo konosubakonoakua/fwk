@@ -35,7 +35,7 @@ You can follow the tutorials to get familiar with the fwk workflow:
 xref:tutorial_basic.adoc[Basic Tutorial]::
 Learn how to create a simple project with a module
 
-xref:tutorial_basic.adoc[Address Space Tutorial]::
+xref:tutorial_addrspace.adoc[Address Space Tutorial]::
 Learn how to handle address-space of modules and DesyRDL
 
 xref:tutorial_verification.adoc[Verification Tutorial with CocoTB + GHDL]::
