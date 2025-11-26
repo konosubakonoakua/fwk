@@ -105,7 +105,7 @@ This ensures that dependencies (submodules) are configured or built *before* the
 | doOnInit
 | `init` task
 | **Resource Definition.**
-Register sources (`addSource`), test cases (`addTest`), and address spaces (`addAddressSpace`). Define child modules (`addModule`).
+Register sources (`addSource`), test cases (`addTest`), and address spaces (`addAddressSpace`). Child modules (`addModule`) are also defined here.
 
 | doOnCreate
 | `create` task (Start)
