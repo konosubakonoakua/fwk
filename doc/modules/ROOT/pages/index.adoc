@@ -1,11 +1,12 @@
 :url-msk: https://msk.desy.de/
+:url-tcl-wiki: https://en.wikipedia.org/wiki/Tcl
 ifndef::imagesdir[:imagesdir: ../images]
 
 = Welcome to fwk Documentation!
 
 image::fwk_logo.svg[width=60%, align=center]
 
-The FPGA Firmware Framework (or fwk for short) is a modular, Tcl-based framework designed to automate the creation and build processes for FPGA projects using various EDA tools.
+The FPGA Firmware Framework (or fwk for short) is a modular, {url-tcl-wiki}[Tcl]-based framework designed to automate the creation and build processes for FPGA projects using various EDA tools.
 
 The main purpose of the framework is to standardize the FPGA firmware project structure and build process. A complete project is divided into smaller IP blocks (referred to as 'modules' in fwk), which are assembled using the framework. This abstraction allows developers to re-use modules in other projects, significantly reducing overall development time.
 
