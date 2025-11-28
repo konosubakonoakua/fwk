@@ -71,7 +71,6 @@ ProjectConf=default
 ProjectTcl=tcl/verif_module_a.tcl
 ToolType=ghdl
 CoSimTool=cocotb
-CFG_COUNTER_WIDTH=16
 ----
 
 * **ProjectName/Conf**: Combined to create the build name (e.g., `tutorial_verif_default`).
@@ -87,6 +86,7 @@ This will act as the main tcl script for the CocoTB verification Project of the 
 proc doOnInit {} {
   set ::fwk::SrcPath "${::fwk::ProjectPath}/src/hw"
   addModule [dict create InstanceName "module_a"  File "${::fwk::SrcPath}/module_a/tcl/module.tcl" Library ""]
+  # Registers all the test cases defined within "module_a".
   addModuleTests [dict create Module "module_a" Tests {*}]
 }
 ----
