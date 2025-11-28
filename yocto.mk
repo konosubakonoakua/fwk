@@ -68,6 +68,13 @@ yocto_conf: yocto_env
 	@cat $(FWK_YOCTO_POST_CFG) >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@cp $(FWK_YOCTO_SITE_CFG) $(FWK_YOCTO_BUILD_DIR)/conf/site.conf
 	@echo -e $(FWK_YOCTO_CACHE_DIRS) >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf
+	@if [ -n "$(FWK_YOCTO_PACKAGE_FEED_URIS)" ]; then \
+		echo "PACKAGE_FEED_URIS=\"${FWK_YOCTO_PACKAGE_FEED_URIS}\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
+	fi
+	@if [ -n "$(FWK_YOCTO_PACKAGE_FEED_BASE_PATHS)" ]; then \
+		echo "PACKAGE_FEED_BASE_PATHS=\"${FWK_YOCTO_PACKAGE_FEED_BASE_PATHS}\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
+	fi
+
 
 # create hdf-related recipes
 yocto_hdf:
