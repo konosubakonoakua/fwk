@@ -75,7 +75,6 @@ CoSimTool=cocotb
 
 * **ProjectName/Conf**: Combined to create the build name (e.g., `tutorial_verif_default`).
 * **ProjectTcl**: The entry point script that builds the module hierarchy.
-* **CFG_COUNTER_WIDTH**: Example of configuration parameter.
 
 == 3. Integration (`verif_module_a.tcl`)
 
