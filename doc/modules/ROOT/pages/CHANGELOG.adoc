@@ -1,7 +1,20 @@
 [#ch_changelog]
 = Changelog
 
-fwk changelog generated based on conventional commit messages.
+== 1.0.0 (2025-11-30)
+
+First major release of fwk. 🚀
+
+=== New Features
+
+* (core): Completely reworked the API. Please check the xref:tcl_api_ref.adoc#ch_tcl_api_ref[Tcl API Reference] for more information.
+* (core): Configuration of module are now set through dedicated methods (`setConfig`, `getConfig`)
+* (core): Modules are now compiled into their own VHDL Library. For more info please visit xref:module_library.adoc#ch_module_library[Module VHDL Library Chapter].
+* (sim): Introducing Test Cases. For more please visit xref:test_verification.adoc#ch_test_verification[Test and Verification Chapter]
+
+=== Fixes
+
+* (vitis): Use `--classic` to stick to older Vitis workflow
 
 == 0.12.0 (2025-11-28)
 

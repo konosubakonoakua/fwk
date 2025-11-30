@@ -157,7 +157,7 @@ proc doOnCreate {} {
 
 **What happens here:**
 
-1.  **`addModule`**: Creates a new namespace `::fwk::src::my_counter` and sources the module's Tcl file.
+1.  **`addModule`**: Creates a new namespace `::fwk::src::ins_module_a` and sources the module's Tcl file.
 2.  **`Config` Override**: The dictionary passed here overrides the default `setConfig` values found inside `module_a`.
 
 We would like to influence the `CFG_COUNTER_WIDTH` all the way from the top which is `default.cfg` file by adding the following line:
@@ -186,12 +186,12 @@ One of fwk's most powerful features is converting Tcl configuration parameters i
 package pkg_module_a_config is
 
   type t_natural_vector_cfg is array (natural range <>) of natural;
-  constant C_VERSION                        : integer := 10;
-  constant C_PRJ_TIMESTAMP                  : integer := 1763495178;
-  constant C_PRJ_SHASUM                     : integer := 657736064;
-  constant C_TIMESTAMP                      : integer := 1763495179;
+  constant C_VERSION                        : integer := 13;
+  constant C_PRJ_TIMESTAMP                  : integer := 1764516137;
+  constant C_PRJ_SHASUM                     : integer := 634556550;
+  constant C_TIMESTAMP                      : integer := 1764516137;
   constant CFG_COUNTER_WIDTH                : integer := 16;
-  constant C_PRJ_VERSION                    : integer := 17;
+  constant C_PRJ_VERSION                    : integer := 23;
   constant CFG_RESET_TYPE                   : string := "SYNC";
 
 end package pkg_module_a_config;
@@ -245,5 +245,8 @@ Run synthesis and implementation to generate the bitstream.
 make cfgFile=./cfg/default.cfg build
 ----
 
-Once complete, the artifacts (Bitstream, map files etc.) will be located in the `out/` directory.
+This module cannot be used alone to generate a bit-stream. Invoking this will end up with failure on the implementation stage.
 
+== 8. Conclusion
+
+You have now succesfully integrated a very simple module into a project. Next tutorial will focus on how to connect modules that share address space with xref:desyrdl:ROOT:index.adoc[DesyRDL].

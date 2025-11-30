@@ -8,7 +8,7 @@ The fwk address space system is a powerful feature that unifies heterogeneous ad
 
 The framework is designed to parse various "black box" or vendor-specific formats (like Xilinx IP-XACT `.xml` or `.ii` IBUS files) and convert them *into* a standardized set of SystemRDL (`.rdl`) files. These generated files are then combined with any user-written `.rdl` files to create a complete SystemRDL database for the project.
 
-This entire database is then passed to the `DesyRDL`, which generates the final, consistent outputs (VHDL packages, C headers, `.map` files, and documentation).
+This entire database is then passed to the xref:desyrdl:ROOT:index.adoc[DesyRDL], which generates the final, consistent outputs (VHDL packages, C headers, `.map` files, and documentation).
 
 == Core Concept and Process Flow
 

@@ -5,7 +5,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 :url-module-a: https://gitlab.desy.de/fpgafw/mod/tutorial/module_a
 :url-tutorial-basic: https://gitlab.desy.de/fpgafw/projects/tutorial/tutorial_basic
 
-This tutorial shows how modules can define test cases that `fwk` can run them using Cocotb (Python-based testbenches) and simulate VHDL code.
+This tutorial shows how modules can define test cases that `fwk` can run them using Cocotb (Python-based testbenches) and simulate the VHDL code of a module.
 
 == Prerequisites
 
@@ -38,7 +38,7 @@ This will create the following structure in the tutorial_basic directory:
 .
 ├── cfg
 │   └── default.cfg
-│   └── verif_module_a.cfg
+│   └── verif_module_a.cfg
 ├── doc
 ├── fwk
 │   ├──...
@@ -48,11 +48,11 @@ This will create the following structure in the tutorial_basic directory:
 ├── src/hw
 │       └── module_a
 └── tcl
-    └── project.tcl
     └── verif_module_a.tcl
+    └── vivado_project.tcl
 ----
 
-**Crucial Step:** Before creating a project, you must set up the local Python virtual environment. This installs the necessary packages (like Jinja2 and DesyRDL) required to generate address maps and render templates.
+**Crucial Step:** Before creating a project, you must set up the local Python virtual environment. This installs the necessary packages (like Jinja2 and DesyRDL) required to generate address maps and render templates. Here we need to install the `dev` version of the `env`: `make env_dev`
 
 [source, bash]
 ----
