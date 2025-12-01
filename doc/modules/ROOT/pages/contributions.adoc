@@ -1,6 +1,7 @@
 ifndef::imagesdir[:imagesdir: ../images]
 :url-msk: https://msk.desy.de/
-
+:url-old-framework-paper: https://inspirehep.net/files/2c5d61959702bc2b4cd6bb342488a735
+:url-fwk-paper: https://inspirehep.net/files/bbf5aafe50dbb74d1959cb06c0274370
 [#ch_contributions]
 == Contributions and Usage of fwk
 
@@ -13,17 +14,14 @@ image::desy_logo.png[width=20% , align=center]
 
 ***
 
+We extend special thanks to *Łukasz Butkowski* for his foundational contributions to fwk. 
+The original paper detailing the predecessor system can be found link:{url-old-framework-paper}[here].
 
-fwk is used across several European national labs that deal with experimental physics setups for cutting-edge scientific and technological research. Low-Level RF (LLRF) Cavity Control, Beam-Based Feedback, RF/Laser Synchronization, Timing, and Motion Control are some of the key application areas that fwk supports.
+== Publications 
 
-Some of the notable facilities and projects that used and/or have contributed to fwk include:
+Papers related to fwk
 
-// TODO: Add Links, pictures etc.
-1. European-XFEL (Hamburg, Germany)
-2. Helmholtz-Zentrum Dresden-Rossendorf / HZDR (Dresden, Germany)
-3. Helmholtz-Zentrum Berlin / HZB (Berlin, Germany)
-4. Helmholtzzentrum für Schwerionenforschung / GSI (Darmstadt, Germany)
-5. CERN (Genève, Switzerland)
-6. Turkish Accelerator and Radiation Laboratory in Ankara - TARLA (Ankara, Turkey)
-7. Belgian nuclear research centrer / SCK-CEN (Mol, Belgium)
-8. ICEYE 
+* link:{url-fwk-paper}[ICALEPS 2023, Lukasz Butkowski et al]
+
+video::iDwlSPno13k[fwk talk at the 2024 MicroTCA Workshop, Çağıl Gümüş]
+
