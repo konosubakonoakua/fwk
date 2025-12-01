@@ -2,6 +2,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 :url-msk: https://msk.desy.de/
 :url-old-framework-paper: https://inspirehep.net/files/2c5d61959702bc2b4cd6bb342488a735
 :url-fwk-paper: https://inspirehep.net/files/bbf5aafe50dbb74d1959cb06c0274370
+:url-fwk-poster: https://www.researchgate.net/publication/382086912_An_open_source_FPGA_firmware_framework_FWK_by_DESY
 [#ch_contributions]
 == Contributions and Usage of fwk
 
@@ -21,7 +22,10 @@ The original paper detailing the predecessor system can be found link:{url-old-f
 
 Papers related to fwk
 
-* link:{url-fwk-paper}[ICALEPS 2023, Lukasz Butkowski et al]
+* link:{url-old-framework-paper}[ICALEPS 2015, Lukasz B., et al]
+* link:{url-fwk-paper}[ICALEPS 2023, Lukasz B. et al]
+* link:{url-fwk-poster}[12th MT ARD ST3 Meeting 2024, Nima O. et al]
+* Talk at 2024 MicroTCA Workshop at Hamburg/Germany, Çağıl Gümüş
 
 ++++
 <iframe width="560" height="315" src="https://www.youtube.com/embed/iDwlSPno13k?si=N4uE6OGYopraj126" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
