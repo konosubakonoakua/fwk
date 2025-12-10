@@ -1,2 +1,29 @@
+:url-msk: https://msk.desy.de/
+:url-tcl-wiki: https://en.wikipedia.org/wiki/Tcl
+:url-basic-tutorial: https://fpgafw.pages.desy.de/docs-pub/fwk/main/tutorial_basic.html
+:url-supported-tools: https://fpgafw.pages.desy.de/docs-pub/fwk/main/supported_tools.html
+:url-fwk-basics: https://fpgafw.pages.desy.de/docs-pub/fwk/main/fwk_project.html
+:url-fwk-under-hood: https://fpgafw.pages.desy.de/docs-pub/fwk/main/core_concepts.html
+:url-doc-main: https://fpgafw.pages.desy.de/docs-pub/fwk/main/index.html
+
 ifndef::imagesdir[:imagesdir: ./doc/modules/ROOT/images]
-include::doc/modules/ROOT/pages/index.adoc[]
+
+
+= Welcome to fwk!
+
+image::fwk_logo.svg[width=60%, align=center]
+
+The FPGA Firmware Framework (or fwk for short) is a modular, {url-tcl-wiki}[Tcl]-based framework designed to automate the creation and build processes for FPGA projects using various EDA tools.
+
+The main purpose of the framework is to standardize the FPGA firmware project structure and build process.
+
+Sounds interesting? Have a look at the {url-doc-main}[documentation]! There you may find information about {url-fwk-basics}[fwk basics], {url-basic-tutorial}[tutorials], the {url-supported-tools}[list of supported tools] as well as {url-fwk-under-hood}[FWKs structure] and much more.
+
+
+***
+fwk is developed and actively maintained by the {url-msk}[MSK Group] of DESY.
+
+image::msk_logo.png[width=40%, align=center]
+
+image::desy_logo.png[width=20% , align=center]
+***
