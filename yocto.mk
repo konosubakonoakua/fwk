@@ -71,9 +71,9 @@ yocto_conf: yocto_env
 		echo "PACKAGE_FEED_BASE_PATHS=\"${FWK_YOCTO_PACKAGE_FEED_BASE_PATHS}\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
 	fi
 	@if [ -n "$(FWK_YOCTO_CACHE_DIR)" ]; then \
-		echo "DL_DIR=\"${FWK_YOCTO_CACHE_DIR}/downloads\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
-		echo "SSTATE_DIR=\"${FWK_YOCTO_CACHE_DIR}/sstate-cache\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
-		echo "XSCT_STAGING_DIR=\"${FWK_YOCTO_CACHE_DIR}/xsct\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
+		echo "DL_DIR ?= \"${FWK_YOCTO_CACHE_DIR}/downloads\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
+		echo "SSTATE_DIR ?= \"${FWK_YOCTO_CACHE_DIR}/sstate-cache\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
+		echo "XSCT_STAGING_DIR ?= \"${FWK_YOCTO_CACHE_DIR}/xsct\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
 	fi
 
 # create hdf-related recipes
