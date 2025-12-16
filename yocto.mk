@@ -18,13 +18,15 @@ FWK_YOCTO_WIC_XZ_OPT?="--threads=0 -6"
 FWK_YOCTO_SDCARD_OPT?=IMAGE_FSTYPES=wic.xz WKS_FILE=xilinx-default-sd.wks WIC_CREATE_EXTRA_ARGS=--no-fstab-update BB_ENV_PASSTHROUGH_ADDITIONS=\"IMAGE_FSTYPES WKS_FILE WIC_CREATE_EXTRA_ARGS\"
 FWK_YOCTO_FITIMAGE_OPT?=KERNEL_CLASSES=kernel-fitimage KERNEL_IMAGETYPES=fitImage INITRAMFS_IMAGE=$(FWK_YOCTO_IMAGE) BB_ENV_PASSTHROUGH_ADDITIONS=\"KERNEL_CLASSES KERNEL_IMAGETYPES INITRAMFS_IMAGE\"
 
+# To enable shared caches between projects, use:
+# export FWK_YOCTO_CACHE_DIR=${HOME}/.cache/fwklinux
+
 # docker
 # current user information
 UID=$(shell id -u)
 GID=$(shell id -g)
 USERNAME=$(shell id -u -n)
 GROUPNAME=$(shell id -g -n)
-
 
 ifeq (${FWK_YOCTO_DOCKER_USE},false)
 YOCTO_ENV := source $(FWK_YOCTO_DIR)/bitbake_env.sh &&
@@ -33,17 +35,12 @@ else
 YOCTO_ENV := ${FWK_TOPDIR}/fwk/scr/docker_helper.sh
 endif
 
-ifeq (${FWK_YOCTO_USE_LOCAL_CACHE},true)
-FWK_YOCTO_CACHE_DIRS := "DL_DIR=\"/cache/downloads\"\nSSTATE_DIR=\"/cache/sstate-cache\"\n"
-else
-FWK_YOCTO_CACHE_DIRS := ""
-endif
-
 .PHONY: yocto yocto_env yocto_bbappend yocto_build yocto_clean_cache
 
 # create bitbake env
 yocto_env:
 	@mkdir -p $(FWK_YOCTO_DIR)
+
 	@echo "export HISTFILE=$(FWK_YOCTO_BUILD_DIR)/.bash_history" > $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export TEMPLATECONF=${FWK_YOCTO_TEMPLATECONF}" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
 	@echo "export XZ_DEFAULTS=\"${FWK_YOCTO_WIC_XZ_OPT}\"" >> $(FWK_YOCTO_DIR)/bitbake_env.sh
@@ -67,14 +64,17 @@ yocto_conf: yocto_env
 	@echo "MACHINE=\"${FWK_YOCTO_MACHINE}\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@cat $(FWK_YOCTO_POST_CFG) >> $(FWK_YOCTO_BUILD_DIR)/conf/local.conf
 	@cp $(FWK_YOCTO_SITE_CFG) $(FWK_YOCTO_BUILD_DIR)/conf/site.conf
-	@echo -e $(FWK_YOCTO_CACHE_DIRS) >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf
 	@if [ -n "$(FWK_YOCTO_PACKAGE_FEED_URIS)" ]; then \
 		echo "PACKAGE_FEED_URIS=\"${FWK_YOCTO_PACKAGE_FEED_URIS}\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
 	fi
 	@if [ -n "$(FWK_YOCTO_PACKAGE_FEED_BASE_PATHS)" ]; then \
 		echo "PACKAGE_FEED_BASE_PATHS=\"${FWK_YOCTO_PACKAGE_FEED_BASE_PATHS}\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
 	fi
-
+	@if [ -n "$(FWK_YOCTO_CACHE_DIR)" ]; then \
+		echo "DL_DIR=\"${FWK_YOCTO_CACHE_DIR}/downloads\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
+		echo "SSTATE_DIR=\"${FWK_YOCTO_CACHE_DIR}/sstate-cache\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
+		echo "XSCT_STAGING_DIR=\"${FWK_YOCTO_CACHE_DIR}/xsct\"" >> $(FWK_YOCTO_BUILD_DIR)/conf/site.conf; \
+	fi
 
 # create hdf-related recipes
 yocto_hdf:
@@ -93,7 +93,9 @@ yocto_bash: yocto_env yocto_conf yocto_hdf
 	$(YOCTO_ENV) bash
 
 yocto_clean_cache:
-	rm -rf ${HOME}/.fwk/cache/yocto/*
+ifdef FWK_YOCTO_CACHE_DIR
+	rm -rf $(FWK_YOCTO_CACHE_DIR)
+endif
 
 yocto_cleanall: yocto_env yocto_conf yocto_hdf yocto_clean_cache
 	$(YOCTO_ENV) bitbake $(FWK_YOCTO_IMAGE) -c cleanall

@@ -39,26 +39,19 @@ if [ -n "${SSH_AUTH_SOCK}" ]; then
     DOCKER_SSH_AUTH="-v ${SSH_AUTH_SOCK}:${SSH_AUTH_SOCK}:Z -e SSH_AUTH_SOCK"
 fi
 
-YOCTO_DOWNLOADS_CACHE="${HOME}/.fwk/cache/yocto/downloads"
-YOCTO_SSTATE_CACHE="${HOME}/.fwk/cache/yocto/sstate-cache"
-YOCTO_CACHE_ARGS=""
-
 # Global file caching
-if [ "${FWK_YOCTO_USE_LOCAL_CACHE}" == "true" ]; then
+if [ -n "${FWK_YOCTO_CACHE_DIR}" ]; then
+    mkdir -p ${FWK_YOCTO_CACHE_DIR}/{downloads,sstate-cache,xsct}
 
-    # Create directories if not existent
-    mkdir -p "${YOCTO_DOWNLOADS_CACHE}"
-    mkdir -p "${YOCTO_SSTATE_CACHE}"
+    if [ "${DOCKER_IS_PODMAN}" -ne 0 ]; then
+        chmod a+rw ${FWK_YOCTO_CACHE_DIR}/{downloads,sstate-cache,xsct}
+        # Default permissions for new files in cache directories
+        setfacl -d -m u::rwX,g::rwX,o::rwX ${FWK_YOCTO_CACHE_DIR}/{downloads,sstate-cache,xsct}
+    fi
 
-    # Downloads and sstate-cache is writable by everyone.
-    chmod ag+rw "${YOCTO_DOWNLOADS_CACHE}"
-    chmod ag+rw "${YOCTO_SSTATE_CACHE}"
-
-    # Default permissions for new files in cache directories
-    setfacl -d -m u::rwX,g::rwX,o::rwX "${YOCTO_DOWNLOADS_CACHE}"
-    setfacl -d -m u::rwX,g::rwX,o::rwX "${YOCTO_SSTATE_CACHE}"
-    YOCTO_CACHE_ARGS="-v ${YOCTO_DOWNLOADS_CACHE}:/cache/downloads:rw \
-                      -v ${YOCTO_SSTATE_CACHE}:/cache/sstate-cache:rw"
+    YOCTO_CACHE_ARGS="-v ${FWK_YOCTO_CACHE_DIR}:${FWK_YOCTO_CACHE_DIR}:rw"
+else
+    YOCTO_CACHE_ARGS=""
 fi
 
 DOCKER_ARGS="run --rm \
