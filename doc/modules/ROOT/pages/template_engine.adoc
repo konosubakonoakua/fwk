@@ -149,7 +149,7 @@ setConfig C_ADDR_MAP {0x00 0x04 0x08}
 ----
 
 It is passed to Jinja2 as a Python list, allowing iteration:
-[source,jinja2]
+[source, text]
 ----
 {% for addr in C_ADDR_MAP %}
   -- Address: {{addr}}
