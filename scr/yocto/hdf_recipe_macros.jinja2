@@ -11,8 +11,12 @@ COMPATIBLE_MACHINE = "{{ machine }}"
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 
 # Version/revision determined from FWK build
+{%- if hdf.version is not none -%}
 PV = "{{ hdf.version }}"
+{%- endif -%}
+{%- if hdf.commits is not none -%}
 PR = "r{{ hdf.commits }}"
+{%- endif -%}
 
 # FWK project directory
 FILESEXTRAPATHS:prepend := "{{ fwk_topdir }}:"

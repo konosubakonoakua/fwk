@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-from jinja2 import Environment, FileSystemLoader, pass_context
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
 import os
 from pathlib import Path
 import re
@@ -47,10 +47,16 @@ class Hdf:
         )
 
         match = self.RE_HDFNAME.match(self.stem)
-        meta = match.groupdict() if match else None
 
-        for attr in ["projname", "version", "commits", "hash", "branch"]:
-            self.__setattr__(attr, meta[attr] if meta and meta[attr] else "")
+        attrs = ("projname", "version", "commits", "hash", "branch")
+        if match:
+            meta = match.groupdict()
+            for attr in attrs:
+                self.__setattr__(attr, meta[attr])
+        else:
+            for attr in attrs:
+                self.__setattr__(attr, None)
+            self.projname = self.stem
 
         self.recipename = self.projname.replace("_", "-")
 
@@ -114,7 +120,8 @@ class RecipeGen:
 
     def get_jinja2_env(self):
         env = Environment(
-            loader=FileSystemLoader([self.projdir, os.path.dirname(__file__)])
+            loader=FileSystemLoader([self.projdir, os.path.dirname(__file__)]),
+            undefined=StrictUndefined,
         )
         env.globals.update(
             {
