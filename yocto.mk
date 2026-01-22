@@ -78,7 +78,12 @@ yocto_conf: yocto_env
 
 # create hdf-related recipes
 yocto_hdf:
-	$(FWK_TOPDIR)/fwk/scr/yocto/hdf_recipe_gen.py -p $(FWK_TOPDIR) -l $(FWK_YOCTO_HDF_DIR) -n $(ProjectName) -m $(FWK_YOCTO_MACHINE)
+	$(FWK_TOPDIR)/fwk/scr/yocto/hdf_recipe_gen.py \
+		--projdir $(FWK_TOPDIR) \
+		--layerdir $(FWK_YOCTO_HDF_DIR) \
+		--projname $(ProjectName) \
+		--machine $(FWK_YOCTO_MACHINE) \
+		--purge
 
 yocto_bbappend: yocto_hdf
 	$(YOCTO_ENV) bitbake-layers add-layer $(FWK_YOCTO_HDF_DIR) $(FWK_YOCTO_BBAPPEND)
