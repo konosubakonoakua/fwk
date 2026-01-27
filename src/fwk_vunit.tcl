@@ -163,7 +163,19 @@ proc addSources {srcDictList} {
                [lsearch -exact $usedInList "vunit"] >= 0  \
              } {
           set srcFile [dict get $srcDict File]
-          lappend SourcesArray($srcLib) [list $srcFile $srcArgs]
+          # Check if file is already in the library to avoid duplicates
+          set fileExists 0
+          if {[info exists SourcesArray($srcLib)]} {
+            foreach entry $SourcesArray($srcLib) {
+              if {[lindex $entry 0] == $srcFile} {
+                set fileExists 1
+                break
+              }
+            }
+          }
+          if {!$fileExists} {
+            lappend SourcesArray($srcLib) [list $srcFile $srcArgs]
+          }
         }
       }
 
