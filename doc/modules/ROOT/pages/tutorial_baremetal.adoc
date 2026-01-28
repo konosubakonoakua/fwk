@@ -44,7 +44,7 @@ The framework provides a helper script to generate the standardized directory st
 
 [source, bash]
 ----
-./fwk/scr/init_fwk_prj.sh tutorial_basic
+./fwk/scr/init_fwk_prj.sh tutorial_baremetal
 ----
 
 The script will prompt for optional configurations. For this tutorial, decline the Yocto layer generation:
@@ -108,7 +108,6 @@ mkdir out
 # Copy the XSA file (Adjust the source path to match your download location)
 cp ~/Downloads/xilinx-kr260-starterkit-2022.2/hardware/xilinx-kr260-starterkit-2022.2/kr260_starter_kit.xsa out/
 ----
-###################################################
 
 == 4. Configuration (`sw.cfg`)
 
@@ -125,6 +124,7 @@ Open `cfg/sw.cfg` and populate it with the build parameters. This file defines t
 
 [source, ini, title=./cfg/sw.cfg]
 ----
+# Project sw configuration
 ProjectConf=sw
 ProjectTcl=tcl/sw_project.tcl
 AppName=tutorial_baremetal
@@ -134,9 +134,8 @@ OsType=standalone
 CpuType=psu_cortexa53_0
 Arch=64-bit
 AppLang=c
-
 # Define HW file to be used (Kria KR260).
-# Ensure this matches the path where you saved the XSA in Section 3.
+# Download from: https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-design-tools/archive.html
 FWK_HW_FILE?=out/kr260_starter_kit.xsa
 ----
 
@@ -152,6 +151,9 @@ A xref:fwk_module.adoc#ch_fwk_module[Module] is a self-contained block of softwa
 
 [source, bash]
 ----
+# Navigate to the project root directory (if currently in a subdirectory)
+cd ..
+
 # Clone the example module into the source directory
 git clone https://gitlab.desy.de/fpgafw/mod/tutorial/module_c src/sw/module_c
 ----
@@ -194,7 +196,24 @@ With the structure defined, use the `make` command to drive the vendor tools.
 
 === Create the Project
 
-Generate the Vitis project files (including the Platform Project and Application Project) in the `prj/` directory:
+Generate the Vitis project files (including the Platform Project and Application Project) in the `prj/` directory.
+
+Before running the build command, you must ensure that the Vendor Toolchain is sourced and the framework environment is active.
+
+[source, bash]
+----
+# Navigate to the project root directory (if currently in a subdirectory)
+cd ..
+
+# Source the Vivado/Vitis settings script.
+# IMPORTANT: Update the path below to match the installation directory on your system.
+source /tools/Xilinx/Vivado/2022.2/settings64.sh
+
+# Activate the framework environment
+make env
+----
+
+Once the environment is configured, run the `make` command to generate the project structure:
 
 [source, bash]
 ----
