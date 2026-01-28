@@ -15,6 +15,7 @@
 * xref:template_engine.adoc[Template Engine Usage]
 * Tutorials
 ** xref:tutorial_basic.adoc[Basic Tutorial]
+** xref:tutorial_baremetal.adoc[Basic Baremetal]
 ** xref:tutorial_addrspace.adoc[Address Space Tutorial]
 ** xref:tutorial_verification.adoc[Test and Verification Tutorial using CocoTB]
 ** xref:tutorial_vitis.adoc[Vitis Tutorial using fwk]
