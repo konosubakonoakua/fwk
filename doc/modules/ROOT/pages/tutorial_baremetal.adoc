@@ -1,0 +1,238 @@
+[#ch_tutorial_baremetal]
+= Baremetal Tutorial
+ifndef::imagesdir[:imagesdir: ../images]
+:url-module-c: https://gitlab.desy.de/fpgafw/mod/tutorial/module_c
+:url-module-c-tcl: https://gitlab.desy.de/fpgafw/mod/tutorial/module_c/-/blob/main/tcl/module.tcl
+:url-kr260-bsp: https://www.xilinx.com/member/forms/download/xef.html?filename=xilinx-kr260-starterkit-v2022.2-10141622.bsp
+
+This tutorial demonstrates how to configure, build, and run a baremetal project using the Firmware Framework (`fwk`).
+
+The target hardware for this example is the **Xilinx Kria KR260 Robotics Starter Kit**. This kit features the Kria K26 SOM (System-on-Module), a custom-built Zynq™ UltraScale+™ MPSoC device offered in a compact and cost-effective form factor.
+
+== Prerequisites
+
+Ensure the following tools are installed and accessible in your system path:
+
+* **Git**
+* **GNU Make**
+* **Tcl** (often available via vendor tools as `xtclsh` or `tclsh`)
+* **Vendor Tool:** Xilinx Vitis/Vivado (Version 2022.2 used in this guide)
+* **Hardware Files:** {url-kr260-bsp}[Kria KR260 Board Support Package (BSP) - 2022.2]
+
+== 1. Setup and Environment
+
+Begin by creating a workspace directory and cloning the framework repository.
+
+[source, bash]
+----
+mkdir tutorial_baremetal
+cd tutorial_baremetal
+
+# Clone the framework
+git clone https://gitlab.desy.de/fpgafw/fwk.git
+
+# Initialize framework dependencies (DesyRDL, etc.)
+cd fwk/
+git submodule update --init --recursive
+cd ..
+----
+
+[#ch_project_init]
+== 2. Project Initialization
+
+The framework provides a helper script to generate the standardized directory structure. From the root of your workspace (`tutorial_baremetal/`), run the following command:
+
+[source, bash]
+----
+./fwk/scr/init_fwk_prj.sh tutorial_basic
+----
+
+The script will prompt for optional configurations. For this tutorial, decline the Yocto layer generation:
+
+[source, console]
+----
+------------------------------------------------------------
+Initialized firmware framework project with basic structure.
+...
+------------------------------------------------------------
+Initialize Yocto config and meta-hdf layer? [y/n] n
+Skipping Yocto initialization
+----
+
+This creates the xref:fwk_project.adoc#fig_fwk_prj_structure[standard directory structure] shown below:
+
+[source]
+----
+.
+├── cfg
+│   └── default.cfg
+├── doc
+│   └── main.adoc
+├── fwk
+│   ├── ...
+├── Makefile
+├── prj
+├── src
+└── tcl
+    └── project.tcl
+----
+
+[IMPORTANT]
+====
+**Python Environment Setup** +
+Before proceeding, you must initialize the local Python virtual environment. This installs necessary dependencies (such as Jinja2 and DesyRDL) required for address map generation and template rendering.
+
+For more details, refer to the xref:command_ref.adoc#ch_env_setup[`make env` documentation].
+
+[source, bash]
+----
+make env
+----
+====
+
+== 3. Board Support Package (BSP) Setup
+
+This project requires a Xilinx Shell Archive (`.xsa`) file to define the hardware interface.
+
+1.  Download the **Kria KR260 Starter Kit BSP** from the link provided in the <<Prerequisites>> section.
+2.  Extract the downloaded zip file.
+3.  Locate the file `kr260_starter_kit.xsa` within the extracted folder structure:
+    `.../hardware/xilinx-kr260-starterkit-2022.2/kr260_starter_kit.xsa`
+4.  Create an output directory in your project and copy the XSA file there.
+
+[source, bash]
+----
+# Create the destination directory
+mkdir out
+
+# Copy the XSA file (Adjust the source path to match your download location)
+cp ~/Downloads/xilinx-kr260-starterkit-2022.2/hardware/xilinx-kr260-starterkit-2022.2/kr260_starter_kit.xsa out/
+----
+###################################################
+
+== 4. Configuration (`sw.cfg`)
+
+Configuration files located in the `cfg/` directory dictate how the framework (`fwk`) builds the project.
+For this baremetal project, we will create a specific configuration file named `sw.cfg`.
+
+[source, bash]
+----
+cd cfg
+touch sw.cfg
+----
+
+Open `cfg/sw.cfg` and populate it with the build parameters. This file defines the application name, the target tool (Vitis), the CPU architecture, and points to the hardware definition file (`.xsa`) configured in the previous section.
+
+[source, ini, title=./cfg/sw.cfg]
+----
+ProjectConf=sw
+ProjectTcl=tcl/sw_project.tcl
+AppName=tutorial_baremetal
+AddrType=
+ToolType=vitis
+OsType=standalone
+CpuType=psu_cortexa53_0
+Arch=64-bit
+AppLang=c
+
+# Define HW file to be used (Kria KR260).
+# Ensure this matches the path where you saved the XSA in Section 3.
+FWK_HW_FILE?=out/kr260_starter_kit.xsa
+----
+
+**Key Parameters:**
+
+* **ProjectTcl:** The entry point script that builds the module hierarchy.
+* **ToolType:** Specifies the vendor tool to use (Vitis for software).
+* **CpuType/Arch:** Defines the target processor configuration (Cortex-A53, 64-bit).
+
+== 5. Adding a Module
+
+A xref:fwk_module.adoc#ch_fwk_module[Module] is a self-contained block of software defined by a Tcl script. In this step, we will import an existing example module, link:{url-module-c}[module_c], into the `src` directory.
+
+[source, bash]
+----
+# Clone the example module into the source directory
+git clone https://gitlab.desy.de/fpgafw/mod/tutorial/module_c src/sw/module_c
+----
+
+Take a moment to inspect the link:{url-module-c-tcl}[Module Tcl script of module_c]. Note that it uses the xref:tcl_api_ref.adoc#ch_tcl_api_ref_addSource[addSource] command to include its specific C source files and the linker script.
+
+== 6. Integration (`sw_project.tcl`)
+
+We must now define the **Root Module** of the design. This Tcl script ties the hardware definition, the linker scripts, and the application modules together.
+
+[source, bash]
+----
+cd tcl
+touch sw_project.tcl
+----
+
+Open `tcl/sw_project.tcl` and modify the `doOnInit` procedure. This hook runs during the project initialization phase.
+
+[source, tcl, title=./tcl/sw_project.tcl]
+----
+proc doOnInit {} {
+
+  # 1. Set the base path for modules/sources
+  set ::fwk::SrcPath "${::fwk::ProjectPath}/src/sw"
+
+  # 2. Instantiate 'module_c'
+  # We pass a configuration dictionary to point to the module's definition file
+  addModule [dict create InstanceName ins_module_c File "${::fwk::SrcPath}/module_c/tcl/module.tcl"]
+
+}
+----
+
+**Code Explanation:**
+
+1.  **`addModule`**: Instantiates `module_c`. This creates a new namespace (`::fwk::src::ins_module_c`) and sources that module's specific Tcl configuration.
+
+== 7. Building the Project
+
+With the structure defined, use the `make` command to drive the vendor tools.
+
+=== Create the Project
+
+Generate the Vitis project files (including the Platform Project and Application Project) in the `prj/` directory:
+
+[source, bash]
+----
+make cfgFile=./cfg/sw.cfg project
+----
+
+=== Verify in Vitis GUI
+
+To inspect the generated hierarchy and source files visually, open the Vitis GUI:
+
+[source, bash]
+----
+make cfgFile=./cfg/sw.cfg gui
+----
+
+The figure below illustrates the project structure inside Vitis after successful generation.
+
+[title="Generated Vitis Project"]
+image:vitis_prj_structure.png[Vitis Project Structure]
+
+=== Build Artifacts and Run
+
+Finally, compile the binary (press Ctrl + B) and run the application.
+
+1.  **Connect the Board:** Ensure the Kria KR260 is connected to your machine via USB (JTAG/UART).
+2.  **Open a Serial Terminal:** In a separate terminal window, open a serial connection to monitor the output (replace `/dev/ttyUSB1` with your specific UART device).
+
+[source, bash]
+----
+sudo screen /dev/ttyUSB1 115200
+----
+
+3.  **Run the Build:**
+    
+The application will print "Hello World" phrases to the serial console.
+
+== 8. Conclusion
+
+Congratulations! You have successfully integrated a software module into a baremetal project created from scratch.
+
+This tutorial showcased how `fwk` abstracts the complexity of vendor tools, allowing you to set up reproducible project structures using simple configuration files and Tcl scripts.
