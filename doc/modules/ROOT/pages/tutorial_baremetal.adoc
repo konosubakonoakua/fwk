@@ -122,7 +122,7 @@ touch sw.cfg
 
 Open `cfg/sw.cfg` and populate it with the build parameters. This file defines the application name, the target tool (Vitis), the CPU architecture, and points to the hardware definition file (`.xsa`) configured in the previous section.
 
-[source, ini, title=./cfg/sw.cfg]
+[source, bash, title=./cfg/sw.cfg]
 ----
 # Project sw configuration
 ProjectConf=sw
