@@ -279,15 +279,14 @@ Understanding the components shown in the image above is crucial for debugging a
 
 Finally, compile the binary (press **Ctrl + B** in Vitis) and run the application.
 
-1.  **Connect the Board:** Ensure the Kria KR260 is connected to your machine via USB (JTAG/UART).
-2.  **Open a Serial Terminal:** In a separate terminal window, open a serial connection to monitor the output (replace `/dev/ttyUSB1` with your specific UART device).
-
+. **Connect the Board:** Ensure the Kria KR260 is connected to your machine via USB (JTAG/UART).
+. **Open a Serial Terminal:** In a separate terminal window, open a serial connection to monitor the output (replace `/dev/ttyUSB1` with your specific UART device).
++
 [source, bash]
 ----
 sudo screen /dev/ttyUSB1 115200
 ----
-
-3.  **Run the Build:**
+. **Run the Build:**
     The application will print "Hello World" phrases to the serial console.
 
 == 8. Conclusion
