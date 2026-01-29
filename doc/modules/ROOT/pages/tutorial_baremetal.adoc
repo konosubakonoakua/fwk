@@ -65,16 +65,16 @@ This creates the xref:fwk_project.adoc#fig_fwk_prj_structure[standard directory 
 ----
 .
 ├── cfg
-│   └── default.cfg
+│   └── default.cfg
 ├── doc
-│   └── main.adoc
+│   └── main.adoc
 ├── fwk
-│   ├── ...
+│   ├── ...
 ├── Makefile
 ├── prj
 ├── src
 └── tcl
-    └── project.tcl
+    └── project.tcl
 ----
 
 [IMPORTANT]
@@ -111,7 +111,8 @@ cp ~/Downloads/xilinx-kr260-starterkit-2022.2/hardware/xilinx-kr260-starterkit-2
 
 == 4. Configuration (`sw.cfg`)
 
-Configuration files located in the `cfg/` directory dictate how the framework (`fwk`) builds the project.
+Configuration files located in the `cfg/` directory are the primary interface for controlling the `fwk` build process. They are essentially Makefiles variables that set up the environment before the Tcl scripts run.
+
 For this baremetal project, we will create a specific configuration file named `sw.cfg`.
 
 [source, bash]
@@ -120,7 +121,7 @@ cd cfg
 touch sw.cfg
 ----
 
-Open `cfg/sw.cfg` and populate it with the build parameters. This file defines the application name, the target tool (Vitis), the CPU architecture, and points to the hardware definition file (`.xsa`) configured in the previous section.
+Open `cfg/sw.cfg` and populate it with the following parameters:
 
 [source, bash, title=./cfg/sw.cfg]
 ----
@@ -139,11 +140,17 @@ AppLang=c
 FWK_HW_FILE?=out/kr260_starter_kit.xsa
 ----
 
-**Key Parameters:**
+=== Understanding the Configuration
 
-* **ProjectTcl:** The entry point script that builds the module hierarchy.
-* **ToolType:** Specifies the vendor tool to use (Vitis for software).
-* **CpuType/Arch:** Defines the target processor configuration (Cortex-A53, 64-bit).
+This file tells the framework *what* to build and *how*. Here is a breakdown of the key settings:
+
+* **`ProjectConf=sw`**: Sets the name of the configuration. This often matches the filename (minus extension) and dictates the build artifact folder names.
+* **`ProjectTcl=tcl/sw_project.tcl`**: This is the most critical setting. It points to the **Root Module** script. When `fwk` starts, this is the first Tcl script it loads to begin defining the project structure.
+* **`AppName=tutorial_baremetal`**: Defines the name of the Application Project inside the Vitis workspace.
+* **`ToolType=vitis`**: Instructs the Makefile to use the Xilinx Vitis flow (Software) rather than Vivado (Hardware) or Yocto (Linux OS).
+* **`OsType=standalone`**: Specifies that this is a Baremetal project (no operating system). This directs Vitis to pull in the "standalone" libraries in the BSP.
+* **`CpuType=psu_cortexa53_0`**: Identifies the specific processor core in the MPSoC to target. The Kria K26 has a Quad-core ARM Cortex-A53; we are targeting core 0.
+* **`FWK_HW_FILE`**: A path to the `.xsa` hardware definition. This file acts as the handshake between the FPGA logic (Vivado) and the Software (Vitis). It tells Vitis what memory addresses and peripherals exist in the hardware.
 
 == 5. Adding a Module
 
@@ -158,7 +165,17 @@ cd ..
 git clone https://gitlab.desy.de/fpgafw/mod/tutorial/module_c src/sw/module_c
 ----
 
-Take a moment to inspect the link:{url-module-c-tcl}[Module Tcl script of module_c]. Note that it uses the xref:tcl_api_ref.adoc#ch_tcl_api_ref_addSource[addSource] command to include its specific C source files and the linker script.
+=== The `addSource` Function
+
+The `module_c` directory contains a Tcl script (usually `tcl/module.tcl`) that defines the module's contents. A key function used within these module scripts is `addSource`.
+
+When `fwk` processes the Tcl scripts, `addSource` performs the following actions:
+
+1.  **Registration**: It adds the specified file (C source, header, or linker script) to a global list of project sources.
+2.  **Path Resolution**: It handles absolute and relative paths, ensuring that when the Vitis project is generated, the tool knows exactly where to find the source code on your disk.
+3.  **Compilation Context**: It ensures these files are included in the build steps for the specific application being generated.
+
+In the context of `module_c`, the Tcl script uses `addSource` to explicitly tell the framework: _"Include `main.c` and `linker.ld` from my directory when building the final binary."_
 
 == 6. Integration (`sw_project.tcl`)
 
@@ -170,25 +187,34 @@ cd tcl
 touch sw_project.tcl
 ----
 
-Open `tcl/sw_project.tcl` and modify the `doOnInit` procedure. This hook runs during the project initialization phase.
+Open `tcl/sw_project.tcl` and modify the `doOnInit` procedure.
 
 [source, tcl, title=./tcl/sw_project.tcl]
 ----
 proc doOnInit {} {
 
-  # 1. Set the base path for modules/sources
-  set ::fwk::SrcPath "${::fwk::ProjectPath}/src/sw"
+  # 1. Set the base path for modules/sources
+  set ::fwk::SrcPath "${::fwk::ProjectPath}/src/sw"
 
-  # 2. Instantiate 'module_c'
-  # We pass a configuration dictionary to point to the module's definition file
-  addModule [dict create InstanceName ins_module_c File "${::fwk::SrcPath}/module_c/tcl/module.tcl"]
+  # 2. Instantiate 'module_c'
+  # We pass a configuration dictionary to point to the module's definition file
+  addModule [dict create InstanceName ins_module_c File "${::fwk::SrcPath}/module_c/tcl/module.tcl"]
 
 }
 ----
 
-**Code Explanation:**
+=== Script Logic Explained
 
-1.  **`addModule`**: Instantiates `module_c`. This creates a new namespace (`::fwk::src::ins_module_c`) and sources that module's specific Tcl configuration.
+The `sw_project.tcl` script serves as the master blueprint for the software project.
+
+* **`proc doOnInit {}`**: This is a specific Lifecycle Hook in the framework. It executes immediately after the framework initializes but before any project files are generated. It is the designated place to define the structure of your application.
+
+* **`set ::fwk::SrcPath ...`**: This sets a global variable to simplify path definitions. It points to where we cloned our git repositories in the previous steps.
+
+* **`addModule`**: This command is the core of the framework's modularity.
+    * It creates a new specific namespace instance (in this case `ins_module_c`).
+    * It parses the `tcl/module.tcl` file found at the provided path.
+    * It effectively attaches `module_c` (and all its internal `addSource` definitions) to the main project tree.
 
 == 7. Building the Project
 
@@ -196,9 +222,7 @@ With the structure defined, use the `make` command to drive the vendor tools.
 
 === Create the Project
 
-Generate the Vitis project files (including the Platform Project and Application Project) in the `prj/` directory.
-
-Before running the build command, you must ensure that the Vendor Toolchain is sourced and the framework environment is active.
+Generate the Vitis project files in the `prj/` directory.
 
 [source, bash]
 ----
@@ -220,7 +244,7 @@ Once the environment is configured, run the `make` command to generate the proje
 make cfgFile=./cfg/sw.cfg project
 ----
 
-=== Verify in Vitis GUI
+=== Verify in Vitis GUI and Project Structure
 
 To inspect the generated hierarchy and source files visually, open the Vitis GUI:
 
@@ -229,14 +253,31 @@ To inspect the generated hierarchy and source files visually, open the Vitis GUI
 make cfgFile=./cfg/sw.cfg gui
 ----
 
-The figure below illustrates the project structure inside Vitis after successful generation.
+The figure below illustrates the Vitis workspace structure generated by the framework.
 
-[title="Generated Vitis Project"]
-image:vitis_prj_structure.png[Vitis Project Structure]
+[#fig_vitis_structure]
+.Vitis Project Structure
+image::vitis_prj_structure.png[Vitis Project Structure]
+
+Understanding the components shown in the image above is crucial for debugging and development:
+
+1.  **Platform Project (`tutorial_baremetal_platform`)**:
+    * This project is generated automatically from the `.xsa` file defined in your `sw.cfg`.
+    * It contains the **Board Support Package (BSP)**.
+    * It includes the Low-level drivers (GPIO, UART, etc.) and the `standalone` OS library.
+    * This is "static" code provided by Xilinx to interface with the hardware.
+
+2.  **System Project (`tutorial_baremetal_system`)**:
+    * This is the top-level container. In modern Vitis workflows, a System Project groups the Application and the Platform together. It manages the configuration for the entire system.
+
+3.  **Application Project (`tutorial_baremetal`)**:
+    * This contains the **User Code**.
+    * The `src` folder here links to the files defined by `addSource` (e.g., the code from `module_c`).
+    * This project links against the libraries in the Platform Project to create the final executable (`.elf`).
 
 === Build Artifacts and Run
 
-Finally, compile the binary (press Ctrl + B) and run the application.
+Finally, compile the binary (press **Ctrl + B** in Vitis) and run the application.
 
 1.  **Connect the Board:** Ensure the Kria KR260 is connected to your machine via USB (JTAG/UART).
 2.  **Open a Serial Terminal:** In a separate terminal window, open a serial connection to monitor the output (replace `/dev/ttyUSB1` with your specific UART device).
@@ -247,8 +288,7 @@ sudo screen /dev/ttyUSB1 115200
 ----
 
 3.  **Run the Build:**
-    
-The application will print "Hello World" phrases to the serial console.
+    The application will print "Hello World" phrases to the serial console.
 
 == 8. Conclusion
 
