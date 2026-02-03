@@ -532,8 +532,15 @@ vitis_dts:
 	xsct -eval source ./fwk/src/main.tcl dts -c ${cfgFile} -t vitis --exit --colorterm ${COLORTERM}
 
 vitis_gui:
-	@cd prj/${ProjectName}_${ProjectConf} ; \
-	vitis --classic --workspace .
+	@echo -e ${COLOR_BLUE}"Starting Vitis GUI..."${COLOR_RESET}
+	@cd prj/${ProjectName}_${ProjectConf} && \
+	if vitis -help 2>&1 | grep -q -- "--classic"; then \
+		echo -e ${COLOR_CYAN}"--classic flag detected. Launching Vitis with --classic option"${COLOR_RESET}; \
+		vitis --classic --workspace .; \
+	else \
+		echo -e ${COLOR_CYAN}"--classic flag not detected. Launching Vitis without it"${COLOR_RESET}; \
+		vitis --workspace .; \
+	fi
 
 # ----------------------------------------------------------------------------
 # vitis hls
