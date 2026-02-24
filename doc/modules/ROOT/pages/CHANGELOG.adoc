@@ -1,6 +1,12 @@
 [#ch_changelog]
 = Changelog
 
+== Unreleased
+
+=== New Features
+
+* (dts): Device tree post-processing with lopper lop files and gen-machine-conf integration for sdtgen path
+
 == 1.0.0 (2025-11-30)
 
 First major release of fwk. 🚀

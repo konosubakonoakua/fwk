@@ -1,0 +1,164 @@
+[#ch_fwk_dts]
+= Device Tree Generation
+ifndef::imagesdir[:imagesdir: ../images]
+
+The framework supports generating device tree sources (DTS) from Xilinx hardware designs.
+The DTS generation is invoked via `make dts` (or `make vitis_dts`) and runs inside xsct.
+
+== Overview
+
+There are two generation paths depending on whether an external device-tree-xlnx repository is provided:
+
+. **External repo (hsi path)** -- When the environment variable `FWK_DTS_XLNX_REPO_PATH` is set, the framework uses `hsi::generate_target` with the external device-tree-xlnx repository.
+. **Internal repo (sdtgen path)** -- When `FWK_DTS_XLNX_REPO_PATH` is not set, the framework uses `sdtgen generate_sdt` with the Vitis built-in repository. This path supports optional post-processing with lopper and gen-machine-conf.
+
+== sdtgen Path with Post-Processing
+
+The sdtgen path supports two optional post-processing steps that are controlled by project configuration variables.
+
+=== Flow
+
+....
+sdtgen generate_sdt
+       |
+       v
+  Preserve original output to sdtgen-orig/
+       |
+       v
+  [FwkDtsLopFiles defined?] --yes--> Run lopper for each target:lop pair
+       |                                     |
+       no                                    |
+       |<------------------------------------+
+       v
+  [SocFamily + FwkDtsBuildToolsPath +
+   FwkDtsGenMachineConfPath defined?] --yes--> Run gen-machine-conf parse-sdt
+       |                                              |
+       no                                             |
+       |                                              v
+       v                                    Copy gen-out/ to release/dts
+  Copy sdtgen output to release/dts
+....
+
+=== Configuration Variables
+
+All variables are set in the project configuration file (e.g. `cfg/<ProjectConf>.cfg`).
+
+==== Lopper Variables
+
+[cols="30s,70",options="header"]
+|===
+| Variable | Description
+
+| FwkDtsLopFiles
+| Space-separated list of `target:lop` pairs. Each pair consists of a target DTS/DTSI file (relative to the sdtgen output directory) and a lopper lop file (relative to the project root), separated by a colon. Example: `pl.dtsi:src/app/dts/lop-pl.dts`
+|===
+
+==== gen-machine-conf Variables
+
+All three variables must be defined to enable the gen-machine-conf step.
+
+[cols="30s,70",options="header"]
+|===
+| Variable | Description
+
+| SocFamily
+| SoC family name passed to `--soc-family` (e.g. `zynqmp`, `versal`).
+
+| FwkDtsBuildToolsPath
+| Absolute path to the Xilinx buildtools directory (e.g. `/opt/Xilinx/2025.1/buildtools`). The environment setup script and native sysroot are derived from this path.
+
+| FwkDtsGenMachineConfPath
+| Absolute path to the gen-machine-conf executable (e.g. `/opt/Xilinx/2025.1/gen-machine-conf/gen-machine-conf`).
+|===
+
+=== Lopper
+
+https://github.com/devicetree-org/lopper[Lopper] is a device tree manipulation tool from the System Device Tree project.
+When `FwkDtsLopFiles` is defined and non-empty, the framework runs lopper once per entry to apply lop (lopper operation) files that modify the generated DTS sources.
+
+The lopper binary is resolved from `$XILINX_VITIS/bin/lopper` (available inside xsct).
+
+==== FwkDtsLopFiles Format
+
+Each entry in the space-separated list follows the format:
+
+ <target>:<lop>
+
+Where:
+
+* `<target>` -- file to modify, relative to the sdtgen output directory (e.g. `pl.dtsi`, `system-top.dts`)
+* `<lop>` -- lopper lop file, relative to the project root (e.g. `src/app/dts/lop-pl.dts`)
+
+Multiple entries are space-separated:
+
+ FwkDtsLopFiles=pl.dtsi:src/dts/lop-pl.dts system-top.dts:src/dts/lop-top.dts
+
+For each entry, the framework:
+
+. Creates a backup of the target file with `.org` extension
+. Runs lopper with flags `-f --enhanced --permissive` to modify the target file in place
+
+==== Writing Lop Files
+
+A lop file is a DTS file with `system-device-tree-v1,lop` compatible string.
+Common operations include modifying or removing properties:
+
+.Example: Remove a property
+[source,dts]
+----
+/dts-v1/;
+
+/ {
+    compatible = "system-device-tree-v1,lop";
+    lop_0 {
+        compatible = "system-device-tree-v1,lop,modify";
+        modify = "/amba_pl:firmware-name:";
+    };
+};
+----
+
+The `modify` string format is `<node-path>:<property>:<value>`.
+An empty value after the trailing colon deletes the property.
+
+=== gen-machine-conf
+
+gen-machine-conf is an AMD/Xilinx tool that generates PetaLinux/Yocto machine configuration files from a System Device Tree.
+It is used here to produce a processed DTS output that includes proper domain-specific device trees and PL overlay handling.
+
+The tool requires the buildtools environment to be sourced (for lopper Python dependencies).
+The framework spawns a clean shell with `env -i` to avoid interference from the xsct/Vitis environment.
+
+The gen-machine-conf command runs as:
+
+ gen-machine-conf parse-sdt \
+   --hw-description <sdtgen-output> \
+   --soc-family <SocFamily> \
+   --machine-name <SocFamily>-myboard-sdt-seg \
+   -c <PrjBuildPath>/conf-out \
+   --output <PrjBuildPath>/gen-out \
+   --native-sysroot <buildtools>/sysroots/x86_64-petalinux-linux \
+   -g full
+
+The output in `gen-out/` is then copied to `out/<PrjBuildName>/dts/` as the release artifact.
+
+NOTE: The machine name suffix `-myboard-sdt-seg` combined with `-g full` is the Vitis convention for generating PL overlay device trees.
+
+== Example Configuration
+
+.cfg/icu2_nand_xqr.cfg
+[source,ini]
+----
+# ICU configuration
+ProjectName=opu
+ProjectConf=icu2_nand_xqr
+ProjectTcl=tcl/icu.tcl
+ToolType=vivado
+
+# Optional: Process lop files to modify the DTS
+FwkDtsLopFiles=pl.dtsi:src/app_opu/dts/lop-pl.dts
+
+# Optional: Use buildtools and gen-machine-conf to generate the DTS
+SocFamily=zynqmp
+FwkDtsBuildToolsPath=/opt/Xilinx/2025.1/buildtools
+FwkDtsGenMachineConfPath=/opt/Xilinx/2025.1/gen-machine-conf/gen-machine-conf
+----
