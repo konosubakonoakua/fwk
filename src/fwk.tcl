@@ -471,10 +471,19 @@ proc ::fwk::loadProjectInfo {cfgFile} {
       ::fwk::printWarning "Cannot find HW File: $::env(FWK_HW_FILE)"
     }
   } else {
-    # set ::fwk::HwFile ""
     switch ${::fwk::ToolType} {
       vivado {
-        set ::fwk::HwFile [file join ${::fwk::ReleasePath} ${::fwk::ReleaseName}.xsa]
+        set hwExact [file join ${::fwk::ReleasePath} ${::fwk::ReleaseName}.xsa]
+        if {[file exists $hwExact]} {
+          set ::fwk::HwFile $hwExact
+        } else {
+          set hwGlob [lindex [lsort -dictionary [glob -nocomplain [file join ${::fwk::ReleasePath} ${::fwk::PrjBuildName}_*.xsa]]] end]
+          if {$hwGlob ne ""} {
+            set ::fwk::HwFile $hwGlob
+          } else {
+            set ::fwk::HwFile $hwExact
+          }
+        }
       }
     }
   }
