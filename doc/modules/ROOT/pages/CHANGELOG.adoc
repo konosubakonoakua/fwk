@@ -7,6 +7,10 @@
 
 * (dts): Device tree post-processing with lopper lop files and gen-machine-conf integration for sdtgen path
 
+=== Fixes
+
+* (core): Glob fallback for XSA file resolution when exact versioned filename is missing
+
 == 1.0.0 (2025-11-30)
 
 First major release of fwk. 🚀

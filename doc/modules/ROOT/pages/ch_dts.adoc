@@ -10,11 +10,20 @@ The DTS generation is invoked via `make dts` (or `make vitis_dts`) and runs insi
 There are two generation paths depending on whether an external device-tree-xlnx repository is provided:
 
 . **External repo (hsi path)** -- When the environment variable `FWK_DTS_XLNX_REPO_PATH` is set, the framework uses `hsi::generate_target` with the external device-tree-xlnx repository.
-. **Internal repo (sdtgen path)** -- When `FWK_DTS_XLNX_REPO_PATH` is not set, the framework uses `sdtgen generate_sdt` with the Vitis built-in repository. This path supports optional post-processing with lopper and gen-machine-conf.
+. **Internal repo (sdtgen path)** -- When `FWK_DTS_XLNX_REPO_PATH` is not set, the framework uses `sdtgen generate_sdt` with the Vitis built-in repository. This path supports optional post-processing with DTS patches and gen-machine-conf.
+
+== XSA File Resolution
+
+The HW design file (`.xsa`) filename embeds a git version string that includes the commit hash.
+After a commit, the hash changes and the exact filename no longer matches the file on disk.
+
+When `FWK_HW_FILE` is not set, the framework tries the exact versioned path first.
+If it does not exist, it globs for `<PrjBuildName>_*.xsa` in the release directory and picks the latest match (dictionary sort).
+This is the same logic used when `FWK_HW_FILE` is set with a glob pattern.
 
 == sdtgen Path with Post-Processing
 
-The sdtgen path supports two optional post-processing steps that are controlled by project configuration variables.
+The sdtgen path supports two optional post-processing steps controlled by project configuration variables.
 
 === Flow
 
@@ -25,7 +34,7 @@ sdtgen generate_sdt
   Preserve original output to sdtgen-orig/
        |
        v
-  [FwkDtsLopFiles defined?] --yes--> Run lopper for each target:lop pair
+  [FwkDtsPatches defined?] --yes--> Restore originals, apply patches
        |                                     |
        no                                    |
        |<------------------------------------+
@@ -35,22 +44,22 @@ sdtgen generate_sdt
        |                                              |
        no                                             |
        |                                              v
-       v                                    Copy gen-out/ to release/dts
-  Copy sdtgen output to release/dts
+       v                                    Copy gen-out/ files to outPath
+  Copy sdtgen output to release/dts          Copy gen-out/ to release/dts
 ....
 
 === Configuration Variables
 
 All variables are set in the project configuration file (e.g. `cfg/<ProjectConf>.cfg`).
 
-==== Lopper Variables
+==== DTS Patch Variables
 
 [cols="30s,70",options="header"]
 |===
 | Variable | Description
 
-| FwkDtsLopFiles
-| Space-separated list of `target:lop` pairs. Each pair consists of a target DTS/DTSI file (relative to the sdtgen output directory) and a lopper lop file (relative to the project root), separated by a colon. Example: `pl.dtsi:src/app/dts/lop-pl.dts`
+| FwkDtsPatches
+| Space-separated list of `patch_path:apply_dir` pairs. `patch_path` is a patch file relative to the project root. `apply_dir` is the directory to run `patch -p0` in, relative to the project root. Example: `src/app/dts/pl.dtsi.patch:prj/myprj/myprj.dts`
 |===
 
 ==== gen-machine-conf Variables
@@ -71,54 +80,29 @@ All three variables must be defined to enable the gen-machine-conf step.
 | Absolute path to the gen-machine-conf executable (e.g. `/opt/Xilinx/2025.1/gen-machine-conf/gen-machine-conf`).
 |===
 
-=== Lopper
+=== DTS Patches
 
-https://github.com/devicetree-org/lopper[Lopper] is a device tree manipulation tool from the System Device Tree project.
-When `FwkDtsLopFiles` is defined and non-empty, the framework runs lopper once per entry to apply lop (lopper operation) files that modify the generated DTS sources.
+When `FwkDtsPatches` is defined and non-empty, the framework applies standard unified diff patches to the generated DTS files before gen-machine-conf runs.
 
-The lopper binary is resolved from `$XILINX_VITIS/bin/lopper` (available inside xsct).
+Before applying patches, the original sdtgen files are restored from the `sdtgen-orig` backup directory.
+This ensures patches apply cleanly on reruns even if the output directory was not cleaned.
 
-==== FwkDtsLopFiles Format
+==== FwkDtsPatches Format
 
 Each entry in the space-separated list follows the format:
 
- <target>:<lop>
+ <patch_path>:<apply_dir>
 
 Where:
 
-* `<target>` -- file to modify, relative to the sdtgen output directory (e.g. `pl.dtsi`, `system-top.dts`)
-* `<lop>` -- lopper lop file, relative to the project root (e.g. `src/app/dts/lop-pl.dts`)
+* `<patch_path>` -- patch file, relative to the project root (e.g. `src/app_opu/dts/pl.dtsi.patch`)
+* `<apply_dir>` -- directory to run `patch -p0` in, relative to the project root (e.g. `prj/myprj/myprj.dts`)
 
 Multiple entries are space-separated:
 
- FwkDtsLopFiles=pl.dtsi:src/dts/lop-pl.dts system-top.dts:src/dts/lop-top.dts
+ FwkDtsPatches=src/dts/fix1.patch:prj/myprj/myprj.dts src/dts/fix2.patch:prj/myprj/myprj.dts
 
-For each entry, the framework:
-
-. Creates a backup of the target file with `.org` extension
-. Runs lopper with flags `-f --enhanced --permissive` to modify the target file in place
-
-==== Writing Lop Files
-
-A lop file is a DTS file with `system-device-tree-v1,lop` compatible string.
-Common operations include modifying or removing properties:
-
-.Example: Remove a property
-[source,dts]
-----
-/dts-v1/;
-
-/ {
-    compatible = "system-device-tree-v1,lop";
-    lop_0 {
-        compatible = "system-device-tree-v1,lop,modify";
-        modify = "/amba_pl:firmware-name:";
-    };
-};
-----
-
-The `modify` string format is `<node-path>:<property>:<value>`.
-An empty value after the trailing colon deletes the property.
+Patches are applied with `patch -p0`, so the filenames inside the patch should be plain (no directory prefix to strip).
 
 === gen-machine-conf
 
@@ -139,7 +123,9 @@ The gen-machine-conf command runs as:
    --native-sysroot <buildtools>/sysroots/x86_64-petalinux-linux \
    -g full
 
-The output in `gen-out/` is then copied to `out/<PrjBuildName>/dts/` as the release artifact.
+After gen-machine-conf completes, generated `*.dts` and `*.dtsi` files are copied back to the sdtgen output directory, and `gen-out/` is copied to `out/<PrjBuildName>/dts/` as the release artifact.
+
+The `conf-out/` and `gen-out/` directories are cleaned and recreated before each run.
 
 NOTE: The machine name suffix `-myboard-sdt-seg` combined with `-g full` is the Vitis convention for generating PL overlay device trees.
 
@@ -154,10 +140,11 @@ ProjectConf=icu2_nand_xqr
 ProjectTcl=tcl/icu.tcl
 ToolType=vivado
 
-# Optional: Process lop files to modify the DTS
-FwkDtsLopFiles=pl.dtsi:src/app_opu/dts/lop-pl.dts
+# Optional: Apply patches to DTS files before gen-machine-conf
+# Format: patch_path:apply_dir (both relative to repo root, space-separated)
+FwkDtsPatches=src/app_opu/dts/pl.dtsi.patch:prj/opu_icu2_nand_xqr/opu_icu2_nand_xqr.dts
 
-# Optional: Use buildtools and gen-machine-conf to generate the DTS
+# Optional: Use gen-machine-conf to generate the DTS
 SocFamily=zynqmp
 FwkDtsBuildToolsPath=/opt/Xilinx/2025.1/buildtools
 FwkDtsGenMachineConfPath=/opt/Xilinx/2025.1/gen-machine-conf/gen-machine-conf
