@@ -61,43 +61,77 @@ proc closeProject {} {
 }
 
 # ==============================================================================
-proc saveProject {} {}
+proc saveProject {} {
+  if { [info exists ::fwk::src::Top] && ${::fwk::src::Top} != "" } {
+    ::fwk::printInfo "Setting $::fwk::src::Top as TOP"
+    set_property top $::fwk::src::Top [current_fileset]
+    update_compile_order -fileset [current_fileset]
+    set actualTop [get_property top [current_fileset]]
+    if { $actualTop != ${::fwk::src::Top} } {
+      ::fwk::exit -1 "Cannot find top: `$::fwk::src::Top`. (Fallback to: `$actualTop`)"
+    }
+  } else {
+    ::fwk::printWarning "No top set in top module. Using auto detection. Use setTop 'top_entity_name' in doOnInit"
+  }
+}
 
 # ==============================================================================
 proc addSources {srcDictList} {
 
-  # get file list
+  # Add the files only if they are supported by PlanAhead
   set srcFiles {}
+  set validDictList {}
+
   foreach srcDict $srcDictList {
-    lappend srcFiles [dict get $srcDict File]
+    set srcFile [dict get $srcDict File]
+    set srcType [string tolower [dict get $srcDict Type]]
+    set isSupported 0
+
+    # Check against supported types
+    switch -regexp $srcType {
+      "vhdl?\$"          { set isSupported 1 }
+      "v(erilog)?\$"     { set isSupported 1 }
+      "vhdl? ?(20)?08\$" { set isSupported 1 }
+      "ucf\$"            { set isSupported 1 }
+      "ngc\$"            { set isSupported 1 }
+      default {
+        # Mark as unsupported
+        set isSupported 0
+      }
+    }
+
+    if {$isSupported} {
+      lappend srcFiles $srcFile
+      lappend validDictList $srcDict
+    } else {
+      ::fwk::printInfo "Skipping file (unsupported type '$srcType' in PlanAhead): $srcFile"
+    }
   }
 
-  # add files # TODO: optional tool args key
-  # if { $args == "" } {
+  # If there are no valid files to add, exit the procedure early
+  if {[llength $srcFiles] == 0} {
+    return
+  }
+
+  # Add Files to PlanAhead project
   if {[set result [catch {eval add_files $srcFiles} resulttext]]} {
     ::fwk::printDivider
     ::fwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
     ::fwk::printError "PlanAhead `add_files` failed"
     ::fwk::exit -2
   }
-  # } else {
-  #   if {[set result [catch {eval add_files $args $srcFiles} resulttext]]} {
-  #     ::fwk::printDivider
-  #     ::fwk::utils::cprint $resulttext {"ERROR" -fg red -style bright}
-  #     ::fwk::printError "add_files failed"
-  #     ::fwk::exit -2
-  #   }
-  # }
 
-  # set files properties
-  foreach srcDict $srcDictList {
+  # Set Properties
+  foreach srcDict $validDictList {
     set srcFile   [dict get $srcDict File]
     set srcType   [dict get $srcDict Type]
     set srcLib    [dict get $srcDict Library]
+    
     # optional keys
     set usedIn ""
     set fileset ""
     set procOrder ""
+    
     if {[dict exists $srcDict UsedIn]} {
       set usedInList [split [dict get $srcDict UsedIn] " "]
       foreach use $usedInList {
@@ -110,19 +144,19 @@ proc addSources {srcDictList} {
       }
     }
     if {[dict exists $srcDict ProcOrder]} {
-      set procOrder [dict get $srcDict ProcOrder] }
+      set procOrder [dict get $srcDict ProcOrder] 
+    }
     if {[dict exists $srcDict Fileset]} {
-      set fileset   [dict get $srcDict Fileset] }
-    # support upper and lower case in the list or different format
+      set fileset   [dict get $srcDict Fileset] 
+    }
+
     switch -regexp [string tolower $srcType] {
       "vhdl?\$" {
         set_property FILE_TYPE "VHDL" [get_files $srcFile]
         set_property LIBRARY $srcLib [get_files $srcFile]
         if { $usedIn != "" } {
           if {[string compare -nocase $usedIn "simulation"] == 0} {
-            # remove the sim file from 'sources_1' to place it in proper simulation fileset
             remove_files $srcFile
-            # add file to sim fileset (if $srcLib is set, create corresponding fileset; otherwise use the default sim_1)
             if { $fileset != "" }    {
               create_fileset -simset -quiet $fileset
               add_files -fileset $fileset -norecurse $srcFile
@@ -139,9 +173,7 @@ proc addSources {srcDictList} {
         set_property LIBRARY $srcLib [get_files $srcFile]
         if { $usedIn != "" } {
           if {[string compare -nocase $usedIn "simulation"] == 0} {
-            # remove the sim file from 'sources_1' to place it in proper simulation fileset
             remove_files $srcFile
-            # add file to sim fileset (if $srcLib is set, create corresponding fileset; otherwise use the default sim_1)
             if { $fileset != "" }    {
               create_fileset -simset -quiet $fileset
               add_files -fileset $fileset -norecurse $srcFile
@@ -150,7 +182,7 @@ proc addSources {srcDictList} {
             }
             set_property LIBRARY $srcLib [get_files $srcFile]
           }
-          set_property FILE_TYPE "VHDL" [get_files $srcFile]
+          set_property FILE_TYPE "Verilog" [get_files $srcFile]
         }
       }
       "vhdl? ?(20)?08\$" {
@@ -158,9 +190,7 @@ proc addSources {srcDictList} {
         set_property LIBRARY $srcLib [get_files $srcFile]
         if { $usedIn != "" } {
           if {[string compare -nocase $usedIn "simulation"] == 0} {
-            # remove the sim file from 'sources_1' to place it in proper simulation fileset
             remove_files $srcFile
-            # add file to sim fileset (if $srcLib is set, create corresponding fileset; otherwise use the default sim_1)
             if { $fileset != "" }    {
               create_fileset -simset -quiet $fileset
               add_files -fileset $fileset -norecurse $srcFile
@@ -171,12 +201,10 @@ proc addSources {srcDictList} {
           }
           set_property FILE_TYPE "VHDL" [get_files $srcFile]
         }
-        # if { $usedIn != "" } { set_property USED_IN $usedIn [get_files $srcFile] }
         puts "# WARNING: VHDL 2008 type not supported in PlanAhead"
       }
       "ucf\$" {
         remove_files $srcFile;
-        # add file to constraints fileset (if $srcLib is set, create corresponding fileset; otherwise use the default constrs_1)
         if { $fileset != "" }    {
           create_fileset -constrset -quiet $fileset
           add_files -fileset $fileset -norecurse $srcFile
@@ -185,12 +213,15 @@ proc addSources {srcDictList} {
         }
         set_property FILE_TYPE "UCF" [get_files $srcFile]
       }
+      "ngc\$" {
+        set_property FILE_TYPE "NGC" [get_files $srcFile]
+      }
       default {
-        #do nothing
+        # This block is technically unreachable now due to the pre-filter, 
+        # but safe to leave here as a fallback.
       }
     }
   }
-
 }
 
 # ==============================================================================
