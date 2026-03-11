@@ -37,16 +37,32 @@ proc ::fwk::dts::genXsctDeviceTree {} {
   set outPath  [file join ${::fwk::PrjBuildPath} ${::fwk::PrjBuildName}.dts]
 
   if {[info exists ::env(FWK_DTS_XLNX_REPO_PATH)]} {
-    set path [file join ${::fwk::ProjectPath} $::env(FWK_DTS_XLNX_REPO_PATH)]
-    if { [file exists $path]} {
-      set ::fwk::dts::XlnxRepoPath $path
-    } elseif { [file exists $::env(FWK_DTS_XLNX_REPO_PATH)] } {
-      set ::fwk::dts::XlnxRepoPath $::env(FWK_DTS_XLNX_REPO_PATH)
+    if {[catch {set ::fwk::dts::XlnxRepoPath \
+        [::fwk::utils::resolvePath $::env(FWK_DTS_XLNX_REPO_PATH) ${::fwk::ProjectPath}]} msg]} {
+      ::fwk::printError "FWK_DTS_XLNX_REPO_PATH: $msg"
+      ::fwk::exit -2
     }
   }
   if {![info exists ::fwk::dts::XlnxRepoPath]} {
     set ::fwk::dts::XlnxRepoPath ""
   }
+
+  if {[info exists ::env(FWK_DTS_BUILD_TOOLS_PATH)]} {
+    if {[catch {set ::fwk::dts::BuildToolsPath \
+        [::fwk::utils::resolvePath $::env(FWK_DTS_BUILD_TOOLS_PATH) ${::fwk::ProjectPath}]} msg]} {
+      ::fwk::printError "FWK_DTS_BUILD_TOOLS_PATH: $msg"
+      ::fwk::exit -2
+    }
+  }
+
+  if {[info exists ::env(FWK_DTS_GEN_MACHINE_CONF_PATH)]} {
+    if {[catch {set ::fwk::dts::GenMachineConfPath \
+        [::fwk::utils::resolvePath $::env(FWK_DTS_GEN_MACHINE_CONF_PATH) ${::fwk::ProjectPath}]} msg]} {
+      ::fwk::printError "FWK_DTS_GEN_MACHINE_CONF_PATH: $msg"
+      ::fwk::exit -2
+    }
+  }
+
   ::fwk::printInfo "Using HW file ${::fwk::HwFile}"
   if {  $::fwk::dts::XlnxRepoPath != "" } {
 
@@ -65,7 +81,7 @@ proc ::fwk::dts::genXsctDeviceTree {} {
   } else {
     # internal repo
     ::fwk::printInfo "Env variable FWK_DTS_XLNX_REPO_PATH not set."
-    ::fwk::printInfo "Genrate DTS with the sdtgen with internal Vitis repo."
+    ::fwk::printInfo "Genrate System DTS with sdtgen with Vitis."
     sdtgen set_dt_param -dir $outPath -xsa ${::fwk::HwFile}
     sdtgen generate_sdt
 
@@ -83,30 +99,26 @@ proc ::fwk::dts::genXsctDeviceTree {} {
     }
     ::fwk::printInfo "Saved original sdtgen output to: $sdtgenDir"
 
-    # Apply DTS patches before gen-machine-conf
-    # Format: FwkDtsPatches="patch_path:apply_dir patch_path:apply_dir ..."
-    #   patch_path -- patch file, relative to ProjectPath
-    #   apply_dir  -- directory to run patch in, relative to ProjectPath
-    if {[info exists ::fwk::FwkDtsPatches] && $::fwk::FwkDtsPatches != ""} {
-      foreach entry $::fwk::FwkDtsPatches {
-        set parts [split $entry ":"]
-        set patchRel [lindex $parts 0]
-        set dirRel   [lindex $parts 1]
-        set patchFile [file join ${::fwk::ProjectPath} $patchRel]
-        set applyDir  [file join ${::fwk::ProjectPath} $dirRel]
+    # Copy dtsi sources (Type dtsi) into sdtgenDir before applying patches
+    dict for {srcPath srcDict} $::fwk::Sources {
+      if {[dict get $srcDict Type] eq "dtsi" || [dict get $srcDict Type] eq "dts"} {
+        ::fwk::printInfo "Copying dtsi: $srcPath"
+        file copy -force $srcPath $outPath
+      }
+    }
 
-        if {![file exists $patchFile]} {
-          ::fwk::printError "Patch file not found: $patchFile"
-          ::fwk::exit -2
-        }
-        if {![file isdirectory $applyDir]} {
-          ::fwk::printError "Patch apply directory not found: $applyDir"
-          ::fwk::exit -2
-        }
-
-        ::fwk::printInfo "Applying patch $patchRel in $dirRel"
-        if {[catch {exec patch -p0 -d $applyDir -i $patchFile >&@stdout} resulttext]} {
-          ::fwk::printError "patch failed ($patchRel): $resulttext"
+    # Apply dts_patch sources (Type dts_patch) before gen-machine-conf
+    set dtsPatchFiles {}
+    dict for {srcPath srcDict} $::fwk::Sources {
+      if {[dict get $srcDict Type] eq "dts_patch"} {
+        lappend dtsPatchFiles $srcPath
+      }
+    }
+    if {[llength $dtsPatchFiles] > 0} {
+      foreach patchFile $dtsPatchFiles {
+        ::fwk::printInfo "Applying patch: $patchFile"
+        if {[catch {exec patch -p0 -d $outPath -i $patchFile >&@stdout} resulttext]} {
+          ::fwk::printError "patch failed ($patchFile): $resulttext"
           ::fwk::exit -2
         }
       }
@@ -114,10 +126,10 @@ proc ::fwk::dts::genXsctDeviceTree {} {
     }
 
     # Run gen-machine-conf if SocFamily, buildtools path and gen-machine-conf path are all configured
-    if {[info exists ::fwk::SocFamily] && [info exists ::fwk::FwkDtsBuildToolsPath] && [info exists ::fwk::FwkDtsGenMachineConfPath]} {
+    if {[info exists ::fwk::SocFamily] && [info exists ::fwk::dts::BuildToolsPath] && [info exists ::fwk::dts::GenMachineConfPath]} {
       set socFamily $::fwk::SocFamily
-      set envScript [file join $::fwk::FwkDtsBuildToolsPath environment-setup-x86_64-petalinux-linux]
-      set sysroot   [file join $::fwk::FwkDtsBuildToolsPath sysroots x86_64-petalinux-linux]
+      set envScript [file join $::fwk::dts::BuildToolsPath environment-setup-x86_64-petalinux-linux]
+      set sysroot   [file join $::fwk::dts::BuildToolsPath sysroots x86_64-petalinux-linux]
       set confOutPath [file join ${::fwk::PrjBuildPath} conf-out]
       set genOutPath  [file join ${::fwk::PrjBuildPath} gen-out]
       if {[file exists $confOutPath]} { file delete -force $confOutPath }
@@ -129,7 +141,7 @@ proc ::fwk::dts::genXsctDeviceTree {} {
       # Normally the segmentation/overlay can be set by `-g seg` but the documentation explicitly states to set this value for the machine name and use the `-g full` for the full bitstream overlay.
       set machineName "${socFamily}-myboard-sdt-seg"
 
-      set gmcCmd "$::fwk::FwkDtsGenMachineConfPath parse-sdt \
+      set gmcCmd "$::fwk::dts::GenMachineConfPath parse-sdt \
         --hw-description $outPath \
         --soc-family $socFamily \
         --machine-name $machineName \

@@ -275,6 +275,9 @@ proc ::fwk::run { args } {
         ::fwk::addr::main $addressType
       }
       "dts" {
+        if {![namespace exists ::fwk::src]} {
+          ::fwk::run init
+        }
         sourceFwkFile [file join ${::fwk::Path} fwk_dts.tcl]
         ::fwk::printCBM "\n== DEVICE TREE =="
         ::fwk::dts::main

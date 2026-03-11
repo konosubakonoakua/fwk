@@ -10,7 +10,7 @@ The DTS generation is invoked via `make dts` (or `make vitis_dts`) and runs insi
 There are two generation paths depending on whether an external device-tree-xlnx repository is provided:
 
 . **External repo (hsi path)** -- When the environment variable `FWK_DTS_XLNX_REPO_PATH` is set, the framework uses `hsi::generate_target` with the external device-tree-xlnx repository.
-. **Internal repo (sdtgen path)** -- When `FWK_DTS_XLNX_REPO_PATH` is not set, the framework uses `sdtgen generate_sdt` with the Vitis built-in repository. This path supports optional post-processing with DTS patches and gen-machine-conf.
+. **Internal repo (sdtgen path)** -- When `FWK_DTS_XLNX_REPO_PATH` is not set, the framework uses `sdtgen generate_sdt` with the Vitis built-in repository. This path supports optional post-processing with custom dtsi files, DTS patches and gen-machine-conf.
 
 == XSA File Resolution
 
@@ -23,7 +23,7 @@ This is the same logic used when `FWK_HW_FILE` is set with a glob pattern.
 
 == sdtgen Path with Post-Processing
 
-The sdtgen path supports two optional post-processing steps controlled by project configuration variables.
+The sdtgen path supports optional post-processing: injecting custom dtsi files, applying patches, and running gen-machine-conf.
 
 === Flow
 
@@ -34,75 +34,163 @@ sdtgen generate_sdt
   Preserve original output to sdtgen-orig/
        |
        v
-  [FwkDtsPatches defined?] --yes--> Restore originals, apply patches
+  [dtsi sources defined?] --yes--> Copy dtsi files into sdtgen-orig/
        |                                     |
        no                                    |
        |<------------------------------------+
        v
-  [SocFamily + FwkDtsBuildToolsPath +
-   FwkDtsGenMachineConfPath defined?] --yes--> Run gen-machine-conf parse-sdt
-       |                                              |
-       no                                             |
-       |                                              v
-       v                                    Copy gen-out/ files to outPath
-  Copy sdtgen output to release/dts          Copy gen-out/ to release/dts
+  [dts_patch sources defined?] --yes--> Apply patches in sdtgen-orig/
+       |                                        |
+       no                                       |
+       |<---------------------------------------+
+       v
+  [SocFamily + FWK_DTS_BUILD_TOOLS_PATH +
+   FWK_DTS_GEN_MACHINE_CONF_PATH set?] --yes--> Run gen-machine-conf parse-sdt
+       |                                                |
+       no                                               v
+       v                                      Copy gen-out/ files to outPath
+  Copy sdtgen output to release/dts            Copy gen-out/ to release/dts
 ....
 
-=== Configuration Variables
+=== Environment Variables
 
-All variables are set in the project configuration file (e.g. `cfg/<ProjectConf>.cfg`).
+Path variables are resolved first as absolute paths, then relative to the project root.
+They are set per-machine in `.local.env` (included automatically by the Makefile) or in the system environment.
 
-==== DTS Patch Variables
+.local.env example
+[source,make]
+----
+FWK_DTS_BUILD_TOOLS_PATH=/opt/Xilinx/2025.1/buildtools
+FWK_DTS_GEN_MACHINE_CONF_PATH=/opt/Xilinx/2025.1/gen-machine-conf/gen-machine-conf
+----
 
-[cols="30s,70",options="header"]
+[cols="35s,65",options="header"]
 |===
 | Variable | Description
 
-| FwkDtsPatches
-| Space-separated list of `patch_path:apply_dir` pairs. `patch_path` is a patch file relative to the project root. `apply_dir` is the directory to run `patch -p0` in, relative to the project root. Example: `src/app/dts/pl.dtsi.patch:prj/myprj/myprj.dts`
+| FWK_DTS_XLNX_REPO_PATH
+| Path to the device-tree-xlnx repository. When set, selects the hsi generation path instead of sdtgen. Resolved relative to the project root or as an absolute path.
+
+| FWK_DTS_BUILD_TOOLS_PATH
+| Path to the Xilinx buildtools directory (e.g. `/opt/Xilinx/2025.1/buildtools`). Required for gen-machine-conf. The environment setup script and native sysroot are derived from this path.
+
+| FWK_DTS_GEN_MACHINE_CONF_PATH
+| Path to the gen-machine-conf executable (e.g. `/opt/Xilinx/2025.1/gen-machine-conf/gen-machine-conf`). Required for gen-machine-conf.
 |===
 
-==== gen-machine-conf Variables
+NOTE: All three of `SocFamily` (project config), `FWK_DTS_BUILD_TOOLS_PATH` and `FWK_DTS_GEN_MACHINE_CONF_PATH` must be set to enable the gen-machine-conf step.
 
-All three variables must be defined to enable the gen-machine-conf step.
+=== Project Configuration Variables
+
+Set in the project configuration file (e.g. `cfg/<ProjectConf>.cfg`).
 
 [cols="30s,70",options="header"]
 |===
 | Variable | Description
 
 | SocFamily
-| SoC family name passed to `--soc-family` (e.g. `zynqmp`, `versal`).
-
-| FwkDtsBuildToolsPath
-| Absolute path to the Xilinx buildtools directory (e.g. `/opt/Xilinx/2025.1/buildtools`). The environment setup script and native sysroot are derived from this path.
-
-| FwkDtsGenMachineConfPath
-| Absolute path to the gen-machine-conf executable (e.g. `/opt/Xilinx/2025.1/gen-machine-conf/gen-machine-conf`).
+| SoC family name passed to `--soc-family` (e.g. `zynqmp`, `versal`). Required for gen-machine-conf.
 |===
 
-=== DTS Patches
+=== DTS Source Types
 
-When `FwkDtsPatches` is defined and non-empty, the framework applies standard unified diff patches to the generated DTS files before gen-machine-conf runs.
+Custom dtsi files and patches are declared as sources in the module `.tcl` file using `addSource`, exactly like HDL or constraint sources.
+They are typically placed in a `dts/` subdirectory inside the module and declared inside `doOnInit`.
 
-Before applying patches, the original sdtgen files are restored from the `sdtgen-orig` backup directory.
-This ensures patches apply cleanly on reruns even if the output directory was not cleaned.
+==== Where to Add Sources
 
-==== FwkDtsPatches Format
+Sources are declared in the module `.tcl` file (e.g. `src/app/tcl/main.tcl`) inside the `doOnInit` procedure, using paths relative to the module `.tcl` file location:
 
-Each entry in the space-separated list follows the format:
+.src/app_opu/tcl/main.tcl
+[source,tcl]
+----
+proc doOnInit {} {
+  # ... other sources ...
 
- <patch_path>:<apply_dir>
+  addSource [dict create File "../dts/system-user.dtsi" Type "dtsi"]
+  addSource [dict create File "../dts/pl.dtsi.patch"    Type "dts_patch"]
+}
+----
 
-Where:
+The `../dts/` path is relative to the module `.tcl` file, so the actual files live at `src/app/dts/`.
 
-* `<patch_path>` -- patch file, relative to the project root (e.g. `src/app_opu/dts/pl.dtsi.patch`)
-* `<apply_dir>` -- directory to run `patch -p0` in, relative to the project root (e.g. `prj/myprj/myprj.dts`)
+==== dtsi — Custom Device Tree Include Files
 
-Multiple entries are space-separated:
+Files declared with `Type dtsi` are copied into the `sdtgen-orig/` directory before patches are applied.
+This is used to inject custom device tree nodes — e.g. UIO device mappings, peripheral configuration, or a `system-user.dtsi` overlay — that are referenced by the generated or patched DTS.
 
- FwkDtsPatches=src/dts/fix1.patch:prj/myprj/myprj.dts src/dts/fix2.patch:prj/myprj/myprj.dts
+.src/app/dts/system-user.dtsi
+[source,dts]
+----
+/dts-v1/;
+/plugin/;
 
-Patches are applied with `patch -p0`, so the filenames inside the patch should be plain (no directory prefix to strip).
+/include/ "pl.dtsi"
+
+&{/} {
+  p_m_axi4l_app@900000000 {
+    compatible = "generic-uio";
+    reg = <0x0 0x44000000 0x0 0x100000>;
+  };
+};
+
+&fclk0 {
+  status = "okay";
+};
+----
+
+.Declaration in module tcl
+[source,tcl]
+----
+addSource [dict create File "../dts/system-user.dtsi" Type "dtsi"]
+----
+
+==== dts_patch — DTS Patch Files
+
+Files declared with `Type dts_patch` are applied with `patch -p0` in the `sdtgen-orig/` directory after dtsi files are copied.
+This is used to modify sdtgen-generated files — e.g. removing the `firmware-name` property that causes automatic FPGA bitstream loading.
+
+The patch file must be in unified diff format with paths matching filenames as they appear in `sdtgen-orig/` (no leading directory, since `-p0` strips no path components).
+Create the patch with:
+
+ diff -u pl.dtsi pl.dtsi.mod > pl.dtsi.patch
+
+.src/app/dts/pl.dtsi.patch
+[source,diff]
+----
+--- pl.dtsi	2023-03-06 11:27:14.663511609 +0000
++++ pl.dtsi.mod	2023-03-06 11:27:52.152104192 +0000
+@@ -4,7 +4,6 @@
+ 		compatible = "simple-bus";
+ 		#address-cells = <2>;
+ 		#size-cells = <2>;
+-		firmware-name = "bsp_top.bin";
+ 		clocking0: clocking0 {
+ 			compatible = "xlnx,fclk";
+ 			status = "okay";
+----
+
+.Declaration in module tcl
+[source,tcl]
+----
+addSource [dict create File "../dts/pl.dtsi.patch" Type "dts_patch"]
+----
+
+Multiple sources of both types can be declared; they are processed in the order they appear in `::fwk::Sources`.
+
+==== Recommended Module Directory Layout
+
+....
+src/app/
+  tcl/
+    main.tcl        <- addSource declarations go here
+  dts/
+    system-user.dtsi  <- Type dtsi
+    pl.dtsi.patch     <- Type dts_patch
+  hdl/
+  xdc/
+  rdl/
+....
 
 === gen-machine-conf
 
@@ -128,24 +216,3 @@ After gen-machine-conf completes, generated `*.dts` and `*.dtsi` files are copie
 The `conf-out/` and `gen-out/` directories are cleaned and recreated before each run.
 
 NOTE: The machine name suffix `-myboard-sdt-seg` combined with `-g full` is the Vitis convention for generating PL overlay device trees.
-
-== Example Configuration
-
-.cfg/icu2_nand_xqr.cfg
-[source,ini]
-----
-# ICU configuration
-ProjectName=opu
-ProjectConf=icu2_nand_xqr
-ProjectTcl=tcl/icu.tcl
-ToolType=vivado
-
-# Optional: Apply patches to DTS files before gen-machine-conf
-# Format: patch_path:apply_dir (both relative to repo root, space-separated)
-FwkDtsPatches=src/app_opu/dts/pl.dtsi.patch:prj/opu_icu2_nand_xqr/opu_icu2_nand_xqr.dts
-
-# Optional: Use gen-machine-conf to generate the DTS
-SocFamily=zynqmp
-FwkDtsBuildToolsPath=/opt/Xilinx/2025.1/buildtools
-FwkDtsGenMachineConfPath=/opt/Xilinx/2025.1/gen-machine-conf/gen-machine-conf
-----
