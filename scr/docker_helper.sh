@@ -62,6 +62,7 @@ ${YOCTO_CACHE_ARGS} \
 ${DOCKER_USERNS} \
 ${DOCKER_SSH_AUTH} \
 -e DISPLAY=${DISPLAY} \
+-e http_proxy -e https_proxy -e no_proxy \
 -w ${FWK_TOPDIR} \
 ${DOCKER_INT} \
 ${FWK_DOCKER_EXTRA_ARGS} \
