@@ -42,6 +42,7 @@ proc ::fwk::dts::genXsctDeviceTree {} {
       ::fwk::printError "FWK_DTS_XLNX_REPO_PATH: $msg"
       ::fwk::exit -2
     }
+    set ::fwk::dts::xlnxRepoPath $::env(FWK_DTS_XLNX_REPO_PATH)
   }
   if {![info exists ::fwk::dts::XlnxRepoPath]} {
     set ::fwk::dts::XlnxRepoPath ""
@@ -63,6 +64,36 @@ proc ::fwk::dts::genXsctDeviceTree {} {
     }
   }
 
+  # proc to copy dtsi and patch generated files
+  proc copyAndPatchDtsi {outPath} {
+    # Copy dtsi sources (Type dtsi) into sdtgenDir before applying patches
+    dict for {srcPath srcDict} $::fwk::Sources {
+      if {[dict get $srcDict Type] eq "dtsi" || [dict get $srcDict Type] eq "dts"} {
+        ::fwk::printInfo "Copying dtsi: $srcPath"
+        file copy -force $srcPath $outPath
+      }
+    }
+
+    # Apply dts_patch sources (Type dts_patch) before gen-machine-conf
+    set dtsPatchFiles {}
+    dict for {srcPath srcDict} $::fwk::Sources {
+      if {[dict get $srcDict Type] eq "dts_patch"} {
+        lappend dtsPatchFiles $srcPath
+      }
+    }
+    if {[llength $dtsPatchFiles] > 0} {
+      foreach patchFile $dtsPatchFiles {
+        ::fwk::printInfo "Applying patch: $patchFile"
+        if {[catch {exec patch --force -p0 -d $outPath -i $patchFile >&@stdout} resulttext]} {
+          ::fwk::printError "patch failed ($patchFile): $resulttext"
+          ::fwk::exit -2
+        }
+      }
+      ::fwk::printInfo "DTS patching done."
+    }
+  }
+
+  # ----------------------------------------------------------------------------
   ::fwk::printInfo "Using HW file ${::fwk::HwFile}"
   if {  $::fwk::dts::XlnxRepoPath != "" } {
 
@@ -78,6 +109,9 @@ proc ::fwk::dts::genXsctDeviceTree {} {
     ### we can enable the dt_overlay option for dts generator but I'm not sure why we need this
     # hsi set_property CONFIG.dt_overlay true [hsi get_os]
     hsi::generate_target {dts} -dir ${outPath}
+
+    copyAndPatchDtsi $outPath
+
   } else {
     # internal repo
     ::fwk::printInfo "Env variable FWK_DTS_XLNX_REPO_PATH not set."
@@ -99,32 +133,9 @@ proc ::fwk::dts::genXsctDeviceTree {} {
     }
     ::fwk::printInfo "Saved original sdtgen output to: $sdtgenDir"
 
-    # Copy dtsi sources (Type dtsi) into sdtgenDir before applying patches
-    dict for {srcPath srcDict} $::fwk::Sources {
-      if {[dict get $srcDict Type] eq "dtsi" || [dict get $srcDict Type] eq "dts"} {
-        ::fwk::printInfo "Copying dtsi: $srcPath"
-        file copy -force $srcPath $outPath
-      }
-    }
+    copyAndPatchDtsi $outPath
 
-    # Apply dts_patch sources (Type dts_patch) before gen-machine-conf
-    set dtsPatchFiles {}
-    dict for {srcPath srcDict} $::fwk::Sources {
-      if {[dict get $srcDict Type] eq "dts_patch"} {
-        lappend dtsPatchFiles $srcPath
-      }
-    }
-    if {[llength $dtsPatchFiles] > 0} {
-      foreach patchFile $dtsPatchFiles {
-        ::fwk::printInfo "Applying patch: $patchFile"
-        if {[catch {exec patch -p0 -d $outPath -i $patchFile >&@stdout} resulttext]} {
-          ::fwk::printError "patch failed ($patchFile): $resulttext"
-          ::fwk::exit -2
-        }
-      }
-      ::fwk::printInfo "DTS patching done."
-    }
-
+    # ----------------------------------------------------------------------------
     # Run gen-machine-conf if SocFamily, buildtools path and gen-machine-conf path are all configured
     if {[info exists ::fwk::SocFamily] && [info exists ::fwk::dts::BuildToolsPath] && [info exists ::fwk::dts::GenMachineConfPath]} {
       set socFamily $::fwk::SocFamily
