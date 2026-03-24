@@ -884,7 +884,7 @@ proc ::fwk::openSdk {} {
 proc ::fwk::projectVersion {} {
  # Generates a file with project information and version
  # Useful for third party tools integration
- 
+
  set version_path [file join $::fwk::ReleasePath .version]
  set fd [open $version_path "w"]
  ::fwk::printInfo "Generating project version file $version_path"
@@ -1006,8 +1006,8 @@ proc ::fwk::setConfig {ns args} {
   dict for {key value} [dict get $args] {
     set ${ns}::Config($key) $value
   }
-
 }
+
 proc ::fwk::getConfig {ns {arg ""}} {
   if { $arg == ""} {
     return [array get ${ns}::Config]
@@ -2108,8 +2108,39 @@ proc ::fwk::addConfigAsHdl {ns {pkgName ""} {type "vhd"}} {
 
   ::fwk::printInfo "Generating HDL config ${pkgName} for module $moduleName instance $moduleInstance"
 
+  set filteredConfig {}
+  foreach {key value} [array get ${ns}::Config] {
+    set is_valid 1
+    set val_len [llength $value]
+
+    if {$val_len == 1} {
+      # 1D Parameter: Accept if Numeric, Hex, or a valid VHDL-style string
+      # Regex: ^[a-zA-Z0-9_-]+$
+      # This allows letters, numbers, underscores, and hyphens.
+      if {![string is double -strict $value] && \
+          ![string is wideinteger -strict $value] && \
+          ![regexp {^[a-zA-Z0-9_-]+$} $value]} {
+        set is_valid 0
+      }
+    } else {
+      # 2D Parameter (List): only accept if every single element is numeric/hex
+      foreach item $value {
+        if {![string is double -strict $item] && ![string is wideinteger -strict $item]} {
+          set is_valid 0
+          break
+        }
+      }
+    }
+
+    if {$is_valid} {
+      lappend filteredConfig $key $value
+    } else {
+      ::fwk::printWarning "addConfigAsHdl: Skipping '$key' for ${ns} (contains unsupported type or string array: $value)"
+    }
+  }
+
   set JsonDict {}
-  dict set JsonDict Config [array get ${ns}::Config]
+  dict set JsonDict Config $filteredConfig
 
   dict set JsonDict PkgName $pkgName
   dict set JsonDict ModuleName $moduleName
