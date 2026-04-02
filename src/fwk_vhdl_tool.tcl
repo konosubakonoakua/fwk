@@ -34,11 +34,6 @@ proc cleanProject {PrjBuildName} {
 # ==============================================================================
 proc createProject {PrjBuildName} {
 
-  # set to include all OSVVM libs
-  if {[info exists ::fwk::OsvvmPath] } {
-    set ::fwk::lib::osvvm::IncludeModule {osvvm Common DpRam UART Axi4 Axi4Lite Axi4Stream}
-  }
-
 }
 
 # ==============================================================================
