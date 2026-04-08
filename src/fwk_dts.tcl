@@ -37,6 +37,7 @@ proc ::fwk::dts::genXsctDeviceTree {} {
   set outPath  [file join ${::fwk::PrjBuildPath} ${::fwk::PrjBuildName}.dts]
 
   if {[info exists ::env(FWK_DTS_XLNX_REPO_PATH)]} {
+    ::fwk::printInfo "ENV: variable FWK_DTS_XLNX_REPO_PATH set $::env(FWK_DTS_XLNX_REPO_PATH)"
     if {[catch {set ::fwk::dts::XlnxRepoPath \
         [::fwk::utils::resolvePath $::env(FWK_DTS_XLNX_REPO_PATH) ${::fwk::ProjectPath}]} msg]} {
       ::fwk::printError "FWK_DTS_XLNX_REPO_PATH: $msg"
@@ -49,14 +50,16 @@ proc ::fwk::dts::genXsctDeviceTree {} {
   }
 
   if {[info exists ::env(FWK_DTS_BUILD_TOOLS_PATH)]} {
+    ::fwk::printInfo "ENV: variable FWK_DTS_BUILD_TOOLS_PATH set $::env(FWK_DTS_BUILD_TOOLS_PATH)"
     if {[catch {set ::fwk::dts::BuildToolsPath \
-        [::fwk::utils::resolvePath $::env(FWK_DTS_BUILD_TOOLS_PATH) ${::fwk::ProjectPath}]} msg]} {
+                  [::fwk::utils::resolvePath $::env(FWK_DTS_BUILD_TOOLS_PATH) ${::fwk::ProjectPath}]} msg]} {
       ::fwk::printError "FWK_DTS_BUILD_TOOLS_PATH: $msg"
       ::fwk::exit -2
     }
   }
 
   if {[info exists ::env(FWK_DTS_GEN_MACHINE_CONF_PATH)]} {
+    ::fwk::printInfo "ENV: variable FWK_DTS_GEN_MACHINE_CONF_PATH set $::env(FWK_DTS_GEN_MACHINE_CONF_PATH)"
     if {[catch {set ::fwk::dts::GenMachineConfPath \
         [::fwk::utils::resolvePath $::env(FWK_DTS_GEN_MACHINE_CONF_PATH) ${::fwk::ProjectPath}]} msg]} {
       ::fwk::printError "FWK_DTS_GEN_MACHINE_CONF_PATH: $msg"
@@ -173,6 +176,8 @@ proc ::fwk::dts::genXsctDeviceTree {} {
       foreach f [glob -nocomplain [file join $genOutPath "*.dts"] [file join $genOutPath "*.dtsi"]] {
         if {[file isfile $f]} { file copy -force $f $outPath }
       }
+    } else {
+      ::fwk::printWarning "gen-machine-conf with lopper not run.\nSet SocFamily in cfg and FWK_DTS_GEN_MACHINE_CONF_PATH/FWK_DTS_BUILD_TOOLS_PATH env variables to run it."
     }
 
   }
