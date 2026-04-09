@@ -1710,11 +1710,15 @@ proc ::fwk::getVersion {{ns ::fwk}} {
   set ${ns}::Ver [expr 0x[subst $${ns}::VerHex]]
   # add additiona information to version string
   if {$::fwk::Branch != "" } { # include branch name if not CI
-    regsub -all {/} ${::fwk::Branch} {-} subbed
-    set ${ns}::VerString "[subst $${ns}::VerString]-$subbed"
+    set ${ns}::VerString "[subst $${ns}::VerString]-[regsub -all {[^A-Za-z0-9._-]} ${::fwk::Branch} {-}]"
   }
   if {$::fwk::CI == 0 && ${ns} == "::fwk" } {     # include host name if not CI
     set ${ns}::VerString "[subst $${ns}::VerString]-${::fwk::Hostname}"
+  }
+  # Outside a git repo (e.g. package manager build), git-derived fields are
+  # meaningless zeros — clear VerString to avoid a spurious version suffix.
+  if { [catch {exec git rev-parse --git-dir}] } {
+    set ${ns}::VerString ""
   }
   # puts " DEBUG: [subst $${ns}::VerString] : [subst $${ns}::VerHex]"
   if { $ns == "::fwk" } {
