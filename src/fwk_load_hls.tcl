@@ -1,3 +1,4 @@
+#!/usr/bin/env tclsh
 ## -------------------------------------------------------------------------- #
 #           ____  _____________  __                                           #
 #          / __ \/ ____/ ___/\ \/ /                 _   _   _                 #
@@ -17,7 +18,6 @@
 # Part of DESY FPGA Firmware Framework (fwk)
 # Supplementary Tcl script for laoding Vitis HLS tool in the firmware framework.
 # --------------------------------------------------------------------------- #
-#!/usr/bin/env tclsh
 
 source ./fwk/src/main.tcl
 
