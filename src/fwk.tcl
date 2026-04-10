@@ -279,6 +279,7 @@ proc ::fwk::addModule {ns ModuleDict} {
     interp alias {}  ${CurrentNamespace}::addSource {} ::fwk::addSource ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addTemplate {} ::fwk::addTemplate ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addAddressSpace {} ::fwk::addAddressSpace ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addAddressSpaceToTop {} ::fwk::addAddressSpaceToTop ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::setTop {} ::fwk::setTop ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::getTop {} ::fwk::getTop ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::setName {} ::fwk::setName ${CurrentNamespace}
@@ -1871,12 +1872,18 @@ proc ::fwk::addAddressSpace {ns argDict} {
     dict unset argDict ChannelSel
   }
 
-  if { ![dict exists $argDict Countj] } {
+  if { ![dict exists $argDict Count] } {
     dict set argDict Count 0
   }
   # If no default instance name given, Id becomes default instance name
+  # If Id is a global namespace name, use only the tail component as instance name
   if { ![dict exists $argDict Name] } {
-    dict set argDict Name [dict get $argDict Id]
+    set id [dict get $argDict Id]
+    if {[string match "::*" $id]} {
+      dict set argDict Name [namespace tail $id]
+    } else {
+      dict set argDict Name $id
+    }
   }
 
   if { ![dict exists $argDict Address] } {
@@ -1927,7 +1934,13 @@ proc ::fwk::addAddressSpace {ns argDict} {
       ::fwk::printError "Cannot find Parent \"$parent_id\" for node \n \{$argDict\}"
       ::fwk::exit -1
     }
-    set subtree_ns "[dict get $argDict Ns]::[dict get $argDict Id]"
+    # Id can be a global namespace or relaive
+    set id [dict get $argDict Id]
+    if {[string match "::*" $id]} {
+      set subtree_ns $id
+    } else {
+      set subtree_ns "[dict get $argDict Ns]::${id}"
+    }
     if { ![namespace exists ${subtree_ns}]} {
       ::fwk::exit -1 "No module namespace:  [dict get $argDict Id].\nMake sure module namespace already exists in NS: [dict get $argDict Ns]:"
     }
@@ -1957,6 +1970,14 @@ proc ::fwk::addAddressSpace {ns argDict} {
     set indx [::fwk::addr::tree::add_child ${ns}::AddressSpace $argDict]
   }
 
+}
+
+proc ::fwk::addAddressSpaceToTop {ns argDict} {
+  set id [dict get $argDict Id]
+  if {![string match "::*" $id]} {
+    dict set argDict Id "${ns}::${id}"
+  }
+  ::fwk::addAddressSpace ::fwk::src $argDict
 }
 
 
@@ -2173,4 +2194,3 @@ proc ::fwk::addConfigAsHdl {ns {pkgName ""} {type "vhd"}} {
 
   ::fwk::addSource $ns [dict create File $configFile Type "vhdl"]
 }
-
