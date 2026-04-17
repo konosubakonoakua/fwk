@@ -27,62 +27,53 @@ Each stage triggers specific **Life Cycle Hooks**—procedures defined inside yo
 ----
 @startuml
 skinparam defaultTextAlignment center
+skinparam style strictuml
 skinparam activity {
-  BackgroundColor White
-  BorderColor Black
-  ArrowColor Black
+  BackgroundColor #F8F9FA
+  BorderColor #343A40
+  ArrowColor #495057
 }
 skinparam note {
-  BackgroundColor #FFF8DC
-  BorderColor Gray
+  BackgroundColor #FFF3CD
+  BorderColor #FFECB5
 }
 
 title FWK Execution Phases
 
-partition "1. Initialization Phase (init)" {
+start
+
+partition "1. Initialization Phase (make init)" {
   :Load **project.tcl**;
-  :Recursively call **addModule**;
-  :Create Namespace Tree;
+  :Parse **doOnInit** Hooks;
   note right
-    **Hook: doOnInit**
-    Define sources, tests,
-    and address maps here.
+    Define configurations,
+    sources, and address maps
   end note
+  :Execute **addModule** recursively;
+  :Build Hierarchical Namespace Tree;
 }
 
 partition "2. Project Creation Phase (make project)" {
-  :Initialize Tool Project
-  (Vivado/Quartus/etc);
-  
-  :**Hook: doOnCreate**
-  (Set Project Properties);
-
-  :Generate Address Space
-  (SystemRDL -> VHDL);
-  
-  :Add Sources & IPs;
-  
-  :**Hook: doPostCreate**
-  (Final Patching);
-  
-  :Save & Close Project;
+  :Initialize Vendor Tool Project\n(Vivado / Quartus);
+  :Execute **doOnCreate** Hooks;
+  note right
+    Set project properties and
+    target FPGA parameters
+  end note
+  :Compile Address Space\n(SystemRDL -> VHDL);
+  :Attach Sources & IP Cores;
+  :Execute **doPostCreate** Hooks\n(Final Project Patching);
 }
 
 partition "3. Build Phase (make build)" {
-  :Open Project;
-  
-  :**Hook: doOnBuild**
-  (Pre-synthesis tasks);
-  
-  :**Run Tool Implementation**
-  (Synth -> Place -> Route -> Bitstream);
-  
-  :Export Artifacts (out/);
-  
-  :**Hook: doPostBuild**
-  (Copy custom files);
+  :Open Configured Project;
+  :Execute **doOnBuild** Hooks\n(Pre-synthesis tasks);
+  :**Run Tool Implementation**\n(Synthesis -> Place & Route -> Bitstream);
+  :Export Artifacts to **out/** directory;
+  :Execute **doPostBuild** Hooks\n(Copy/rename artifacts);
 }
 
+stop
 @enduml
 ----
 
