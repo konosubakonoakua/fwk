@@ -80,7 +80,7 @@ def main():
         sys.exit(1)
     
     print("Installing package on target via DNF...")
-    install_cmd = f"ssh root@{target_host} 'dnf install --cacheonly -y {remote_path} && rm -f {remote_path}'"
+    install_cmd = f"ssh root@{target_host} 'dnf reinstall --cacheonly -y {remote_path} && rm -f {remote_path}'"
     if subprocess.run(install_cmd, shell=True, check=False).returncode == 0:
         print("Installation successful!")
     else:
