@@ -433,15 +433,24 @@ xsdk_gui:
 rust_hdl: config
 	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl --exit --colorterm ${COLORTERM}
 
+rust_hdl_clean: config
+	$(TCLSH) ./fwk/src/main.tcl init clean -c ${cfgFile} -t rust_hdl --exit --colorterm ${COLORTERM}
+
 # ----------------------------------------------------------------------------
 # teros_hdl
 teros_hdl: config
 	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t teros_hdl --exit --colorterm ${COLORTERM}
 
+teros_hdl_clean: config
+	$(TCLSH) ./fwk/src/main.tcl init clean -c ${cfgFile} -t teros_hdl --exit --colorterm ${COLORTERM}
+
 # ----------------------------------------------------------------------------
 # vhd tool
 vhdl_tool: config
 	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t vhdl_tool --exit --colorterm ${COLORTERM}
+
+vhdl_tool_clean: config
+	$(TCLSH) ./fwk/src/main.tcl init clean -c ${cfgFile} -t vhdl_tool --exit --colorterm ${COLORTERM}
 
 # ----------------------------------------------------------------------------
 # ghdl
@@ -470,6 +479,9 @@ ghdl_sim : config
 ghdl_build : config
 	@echo -e "\n\033[1;36m== GHDL SYNTH ==\033[0m"
 	@$(MAKE) -C prj/${ProjectName}_${ProjectConf} -s ${ProjectName}_${ProjectConf}_synth
+
+ghdl_clean : config
+	$(TCLSH) ./fwk/src/main.tcl init clean -c ${cfgFile} -t ghdl --exit --colorterm ${COLORTERM}
 
 # ----------------------------------------------------------------------------
 # modelsim
@@ -503,6 +515,9 @@ cocotb_sim : config
 cocotb_gui : config
 	gtkwave prj/${ProjectName}_${ProjectConf}/dump.ghw
 
+cocotb_clean : config
+	$(TCLSH) ./fwk/src/main.tcl init clean -c ${cfgFile} -t cocotb --exit --colorterm ${COLORTERM}
+
 # ----------------------------------------------------------------------------
 # vunit
 vunit : config
@@ -516,6 +531,9 @@ vunit_sim : config
 
 vunit_gui: FWK_VUNIT_ARGS+="-g"
 vunit_gui: config vunit_sim
+
+vunit_clean:
+	$(TCLSH) ./fwk/src/main.tcl init clean -c ${cfgFile} -t vunit --exit --colorterm ${COLORTERM}
 
 # ----------------------------------------------------------------------------
 # vitis
@@ -541,6 +559,9 @@ vitis_gui:
 		echo -e ${COLOR_CYAN}"--classic flag not detected. Launching Vitis without it"${COLOR_RESET}; \
 		vitis --workspace .; \
 	fi
+
+vitis_clean:
+	$(TCLSH) ./fwk/src/main.tcl init clean -c ${cfgFile} -t vitis --exit --colorterm ${COLORTERM}
 
 # ----------------------------------------------------------------------------
 # vitis hls
@@ -574,6 +595,9 @@ vitis_hls_gui:
 	cd prj/${ProjectName}_${ProjectConf}; \
 	vitis_hls -p $(hls_project);
 
+vitis_hls_clean:
+	$(TCLSH) ./fwk/src/main.tcl init clean -c ${cfgFile} -t vitis_hls --exit --colorterm ${COLORTERM}
+
 # ----------------------------------------------------------------------------
 # appguru
 appguru: config
@@ -584,6 +608,9 @@ appguru_build: config
 
 appguru_postbuild: config
 	$(TCLSH) ./fwk/src/main.tcl init postbuild -c ${cfgFile} -t appguru --exit --colorterm ${COLORTERM}
+
+appguru_clean:
+	$(TCLSH) ./fwk/src/main.tcl init clean -c ${cfgFile} -t appguru --exit --colorterm ${COLORTERM}
 
 # ----------------------------------------------------------------------------
 # Libero by Microchip (fka Microsemi)
@@ -638,6 +665,5 @@ doc_pdf: config
 doc_adoc: config
 	$(TCLSH) ./fwk/src/main.tcl init doc -dt adoc -t doc -c ${cfgFile} --exit --colorterm ${COLORTERM}
 
-# asciidoctor-pdf -a ProjectConf=${ProjectConf} \
-# -o out/${ProjectName}_${ProjectConf}.pdf \
-# doc/main.adoc
+doc_clean:
+	$(TCLSH) ./fwk/src/main.tcl init clean -c ${cfgFile} -t doc --exit --colorterm ${COLORTERM}
