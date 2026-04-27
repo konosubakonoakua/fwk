@@ -267,7 +267,8 @@ proc ::fwk::run { args } {
 
         ::fwk::printDivider
         ::fwk::printInfo "Sources namespace processing order top -> down:"
-        puts [join $::fwk::SrcNamespacesList "\n"]
+        # puts [join $::fwk::SrcNamespacesList "\n"]
+        ::fwk::printModVersions
         ::fwk::genSrcTree
       }
       "addr"   {
@@ -438,4 +439,3 @@ if { [info script] == $::argv0 } {
     ::fwk::exit -10
   }
 }
-

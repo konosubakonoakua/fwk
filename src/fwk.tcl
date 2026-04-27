@@ -1599,6 +1599,102 @@ proc ::fwk::getSubmoduleVersion {modulePath} {
 }
 # ==============================================================================
 # ------------------------------------------------------------------------------
+proc ::fwk::getGitVersion {} {
+  # Returns a dict with version components
+  set VerMajor 0
+  set VerMinor 0
+  set VerPatch 0
+  set VerCommits 0
+  set VerShasum ""
+  set match 0
+
+  set rc [catch {set gitinfo [exec git describe --long --tags --first-parent]} msg]
+  if { $rc != 0 } {
+    # if no tags use commit count for HEAD
+    set rc [catch {set gitinfo [exec git rev-list HEAD --count]} msg]
+    if { $rc == 0 } {
+      set VerCommits $msg
+    } else {set VerCommits 0}
+  } else {
+    set match 0
+    regexp {^v?(\d+)\.(\d*)[.]*(\d*)[-]*[.a-zA-Z0-9_]*[-]+(\d*)[-]+g[0-9a-fA-F]+} $msg match VerMajor VerMinor VerPatch VerCommits
+    if { $match == 0 } {
+      ::fwk::printWarning "Latest TAG $msg has no minimal semantic version format (v)<Major.Minor> syntax. e.g. 1.2.0, v1.1";
+      set rc [catch {set gitinfo [exec git tag --sort=-v:refname]} alltags]
+      if { $rc == 0 } {
+        foreach tag $alltags {
+          if { [regexp {^v?(\d+)\.(\d*)[.]*(\d*)[-]*[.a-zA-Z0-9_]*[-]+(\d*)[-]+g[0-9a-fA-F]+} $msg match VerMajor VerMinor VerPatch VerCommits] } {
+            set VerPatch 0
+            ::fwk::printInfo "Using previous TAG with semantic versioning: $tag"
+            set match 1
+            break
+          }
+          # if first tag is non semantic count commits
+          set rc [catch {set gitinfo [exec git rev-list HEAD --count]} msg]
+          if { $rc == 0 } {
+            set VerCommits $msg
+          } else {set VerCommits 0}
+        }
+      }
+    }
+    if { $VerPatch == "" } { set VerPatch 0;  ::fwk::printWarning "Version Tag has no Patch Level. Setting Patch = 0"}
+  }
+
+  set rc [catch {set gitinfo [exec git rev-parse --short HEAD]} msg]
+  if { $rc == 0 } {
+    set VerShasum [format %08x 0x$msg]
+  } else {
+    set VerShasum [format %08x 0]
+    ::fwk::printWarning "no Git repository nor commits available to generate version\n"
+  }
+
+  return [dict create \
+    VerMajor   $VerMajor \
+    VerMinor   $VerMinor \
+    VerPatch   $VerPatch \
+    VerCommits $VerCommits \
+    VerShasum  $VerShasum ]
+}
+
+# ==============================================================================
+# ------------------------------------------------------------------------------
+proc ::fwk::parseVersionString {verStr} {
+  set VerMajor 0
+  set VerMinor 0
+  set VerPatch 0
+  set VerCommits 0
+  set VerShasum [format %08x 0]
+
+  set verStr [string trim $verStr]
+  set match 0
+  # Major.Minor.Patch-Commits-gShasum : git-describe
+  regexp {(\d+)\.(\d+)\.(\d+)[-]+(\d+)[-]+g([0-9a-fA-F]+)} $verStr match VerMajor VerMinor VerPatch VerCommits sha
+  if { $match != 0 } {
+    set VerShasum [format %08x 0x$sha]
+  } else {
+    # Major.Minor.Patch-Commits
+    set match 0
+    regexp {^(\d+)\.(\d+)\.(\d+)[-]+(\d+)} $verStr match VerMajor VerMinor VerPatch VerCommits
+    if { $match == 0 } {
+      # Major.Minor.Patch
+      set match 0
+      regexp {^(\d+)\.(\d+)\.(\d+)} $verStr match VerMajor VerMinor VerPatch
+      if { $match == 0 } {
+        ::fwk::printWarning "Version string '$verStr' has no minimal semantic versioning <Major.Minor.Patch> syntax. Using as-is."
+      }
+    }
+  }
+
+  return [dict create \
+    VerMajor   $VerMajor \
+    VerMinor   $VerMinor \
+    VerPatch   $VerPatch \
+    VerCommits $VerCommits \
+    VerShasum  $VerShasum]
+}
+
+# ==============================================================================
+# ------------------------------------------------------------------------------
 proc ::fwk::getVersion {{ns ::fwk}} {
 
   set now [clock seconds]
@@ -1620,15 +1716,18 @@ proc ::fwk::getVersion {{ns ::fwk}} {
     cd $::fwk::ProjectPath
   }
   set ::fwk::PrjRepoUrl ""
-  set VerMajor 0
-  set VerMinor 0
-  set VerPatch 0
-  set VerCommits 0
-  set Semantic 1
-  set rc [catch {set gitinfo [exec git describe --long --tags --first-parent]} msg]
-  if { $rc != 0 } {
-    # if no tags use commit count for HEAD
-    set rc [catch {set gitinfo [exec git rev-list HEAD --count]} msg]
+
+  # ------------------------------------------------------------------
+  # Detect module type:
+  # - GitModule  : the namespace path is the top-level of its own git repo
+  # - LocalModule: not in a git repo
+  # ------------------------------------------------------------------
+  set isGitRepo 0
+  set isGitTopLevel 0
+  set rc [catch {exec git rev-parse --is-inside-work-tree} msg]
+  if { $rc == 0 && [string trim $msg] == "true" } {
+    set isGitRepo 1
+    set rc [catch {set gitTop [exec git rev-parse --show-superproject-working-tree]} msg]
     if { $rc == 0 } {
       set VerCommits $msg
     } else {set VerCommits 0}
@@ -1642,26 +1741,94 @@ proc ::fwk::getVersion {{ns ::fwk}} {
     if { $VerPatch == "" } { set VerPatch 0;  ::fwk::printWarning "Version Tag has no Patch Level. Setting Patch = 0"}
   }
 
-  set rc [catch {set gitinfo [exec git rev-parse --short HEAD]} msg]
-  if { $rc == 0 } {
-    set VerShasum [format %08x 0x$msg]
-  } else {
-    set VerShasum [format %08x 0]
-    ::fwk::printWarning "no Git repository nor commits available to generate version\n"
-  }
-  # Get the remote URL (e.g., git@github.com:user/repo.git or https://github.com/user/repo.git)
-  set rc [catch {set remoteURL [exec git config --get remote.origin.url]}]
-  if { $rc == 0 } {
-    # Convert SSH format to HTTPS if needed
-    if {[regexp {^git@(.*):(.*)} $remoteURL all host path]} {
-      # Convert: git@github.com:user/repo.git → https://github.com/user/repo.git
-      set ::fwk::PrjRepoUrl "https://$host/$path"
-    } else {
-      # Already HTTPS or another protocol — leave as is
-      set ::fwk::PrjRepoUrl $remoteURL
+  if { $isGitRepo } {
+    set ${ns}::Type "GitModule"
+    # Get the remote URL (e.g., git@github.com:user/repo.git or https://github.com/user/repo.git)
+    set rc [catch {set remoteURL [exec git config --get remote.origin.url]}]
+    if { $rc == 0 } {
+      # Convert SSH format to HTTPS if needed
+      if {[regexp {^git@(.*):(.*)} $remoteURL all host path]} {
+        # Convert: git@github.com:user/repo.git → https://github.com/user/repo.git
+        set ::fwk::PrjRepoUrl https://$host/$path
+      } else {
+        # Already HTTPS or another protocol — leave as is
+        set ::fwk::PrjRepoUrl $remoteURL
+      }
+      ::fwk::printInfo "Project repo url: ${::fwk::PrjRepoUrl}"
     }
-    ::fwk::printInfo "Project repo url: ${::fwk::PrjRepoUrl}"
+  } else {
+    set ${ns}::Type "LocalModule"
+    # PrjRepoUrl as relative path from project root to current namespace path
+    set rc [catch {set relPath [::fileutil::relative $::fwk::ProjectPath [pwd]]} msg]
+    if { $rc != 0 } {
+      # fall back to manual relative path computation if fileutil isn't available
+      set relPath [pwd]
+      set prjLen [string length $::fwk::ProjectPath]
+      if { [string equal -length $prjLen $::fwk::ProjectPath $relPath] } {
+        set relPath [string trimleft [string range $relPath $prjLen end] "/"]
+        if { $relPath == "" } { set relPath "." }
+      }
+    }
+    set ::fwk::PrjRepoUrl $relPath
+    ::fwk::printInfo "Not a git repository, using relative project path: ${::fwk::PrjRepoUrl}"
   }
+
+  # ------------------------------------------------------------------
+  # Determine the version source with the order:
+  #   1. namespace Info(VERSION) (set via: setInfo VERSION 0.1.0)
+  #   2. a 'version' file present in the namespace path (optional VERSION, version.txt, version.md)
+  #   3. git (via ::fwk::getGitVersion)  -- only when in a git repo
+  # ------------------------------------------------------------------
+  set verSource ""
+  set verInput  ""
+  set verFile   ""
+  set rc [catch {set verInput [::fwk::getInfo $ns VERSION]} msg]
+  if { $rc == 0 && $verInput != "" } {
+    set verSource "info"
+  } else {
+    # Look for a version file in the current path
+    # (e.g. version, VERSION, Version, version.txt, etc.)
+    foreach candidate [glob -nocomplain -types f *] {
+      if { [string equal -nocase [file rootname [file tail $candidate]] "version"] } {
+        set verFile $candidate
+        break
+      }
+    }
+    if { $verFile != "" } {
+      set verSource "file"
+      set vf [open $verFile r]
+      set verInput [read $vf]
+      close $vf
+    } elseif { $isGitRepo } {
+      set verSource "git"
+    } else {
+      set verSource "none"
+    }
+  }
+
+  switch -- $verSource {
+    "info" {
+      ::fwk::printInfo "Using version from namespace ${ns} Info(VERSION): $verInput"
+      set verDict [::fwk::parseVersionString $verInput]
+    }
+    "file" {
+      ::fwk::printInfo "Using version from '$verFile' in [pwd]: [string trim $verInput]"
+      set verDict [::fwk::parseVersionString $verInput]
+    }
+    "git" {
+      set verDict [::fwk::getGitVersion]
+    }
+    default {
+      ::fwk::printWarning "No version source available (no Info(VERSION), no version file, not a git repo). Using 0.0.0"
+      set verDict [::fwk::parseVersionString "0.0.0"]
+    }
+  }
+
+  set VerMajor   [dict get $verDict VerMajor]
+  set VerMinor   [dict get $verDict VerMinor]
+  set VerPatch   [dict get $verDict VerPatch]
+  set VerCommits [dict get $verDict VerCommits]
+  set VerShasum  [dict get $verDict VerShasum]
 
   set ::fwk::Hostname [info hostname]
   set ::fwk::CI 0
@@ -1671,20 +1838,23 @@ proc ::fwk::getVersion {{ns ::fwk}} {
       ::fwk::printInfo "Running in CI at $::fwk::Hostname"
     }
   }
-  # change shasum to inform about CI and not main/master branch
-  if { $::fwk::CI == 0} {
-    set VerShasum [expr 0x${VerShasum} + 0x20000000]
-    set VerShasum [format %08x $VerShasum]
-  }
-  set ::fwk::Branch ""
-  set rc [catch {set gitinfo [exec git branch --show-current ]} msg]
-  if { $rc == 0 } {
-    if { $msg != "main" && $msg != "master" } {
-      set VerShasum [expr 0x${VerShasum} + 0x10000000]
+  if {$verSource == "git"} {
+    # change shasum to inform about CI and not main/master branch
+    if { $::fwk::CI == 0} {
+      set VerShasum [expr 0x${VerShasum} + 0x20000000]
       set VerShasum [format %08x $VerShasum]
-      set ::fwk::Branch $msg
+    }
+    set ::fwk::Branch ""
+    set rc [catch {set gitinfo [exec git branch --show-current ]} msg]
+    if { $rc == 0 } {
+      if { $msg != "main" && $msg != "master" } {
+        set VerShasum [expr 0x${VerShasum} + 0x10000000]
+        set VerShasum [format %08x $VerShasum]
+        set ::fwk::Branch $msg
+      }
     }
   }
+
   cd $curDir
 
   # We use Semantic Versioning 2.0
@@ -1692,20 +1862,22 @@ proc ::fwk::getVersion {{ns ::fwk}} {
   set ${ns}::VerMinor    [scan $VerMinor %d]
   set ${ns}::VerPatch    [scan $VerPatch %d]
   set ${ns}::VerCommits  [scan $VerCommits %d]
-  set ${ns}::VerShasum   "0x${VerShasum}"
-  if { 1 == $Semantic } {
+  set ${ns}::VerShasum   0x${VerShasum}
+  if {$verSource == "git"} {
     set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
-  } else { set ${ns}::VerString $NoSemVer }
+    if {$::fwk::Branch != "" } { # include branch name if not CI
+      regsub -all {/} ${::fwk::Branch} {-} subbed
+      set ${ns}::VerString "[subst $${ns}::VerString]-$subbed"
+    }
+    if {$::fwk::CI == 0 && ${ns} == "::fwk" } {     # include host name if not CI
+      set ${ns}::VerString "[subst $${ns}::VerString]-${::fwk::Hostname}"
+    }
+  } else {
+    set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch"
+  }
   set ${ns}::VerHex "[format %02x [subst $${ns}::VerMajor]][format %02x [subst $${ns}::VerMinor]][format %02x [subst $${ns}::VerPatch]][format %02x [subst $${ns}::VerCommits]]"
   set ${ns}::Ver [expr 0x[subst $${ns}::VerHex]]
   # add additiona information to version string
-  if {$::fwk::Branch != "" } { # include branch name if not CI
-    regsub -all {/} ${::fwk::Branch} {-} subbed
-    set ${ns}::VerString "[subst $${ns}::VerString]-$subbed"
-  }
-  if {$::fwk::CI == 0 && ${ns} == "::fwk" } {     # include host name if not CI
-    set ${ns}::VerString "[subst $${ns}::VerString]-${::fwk::Hostname}"
-  }
   # puts " DEBUG: [subst $${ns}::VerString] : [subst $${ns}::VerHex]"
   if { $ns == "::fwk" } {
     set ::env(FWK_PRJ_VERSION) [format 0x%08x $::fwk::Ver]
@@ -1728,6 +1900,32 @@ proc ::fwk::getVersion {{ns ::fwk}} {
   }
 }
 
+proc ::fwk::printModVersions {} {
+    # ----------------------------------------------------------------
+  # ----------------------------------------------------------------
+  if { [info exists ::fwk::SrcNamespacesList] } {
+    ::fwk::printDivider
+    puts [format "%-*s %-*s %-*s" 32 "namespace" 30 "Module path" 24 "Version" ]
+    ::fwk::printDivider
+    foreach ns $::fwk::SrcNamespacesList {
+      set modPath ""
+      if { [info exists ${ns}::Path] } {
+        set absPath [subst $${ns}::Path]
+        # try to make it relative to project path
+        set prjLen [string length $::fwk::ProjectPath]
+        if { [string equal -length $prjLen $::fwk::ProjectPath $absPath] } {
+          set modPath [string trimleft [string range $absPath $prjLen end] "/"]
+          if { $modPath == "" } { set modPath "." }
+        } else {
+          set modPath $absPath
+        }
+      }
+      set verStr [subst $${ns}::VerString]
+      puts [format "%-*s %-*s %-*s" 32 $ns 30 $modPath 24 $verStr]
+    }
+  }
+
+}
 # ==============================================================================
 # ------------------------------------------------------------------------------
 proc ::fwk::genPrjVerFile {{ns ::fwk} fileType fileName} {
@@ -2173,4 +2371,3 @@ proc ::fwk::addConfigAsHdl {ns {pkgName ""} {type "vhd"}} {
 
   ::fwk::addSource $ns [dict create File $configFile Type "vhdl"]
 }
-
