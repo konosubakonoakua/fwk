@@ -174,12 +174,33 @@ namespace eval ::fwk {
 # proc genPrjVerFile {fileType fileName} {}
 # proc addAddressSpace {{_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 
+namespace eval ::fwk::src {}
+
 # ==============================================================================
 # ==============================================================================
 proc ::fwk::addModule {ns ModuleDict} {
+  # --------------------------------------------------
+  # check keys
+  set keysList \
+    {\
+       Type \
+       InstanceName \
+       File \
+       Library \
+       Config \
+    }
+  set keys [dict keys $ModuleDict]
+  foreach key $keys {
+    if {[lsearch -exact ${keysList} $key] <0 } {
+      ::fwk::printError "In $ns not valid key: $key\n
+      addSource \{$ModuleDict\}\n"
+      puts "Valid keys: ${keysList}"
+      ::fwk::exit -1
+    }
+  }
 
-  #check keys
   set InstanceNs [dict get $ModuleDict InstanceName]
+  set TclFile [dict get $ModuleDict File]
 
   # clear instance ns used to create namsepace in case pf project
   if { [dict exists $ModuleDict Type]} {
@@ -187,7 +208,6 @@ proc ::fwk::addModule {ns ModuleDict} {
       set InstanceNs ""
     }
   }
-  set TclFile [dict get $ModuleDict File]
 
   ::fwk::printInfo "Creating namespace ${ns}::${InstanceNs}"
 
