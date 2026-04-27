@@ -266,6 +266,24 @@ proc addSources {srcDictList} {
           set_property USED_IN $usedIn [get_files $srcFile]
         }
       }
+      "^edif\$" {
+        set_property FILE_TYPE "EDIF" [get_files $srcFile]
+        if { $usedIn != "" } {
+          if {[string compare -nocase $usedIn "simulation"] == 0} {
+            # remove the sim file from 'sources_1' to place it in proper simulation fileset
+            remove_files $srcFile
+            # add file to sim fileset (if $srcLib is set, create corresponding fileset; otherwise use the default sim_1)
+            if { $fileset != "" }    {
+              create_fileset -simset -quiet $fileset
+              add_files -fileset $fileset -norecurse $srcFile
+            } else {
+              add_files -fileset sim_1 -norecurse $srcFile
+            }
+          }
+          set_property FILE_TYPE "EDIF" [get_files $srcFile]
+          set_property USED_IN $usedIn [get_files $srcFile]
+        }
+      }
       "^xdc\$" {
         remove_files $srcFile;
         # add file to constraints fileset (if $fileset is set, create corresponding fileset; otherwise use the default constrs_1)

@@ -118,7 +118,6 @@ namespace eval ::fwk::addr::tree {
     set parent_id [dict get $node Parent]
     set channel [dict get $node Channel]
     set parent_indx [find_node_by_id $tree $parent_id $channel]
-    # puts $tree
     if {![dict exists $tree Nodes $parent_indx]} {
       ::fwk::printError "Parent node $parent_id ($parent_indx) does not exist in the tree channel $channel.\nNode: \{$node\}"
       ::fwk::exit -1

@@ -28,16 +28,14 @@ namespace eval ::fwk::addr {
   variable UserLibraryDirs {}
   variable UserTemplateDir
   variable MapMergeThr 256
-  variable MapMergeChs {0 1 2 3 4 5 13 14 15 16}; # Default
+  variable MapMergeChs {0 1 2 3 4 5 13 14 15 16};
   variable Sources {}
 }
-
-# namespace with addtess space tree proceudres
 
 namespace eval ::fwk::addr {
 
   # ------------------------------------------------------------------------------
-  # allows to invoko main address space generateion
+  # allows to invoke main address space generation
   proc ::fwk::addr::generate { {types {} } } {
     if { $types == {} } {
       ::fwk::printInfo "::fwk::addr::generate No argument provided, using TypesToGen variable"

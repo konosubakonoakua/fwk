@@ -1,0 +1,218 @@
+[#ch_fwk_dts]
+= Device Tree Generation
+ifndef::imagesdir[:imagesdir: ../images]
+
+The framework supports generating device tree sources (DTS) from Xilinx hardware designs.
+The DTS generation is invoked via `make dts` (or `make vitis_dts`) and runs inside xsct.
+
+== Overview
+
+There are two generation paths depending on whether an external device-tree-xlnx repository is provided:
+
+. **External repo (hsi path)** -- When the environment variable `FWK_DTS_XLNX_REPO_PATH` is set, the framework uses `hsi::generate_target` with the external device-tree-xlnx repository.
+. **Internal repo (sdtgen path)** -- When `FWK_DTS_XLNX_REPO_PATH` is not set, the framework uses `sdtgen generate_sdt` with the Vitis built-in repository. This path supports optional post-processing with custom dtsi files, DTS patches and gen-machine-conf.
+
+== XSA File Resolution
+
+The HW design file (`.xsa`) filename embeds a git version string that includes the commit hash.
+After a commit, the hash changes and the exact filename no longer matches the file on disk.
+
+When `FWK_HW_FILE` is not set, the framework tries the exact versioned path first.
+If it does not exist, it globs for `<PrjBuildName>_*.xsa` in the release directory and picks the latest match (dictionary sort).
+This is the same logic used when `FWK_HW_FILE` is set with a glob pattern.
+
+== sdtgen Path with Post-Processing
+
+The sdtgen path supports optional post-processing: injecting custom dtsi files, applying patches, and running gen-machine-conf.
+
+=== Flow
+
+....
+sdtgen generate_sdt
+       |
+       v
+  Preserve original output to sdtgen-orig/
+       |
+       v
+  [dtsi sources defined?] --yes--> Copy dtsi files into sdtgen-orig/
+       |                                     |
+       no                                    |
+       |<------------------------------------+
+       v
+  [dts_patch sources defined?] --yes--> Apply patches in sdtgen-orig/
+       |                                        |
+       no                                       |
+       |<---------------------------------------+
+       v
+  [SocFamily + FWK_DTS_BUILD_TOOLS_PATH +
+   FWK_DTS_GEN_MACHINE_CONF_PATH set?] --yes--> Run gen-machine-conf parse-sdt
+       |                                                |
+       no                                               v
+       v                                      Copy gen-out/ files to outPath
+  Copy sdtgen output to release/dts            Copy gen-out/ to release/dts
+....
+
+=== Environment Variables
+
+Path variables are resolved first as absolute paths, then relative to the project root.
+They are set per-machine in `.local.env` (included automatically by the Makefile) or in the system environment.
+
+.local.env example
+[source,make]
+----
+FWK_DTS_BUILD_TOOLS_PATH=/opt/Xilinx/2025.1/buildtools
+FWK_DTS_GEN_MACHINE_CONF_PATH=/opt/Xilinx/2025.1/gen-machine-conf/gen-machine-conf
+----
+
+[cols="35s,65",options="header"]
+|===
+| Variable | Description
+
+| FWK_DTS_XLNX_REPO_PATH
+| Path to the device-tree-xlnx repository. When set, selects the hsi generation path instead of sdtgen. Resolved relative to the project root or as an absolute path.
+
+| FWK_DTS_BUILD_TOOLS_PATH
+| Path to the Xilinx buildtools directory (e.g. `/opt/Xilinx/2025.1/buildtools`). Required for gen-machine-conf. The environment setup script and native sysroot are derived from this path.
+
+| FWK_DTS_GEN_MACHINE_CONF_PATH
+| Path to the gen-machine-conf executable (e.g. `/opt/Xilinx/2025.1/gen-machine-conf/gen-machine-conf`). Required for gen-machine-conf.
+|===
+
+NOTE: All three of `SocFamily` (project config), `FWK_DTS_BUILD_TOOLS_PATH` and `FWK_DTS_GEN_MACHINE_CONF_PATH` must be set to enable the gen-machine-conf step.
+
+=== Project Configuration Variables
+
+Set in the project configuration file (e.g. `cfg/<ProjectConf>.cfg`).
+
+[cols="30s,70",options="header"]
+|===
+| Variable | Description
+
+| SocFamily
+| SoC family name passed to `--soc-family` (e.g. `zynqmp`, `versal`). Required for gen-machine-conf.
+|===
+
+=== DTS Source Types
+
+Custom dtsi files and patches are declared as sources in the module `.tcl` file using `addSource`, exactly like HDL or constraint sources.
+They are typically placed in a `dts/` subdirectory inside the module and declared inside `doOnInit`.
+
+==== Where to Add Sources
+
+Sources are declared in the module `.tcl` file (e.g. `src/app/tcl/main.tcl`) inside the `doOnInit` procedure, using paths relative to the module `.tcl` file location:
+
+.src/app_opu/tcl/main.tcl
+[source,tcl]
+----
+proc doOnInit {} {
+  # ... other sources ...
+
+  addSource [dict create File "../dts/system-user.dtsi" Type "dtsi"]
+  addSource [dict create File "../dts/pl.dtsi.patch"    Type "dts_patch"]
+}
+----
+
+The `../dts/` path is relative to the module `.tcl` file, so the actual files live at `src/app/dts/`.
+
+==== dtsi — Custom Device Tree Include Files
+
+Files declared with `Type dtsi` are copied into the `sdtgen-orig/` directory before patches are applied.
+This is used to inject custom device tree nodes — e.g. UIO device mappings, peripheral configuration, or a `system-user.dtsi` overlay — that are referenced by the generated or patched DTS.
+
+.src/app/dts/system-user.dtsi
+[source,dts]
+----
+/dts-v1/;
+/plugin/;
+
+/include/ "pl.dtsi"
+
+&{/} {
+  p_m_axi4l_app@900000000 {
+    compatible = "generic-uio";
+    reg = <0x0 0x44000000 0x0 0x100000>;
+  };
+};
+
+&fclk0 {
+  status = "okay";
+};
+----
+
+.Declaration in module tcl
+[source,tcl]
+----
+addSource [dict create File "../dts/system-user.dtsi" Type "dtsi"]
+----
+
+==== dts_patch — DTS Patch Files
+
+Files declared with `Type dts_patch` are applied with `patch -p0` in the `sdtgen-orig/` directory after dtsi files are copied.
+This is used to modify sdtgen-generated files — e.g. removing the `firmware-name` property that causes automatic FPGA bitstream loading.
+
+The patch file must be in unified diff format with paths matching filenames as they appear in `sdtgen-orig/` (no leading directory, since `-p0` strips no path components).
+Create the patch with:
+
+ diff -u pl.dtsi pl.dtsi.mod > pl.dtsi.patch
+
+.src/app/dts/pl.dtsi.patch
+[source,diff]
+----
+--- pl.dtsi	2023-03-06 11:27:14.663511609 +0000
++++ pl.dtsi.mod	2023-03-06 11:27:52.152104192 +0000
+@@ -4,7 +4,6 @@
+ 		compatible = "simple-bus";
+ 		#address-cells = <2>;
+ 		#size-cells = <2>;
+-		firmware-name = "bsp_top.bin";
+ 		clocking0: clocking0 {
+ 			compatible = "xlnx,fclk";
+ 			status = "okay";
+----
+
+.Declaration in module tcl
+[source,tcl]
+----
+addSource [dict create File "../dts/pl.dtsi.patch" Type "dts_patch"]
+----
+
+Multiple sources of both types can be declared; they are processed in the order they appear in `::fwk::Sources`.
+
+==== Recommended Module Directory Layout
+
+....
+src/app/
+  tcl/
+    main.tcl        <- addSource declarations go here
+  dts/
+    system-user.dtsi  <- Type dtsi
+    pl.dtsi.patch     <- Type dts_patch
+  hdl/
+  xdc/
+  rdl/
+....
+
+=== gen-machine-conf
+
+gen-machine-conf is an AMD/Xilinx tool that generates PetaLinux/Yocto machine configuration files from a System Device Tree.
+It is used here to produce a processed DTS output that includes proper domain-specific device trees and PL overlay handling.
+
+The tool requires the buildtools environment to be sourced (for lopper Python dependencies).
+The framework spawns a clean shell with `env -i` to avoid interference from the xsct/Vitis environment.
+
+The gen-machine-conf command runs as:
+
+ gen-machine-conf parse-sdt \
+   --hw-description <sdtgen-output> \
+   --soc-family <SocFamily> \
+   --machine-name <SocFamily>-myboard-sdt-seg \
+   -c <PrjBuildPath>/conf-out \
+   --output <PrjBuildPath>/gen-out \
+   --native-sysroot <buildtools>/sysroots/x86_64-petalinux-linux \
+   -g full
+
+After gen-machine-conf completes, generated `*.dts` and `*.dtsi` files are copied back to the sdtgen output directory, and `gen-out/` is copied to `out/<PrjBuildName>/dts/` as the release artifact.
+
+The `conf-out/` and `gen-out/` directories are cleaned and recreated before each run.
+
+NOTE: The machine name suffix `-myboard-sdt-seg` combined with `-g full` is the Vitis convention for generating PL overlay device trees.

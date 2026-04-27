@@ -19,6 +19,26 @@
 # --------------------------------------------------------------------------- #
 
 namespace eval ::fwk::utils {
+
+  # -----------------------------------------------------------------------------
+  ## resolvePath
+  # Resolve a path by checking in order:
+  #   1. as an absolute (or as-given) path
+  #   2. relative to basePath (when provided)
+  # Returns the resolved path on success, raises an error otherwise.
+  proc resolvePath {path {basePath ""}} {
+    if {[file exists $path]} {
+      return $path
+    }
+    if {$basePath ne ""} {
+      set relPath [file join $basePath $path]
+      if {[file exists $relPath]} {
+        return $relPath
+      }
+    }
+    error "Path not found: $path"
+  }
+
   # -----------------------------------------------------------------------------
   ## parseArgValue
   # check if $option is present in argsLine. If found, the successive element
@@ -212,6 +232,12 @@ proc ::fwk::utils::setSrcType {type filePath} {
     }
     "headers|includes" {
       return "includes"
+    }
+    "^dtsi$" {
+      return "dtsi"
+    }
+    "^dts_patch$" {
+      return "dts_patch"
     }
     default {
       #do nothing

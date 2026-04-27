@@ -279,6 +279,7 @@ proc ::fwk::addModule {ns ModuleDict} {
     interp alias {}  ${CurrentNamespace}::addSource {} ::fwk::addSource ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addTemplate {} ::fwk::addTemplate ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::addAddressSpace {} ::fwk::addAddressSpace ${CurrentNamespace}
+    interp alias {}  ${CurrentNamespace}::addAddressSpaceToTop {} ::fwk::addAddressSpaceToTop ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::setTop {} ::fwk::setTop ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::getTop {} ::fwk::getTop ${CurrentNamespace}
     interp alias {}  ${CurrentNamespace}::setName {} ::fwk::setName ${CurrentNamespace}
@@ -470,10 +471,19 @@ proc ::fwk::loadProjectInfo {cfgFile} {
       ::fwk::printWarning "Cannot find HW File: $::env(FWK_HW_FILE)"
     }
   } else {
-    # set ::fwk::HwFile ""
     switch ${::fwk::ToolType} {
       vivado {
-        set ::fwk::HwFile [file join ${::fwk::ReleasePath} ${::fwk::ReleaseName}.xsa]
+        set hwExact [file join ${::fwk::ReleasePath} ${::fwk::ReleaseName}.xsa]
+        if {[file exists $hwExact]} {
+          set ::fwk::HwFile $hwExact
+        } else {
+          set hwGlob [lindex [lsort -dictionary [glob -nocomplain [file join ${::fwk::ReleasePath} ${::fwk::PrjBuildName}_*.xsa]]] end]
+          if {$hwGlob ne ""} {
+            set ::fwk::HwFile $hwGlob
+          } else {
+            set ::fwk::HwFile $hwExact
+          }
+        }
       }
     }
   }
@@ -1104,7 +1114,11 @@ proc ::fwk::addTemplate {ns srcDict} {
     if { [dict exists $srcDict Out] } {
       set tplOutFilePath [file normalize [dict exists $srcDict Out]]
     } else {
-      set tplOutFile "[string range [file normalize $srcPath] [string length $::fwk::ProjectPath] end]"
+      if {[string first $::fwk::ProjectPath [file normalize $srcPath]] == 0} {
+        set tplOutFile "[string range [file normalize $srcPath] [string length $::fwk::ProjectPath] end]"
+      } else {
+        set tplOutFile "[file normalize $srcPath]"
+      }
       set tplOutFilePath ${::fwk::PrjBuildPath}${tplOutFile}
     }
 
@@ -1866,8 +1880,12 @@ proc ::fwk::getVersion {{ns ::fwk}} {
   if {$verSource == "git"} {
     set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
     if {$::fwk::Branch != "" } { # include branch name if not CI
-      regsub -all {/} ${::fwk::Branch} {-} subbed
-      set ${ns}::VerString "[subst $${ns}::VerString]-$subbed"
+      if {$::fwk::Branch != "" } { # include branch name if not CI
+        set ${ns}::VerString "[subst $${ns}::VerString]-[regsub -all {[^A-Za-z0-9._-]} ${::fwk::Branch} {-}]"
+      }
+      if {$::fwk::CI == 0 && ${ns} == "::fwk" } {     # include host name if not CI
+        set ${ns}::VerString "[subst $${ns}::VerString]-${::fwk::Hostname}"
+      }
     }
     if {$::fwk::CI == 0 && ${ns} == "::fwk" } {     # include host name if not CI
       set ${ns}::VerString "[subst $${ns}::VerString]-${::fwk::Hostname}"
@@ -2069,12 +2087,18 @@ proc ::fwk::addAddressSpace {ns argDict} {
     dict unset argDict ChannelSel
   }
 
-  if { ![dict exists $argDict Countj] } {
+  if { ![dict exists $argDict Count] } {
     dict set argDict Count 0
   }
   # If no default instance name given, Id becomes default instance name
+  # If Id is a global namespace name, use only the tail component as instance name
   if { ![dict exists $argDict Name] } {
-    dict set argDict Name [dict get $argDict Id]
+    set id [dict get $argDict Id]
+    if {[string match "::*" $id]} {
+      dict set argDict Name [namespace tail $id]
+    } else {
+      dict set argDict Name $id
+    }
   }
 
   if { ![dict exists $argDict Address] } {
@@ -2125,7 +2149,13 @@ proc ::fwk::addAddressSpace {ns argDict} {
       ::fwk::printError "Cannot find Parent \"$parent_id\" for node \n \{$argDict\}"
       ::fwk::exit -1
     }
-    set subtree_ns "[dict get $argDict Ns]::[dict get $argDict Id]"
+    # Id can be a global namespace or relaive
+    set id [dict get $argDict Id]
+    if {[string match "::*" $id]} {
+      set subtree_ns $id
+    } else {
+      set subtree_ns "[dict get $argDict Ns]::${id}"
+    }
     if { ![namespace exists ${subtree_ns}]} {
       ::fwk::exit -1 "No module namespace:  [dict get $argDict Id].\nMake sure module namespace already exists in NS: [dict get $argDict Ns]:"
     }
@@ -2155,6 +2185,14 @@ proc ::fwk::addAddressSpace {ns argDict} {
     set indx [::fwk::addr::tree::add_child ${ns}::AddressSpace $argDict]
   }
 
+}
+
+proc ::fwk::addAddressSpaceToTop {ns argDict} {
+  set id [dict get $argDict Id]
+  if {![string match "::*" $id]} {
+    dict set argDict Id "${ns}::${id}"
+  }
+  ::fwk::addAddressSpace ::fwk::src $argDict
 }
 
 
