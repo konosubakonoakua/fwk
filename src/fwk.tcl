@@ -1880,12 +1880,7 @@ proc ::fwk::getVersion {{ns ::fwk}} {
   if {$verSource == "git"} {
     set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
     if {$::fwk::Branch != "" } { # include branch name if not CI
-      if {$::fwk::Branch != "" } { # include branch name if not CI
-        set ${ns}::VerString "[subst $${ns}::VerString]-[regsub -all {[^A-Za-z0-9._-]} ${::fwk::Branch} {-}]"
-      }
-      if {$::fwk::CI == 0 && ${ns} == "::fwk" } {     # include host name if not CI
-        set ${ns}::VerString "[subst $${ns}::VerString]-${::fwk::Hostname}"
-      }
+      set ${ns}::VerString "[subst $${ns}::VerString]-[regsub -all {[^A-Za-z0-9._-]} ${::fwk::Branch} {-}]"
     }
     if {$::fwk::CI == 0 && ${ns} == "::fwk" } {     # include host name if not CI
       set ${ns}::VerString "[subst $${ns}::VerString]-${::fwk::Hostname}"
