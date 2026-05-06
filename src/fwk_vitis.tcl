@@ -135,11 +135,12 @@ proc createProject {PrjBuildName} {
         app create -name ${::fwk::AppName} -domain "app_domain" -template "Empty Application (C++)" -proc ${::fwk::CpuType} -lang $appLang
       }
     }
-    # DesyRDL-generated headers are being placed here, so add it to the include path
-    set desyRdlIncludesPath [file join ${::fwk::WorkspacePath} include]
-    if { [ file exists $desyRdlIncludesPath]} {
-      app config -name ${::fwk::AppName} include-path $desyRdlIncludesPath
-    }
+
+    # DesyRDL-generated headers are being placed here after fwk sanitize them from version string
+    set desyRdlInclude "${::fwk::WorkspacePath}/include"
+    ::fwk::symlinkDesyRdlHeaders $desyRdlInclude
+    app config -name ${::fwk::AppName} include-path $desyRdlInclude
+
     # Remove the linker script that Vitis auto-generates; we have our own.
     file delete -force $targetDir
   }

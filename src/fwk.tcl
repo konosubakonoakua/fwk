@@ -548,6 +548,50 @@ proc ::fwk::loadProjectInfo {cfgFile} {
 
 
 # ==============================================================================
+# Look for (generated) header files in the same place as HwFile, starting with the same basename
+# Create symlinks with sanitized (stripped) filenames, so the C application can include them.
+proc ::fwk::symlinkDesyRdlHeaders {destDir} {
+  if { ![info exists ::fwk::HwFile] } {
+    # no HwFile, no headers
+    return
+  }
+
+  # Extract the directory and basename of the HwFile
+  set hwDir [file dirname $::fwk::HwFile]
+  set hwBaseName [file rootname [file tail $::fwk::HwFile]]
+
+  # Search for header files in the same directory with the same basename
+  set headerFiles [glob -nocomplain -directory $hwDir ${hwBaseName}*.h]
+  if {[llength $headerFiles] == 0} {
+    ::fwk::printWarning "No headers found for ${::fwk::HwFile}"
+    return
+  }
+
+  if { [file exists $destDir] } {
+    # Delete any previous/stale symlinks
+    file delete -force $destDir
+  }
+  file mkdir $destDir
+
+  # Create symlinks for each header file
+  foreach headerFile $headerFiles {
+    set headerFileName [file tail $headerFile]
+    # Sanitize filename, i.e. remove version, branch etc information, replace basename with project name
+    # e.g. damc_fmc1z7io_example_design_xc7z030_0.0.0-29-g2e91a92f-mskfwuser1_ch13.h -> damc_fmc1z7io_example_design_ch13.h
+    regsub "^${hwBaseName}" $headerFileName "${::fwk::ProjectName}" symlinkName
+    set symlinkPath [file join $destDir $symlinkName]
+    # Print the symlink names on the console, so it's easier to see what files one can include in the app
+    ::fwk::printInfo "Header symlink: $symlinkName -> $headerFileName"
+
+    # Create the symlink
+    if { [catch { file link -symbolic $symlinkPath $headerFile } error] } {
+      ::fwk::printError "Failed to create symlink for $headerFile: $error"
+    }
+  }
+}
+
+
+# ==============================================================================
 proc ::fwk::createNamespacesList {{ns ::}} {
 
   foreach ins [namespace children $ns] {
