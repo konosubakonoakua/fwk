@@ -100,7 +100,7 @@ proc ::fwk::dts::genXsctDeviceTree {} {
   ::fwk::printInfo "Using HW file ${::fwk::HwFile}"
   if {  $::fwk::dts::XlnxRepoPath != "" } {
 
-    set repoPath [file join ${::fwk::ProjectPath} src device-tree-xlnx]
+    set repoPath $::fwk::dts::XlnxRepoPath
 
     hsi::open_hw_design ${::fwk::HwFile}
     ::fwk::printInfo "Repo: ${repoPath}"

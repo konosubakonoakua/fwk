@@ -174,8 +174,6 @@ namespace eval ::fwk {
 # proc genPrjVerFile {fileType fileName} {}
 # proc addAddressSpace {{_AddressSpace} Name Type BaseAddress Args {Config {}}} {}
 
-namespace eval ::fwk::src {}
-
 # ==============================================================================
 # ==============================================================================
 proc ::fwk::addModule {ns ModuleDict} {
@@ -1809,14 +1807,6 @@ proc ::fwk::getVersion {{ns ::fwk}} {
     if { $rc == 0 } {
       set VerCommits $msg
     } else {set VerCommits 0}
-  } else {
-    set match 0
-    regexp {(\d+)\.(\d*)[.]*(\d*)[a-zA-Z0-9_]*[-]+(\d*)[-]+g[0-9a-fA-F]+} $msg match VerMajor VerMinor VerPatch VerCommits
-    if { $match == 0 } {
-      ::fwk::printWarning "NO VERSION. Latest TAG has no minimal semantic versioning <Major.Minor> syntax. e.g. 1.2.0, Only version string set to: $msg";
-      set NoSemVer $msg;
-      set Semantic 0}
-    if { $VerPatch == "" } { set VerPatch 0;  ::fwk::printWarning "Version Tag has no Patch Level. Setting Patch = 0"}
   }
 
   if { $isGitRepo } {
@@ -1910,6 +1900,7 @@ proc ::fwk::getVersion {{ns ::fwk}} {
 
   set ::fwk::Hostname [info hostname]
   set ::fwk::CI 0
+  set branchName ""
   if { [info exists ::env(CI)]} {
     if { $::env(CI) == true } {
       set ::fwk::CI 1
@@ -1922,32 +1913,28 @@ proc ::fwk::getVersion {{ns ::fwk}} {
       set VerShasum [expr 0x${VerShasum} + 0x20000000]
       set VerShasum [format %08x $VerShasum]
     }
-    set ::fwk::Branch ""
     set rc [catch {set gitinfo [exec git branch --show-current ]} msg]
     if { $rc == 0 } {
       if { $msg != "main" && $msg != "master" } {
         set VerShasum [expr 0x${VerShasum} + 0x10000000]
         set VerShasum [format %08x $VerShasum]
-        set ::fwk::Branch $msg
+        set branchName $msg
       }
     }
   }
 
   cd $curDir
-
   # We use Semantic Versioning 2.0
   set ${ns}::VerMajor    [scan $VerMajor %d]
   set ${ns}::VerMinor    [scan $VerMinor %d]
   set ${ns}::VerPatch    [scan $VerPatch %d]
   set ${ns}::VerCommits  [scan $VerCommits %d]
   set ${ns}::VerShasum   0x${VerShasum}
+  set ${ns}::BranchName  $branchName
   if {$verSource == "git"} {
     set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch-$VerCommits-g$VerShasum"
-    if {$::fwk::Branch != "" } { # include branch name if not CI
-      set ${ns}::VerString "[subst $${ns}::VerString]-[regsub -all {[^A-Za-z0-9._-]} ${::fwk::Branch} {-}]"
-    }
-    if {$::fwk::CI == 0 && ${ns} == "::fwk" } {     # include host name if not CI
-      set ${ns}::VerString "[subst $${ns}::VerString]-${::fwk::Hostname}"
+    if {$branchName != "" } {
+      set ${ns}::VerString "[subst $${ns}::VerString]-[regsub -all {[^A-Za-z0-9._-]} ${branchName} {-}]"
     }
   } else {
     set ${ns}::VerString "$VerMajor.$VerMinor.$VerPatch"
@@ -1955,7 +1942,9 @@ proc ::fwk::getVersion {{ns ::fwk}} {
   set ${ns}::VerHex "[format %02x [subst $${ns}::VerMajor]][format %02x [subst $${ns}::VerMinor]][format %02x [subst $${ns}::VerPatch]][format %02x [subst $${ns}::VerCommits]]"
   set ${ns}::Ver [expr 0x[subst $${ns}::VerHex]]
   # add additiona information to version string
-  # puts " DEBUG: [subst $${ns}::VerString] : [subst $${ns}::VerHex]"
+  if {$::fwk::CI == 0 && ${ns} == "::fwk" } {     # include host name if not CI
+    set ${ns}::VerString "[subst $${ns}::VerString]-${::fwk::Hostname}"
+  }
   if { $ns == "::fwk" } {
     set ::env(FWK_PRJ_VERSION) [format 0x%08x $::fwk::Ver]
     set ::env(FWK_PRJ_SHASUM)  [format 0x%08x $::fwk::VerShasum]
