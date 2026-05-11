@@ -59,7 +59,7 @@ proc compileSources {} {
     set srcType [dict get $srcDict Type]
     set srcLib  [string tolower [dict get $srcDict Library]]
     set usedIn  [dict get $srcDict UsedIn]
-    # check used in - for now esclude vunit - need exact libs order - or deps tree in modelsim
+    # check used in - for now exclude vunit - need exact libs order - or deps tree in modelsim
     if {[lsearch -exact $usedIn "vunit"] >= 0 || $usedIn == "vunit"} {continue}
 
     if {$srcType == "python_path" } {
@@ -466,7 +466,7 @@ proc sortSignals { signal_list } {
 proc loadDefaultColorScheme {} {
   variable ColorScheme
 
-  # Format of dictionary values: 
+  # Format of dictionary values:
   #    User I/O signals       : {WaveColor NameColor}
   #    Reserved signal states : {WaveColor}
   set ColorScheme [dict create input  {MediumSpringGreen MediumSpringGreen} \
@@ -482,11 +482,11 @@ proc loadDefaultColorScheme {} {
 
 # ==============================================================================
 # Update the color scheme with user's preferences.
-# Users can configure only the colors of input, output, inout, local and macro 
-# signals. The colors for the signals states 'X', 'Z' and 'U' are reserved 
+# Users can configure only the colors of input, output, inout, local and macro
+# signals. The colors for the signals states 'X', 'Z' and 'U' are reserved
 # (i.e. cannot be changed).
 # Format of the input user color data:
-#   - a list of nested lists, where each nested list should contain the following 
+#   - a list of nested lists, where each nested list should contain the following
 #     three parameters:   { <signal type> <wave color> <name color> }
 proc setUsrColors {} {
   variable ColorScheme
@@ -530,7 +530,7 @@ proc getColor { signalType isWaveColor } {
 
   if { !$isWaveColor } { set idx 1 } ;# name color
 
-  if { [string first "rsrv_" [string tolower $signalType]] == 0 } { 
+  if { [string first "rsrv_" [string tolower $signalType]] == 0 } {
     return [dict get $ColorScheme $signalType]
   } else {
     return [lindex [dict get $ColorScheme $signalType] $idx]

@@ -368,7 +368,7 @@ proc addToolLibraries {} {
   #   foreach library [glob -directory $path -tails -types d *] {
   #     #puts $library
   #     set files [concat [glob -directory ${path}/${library} -nocomplain -types f *.vhd]]
-  #     foreach libFile $files { 
+  #     foreach libFile $files {
   #       lappend SourcesArray($library) $libFile
   #     }
   #   }
@@ -384,6 +384,12 @@ proc addSources {srcDictList} {
     set srcType [dict get $srcDict Type]
     set srcLib  [dict get $srcDict Library]
     set srcArgs ""
+
+    set usedIn  [dict get $srcDict UsedIn]
+    # check used in - for now exclude vunit - need exact libs order - or deps tree in ghdl,
+    # vunit sources handled only by vunit TODO: make it better
+    if {[lsearch -exact $usedIn "vunit"] >= 0 || $usedIn == "vunit"} {continue}
+
     if {[dict exists $srcDict ToolArgs ghdl]} {
       set srcArgs [dict get $srcDict ToolArgs ghdl]
     }
