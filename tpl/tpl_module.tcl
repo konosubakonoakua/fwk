@@ -1,45 +1,58 @@
-###############################################################################
-# Main tcl for the module
-###############################################################################
+# --------------------------------------------------------------------------- #
+#           ____  _____________  __                                           #
+#          / __ \/ ____/ ___/\ \/ /                 _   _   _                 #
+#         / / / / __/  \__ \  \  /                 / \ / \ / \                #
+#        / /_/ / /___ ___/ /  / /               = ( M | S | K )=              #
+#       /_____/_____//____/  /_/                   \_/ \_/ \_/                #
+#                                                                             #
+# --------------------------------------------------------------------------- #
+# @copyright Copyright 2026 DESY
+# SPDX-License-Identifier: CERN-OHL-W-2.0
+# --------------------------------------------------------------------------- #
+# --------------------------------------------------------------------------- #
+# @brief: module.tcl Example
+# --------------------------------------------------------------------------- #
 
-# default values
-setName ""
- # info
-setInfo VENDOR ""
-  # default configruation
-# setConfig VAR_NAME VALUE
+setName         "module"
+setInfo VENDOR  "DESY"
+setConfig       CFG_RESET_TYPE "ASYNC"
 
-###########################################################
-# run on init - tree creation top - bottom
-proc doOnInit  {} {
-  # sources
-  addSource [dict create File "../hdl/*.vhd" Type "VHDL" UsedIn "simulation synthesis"]
+proc doOnInit {} {
+  addConfigAsHdl
 
-  # address space
-  # addAddressSpace [dict create Id "module_addr" Type "rdl" File "../rdl/module_addr.rdl" Channel 0]
+  addSource [dict create File ../hdl/*.vhd Type "vhdl" Library ""]
 
-  # top module
-  setTop "module__top"
+  # # Create configuration dictionary for Timing Module
+  # set module_timing_config \
+  #   [dict create \
+  #       CFG_ID          [expr {0x55500066}] \
+  #       CFG_OUT_TRG_CNT 3 \
+  #   ]
+
+  # # Add 'timing' module with 'addModule' command to the module_b:: namespace
+  # addModule [dict create InstanceName ins_timing File "$::fwk::LibPath/timing/tcl/module.tcl" Config "$module_timing_config"]
+
+  # # Construct the address space of module (attach Timing module to it as well)
+  # addAddressSpace [dict create Type rdl     Id module     File ../rdl/module_address_space.rdl]
+  # addAddressSpace [dict create Type module  Id ins_timing   Parent module_b]
 
 }
-# run post init - bottom -> top
-proc doPostInit {} {
-}
-# run on project creation
+
+# runs on project creation
 proc doOnCreate {} {
 }
-# run after project creation
+# runs after project creation
 proc doPostCreate {} {
 }
-# run before building project
+# runs before building project
 proc doOnBuild {} {
 }
-# run after building project
+# runs after building project
 proc doPostBuild {} {
 }
-# run on project simulation
+# runs on project simulation
 proc doOnSim {} {
 }
-# run after simulation ends
+# runs after simulation ends
 proc doPostSim {} {
 }

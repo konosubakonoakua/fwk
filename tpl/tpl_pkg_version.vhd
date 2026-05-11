@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------------
 --! SPDX-License-Identifier: Apache 2.0
 ------------------------------------------------------------------------------
---! @author FWK (Generated)
+--! @author fwk (Generated)
 -------------------------------------------------------------------------------
 --! @brief   template for the module version package
 --! @created {DATE_STR} {TIME_STR}

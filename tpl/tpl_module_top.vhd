@@ -6,38 +6,35 @@
 --      /_____/_____//____/  /_/                   \_/ \_/ \_/               --
 --                                                                           --
 -------------------------------------------------------------------------------
--- Copyright (c) 2020 DESY
+-- Copyright (c) 2026 DESY
 -------------------------------------------------------------------------------
---! @brief   Basic Example for FWK Module
---! @created 2020-01-30
+--! @brief   Template for a Simple module
 -------------------------------------------------------------------------------
 --! Description:
---! Simple Entity that creates a 32 bit counter with active high reset
+--! Simple Entity that creates a 32 bit counter with a selectable reset assertion
 -------------------------------------------------------------------------------
-
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
--- FWK adds app_demo's Config parameters as VHDL packages in 'work' library.
--- This package contains the C_RESET_TYPE constant declaration
-use work.pkg_app_demo_config.all;
+-- fwk adds module's Config parameters as VHDL packages in library that this module belongs to.
+use work.pkg_module_a_config.all;
 
-entity app_demo_top is
+entity module_top is
 port(
   pi_clock : in std_logic;
   pi_reset : in std_logic;
   po_counter : out std_logic_vector(31 downto 0)
 );
-end app_demo_top;
+end module_top;
 
-architecture behavioral of app_demo_top is
+architecture behavioral of module_top is
   signal counter : unsigned(31 downto 0);
 begin
 
   po_counter <= std_logic_vector(counter);
 
-  gen_sync_reset : if C_RESET_TYPE = "SYNC" generate
+  gen_sync_reset : if CFG_RESET_TYPE = "SYNC" generate
     process(pi_clock) begin
       if rising_edge(pi_clock) then
         if pi_reset = '1' then
@@ -50,7 +47,7 @@ begin
 
   end generate;
 
-  gen_async_reset : if C_RESET_TYPE = "ASYNC" generate
+  gen_async_reset : if CFG_RESET_TYPE = "ASYNC" generate
     process(pi_clock, pi_reset) begin
       if pi_reset = '0' then
         counter <= (others => '0');
