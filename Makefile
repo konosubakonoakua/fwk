@@ -429,10 +429,12 @@ xsdk_gui:
 	xsdk -workspace prj
 
 # ----------------------------------------------------------------------------
-# rust_hdl
+# rust_hdl ( VHDL-LS )
+vhdl_ls: rust_hdl
 rust_hdl: config
 	$(TCLSH) ./fwk/src/main.tcl init create -c ${cfgFile} -t rust_hdl --exit --colorterm ${COLORTERM}
 
+vhdl_ls: rust_hdl_clean
 rust_hdl_clean: config
 	$(TCLSH) ./fwk/src/main.tcl init clean -c ${cfgFile} -t rust_hdl --exit --colorterm ${COLORTERM}
 
