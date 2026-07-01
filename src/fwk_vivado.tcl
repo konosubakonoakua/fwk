@@ -387,6 +387,35 @@ proc addSources {srcDictList} {
 }
 
 # ==============================================================================
+proc synthHdlProject {args} {
+  # ------------------------------------------------------------------
+  # compilation
+  reset_run "impl_1"
+  reset_run "synth_1"
+
+  set VivadoJobs 1
+  set VivadoHost ""
+
+  if { [info exists ::env(FWK_VIVADO_JOBS)] } {
+    set VivadoJobs $::env(FWK_VIVADO_JOBS)
+    ::fwk::printInfo "Running Vivado SYNTHESIS ONLY with $VivadoJobs jobs. (env FWK_VIVADO_JOBS=$VivadoJobs)\n"
+  } else {
+    ::fwk::printWarning "No FWK_VIVADO_JOBS env variable set. Running Vivado with 1 job.\n"
+  }
+  if { [info exists ::env(FWK_VIVADO_HOST)] } {
+    set VivadoHost "-host \{$::env(FWK_VIVADO_HOST) $VivadoJobs\}"
+    ::fwk::printInfo "Running Vivado Synthesis on host: $VivadoHost\n"
+  } else {
+    set VivadoHost "-jobs $VivadoJobs"
+  }
+
+  if {[catch { eval launch_runs synth_1 $VivadoHost } resulttext ]} { puts $resulttext; printRunResults ; ::fwk::exit -1 }
+  if {[catch { wait_on_run synth_1 } resulttext ]} { ::fwk::exit -1 }
+
+  printRunResults
+}
+
+# ==============================================================================
 proc buildProject {args} {
   # ------------------------------------------------------------------
   # compilation

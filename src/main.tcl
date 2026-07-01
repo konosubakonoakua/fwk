@@ -158,7 +158,7 @@ proc ::fwk::main {args} {
       # indicates whether the tool has tool-specific procedures
       variable SetPrjProperties 1
       sourceFwkFile [file join ${::fwk::Path} fwk_${::fwk::ToolType}.tcl]
-      namespace export createProject buildProject postBuildProject cleanProject
+      namespace export createProject synthHdlProject buildProject postBuildProject cleanProject
       namespace export genAddIP exportOut addSources
     }
   } else {
@@ -289,6 +289,7 @@ proc ::fwk::run { args } {
       }
       "shell"     { ::fwk::openProject ;  set ::fwk::ShellMode 1 }
       "create"    { ::fwk::createProject }
+      "synthHdl"  { ::fwk::synthHdlProject }
       "build"     { ::fwk::buildProject }
       "postbuild" { ::fwk::postBuildProject }
       "simulate"  { ::fwk::simulateProject }

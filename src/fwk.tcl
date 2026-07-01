@@ -713,6 +713,46 @@ proc ::fwk::createProject {} {
 }
 
 # ==============================================================================
+proc ::fwk::synthHdlProject {} {
+
+  puts ""
+  ::fwk::printInfo "Running build of ( $::fwk::PrjBuildName ) project ...\n"
+
+  # change directory to the current project build
+  cd $::fwk::PrjBuildPath
+
+  # open project
+  ::fwk::tool::openProject $::fwk::PrjBuildName
+
+  # create output folder
+  ::fwk::createOutDir
+
+  ::fwk::printCBM "== RE-GEN ADDRESS SPACE =="
+  if { $::fwk::addr::TypesToGen != {} } {
+    ::fwk::addr::main $::fwk::addr::TypesToGen
+  } else {
+    ::fwk::printInfo "Nothing to generate set in ::fwk::addr::TypesToGen"
+    }
+
+  puts ""
+  ::fwk::printCBM "== DO ON BUILD =="
+  # execute doOnBuild
+  ::fwk::doOnBuild ::fwk::src
+
+  puts ""
+  ::fwk::printCBM "== HDL SYNTHESIS ONLY =="
+  # build project and close it afterwards
+  ::fwk::tool::synthHdlProject
+
+  if {! $::fwk::GuiMode || ! $::fwk::ShellMode } {    # close project only in non GUI mode
+    ::fwk::tool::closeProject
+  }
+
+  ::fwk::printSuccess "Build completed successfully.\n"
+
+}
+
+# ==============================================================================
 proc ::fwk::buildProject {} {
 
   puts ""
