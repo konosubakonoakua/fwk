@@ -114,6 +114,7 @@ Makefile for Firmware Framework projects.
     make project            - generate project based on the configuration
     make gui                - open generated project based on the configuration
     make sdk                - open SDK based on the configuration
+    make synthHdl           - build generated project based on the configuration
     make build              - build generated project based on the configuration
     make sim                - run simlation of generated project based on the configuration
     make csim               - run C simlation of generated project based on the configuration
@@ -273,6 +274,8 @@ gui: config $(ToolType)_gui
 # open SDK with the tool based on configuration
 sdk: config $(ToolType)_sdk
 
+synthHdl: config $(ToolType)_synthHdl
+
 build: config $(ToolType)_build
 
 postbuild: config $(ToolType)_postbuild
@@ -363,6 +366,12 @@ vivado: config
 	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
 	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
 	-tclargs init create -c ${cfgFile} -t vivado --exit --colorterm ${COLORTERM}
+
+vivado_synthHdl: config
+	vivado -mode tcl -source ./fwk/src/main.tcl \
+	-notrace -journal prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.jou \
+	-log prj/${ProjectName}_${ProjectConf}/${ProjectName}_${ProjectConf}.log \
+	-tclargs init synthHdl -c ${cfgFile} -t vivado --exit --colorterm ${COLORTERM}
 
 vivado_build: config
 	vivado -mode tcl -source ./fwk/src/main.tcl \
